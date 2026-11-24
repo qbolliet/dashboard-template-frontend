@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
   // (callback refs, handlers d'événements add/removeEventListener).
   reactCompiler: true,
 
+  // Mises à jour de sécurité proposées automatiquement à l'agent de montée de version.
+  experimental: {
+    agentUpgrade: "security",
+  },
+
   // Pastille de développement Next (« N » / « 1 Issue ») masquée pendant les tests e2e :
   // fixée en bas à gauche, elle recouvre la sidebar et entre dans les captures de
   // régression visuelle, avec un contenu qui varie d'une exécution à l'autre (nombre
