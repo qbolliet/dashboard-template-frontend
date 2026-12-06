@@ -111,7 +111,12 @@ const SAFE_VALUE = /^[\w#%.,()\s/-]*$/;
  * project the scope is a plain descendant of `<html data-theme="dark">`, so the dark rule
  * is written as a descendant selector — that is what the reader copies. In the preview,
  * the scope element carries `data-theme` ITSELF (it has to, see PreviewThemeContext), so
- * the descendant form would not match it; the attached form is emitted alongside.
+ * the descendant form would not match it; the attached form is emitted INSTEAD.
+ *
+ * Instead, and not alongside: the descendant form is true as soon as ANY ancestor is dark.
+ * In a light preview frame on a dark page, `<html data-theme="dark">` matched it and the
+ * light column displayed the dark values. The attached form only reads the nearest theme,
+ * the one the scope carries.
  *
  * @param {string} selector - Selector of the scope, e.g. `'.ma-page'`.
  * @param {Array<Object>} tokens - Token descriptors from the MDX schema.
@@ -138,8 +143,12 @@ export const buildScopeCss = (selector, tokens, values, darkValues, { attachDark
     const blocks = [`${selector} {\n${light.join('\n')}\n}`];
 
     if (dark.length > 0) {
-        const descendant = `[data-theme="dark"] ${selector}`;
-        const darkSelector = attachDark ? `${descendant}, [data-theme="dark"]${selector}` : descendant;
+        // Forme descendante pour l'extrait affiché (le lecteur l'écrit sous <html>), forme
+        // accolée seule pour la feuille injectée : le scope porte son propre `data-theme`,
+        // et la forme descendante serait vraie dans une colonne claire d'une page sombre.
+        const darkSelector = attachDark
+            ? `[data-theme="dark"]${selector}`
+            : `[data-theme="dark"] ${selector}`;
         blocks.push(`${darkSelector} {\n${dark.join('\n')}\n}`);
     }
 

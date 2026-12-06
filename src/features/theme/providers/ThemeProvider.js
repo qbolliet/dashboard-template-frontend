@@ -12,13 +12,21 @@ import {
     subscribeTheme,
 } from '@/features/theme/utils/themeStore';
 
-// Contexte pour le thème
-const ThemeContext = createContext();
+/**
+ * Theme context shared by the site-wide provider and by local scopes.
+ *
+ * Exporté pour que ThemeScope (providers/ThemeScope.js) fournisse CE MÊME contexte avec une
+ * valeur locale : tout descendant qui appelle `useTheme()` lit alors le thème du scope le
+ * plus proche, sans savoir s'il est dans un cadre d'aperçu ou dans la page.
+ *
+ * @type {React.Context<Object|undefined>}
+ */
+export const ThemeContext = createContext();
 
 // =================================================================
 // SOURCE DE VÉRITÉ : l'attribut data-theme de <html>
 // =================================================================
-// Le thème N'EST PLUS un `useState`. Le script d'amorçage de src/app/layout.tsx pose
+// Le script d'amorçage de src/app/layout.tsx pose
 // `data-theme` sur <html> avant le premier paint ; ce fournisseur le lit via
 // `useSyncExternalStore` (cf. utils/themeStore.js) avec un snapshot SERVEUR fixe à `light`.
 //
@@ -28,7 +36,7 @@ const ThemeContext = createContext();
 // perdu sur les aperçus, C4). Avec useSyncExternalStore, l'hydratation rend `light` comme le
 // serveur, puis React re-rend aussitôt avec la valeur réelle, sans avertissement.
 //
-// Conséquence pour la persistance : elle ne peut PLUS vivre dans un effet `[theme]` — au
+// Conséquence pour la persistance : elle ne peut plus vivre dans un effet `[theme]` — au
 // commit d'hydratation il tournerait avec la valeur serveur et écraserait localStorage
 // ET l'attribut. Elle est écrite sur le chemin du GESTE (runThemeTransition).
 

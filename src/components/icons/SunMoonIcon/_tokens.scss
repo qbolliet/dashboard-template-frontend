@@ -1,0 +1,33 @@
+// ===== TOKENS DU COMPOSANT SUNMOONICON =====
+// État de l'icône soleil/lune, lu par SunMoonIcon.scss.
+//
+// ⚠️ POURQUOI UN TOKEN HÉRITÉ ET NON `[data-theme="dark"] .sun-and-moon { … }`
+// Un sélecteur d'ancêtre est vrai dès qu'UN ancêtre quelconque est sombre : dans un cadre
+// d'aperçu clair posé sur une page sombre, l'icône restait en lune. Une propriété
+// personnalisée, elle, est HÉRITÉE : redéclarée sur chaque élément `[data-theme]`, c'est la
+// valeur de l'ancêtre `[data-theme]` le PLUS PROCHE qui l'emporte. L'icône suit donc le
+// thème de son cadre, sans JavaScript et dès le premier paint.
+//
+// Sélecteurs `:root, [data-theme]` puis `[data-theme="dark"]`, même spécificité (0,1,0) :
+// le bloc sombre l'emporte parce qu'il vient après, comme dans
+// styles/globals/tokens/semantic-colors.scss.
+//
+// Ces valeurs ne sont pas des couleurs (elles pilotent des transformations et des
+// transitions) : elles vivent ici et non dans un _colors.scss.
+
+:root, [data-theme] {
+  // 0 = soleil (thème clair), 1 = lune (thème sombre). Les transformations, l'opacité,
+  // la position du masque, les durées et les délais se calculent depuis cette valeur.
+  --sun-moon-progress: 0;
+
+  // Courbe du disque. Seule valeur que calc() ne sait pas dériver de la progression (les
+  // arguments de cubic-bezier() ne s'interpolent pas de façon portable) : elle est donc
+  // redéclarée par thème. Comme pour toute transition CSS, c'est la courbe de l'état
+  // d'ARRIVÉE qui s'applique : rebond en revenant au soleil, amorti en allant vers la lune.
+  --sun-moon-sun-easing: cubic-bezier(.5, 1.25, .75, 1.25);
+}
+
+[data-theme="dark"] {
+  --sun-moon-progress: 1;
+  --sun-moon-sun-easing: cubic-bezier(.25, 0, .3, 1);
+}

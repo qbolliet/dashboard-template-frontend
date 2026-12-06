@@ -1963,6 +1963,11 @@
           "target": "~/src/components/icons/SortNoneIcon/SortNoneIcon.js"
         },
         {
+          "path": "src/components/icons/SunMoonIcon/_tokens.scss",
+          "type": "registry:file",
+          "target": "~/src/components/icons/SunMoonIcon/_tokens.scss"
+        },
+        {
           "path": "src/components/icons/SunMoonIcon/SunMoonIcon.js",
           "type": "registry:file",
           "target": "~/src/components/icons/SunMoonIcon/SunMoonIcon.js"
@@ -2919,6 +2924,11 @@
           "path": "src/features/theme/providers/ThemeProvider.js",
           "type": "registry:file",
           "target": "~/src/features/theme/providers/ThemeProvider.js"
+        },
+        {
+          "path": "src/features/theme/providers/ThemeScope.js",
+          "type": "registry:file",
+          "target": "~/src/features/theme/providers/ThemeScope.js"
         },
         {
           "path": "src/features/theme/utils/themeStore.js",

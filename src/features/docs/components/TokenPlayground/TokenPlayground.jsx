@@ -192,8 +192,9 @@ const TokenPlayground = ({ example, tokens, scopeName = 'ma-page', note }) => {
     const css = buildScopeCss(`.${scopeName}`, tokens, values, darkValues);
     // La feuille réellement injectée vise la classe unique du scope ; celle qui est
     // AFFICHÉE nomme une classe lisible, puisque c'est elle que le lecteur recopiera dans
-    // son propre projet. `attachDark` couvre en plus le cas propre à l'aperçu, où le
-    // conteneur porte `data-theme` lui-même (cf. PreviewColumn).
+    // son propre projet. `attachDark` remplace la forme descendante par la forme accolée,
+    // propre à l'aperçu où le conteneur porte `data-theme` lui-même (cf. PreviewColumn) :
+    // la forme descendante serait vraie dans un cadre clair posé sur une page sombre.
     const injected = buildScopeCss(`.${scopeClass}`, tokens, values, darkValues, { attachDark: true });
 
     return (

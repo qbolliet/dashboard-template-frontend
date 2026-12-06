@@ -13,8 +13,14 @@
   --table-th-hover-color: var(--color-text-primary);
   // Colonne triée / filtre actif (libellé, icône de tri, bouton entonnoir).
   --table-th-active-color: var(--color-primary-500);
+  // Opacité du fond du bouton entonnoir actif (teinte primaire), plus marquée en sombre.
+  --table-th-active-bg-alpha: 0.12;
 
   // Survol de la croix de suppression : seule exception à la couleur neutre.
   --table-th-remove-hover-bg: var(--color-error-500);
   --table-th-remove-hover-color: var(--color-error-500);
+}
+
+[data-theme='dark'] {
+  --table-th-active-bg-alpha: 0.2;
 }

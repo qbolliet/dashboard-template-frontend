@@ -150,9 +150,6 @@
   width: var(--table-pop-check-icon-size);
   height: var(--table-pop-check-icon-size);
 }
-[data-theme='dark'] .data-table-pop-item[aria-checked='true'] .data-table-pop-item-checkbox svg {
-  color: hsl(var(--table-pop-check-icon-color-dark));
-}
 .data-table-pop-item-label {
   flex: 1;
   min-width: 0;

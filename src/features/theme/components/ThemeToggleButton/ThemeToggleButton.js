@@ -49,9 +49,22 @@ const ThemeToggleButton = ({ labels: labelOverrides }) => {
     const [isTransitioning, setIsTransitioning] = useState(false);
     const transitionTimeoutRef = useRef(null);
 
+    // Retour visuel du clic (`theme-toggle--clicked`, 150 ms), porté par un état et rendu
+    // dans `className`, et non ajouté à la main sur le nœud DOM. Deux raisons :
+    //   - ce bouton, et non « le premier `.theme-toggle` du document » : une page de
+    //     documentation en compte plusieurs (header de la doc, headers rendus dans des
+    //     cadres d'aperçu), et l'état est local à chaque instance ;
+    //   - le même clic change `isTransitioning`, donc `className` : React réécrit alors
+    //     l'attribut entier, et une classe posée par `classList.add` disparaissait dès le
+    //     rendu suivant. L'animation n'était visible qu'au clic souris, grâce à `:active` ;
+    //     au clavier (Entrée, Espace), elle ne se jouait jamais.
+    const [isClicked, setIsClicked] = useState(false);
+    const clickTimeoutRef = useRef(null);
+
     useEffect(() => {
         return () => {
             if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
+            if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
         };
     }, []);
 
@@ -72,12 +85,12 @@ const ThemeToggleButton = ({ labels: labelOverrides }) => {
      * Handle button click with visual feedback.
      */
     const handleClick = () => {
-        // Ajouter une classe temporaire pour l'animation de clic
-        const button = document.querySelector('.theme-toggle');
-        button?.classList.add('theme-toggle--clicked');
-        
-        setTimeout(() => {
-            button?.classList.remove('theme-toggle--clicked');
+        // Classe temporaire pour l'animation de clic. Un clic rapproché annule le minuteur
+        // précédent, pour ne pas retirer la classe au milieu du nouveau clic.
+        if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
+        setIsClicked(true);
+        clickTimeoutRef.current = setTimeout(() => {
+            setIsClicked(false);
         }, 150);
 
         // Indicateur de transition local : annule un éventuel minuteur précédent (clics
@@ -105,9 +118,16 @@ const ThemeToggleButton = ({ labels: labelOverrides }) => {
         }
     };
 
+    // Liste des classes construite sans espace parasite quand un modificateur est absent.
+    const className = [
+        'theme-toggle',
+        isClicked && 'theme-toggle--clicked',
+        isTransitioning && 'theme-toggle--transitioning',
+    ].filter(Boolean).join(' ');
+
     return (
         <button
-            className={`theme-toggle ${isTransitioning ? 'theme-toggle--transitioning' : ''}`}
+            className={className}
             onClick={handleClick}
             onKeyDown={handleKeyDown}
             title={isMounted ? interpolate(labels.switchTo, { next: nextThemeLabel }) : labels.toggle}

@@ -12,6 +12,8 @@
   --toolbar-btn-hover-bg: var(--color-gray-100);
   --toolbar-btn-hover-color: var(--color-text-primary);
   --toolbar-btn-active-color: var(--color-primary-500);
+  // Opacité du fond de l'outil actif (teinte primaire), plus marquée en sombre.
+  --toolbar-btn-active-bg-alpha: 0.12;
   // Confirmation transitoire d'une action (libellé remplacé par « ✓ »).
   --toolbar-btn-done-color: var(--color-success-500);
 
@@ -20,4 +22,8 @@
   // l'échelle de gris.
   --toolbar-tip-bg: var(--color-surface-inverted);
   --toolbar-tip-color: var(--color-text-inverted);
+}
+
+[data-theme='dark'] {
+  --toolbar-btn-active-bg-alpha: 0.2;
 }

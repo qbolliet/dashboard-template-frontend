@@ -1,8 +1,8 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-10-30T15:02:53.631Z",
+  "generatedAt": "2026-12-06T12:04:06.097Z",
   "unitCount": 62,
-  "fileCount": 542,
+  "fileCount": 544,
   "fanoutThreshold": 3,
   "units": {
     "accessible-icon": {
@@ -2400,7 +2400,7 @@
         "src/components/icons"
       ],
       "clientBoundary": true,
-      "fileCount": 41,
+      "fileCount": 42,
       "files": [
         {
           "path": "src/components/icons/BellIcon/BellIcon.js",
@@ -2541,6 +2541,10 @@
         {
           "path": "src/components/icons/SortNoneIcon/SortNoneIcon.js",
           "kind": "component"
+        },
+        {
+          "path": "src/components/icons/SunMoonIcon/_tokens.scss",
+          "kind": "tokens"
         },
         {
           "path": "src/components/icons/SunMoonIcon/SunMoonIcon.js",
@@ -3732,7 +3736,7 @@
         "src/features/theme"
       ],
       "clientBoundary": true,
-      "fileCount": 7,
+      "fileCount": 8,
       "files": [
         {
           "path": "src/features/theme/components/ThemeToggleButton/_colors.scss",
@@ -3756,6 +3760,10 @@
         },
         {
           "path": "src/features/theme/providers/ThemeProvider.js",
+          "kind": "provider"
+        },
+        {
+          "path": "src/features/theme/providers/ThemeScope.js",
           "kind": "provider"
         },
         {
@@ -4681,6 +4689,8 @@
     "brokenBarrels": [],
     "phantomDependencies": [],
     "orphanDependencies": [
+      "@fontsource-variable/inter",
+      "@fontsource-variable/jetbrains-mono",
       "@mdx-js/loader",
       "@mdx-js/react",
       "@next/mdx",

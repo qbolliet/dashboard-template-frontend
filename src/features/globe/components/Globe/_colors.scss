@@ -3,8 +3,13 @@
 // derrière le canvas WebGL. Trois arrêts par variante, valeurs HSL EXACTES du
 // prototype (design-system/project/styles/globe.css, lignes 10-11 et 15-16) —
 // la forme/position du dégradé (130% 130% at 50% 34/30%, arrêts à 62/60%)
-// reste en dur dans Globe.scss : ce ne sont pas des paramètres qu'un futur
+// reste écrite dans --globe-frame-bg : ce ne sont pas des paramètres qu'un futur
 // développeur ajusterait indépendamment des couleurs.
+//
+// --globe-frame-bg est redéclaré dans les deux blocs, sur l'élément `[data-theme]`
+// lui-même : ses var() s'y résolvent avec les arrêts déclarés sur ce même élément, et
+// le `.globe-frame` hérite du dégradé de l'ancêtre `[data-theme]` le plus proche. Un
+// globe dans un cadre d'aperçu clair posé sur une page sombre garde ainsi le ciel de jour.
 
 :root, [data-theme] {
   // ---- Titre (prop `title`), comme --chart-title-color ----
@@ -14,6 +19,8 @@
   --globe-bg-day-1: 214 46% 44%;
   --globe-bg-day-2: 222 44% 22%;
   --globe-bg-day-3: 226 46% 15%;
+
+  --globe-frame-bg: radial-gradient(130% 130% at 50% 34%, hsl(var(--globe-bg-day-1)) 0%, hsl(var(--globe-bg-day-2)) 62%, hsl(var(--globe-bg-day-3)) 100%);
 }
 
 [data-theme="dark"] {
@@ -21,4 +28,6 @@
   --globe-bg-night-1: 223 46% 9%;
   --globe-bg-night-2: 226 52% 4%;
   --globe-bg-night-3: 228 55% 2%;
+
+  --globe-frame-bg: radial-gradient(130% 130% at 50% 30%, hsl(var(--globe-bg-night-1)) 0%, hsl(var(--globe-bg-night-2)) 60%, hsl(var(--globe-bg-night-3)) 100%);
 }

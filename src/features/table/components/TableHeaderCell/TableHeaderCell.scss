@@ -117,12 +117,10 @@
   background: hsl(var(--table-th-hover-bg));
   color: hsl(var(--table-th-hover-color));
 }
+// Opacité du fond actif lue dans un token redéclaré par thème (_colors.scss)
 .data-table-th-btn--active {
-  background: hsl(var(--table-th-active-color) / 0.12);
+  background: hsl(var(--table-th-active-color) / var(--table-th-active-bg-alpha));
   color: hsl(var(--table-th-active-color));
-}
-[data-theme='dark'] .data-table-th-btn--active {
-  background: hsl(var(--table-th-active-color) / 0.2);
 }
 .data-table-th-btn svg {
   width: var(--table-th-btn-icon-size);

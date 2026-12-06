@@ -23,5 +23,9 @@
   --table-pop-checkbox-border: var(--color-border-hover);
   --table-pop-checkbox-checked-bg: var(--color-primary-500);
   --table-pop-check-icon-color: var(--color-white);
-  --table-pop-check-icon-color-dark: var(--color-gray-50);
+}
+
+// Case cochée en sombre.
+[data-theme='dark'] {
+  --table-pop-check-icon-color: var(--color-gray-50);
 }

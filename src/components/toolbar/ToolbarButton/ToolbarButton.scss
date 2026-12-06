@@ -27,12 +27,10 @@
   outline: var(--spacing-2px) solid hsl(var(--color-focus));
   outline-offset: var(--spacing-px);
 }
+// Opacité du fond actif lue dans un token redéclaré par thème (../_colors.scss).
 .toolbar-btn--active {
-  background: hsl(var(--toolbar-btn-active-color) / 0.12);
+  background: hsl(var(--toolbar-btn-active-color) / var(--toolbar-btn-active-bg-alpha));
   color: hsl(var(--toolbar-btn-active-color));
-}
-[data-theme='dark'] .toolbar-btn--active {
-  background: hsl(var(--toolbar-btn-active-color) / 0.2);
 }
 
 // Confirmation d'action : prioritaire sur la couleur de repos et de survol.
