@@ -381,6 +381,15 @@ since the copy they took.
 
 ### Fixed
 
+- **Documentation: Markdown tables rendered as plain text.** The MDX loader of the
+  documentation had no `remark-gfm`, so every `| a | b |` table of `docs/content/` came
+  out as a paragraph of pipes (installation commands, page types, tokens, API guides…).
+  `next.config.ts` now adds `remark-gfm` next to `remark-frontmatter` — the same two
+  plugins as `content` pages of the site — and the tables get the `api-table` style.
+- **Repository: `.playwright-mcp/` is ignored and no longer tracked.** Screenshots,
+  accessibility snapshots and console logs written by an agent's visual checks had been
+  committed; the folder is now in `.gitignore`, and `npm run eject` skips it when it
+  scans the repository.
 - **Chart: stale zoom selection after a data change.** A brush or wheel selection of
   `<Chart>` / `<MultiChart>` was never reset when `data` changed: after a filter (e.g. in
   `IndicatorExplorer`), a selection outside the new domain could leave the plot empty.

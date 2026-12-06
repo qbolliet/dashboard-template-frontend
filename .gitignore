@@ -20,6 +20,10 @@
 /playwright/.cache/
 /blob-report/
 
+# MCP Playwright (captures, instantanés d'accessibilité et journaux de console écrits
+# par les contrôles visuels d'un agent) : des traces de session, jamais des sources
+/.playwright-mcp/
+
 # next.js
 /.next/
 src/**/.next/

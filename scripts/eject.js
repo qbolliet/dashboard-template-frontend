@@ -1378,11 +1378,11 @@ function cleanGitignore() {
 // Parcours de l'arbre tel qu'il sera
 // =================================================================
 
-// Dossiers jamais explorés : dépendances, caches de build et rapports de test, qui
-// contiennent des chemins sans rapport avec le dépôt.
+// Dossiers jamais explorés : dépendances, caches de build, rapports de test et traces
+// d'agent (.playwright-mcp), qui contiennent des chemins sans rapport avec le dépôt.
 const SCAN_SKIP_DIRS = new Set([
     'node_modules', '.git', '.next', '.next-docs', '.next-e2e', '.next-e2e-docs', 'out', 'out-site',
-    'test-results', 'playwright-report', 'coverage', '.claude',
+    'test-results', 'playwright-report', 'coverage', '.claude', '.playwright-mcp',
 ]);
 const SCAN_SKIP_FILES = new Set(['package-lock.json']);
 const SCAN_BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|pdf|mp4|webm|zip)$|\.tsbuildinfo$/i;

@@ -107,13 +107,19 @@ const nextConfig: NextConfig = {
 // fonction : sous Turbopack les options de loader traversent la frontière JS↔Rust, une
 // fonction n'y survivrait pas.
 //
-// remark-frontmatter est le SEUL greffon, et son unique rôle est de faire disparaître le
-// bloc `---` du document rendu (sans lui, il s'affiche à l'écran comme du texte). Il n'est
-// PAS ce qui lit la métadonnée : scripts/build-docs-index.js relit le texte brut des .mdx
-// et construit l'index indépendamment de cette chaîne de compilation.
+// Deux greffons remark, les mêmes que ceux des pages `content` du site
+// (src/page-templates/components/ContentPage/ContentPage.jsx) : un fichier Markdown se lit
+// de la même façon d'une surface à l'autre.
+//   • remark-frontmatter fait disparaître le bloc `---` du document rendu (sans lui, il
+//     s'affiche à l'écran comme du texte). Il n'est PAS ce qui lit la métadonnée :
+//     scripts/build-docs-index.js relit le texte brut des .mdx et construit l'index
+//     indépendamment de cette chaîne de compilation.
+//   • remark-gfm reconnaît les extensions GitHub du Markdown, d'abord les TABLEAUX : sans
+//     lui, un tableau `| a | b |` est rendu comme un paragraphe de texte brut. Les
+//     tableaux reçoivent ensuite la classe `api-table` (src/mdx-components.jsx).
 const withMDX = createMDX({
   options: {
-    remarkPlugins: [["remark-frontmatter", ["yaml"]]],
+    remarkPlugins: [["remark-frontmatter", ["yaml"]], "remark-gfm"],
     rehypePlugins: [],
   },
 });
