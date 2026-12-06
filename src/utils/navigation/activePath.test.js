@@ -3,18 +3,18 @@ import { hasActiveDescendant, isCurrentPath, isActivePath } from './activePath';
 
 describe('isCurrentPath', () => {
   it('matches only the exact page', () => {
-    expect(isCurrentPath('/demo/fr/about', '/demo/fr/about')).toBe(true);
-    expect(isCurrentPath('/demo/fr/about', '/demo/fr')).toBe(false);
-    expect(isCurrentPath('/demo/fr', '/demo/fr/about')).toBe(false);
+    expect(isCurrentPath('/fr/about', '/fr/about')).toBe(true);
+    expect(isCurrentPath('/fr/about', '/fr')).toBe(false);
+    expect(isCurrentPath('/fr', '/fr/about')).toBe(false);
   });
 
   it('keeps the home node from matching every page', () => {
-    expect(isCurrentPath('/demo/fr/pib', '/demo/fr')).toBe(false);
-    expect(isCurrentPath('/demo/fr', '/demo/fr')).toBe(true);
+    expect(isCurrentPath('/fr/pib', '/fr')).toBe(false);
+    expect(isCurrentPath('/fr', '/fr')).toBe(true);
   });
 
   it('ignores a trailing slash', () => {
-    expect(isCurrentPath('/demo/fr/about/', '/demo/fr/about')).toBe(true);
+    expect(isCurrentPath('/fr/about/', '/fr/about')).toBe(true);
     expect(isCurrentPath('/', '/')).toBe(true);
   });
 

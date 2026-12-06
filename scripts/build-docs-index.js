@@ -301,7 +301,7 @@ export const DOCS_PATHS = ${literal(reading.map((page) => page.path))};
 // LITTÉRAL, une ligne par page : un import à chemin variable ne serait pas analysable
 // statiquement par Turbopack, qui se rabattrait sur un bundle du dossier entier.
 //
-// Consommé par src/app/(docs)/[[...slug]]/page.jsx, un Server Component async qui se
+// Consommé par src/app/(docs)/[[...slug]]/page.docs.jsx, un Server Component async qui se
 // contente d'attendre le chargeur — ni React.lazy, ni next/dynamic, ni Suspense : le
 // MDX n'atteint jamais une frontière client.
 

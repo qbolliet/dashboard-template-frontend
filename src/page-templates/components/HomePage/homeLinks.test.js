@@ -4,7 +4,6 @@ import homeData from '@config/content/home.json';
 import siteConfig from '@config/site.config.json';
 import { resolveNavigationTree } from '@/utils/navigation/resolveNavigationTree';
 import { flattenNavigation } from '@/utils/navigation/flattenNavigation';
-import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
 import { getHomeConfig } from './homeConfig';
 
 // Les scripts sont en CommonJS : on les charge tels quels, sans les dupliquer ici.
@@ -34,9 +33,7 @@ describe('liens de config/content/home.json', () => {
 
 describe('getHomeConfig — résolution des liens', () => {
   it('prefixes every link with the locale and resolves to a rendered route', () => {
-    // Le point de montage vaut '/demo' dans le dépôt template et '' une fois éjecté :
-    // on le lit plutôt que de le figer, pour que ce test reste vrai dans les deux états.
-    const prefix = `${DEMO_BASE_PATH}/en`;
+    const prefix = '/en';
     const routes = new Set(
       flattenNavigation(resolveNavigationTree(siteConfig.navigation.tree, prefix)).map((n) => n.path),
     );
@@ -48,7 +45,7 @@ describe('getHomeConfig — résolution des liens', () => {
   });
 
   it('follows the requested locale', () => {
-    expect(getHomeConfig('fr').hero.ctaButton.link.startsWith(`${DEMO_BASE_PATH}/fr/`)).toBe(true);
+    expect(getHomeConfig('fr').hero.ctaButton.link.startsWith('/fr/')).toBe(true);
   });
 });
 

@@ -12,15 +12,15 @@ describe('resolveNavigationTree', () => {
     expect(resolved[0].children[0].children[0].path).toBe('/comptabilite-nationale/france/pib');
   });
 
-  it('mounts the whole tree under a custom parentPath (e.g. DEMO_BASE_PATH)', () => {
+  it('mounts the whole tree under a custom parentPath (e.g. the locale segment)', () => {
     const tree = [{ path: '/pib', name: 'PIB' }];
-    const resolved = resolveNavigationTree(tree, '/demo');
-    expect(resolved[0].path).toBe('/demo/pib');
+    const resolved = resolveNavigationTree(tree, '/fr');
+    expect(resolved[0].path).toBe('/fr/pib');
   });
 
   it('lets a root node ("/") inherit exactly the parent path, without duplicating the slash', () => {
     const tree = [{ path: '/', name: 'Home' }];
-    expect(resolveNavigationTree(tree, '/demo')[0].path).toBe('/demo');
+    expect(resolveNavigationTree(tree, '/fr')[0].path).toBe('/fr');
     expect(resolveNavigationTree(tree)[0].path).toBe('/');
   });
 
@@ -30,7 +30,7 @@ describe('resolveNavigationTree', () => {
       { path: '#anchor', name: 'Anchor' },
       { path: 'mailto:a@b.com', name: 'Mail' },
     ];
-    const resolved = resolveNavigationTree(tree, '/demo');
+    const resolved = resolveNavigationTree(tree, '/fr');
     expect(resolved[0].path).toBe('https://example.com');
     expect(resolved[1].path).toBe('#anchor');
     expect(resolved[2].path).toBe('mailto:a@b.com');
@@ -50,7 +50,7 @@ describe('resolveNavigationTree', () => {
 
   it('does not mutate the input tree', () => {
     const tree = [{ path: '/pib', name: 'PIB' }];
-    resolveNavigationTree(tree, '/demo');
+    resolveNavigationTree(tree, '/fr');
     expect(tree[0].path).toBe('/pib');
   });
 });
@@ -67,10 +67,10 @@ describe('resolveNavigationTree — dossiers (nœuds sans path)', () => {
   ];
 
   it('adds no URL segment for a folder', () => {
-    const resolved = resolveNavigationTree(tree, '/demo');
-    expect(resolved[0].children[0].path).toBe('/demo/france');
-    expect(resolved[0].children[0].children[0].path).toBe('/demo/france/pib');
-    expect(resolved[0].children[1].path).toBe('/demo/allemagne');
+    const resolved = resolveNavigationTree(tree, '/fr');
+    expect(resolved[0].children[0].path).toBe('/fr/france');
+    expect(resolved[0].children[0].children[0].path).toBe('/fr/france/pib');
+    expect(resolved[0].children[1].path).toBe('/fr/allemagne');
   });
 
   it('keeps the folder keyless and its name', () => {

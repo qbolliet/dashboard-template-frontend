@@ -2299,8 +2299,7 @@
         "tokens-global",
         "ui",
         "utils-format",
-        "utils-i18n",
-        "utils-navigation"
+        "utils-i18n"
       ],
       "files": [
         {
@@ -3351,11 +3350,6 @@
           "target": "~/src/utils/navigation/activePath.js"
         },
         {
-          "path": "src/utils/navigation/basePaths.js",
-          "type": "registry:file",
-          "target": "~/src/utils/navigation/basePaths.js"
-        },
-        {
           "path": "src/utils/navigation/findNodeByPath.js",
           "type": "registry:file",
           "target": "~/src/utils/navigation/findNodeByPath.js"
@@ -3730,8 +3724,8 @@
     {
       "name": "chart-value-axis",
       "type": "registry:block",
-      "title": "Axe des valeurs non ancré à zéro",
-      "description": "Des barres en milliards qui varient peu sont écrasées en haut du tracé quand l'axe part de 0 (réglage par défaut, à gauche). `zeroBaseline={false}` cale l'axe sur l'étendue des données (à droite) : les écarts se lisent, et les graduations signalent que l'axe ne part plus de 0.",
+      "title": "Axe des valeurs : ancré à zéro ou calé sur les données",
+      "description": "Barres (en haut) : des valeurs en milliards qui varient peu sont écrasées en haut du tracé quand l'axe part de 0 (réglage par défaut, à gauche). `zeroBaseline={false}` cale l'axe sur l'étendue des données (à droite) : les écarts se lisent, et les graduations signalent que l'axe ne part plus de 0.",
       "dependencies": [],
       "registryDependencies": [
         "chart",

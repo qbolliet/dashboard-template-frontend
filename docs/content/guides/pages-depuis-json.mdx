@@ -141,11 +141,16 @@ dans le manifeste. C'est tout l'objet du mécanisme.
 ### Comment les routes sont produites
 
 ```js
-// src/app/(site)/demo/[[...slug]]/page.jsx, en substance
-const tree = resolveNavigationTree(siteConfig.navigation.tree, DEMO_BASE_PATH);
+// src/app/(site)/[locale]/[[...slug]]/page.site.jsx, en substance
+const treeFor = (locale) => resolveNavigationTree(siteConfig.navigation.tree, `/${locale}`);
 
 export const generateStaticParams = async () =>
-    flattenNavigation(tree).map((node) => ({ slug: toSegments(node.path) }));
+    LOCALES.flatMap((locale) =>
+        flattenNavigation(treeFor(locale)).map((node) => ({
+            locale,
+            slug: toSegments(node.path, locale),
+        })),
+    );
 ```
 
 Deux réglages de cette route méritent d'être connus avant de la modifier :

@@ -16,8 +16,8 @@ const DEFAULT_LABELS = {
  * @param {string} [props.copyrightText='© Copyright'] - Copyright line.
  * @param {string} [props.homeHref='/'] - Destination of the logo link. Defaults to the
  *   site root, which is what a third party installing this item on its own
- *   expects; this repository mounts its demo application under /demo/<locale> and
- *   therefore passes that value from `src/app/(site)/demo/[locale]/layout.jsx`.
+ *   expects; this repository serves one home page per language and therefore passes
+ *   `/<locale>` from `src/app/(site)/[locale]/layout.site.jsx`.
  * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
  *   Key: `logoAlt`.
  * @returns {JSX.Element} The rendered footer.

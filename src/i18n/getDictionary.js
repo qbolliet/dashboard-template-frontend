@@ -1,7 +1,7 @@
 // =================================================================
 // GET DICTIONARY — chargement du dictionnaire d'une langue, avec repli
 // =================================================================
-// Appelé UNE FOIS par rendu de page, dans le layout serveur de /demo/[locale]. Le
+// Appelé UNE FOIS par rendu de page, dans le layout serveur de /[locale]. Le
 // résultat descend ensuite en props ; aucun composant ne rappelle cette fonction.
 //
 // DEUX CONTRAINTES qui expliquent la forme du fichier :

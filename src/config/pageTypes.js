@@ -10,7 +10,7 @@ import { GET_FACT_TABLE_WITH_METADATA } from '@/lib/api/documents';
 // =================================================================
 // C'est le chaînon qui manquait entre config/site.config.json et le rendu : chaque
 // nœud du manifeste déclare un `type`, ce registre dit quel composant le rend. La
-// route attrape-tout (src/app/[[...slug]]/page.jsx) ne connaît que ce registre —
+// route attrape-tout (src/app/(site)/[locale]/[[...slug]]/page.site.jsx) ne connaît que ce registre —
 // elle n'a aucune connaissance des types eux-mêmes.
 //
 // AJOUTER UN TYPE DE PAGE suppose trois gestes, dans cet ordre :

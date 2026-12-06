@@ -18,12 +18,17 @@ const eslintConfig = [
     // applicatif : exclu du lint au même titre que les archives.
     ignores: [
       ".next/**",
+      ".next-docs/**",
+      ".next-e2e/**",
+      ".next-e2e-docs/**",
       "node_modules/**",
-      // Sorties de l'export statique : out/ est le site généré par `npm run build:docs`,
-      // tmp/ la copie sous sous-chemin servie pour le vérifier. Ce sont des artefacts de
+      // Sorties de l'export statique : out/ est la documentation générée par
+      // `npm run build:docs`, out-site/ le site généré par `npm run build:site`, tmp/ la
+      // copie sous sous-chemin servie pour vérifier l'export. Ce sont des artefacts de
       // build (chunks minifiés), pas du code source — sans cette exclusion, `npm run lint`
       // les analyse et remonte des milliers de problèmes qui masquent les vrais.
       "out/**",
+      "out-site/**",
       "tmp/**",
       // Sorties de Playwright : le rapport HTML embarque un visualiseur de traces
       // minié (~2 800 avertissements), et test-results/ les artefacts d'échec. Même

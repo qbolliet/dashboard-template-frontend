@@ -5,7 +5,7 @@ import { breadcrumbText, fold, scoreEntry, splitQuery, FIELD_WEIGHTS } from './s
 // scripts/build-search-index.js.
 const entry = (overrides = {}) => ({
     title: 'PIB',
-    path: '/demo/fr/comptabilite-nationale/france/pib',
+    path: '/fr/comptabilite-nationale/france/pib',
     type: 'indicator',
     description: '',
     keywords: [],

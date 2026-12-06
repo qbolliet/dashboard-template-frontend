@@ -4,7 +4,6 @@ import Image from 'next/image';
 import siteConfig from '@config/site.config.json';
 import { resolveLocalized } from '@/utils/i18n/resolveLocalized';
 import { DEFAULT_LOCALE } from '@/i18n/config';
-import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
 import ThemeToggleButton from '@/features/theme/components/ThemeToggleButton/ThemeToggleButton';
 import { withBasePath } from '@/utils/url/withBasePath';
 import { DOCS_LINK_PREFETCH } from '../../constants';
@@ -26,8 +25,8 @@ import './DocsHeader.scss';
 
 // Le site de DOCUMENTATION est monolingue, en français (décision de P5.4) : il n'a pas
 // de segment [locale] et résout donc le titre du manifeste dans la langue par défaut.
-// Le titre reste traduisible dans config/site.config.json — c'est l'application de
-// démonstration, sous /demo/<langue>, qui en exploite les variantes.
+// Le titre reste traduisible dans config/site.config.json — c'est le site, servi à part
+// (`npm run dev:site`), qui en exploite les variantes.
 const siteTitle = resolveLocalized(siteConfig.site.title, DEFAULT_LOCALE, DEFAULT_LOCALE);
 
 /**
@@ -45,12 +44,6 @@ const DocsHeader = () => (
             <span className="docs-header__title">{siteTitle}</span>
             <span className="docs-header__badge">docs</span>
         </Link>
-
-        <nav className="docs-header__nav" aria-label="Surfaces du site">
-            {/* Lien vers l'autre surface du dépôt : l'application de démonstration.
-                Le chemin vient de basePaths.js, seule source du préfixe /demo. */}
-            <Link prefetch={DOCS_LINK_PREFETCH} href={DEMO_BASE_PATH} className="docs-header__link">Démonstration</Link>
-        </nav>
 
         <ThemeToggleButton />
     </header>

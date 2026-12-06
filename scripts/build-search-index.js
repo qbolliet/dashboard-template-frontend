@@ -12,12 +12,12 @@
 // `{ fr, en }` : l'index est chargé tel quel par un composant client qui en rend les
 // champs directement. Y laisser les cartes de traduction ferait rendre un objet comme
 // enfant React — c'est exactement ce qui cassait avant cette correction. Les chemins
-// aussi diffèrent par langue (/demo/fr/… contre /demo/en/…), donc un index partagé
+// aussi diffèrent par langue (/fr/… contre /en/…), donc un index partagé
 // serait de toute façon faux pour toutes les langues sauf une.
 //
 // Réutilise `resolveNavigationTree` et `flattenNavigation` de
 // src/utils/navigation/ — ce sont les MÊMES fonctions que celles de la route
-// attrape-tout (src/app/[[...slug]]/page.jsx). Ces deux fichiers n'ont ni
+// attrape-tout (src/app/(site)/[locale]/[[...slug]]/page.site.jsx). Ces deux fichiers n'ont ni
 // dépendance ni import aliasé (voir leur en-tête), ce qui permet de les
 // charger ici par chemin relatif, hors bundler Next.
 //
@@ -79,22 +79,15 @@ async function main() {
   const { flattenNavigation } = await importEsm(
     path.join(PROJECT_ROOT, 'src/utils/navigation/flattenNavigation.js'),
   );
-  const { DEMO_BASE_PATH } = await importEsm(
-    path.join(PROJECT_ROOT, 'src/utils/navigation/basePaths.js'),
-  );
-
-  // Même point de montage que le layout de langue et la route attrape-tout de la démo :
-  // dans le dépôt template la racine du déploiement appartient à une surface de
-  // documentation et l'application vit sous /demo ; depuis P5.4 elle vit sous
-  // <point de montage>/<langue>. Omettre
-  // l'un ou l'autre préfixe produirait un index dont chaque suggestion mène à un 404.
+  // Même point de montage que le layout de langue et la route attrape-tout du site :
+  // /<langue>. L'omettre produirait un index dont chaque suggestion mène à un 404.
   //
   // Les deux transformations sont appliquées dans le MÊME ORDRE qu'à l'exécution :
   // libellés traduits d'abord, chemins absolus ensuite.
   const indexes = locales.map((locale) => {
     const tree = resolveNavigationTree(
       resolveLocalizedTree(siteConfig.navigation.tree, locale, defaultLocale),
-      `${DEMO_BASE_PATH}/${locale}`,
+      `/${locale}`,
     );
 
     return {

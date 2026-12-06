@@ -6,11 +6,13 @@ order: 0
 
 # Partir du template
 
-Vous venez de cloner le dépôt. Il sert deux surfaces depuis un seul arbre : cette
-documentation à la racine, et l'application pilotée par le manifeste sous `/demo`. C'est le
-bon partage pour le dépôt modèle, pas pour votre projet — votre site s'y trouve relégué
-derrière la documentation de quelqu'un d'autre. **`npm run eject`** renverse ce partage une
-fois pour toutes : l'application remonte à la racine (`/fr/…` au lieu de `/demo/fr/…`).
+Vous venez de cloner le dépôt. Il porte deux surfaces, servies chacune par son propre
+serveur : cette documentation (`npm run dev`) et un site de démonstration piloté par le
+manifeste (`npm run dev:site`, sous `/fr/…` et `/en/…`). C'est le bon partage pour le dépôt
+modèle, pas pour votre projet — votre site n'y est qu'un exemple, à côté de la
+documentation de quelqu'un d'autre. **`npm run eject`** repart d'un site vierge une fois
+pour toutes : un manifeste minimal à la place de l'arbre de démonstration, et la
+documentation du template retirée ou réduite à un squelette.
 
 La page répond à trois questions : qu'est-ce que je garde, qu'est-ce qui disparaît, et
 comment je reviens en arrière.
@@ -20,33 +22,37 @@ comment je reviens en arrière.
 | | `npm run eject` | `npm run eject -- --keep-docs` |
 |---|---|---|
 | **Pour qui** | Vous voulez un dashboard, rien d'autre | Vous voulez documenter votre propre dashboard |
-| **Application** | À la racine, `/fr/…` | À la racine, `/fr/…` |
-| **Documentation** | Retirée | Conservée, sous `/docs` |
+| **Site** | `npm run dev`, port 3000, `/fr/…` | `npm run dev`, port 3000, `/fr/…` |
+| **Documentation** | Retirée | `npm run dev:docs`, port 3001 ; déployée à part (`npm run build:docs`) |
 | `docs/` | Supprimé | `docs/content/` réduit à deux pages (`index.mdx`, `exemple.mdx`) ; playgrounds et générateurs d'index conservés |
-| `src/app/(docs)/` et `src/features/docs/` | Supprimés (avec `src/mdx-components.jsx`) | Conservés, route déplacée sous `/docs` |
+| `src/app/(docs)/` et `src/features/docs/` | Supprimés (avec `src/mdx-components.jsx`) | Conservés |
+| Routes `*.site.jsx` de `src/app/(site)/` | Renommées en `*.jsx` | Conservées, comme les `*.docs.jsx` de la documentation |
+| `next.config.ts` | Bloc `SURFACES` et MDX retirés | `SURFACE` vaut `site` par défaut |
 | `registry/` et `public/r/` | Supprimés | Conservés |
 | `scripts/build-*.js` | Supprimés (index, props, tokens, registry, inventaire) et `scripts/lib` | Conservés |
-| Dépendances MDX | Retirées de `package.json` | Conservées |
-| `package.json` | Un seul générateur reste (`build:search`) ; `verify` raccourci | `dev`, `prebuild` et `verify` gardent les cinq générateurs |
-| `.github/workflows/docs.yml` | Supprimé | Conservé ; `build:docs` y devient `build:static` |
-| `e2e/` | Tests visuels, cas limites, hydratation du thème et sélecteur de langue supprimés ; `smoke`, `navigation`, `i18n`, `responsive`, `a11y-contrast` réécrits | Idem |
+| Dépendances MDX et police de la documentation | Retirées de `package.json` | Conservées |
+| `package.json` | `dev`, `build` (serveur), `start`, `build:static` ; un seul générateur reste (`build:search`) ; `verify` raccourci | Les mêmes pour le site, plus `dev:docs` et `build:docs` ; `generate` et `verify` gardent les cinq générateurs |
+| `.github/workflows/docs.yml` | Supprimé | Conservé ; le sous-chemin et l'URL du registry y sont déduits du nom du dépôt |
+| `e2e/` | `e2e/docs/`, `tsconfig.docs.json` et le projet Playwright `docs` retirés | `e2e/docs/` réduit à `smoke` et `responsive` |
 | `CHANGELOG.md` | Supprimé | Remplacé par un fichier d'une ligne |
-| `CONTRIBUTING.md`, `RECETTE_G0.md`, `docs-internal/` | Supprimés | Supprimés |
+| `CONTRIBUTING.md` et notes de chantier (`RECETTE_*`, `PROMPTS_*`, `DOCS_REFONTE_*`, `docs-internal/`) | Supprimés | Supprimés |
 | `scripts/eject.js` | Supprimé | Supprimé |
 
 Dans les deux modes, la même chose se produit sur le manifeste et la configuration :
 
-- `src/app/(site)/demo/` est déplacé vers `src/app/(site)/` ;
-- `config/site.config.json` est remplacé par un manifeste minimal (Accueil, Indicateur,
-  À propos) et l'arbre de démonstration est conservé en
-  `config/site.config.example.json` ;
+- `config/site.config.json` est remplacé par un manifeste minimal (Accueil, À propos) et
+  l'arbre de démonstration est conservé en `config/site.config.example.json` ;
 - `config/content/home.json` est écrit pour que l'accueil minimal ait ses liens ;
+- la régression visuelle du site (`e2e/site/visual.spec.ts`) part avec ses instantanés, qui
+  montrent l'arbre de démonstration ; les autres specs de `e2e/site/` dérivent leurs routes
+  du manifeste et restent telles quelles ;
 - `README.md` est remplacé par un démarrage court ;
 - le job `eject` de `.github/workflows/verify.yml` est retiré, le workflow exécute
   désormais `npm run verify` ;
-- `build:docs` devient `build:static`, `.env.example` est réécrit en conséquence ;
-- `tsconfig.json`, `vitest.config.mjs`, `next.config.ts` et `eslint.config.mjs` perdent
-  leurs références aux dossiers retirés ;
+- `npm run build` devient un build serveur du site (servi par `npm run start`), l'export
+  statique passe sur `npm run build:static`, et `.env.example` est réécrit en conséquence ;
+- `tsconfig.json`, `vitest.config.mjs`, `eslint.config.mjs` et `.gitignore` perdent leurs
+  références aux dossiers retirés ;
 - `assets/` est supprimé s'il n'est référencé nulle part, conservé avec un avertissement
   sinon.
 
@@ -73,7 +79,7 @@ git status
 
 **3 — Dry-run.** Sur un clone, `npm install` n'est pas nécessaire : le script ne dépend de
 rien. Il déroule toute l'opération à blanc, motifs de remplacement compris, et liste chaque
-déplacement et chaque suppression sans rien écrire.
+renommage, chaque réécriture et chaque suppression sans rien écrire.
 
 ```bash
 node scripts/eject.js --dry-run
@@ -87,7 +93,7 @@ toute façon par la même passe.
 
 ```bash
 npm run eject
-# ou, pour garder la documentation sous /docs :
+# ou, pour garder une documentation servie à part :
 npm run eject -- --keep-docs
 ```
 
@@ -98,9 +104,9 @@ npm install
 npm run dev
 ```
 
-Votre site est servi sur `http://localhost:3000` (et la documentation sur `/docs` en mode
-`--keep-docs`). Sans configuration, il tourne sur les fixtures locales. Relisez
-`git diff` avant de committer.
+Votre site est servi sur `http://localhost:3000` ; en mode `--keep-docs`,
+`npm run dev:docs` sert la documentation sur `http://localhost:3001`. Sans configuration, le
+site tourne sur les fixtures locales. Relisez `git diff` avant de committer.
 
 **6 — Les trois gestes.**
 
@@ -113,7 +119,7 @@ Votre site est servi sur `http://localhost:3000` (et la documentation sur `/docs
 
 ## Ce qu'on ne peut pas défaire sans git
 
-L'opération déplace et supprime des dossiers, puis le script se supprime lui-même. Il n'y a
+L'opération renomme, réécrit et supprime des fichiers, puis le script se supprime lui-même. Il n'y a
 pas de commande `uneject`. C'est pourquoi l'arbre doit être propre : **`git diff` est le
 seul retour arrière.**
 
@@ -149,15 +155,16 @@ internes) dans votre application Next.js existante. Voir
       avec `npm run build:static`. À la racine d'un domaine, ne posez rien.
 - [ ] **`REGISTRY_BASE_URL`** (mode `--keep-docs` seulement) alignée sur l'URL publique de
       la documentation, sinon le registry s'installe en téléchargeant ses dépendances
-      depuis `localhost`.
+      depuis `localhost`. `.github/workflows/docs.yml` la déduit du nom du dépôt ; posez-la
+      vous-même si vous déployez ailleurs.
 - [ ] **Langues.** `site.locales` et `site.defaultLocale` du manifeste, les dictionnaires
       de `src/i18n/dictionaries/`, puis `npm run check:i18n` pour lister ce qui manque.
       Voir [Internationalisation](/guides/internationalisation).
 - [ ] **Titre et description** du site dans `site`, et `localeCountries` si vous changez
       les langues.
 - [ ] **Manifeste de démonstration.** Supprimez `config/site.config.example.json` quand
-      vous n'en avez plus besoin, remplacez les pages d'exemple (Indicateur, À propos) et le
-      contenu de `config/content/home.json`, puis lancez `npm run validate:config`.
+      vous n'en avez plus besoin, remplacez la page d'exemple « À propos » et le contenu de
+      `config/content/home.json`, puis lancez `npm run validate:config`.
 - [ ] **`assets/`**, si l'eject l'a conservé avec un avertissement : supprimez-le à la
       main s'il est inutile.
 - [ ] **`npm run verify && npm run build`** passent sur le dépôt tel qu'il sera publié.

@@ -1,8 +1,8 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-06T12:04:06.097Z",
+  "generatedAt": "2026-12-06T15:50:29.833Z",
   "unitCount": 62,
-  "fileCount": 544,
+  "fileCount": 543,
   "fanoutThreshold": 3,
   "units": {
     "accessible-icon": {
@@ -1238,7 +1238,6 @@
         "tokens-global",
         "ui",
         "utils-i18n",
-        "utils-navigation",
         "utils-url"
       ],
       "internalCode": [
@@ -1249,7 +1248,6 @@
         "theme",
         "ui",
         "utils-i18n",
-        "utils-navigation",
         "utils-url"
       ],
       "internalTokens": [
@@ -1277,7 +1275,6 @@
         "ui",
         "utils-format",
         "utils-i18n",
-        "utils-navigation",
         "utils-url",
         "visually-hidden"
       ],
@@ -3019,8 +3016,7 @@
         "tokens-global",
         "ui",
         "utils-format",
-        "utils-i18n",
-        "utils-navigation"
+        "utils-i18n"
       ],
       "internalCode": [
         "api-client",
@@ -3030,8 +3026,7 @@
         "table",
         "ui",
         "utils-format",
-        "utils-i18n",
-        "utils-navigation"
+        "utils-i18n"
       ],
       "internalTokens": [
         "tokens-global"
@@ -3081,7 +3076,6 @@
         "utils-format",
         "utils-i18n",
         "utils-math",
-        "utils-navigation",
         "utils-text",
         "utils-url",
         "visually-hidden"
@@ -4370,14 +4364,10 @@
         "src/utils/navigation"
       ],
       "clientBoundary": false,
-      "fileCount": 6,
+      "fileCount": 5,
       "files": [
         {
           "path": "src/utils/navigation/activePath.js",
-          "kind": "util"
-        },
-        {
-          "path": "src/utils/navigation/basePaths.js",
           "kind": "util"
         },
         {
@@ -4548,36 +4538,6 @@
         ]
       },
       {
-        "unit": "docs",
-        "count": 9,
-        "dependencies": [
-          "common",
-          "hooks-debounce",
-          "icons",
-          "skip-link",
-          "theme",
-          "ui",
-          "utils-i18n",
-          "utils-navigation",
-          "utils-url"
-        ]
-      },
-      {
-        "unit": "pages",
-        "count": 9,
-        "dependencies": [
-          "api-client",
-          "chart",
-          "filter",
-          "select-menu",
-          "table",
-          "ui",
-          "utils-format",
-          "utils-i18n",
-          "utils-navigation"
-        ]
-      },
-      {
         "unit": "table",
         "count": 9,
         "dependencies": [
@@ -4590,6 +4550,20 @@
           "select-menu",
           "utils-format",
           "utils-i18n"
+        ]
+      },
+      {
+        "unit": "docs",
+        "count": 8,
+        "dependencies": [
+          "common",
+          "hooks-debounce",
+          "icons",
+          "skip-link",
+          "theme",
+          "ui",
+          "utils-i18n",
+          "utils-url"
         ]
       },
       {
@@ -4618,6 +4592,20 @@
           "utils-math",
           "utils-navigation",
           "utils-url"
+        ]
+      },
+      {
+        "unit": "pages",
+        "count": 8,
+        "dependencies": [
+          "api-client",
+          "chart",
+          "filter",
+          "select-menu",
+          "table",
+          "ui",
+          "utils-format",
+          "utils-i18n"
         ]
       },
       {

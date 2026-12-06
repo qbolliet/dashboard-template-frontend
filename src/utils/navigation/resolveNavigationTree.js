@@ -32,7 +32,7 @@ const joinPath = (parentPath, childPath) => {
     // <Header> accepte aussi un arbre construit à la main.
     if (!childPath.startsWith('/')) return childPath;
     // Le nœud racine du manifeste HÉRITE du chemin de son parent — c'est ce qui permet
-    // de monter tout l'arbre sous un préfixe (/demo) en ne changeant qu'un argument à
+    // de monter tout l'arbre sous un préfixe (la langue, /fr) en ne changeant qu'un argument à
     // l'appel. Renvoyer '/' en dur avalait ce préfixe pour le seul nœud d'accueil, et
     // le laissait donc en collision avec la racine du déploiement.
     // Quand parentPath vaut '/' (cas historique), le résultat est inchangé.
@@ -54,9 +54,8 @@ const joinPath = (parentPath, childPath) => {
  *
  * @param {Array<Object>} tree - Navigation tree as declared in the site manifest.
  * @param {string} [parentPath='/'] - Absolute path inherited from the parent node. At the
- *   top level this doubles as the MOUNT POINT of the whole tree: passing `DEMO_BASE_PATH`
- *   (see ./basePaths.js) is what moves the entire application under /demo, the root node
- *   included.
+ *   top level this doubles as the MOUNT POINT of the whole tree: passing `/<locale>` is
+ *   what mounts the entire site under its language segment, the root node included.
  * @returns {Array<Object>} The same tree with absolute paths.
  */
 export const resolveNavigationTree = (tree = [], parentPath = '/') =>

@@ -10,8 +10,8 @@
 //
 //   • `formatDefaultLocale(def)` / `timeFormatDefaultLocale(def)` — mutent un état
 //     GLOBAL de module. Simple, mais faux dès qu'un même processus rend deux langues :
-//     c'est exactement le cas au build, où `generateStaticParams` produit /demo/fr et
-//     /demo/en dans le même processus Node. La dernière langue installée gagnerait pour
+//     c'est exactement le cas au build, où `generateStaticParams` produit /fr et /en
+//     dans le même processus Node. La dernière langue installée gagnerait pour
 //     tout le monde, de façon non déterministe.
 //   • `formatLocale(def)` / `timeFormatLocale(def)` — RENVOIENT un objet de formateurs,
 //     sans toucher à l'état global.

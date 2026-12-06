@@ -53,16 +53,19 @@ rather than *how*.
 
 ## Getting started
 
-Install dependencies and start the dev server:
+Install dependencies and start the dev servers:
 
 ```bash
 npm install
-npm run dev
+npm run dev        # the documentation, on http://localhost:3000
+npm run dev:site   # the manifest-driven site, on http://localhost:3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see the result. In *this*
-repository, `/` serves the documentation and `/demo` the manifest-driven
-application — that split belongs to the template, not to your project.
+This repository carries **two surfaces with the same URL shape**, each served by its
+own Next server: the documentation (`src/app/(docs)/`, route files `*.docs.jsx`) and the
+site generated from `config/site.config.json` (`src/app/(site)/`, route files
+`*.site.jsx`, under `/fr/…` and `/en/…`). The `SURFACE` environment variable picks one —
+see the `SURFACES` block of `next.config.ts`. Both servers can run side by side.
 
 ### If you started from *Use this template*: run `npm run eject` first
 
@@ -70,22 +73,19 @@ application — that split belongs to the template, not to your project.
 npm run eject
 ```
 
-One command, run once, that flips the split for good: your application moves up
-to the root (`/fr/…` instead of `/demo/fr/…`) and the entire documentation
-surface is removed — `docs/`, `src/features/docs/`, the registry, four of the
-five generators, the MDX dependencies, the Pages deploy workflow. From then on
-`npm run dev` serves **your** site.
+One command, run once, that starts you from a blank site: the demonstration tree of
+`config/site.config.json` is replaced with a minimal manifest (home + "About"), kept as
+`config/site.config.example.json`, and the entire documentation surface is removed —
+`docs/`, `src/features/docs/`, the registry, four of the five generators, the MDX
+dependencies, the Pages deploy workflow. The site's route files lose their `.site.jsx`
+suffix, and from then on `npm run dev` serves **your** site on port 3000.
 
 To keep the documentation machinery and document your own dashboard with it, use
-`npm run eject -- --keep-docs`: the application still moves to the root, the docs
-move to `/docs`, and `docs/content/` is reduced to a two-page skeleton.
+`npm run eject -- --keep-docs`: the site becomes the default surface (`npm run dev`,
+port 3000), the docs stay a separately served and deployed surface (`npm run dev:docs`,
+port 3001; `npm run build:docs`), and `docs/content/` is reduced to a two-page skeleton.
 
-Either way `config/site.config.json` is replaced with a minimal manifest and the
-demonstration tree kept as `config/site.config.example.json`.
-
-The operation **moves folders inside `src/app/`** — the only way to change URL
-shape, since the static export supports neither middleware nor rewrites — and the
-script deletes itself when done. It therefore requires a clean git tree: `git diff`
+The script deletes itself when done. It therefore requires a clean git tree: `git diff`
 is the only way back. Add `--dry-run` to see the plan without writing anything.
 
 ### Connecting to your data
@@ -157,14 +157,17 @@ for the full layer rules and design token conventions.
 
 ## Development commands
 
-- `npm run eject` — detach a copy of this template from the documentation site
-  (see [Getting started](#getting-started)); `--dry-run` previews it
-- `npm run dev` — start the development server (in-memory fixtures)
-- `npm run dev:mock` — start the dev server against a local mock GraphQL endpoint
-- `npm run dev:api` — start the dev server against `NEXT_PUBLIC_API_URL`
+- `npm run eject` — start a copy of this template from a blank site, with or without
+  the documentation (see [Getting started](#getting-started)); `--dry-run` previews it
+- `npm run dev` — start the documentation's development server (port 3000)
+- `npm run dev:site` — start the site's development server (port 3001, in-memory fixtures)
+- `npm run dev:mock` — start the site's dev server against a local mock GraphQL endpoint
+- `npm run dev:api` — start the site's dev server against `NEXT_PUBLIC_API_URL`
 - `npm run mock:api` — start just the mock GraphQL endpoint (`http://localhost:4000/graphql`)
 - `npm run lint` — lint the codebase with ESLint
 - `npm run test` — run the unit tests (Vitest)
+- `npm run build` — build both surfaces as static exports: the documentation into
+  `out/` (`npm run build:docs`), the site into `out-site/` (`npm run build:site`)
 - `npm run test:e2e` — run the Playwright suite (smoke, visual regression, edge cases)
 - `npm run check:palette` — verify design-system color palette consistency
 - `npm run validate:config` — validate the site manifest against its JSON Schema
@@ -179,29 +182,32 @@ Two layers, colocated with what they exercise:
 - **Unit tests** (`src/**/*.test.js`, `npm run test`) — pure functions: filter
   engine, cell formatting, channel assignment, navigation resolvers…
 - **End-to-end tests** (`e2e/`, `npm run test:e2e`, [Playwright](https://playwright.dev)) —
-  three nets, all driving the real documentation site rather than a separate test
-  harness (same dogfooding principle as the rest of the docs — see
-  `docs/content/composants/index.mdx`):
-  - `smoke.spec.ts` — every documentation page (from `docs/content/**.mdx`) and every
-    route generated from `config/site.config.json` loads with no console error and no
-    failed request. Routes are derived at test-collection time
-    (`e2e/helpers/routes.js`), never hard-coded, so a new page or manifest node is
+  two projects, one per surface, each with its own folder and its own dev server
+  (`playwright.config.ts`): `docs` (`e2e/docs/`, port 3100) and `site` (`e2e/site/`,
+  port 3101); shared helpers live in `e2e/helpers/`. They drive the real documentation
+  and the real site rather than a separate test harness (same dogfooding principle as
+  the rest of the docs — see `docs/content/composants/index.mdx`):
+  - `smoke.spec.ts` (both projects) — every documentation page (from
+    `docs/content/**.mdx`) and every route generated from `config/site.config.json`, in
+    every language, loads with no console error and no failed request. Routes are
+    derived at test-collection time (`e2e/docs/helpers/routes.ts`,
+    `e2e/helpers/routes.ts`), never hard-coded, so a new page or manifest node is
     covered automatically.
-  - `visual.spec.ts` — screenshot regression of the key components (header, in both
-    its topbar and sidebar variants; chart; table; stat card; criterion menu), in
-    light and dark, captured via their documentation playground frozen on its default
-    values.
-  - `edge-cases.spec.ts` — the limit cases inherited from the removed `/test-*` pages
-    (the former `/test-*` smoke pages): chart ISO-date coercion and
+  - `visual.spec.ts` — screenshot regression of the key components, in light and dark:
+    in `docs`, the header topbar, chart, table, stat card and criterion menu, captured
+    via their documentation playground frozen on its default values; in `site`, the
+    header in its sidebar variant, on the real site chrome.
+  - `e2e/docs/edge-cases.spec.ts` — the limit cases inherited from the removed `/test-*`
+    pages (the former `/test-*` smoke pages): chart ISO-date coercion and
     loading/error/success branching, the heatmap's two legend layouts, table
     loading/error/empty states, the globe's `prefers-reduced-motion` behavior and
     repeated-mount WebGL context handling, and the five Tabs limit cases (disabled,
     `keepMounted`, controlled, no default, overflow).
 
   First run, install the browser binary once: `npx playwright install chromium`.
-  `npm run test:e2e` then starts its own dev server on port 3100 (see
-  `playwright.config.ts`), so it won't collide with one you're already running on
-  3000.
+  `npm run test:e2e` then starts its own dev servers on ports 3100 and 3101, building
+  into their own `.next-e2e*` folders (see `playwright.config.ts`), so they won't
+  collide with the ones you're already running on 3000 and 3001.
 
   **Regenerating screenshots** — after an intentional visual change:
 
@@ -209,13 +215,13 @@ Two layers, colocated with what they exercise:
   npm run test:e2e:update
   ```
 
-  This overwrites every `*.png` under `e2e/*.spec.ts-snapshots/`; review the diff
+  This overwrites every `*.png` under `e2e/<project>/*.spec.ts-snapshots/`; review the diff
   before committing (`git diff --stat e2e/`) to make sure only the components you
   meant to change actually moved. To regenerate a single suite, add a grep filter:
   `npx playwright test visual.spec.ts --update-snapshots`.
 
-  Playwright names snapshots with the OS and browser they were captured on
-  (`*-chromium-win32.png`, `*-chromium-linux.png`…) — a baseline generated on your
+  Playwright names snapshots with the project and OS they were captured on
+  (`*-docs-win32.png`, `*-site-linux.png`…) — a baseline generated on your
   machine and one generated in CI are **different files**, not a mismatch of the
   same one. Regenerate from whichever environment is the source of truth for your
   workflow; to match a Linux CI runner exactly (font rendering can differ enough to
@@ -234,7 +240,7 @@ Two layers, colocated with what they exercise:
     `toDataURL`/`getImageData` (always returns a blank buffer) and unable to reach
     Playwright's "stable frame" precondition for `.screenshot()` under software
     rendering (headless, no GPU) — see the comments at the top of the `Globe`
-    `describe` block in `edge-cases.spec.ts`. Its coverage is DOM/console-based
+    `describe` block in `e2e/docs/edge-cases.spec.ts`. Its coverage is DOM/console-based
     instead: it mounts without a console error under reduced motion, and repeated
     client-side mount/unmount cycles don't leak a WebGL context error.
   - Table/StatCard/Chart playgrounds use static or seeded demo data — no timestamped

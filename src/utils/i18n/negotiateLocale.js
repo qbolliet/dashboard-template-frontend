@@ -4,7 +4,7 @@
 // UNE seule implémentation pour DEUX appelants, et c'est la raison d'être de ce
 // fichier :
 //
-//   • src/app/(site)/demo/page.jsx — côté navigateur, à partir de `navigator.languages` ;
+//   • src/app/(site)/page.site.jsx — côté navigateur, à partir de `navigator.languages` ;
 //   • examples/middleware.ts       — côté serveur, à partir de l'en-tête Accept-Language.
 //
 // Le déploiement de référence du template est un EXPORT STATIQUE (GitHub Pages) : Next

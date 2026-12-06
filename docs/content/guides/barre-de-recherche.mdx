@@ -22,7 +22,7 @@ suivant. Il n'y a rien à synchroniser.
 ```json
 {
   "title": "PIB",
-  "path": "/demo/fr/comptabilite-nationale/france/pib",
+  "path": "/fr/comptabilite-nationale/france/pib",
   "type": "indicator",
   "description": "Produit intérieur brut, en volume, base 2020.",
   "keywords": ["GDP", "produit intérieur brut"],
@@ -30,8 +30,8 @@ suivant. Il n'y a rien à synchroniser.
 }
 ```
 
-`title` et `path` viennent du `name` et du chemin **absolu** du nœud — les préfixes de
-montage et de langue compris, sans quoi chaque suggestion mènerait à un 404. `description`
+`title` et `path` viennent du `name` et du chemin **absolu** du nœud — le préfixe de
+langue compris, sans quoi chaque suggestion mènerait à un 404. `description`
 vient du nœud et vaut la chaîne vide s'il n'en a pas.
 
 `keywords` porte les synonymes déclarés sur le nœud (voir plus bas). Ils sont **cherchés
@@ -274,16 +274,13 @@ async function main() {
   const { flattenNavigation } = await importEsm(
     path.join(PROJECT_ROOT, 'src/utils/navigation/flattenNavigation.js'),
   );
-  const { DEMO_BASE_PATH } = await importEsm(
-    path.join(PROJECT_ROOT, 'src/utils/navigation/basePaths.js'),
-  );
 
   // UN INDEX PAR LANGUE : libellés ET chemins diffèrent d'une langue à l'autre.
   const indexes = [];
   for (const locale of locales) {
     const tree = resolveNavigationTree(
       resolveLocalizedTree(siteConfig.navigation.tree, locale, defaultLocale),
-      `${DEMO_BASE_PATH}/${locale}`,
+      `/${locale}`,
     );
 
     const entries = flattenNavigation(tree)

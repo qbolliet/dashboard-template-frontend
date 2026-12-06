@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { swapLocaleInPath } from '@/utils/i18n/localePath';
-import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
 
 // =================================================================
 // LOCALE PROVIDER — la langue courante, telle que l'URL la déclare
@@ -17,7 +16,7 @@ import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
 // La langue n'est pas un état client. Elle est décidée par l'URL, donc par le HTML rendu
 // statiquement : c'est ce qui rend chaque page partageable, indexable, et servie
 // directement dans la bonne langue sans clignotement. Le localStorage et le cookie ne
-// mémorisent qu'une PRÉFÉRENCE, consultée uniquement par le redirecteur de /demo pour
+// mémorisent qu'une PRÉFÉRENCE, consultée uniquement par le redirecteur de `/` pour
 // choisir où envoyer un visiteur qui n'a pas précisé de langue. Ils ne décident jamais
 // de ce qui est rendu.
 //
@@ -44,7 +43,7 @@ const LocaleProvider = ({ locale, locales, defaultLocale, dictionary, children }
     const pathname = usePathname();
 
     // Le script inline du <head> pose `lang` avant le premier paint, mais il ne s'exécute
-    // qu'au CHARGEMENT du document. Une navigation cliente de /demo/fr vers /demo/en ne
+    // qu'au CHARGEMENT du document. Une navigation cliente de /fr vers /en ne
     // le rejoue pas : sans cet effet, l'attribut resterait sur l'ancienne langue et les
     // lecteurs d'écran continueraient de prononcer la page en français.
     useEffect(() => {
@@ -60,7 +59,7 @@ const LocaleProvider = ({ locale, locales, defaultLocale, dictionary, children }
         if (next === locale || !locales.includes(next)) return;
 
         // Mémorisation du choix EXPLICITE, qui prime sur la négociation système au
-        // prochain passage par /demo. Deux supports parce qu'ils ont deux lecteurs :
+        // prochain passage par `/`. Deux supports parce qu'ils ont deux lecteurs :
         // localStorage pour le redirecteur client (le chemin réellement emprunté à
         // l'export statique), le cookie pour examples/middleware.ts, qui ne voit pas le
         // localStorage. Écrire les deux évite que les deux modes de déploiement se
@@ -78,7 +77,7 @@ const LocaleProvider = ({ locale, locales, defaultLocale, dictionary, children }
         // `replace` et non `push` : changer de langue n'est pas un déplacement dans le
         // site, et empiler les deux versions d'une même page ferait revenir « en arrière »
         // sur la traduction plutôt que sur la page précédente.
-        router.replace(swapLocaleInPath(pathname, next, { locales, prefix: DEMO_BASE_PATH }));
+        router.replace(swapLocaleInPath(pathname, next, { locales }));
     };
 
     return (

@@ -2,7 +2,6 @@
 import homeData from '@config/content/home.json';
 import { resolveLocalized } from '@/utils/i18n/resolveLocalized';
 import { DEFAULT_LOCALE } from '@/i18n/config';
-import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
 
 // =================================================================
 // HOME CONFIG — lecture du contenu rédigé de la page d'accueil
@@ -17,13 +16,13 @@ import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
 //
 // Les `link` ne sont pas traduits non plus, mais ils sont PRÉFIXÉS : dans home.json ils
 // s'écrivent comme les chemins du manifeste (`/comptabilite-nationale/france/pib`), sans
-// langue ni point de montage, et `resolveLink` ajoute `${DEMO_BASE_PATH}/${locale}` — le
-// même préfixe que celui qu'applique resolveNavigationTree à l'arbre (cf. layout.jsx).
-// Un lien ne peut donc pas pointer vers la mauvaise langue, ni se périmer au déplacement
-// de l'application (eject), et validate:config vérifie qu'il désigne un nœud existant.
+// langue, et `resolveLink` ajoute `/${locale}` — le même préfixe que celui qu'applique
+// resolveNavigationTree à l'arbre (cf. src/app/(site)/[locale]/layout.site.jsx). Un lien
+// ne peut donc pas pointer vers la mauvaise langue, et validate:config vérifie qu'il
+// désigne un nœud existant.
 
 /**
- * Prefixes a manifest path with the mount point and the locale.
+ * Prefixes a manifest path with the locale.
  *
  * Absolute URLs and anchors pass through untouched.
  *
@@ -33,7 +32,7 @@ import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
  */
 const resolveLink = (link, locale) => {
   if (typeof link !== 'string' || !link.startsWith('/')) return link;
-  const prefix = `${DEMO_BASE_PATH}/${locale}`;
+  const prefix = `/${locale}`;
   return link === '/' ? prefix : prefix + link;
 };
 

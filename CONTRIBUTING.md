@@ -27,6 +27,26 @@ app/         → Next.js App Router pages/layouts
 import from `features/` or `components/`. When a rule like that would be
 violated, the resolution lives in `utils/`, not in an exception.
 
+## Two surfaces, one served at a time
+
+The repository carries the documentation and the manifest-driven site, both at the
+root of the URL space. Next serves one of them per server, picked by the `SURFACE`
+environment variable through `pageExtensions` (see the `SURFACES` block of
+`next.config.ts`):
+
+| Surface | Command | Port | Route files |
+|---|---|---|---|
+| Documentation | `npm run dev` | 3000 | `src/app/(docs)/**/*.docs.jsx` |
+| Site | `npm run dev:site` | 3001 | `src/app/(site)/**/*.site.jsx` |
+
+A route file (`page`, `layout`, `not-found`…) MUST carry its surface's suffix, or it
+is served by both surfaces. Files shared by both keep the bare extension:
+`src/app/layout.tsx`, `src/app/not-found.jsx`, `src/app/providers.jsx`. Each surface
+type-checks against its own tsconfig (`tsconfig.docs.json` for the docs,
+`tsconfig.json` for the site), because Next's generated route types are global and
+would clash. `npm run build` exports both: the docs into `out/`, the site into
+`out-site/`.
+
 ## Conventions
 
 The authoritative source is [CLAUDE.md](./CLAUDE.md) — read it before your
@@ -69,7 +89,15 @@ its schema) → `check:gql` (GraphQL documents against `scripts/schema.graphql`)
 → `build:props --strict` (every distributed component has valid JSDoc) →
 `build:docs-index` → `build:tokens --strict`. Playwright end-to-end tests
 (`npm run test:e2e`) are not part of `verify` — run them separately when
-touching interactive components.
+touching interactive components. They run as two Playwright projects, `docs`
+(`e2e/docs/`) and `site` (`e2e/site/`), each against its own dev server.
+
+`scripts/eject.js` rewrites exact strings in a dozen files; renaming one of
+them can break it. The `eject` job of `verify.yml` runs it in both modes on a
+copy, then `validate:config`, `verify` and the builds of the ejected repository.
+Run `node scripts/eject.js --dry-run` and `node scripts/eject.js --keep-docs
+--dry-run` locally when you touch `next.config.ts`, `package.json`,
+`playwright.config.ts`, the CI workflows or the root app files.
 
 ## Adding a component to the registry
 

@@ -5,7 +5,6 @@ import "./globals.scss";
 import ThemeProvider from '@/features/theme/providers/ThemeProvider';
 import siteConfig from '@config/site.config.json';
 import { resolveLocalized } from '@/utils/i18n/resolveLocalized';
-import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
 import { withBasePath } from '@/utils/url/withBasePath';
 import SWRProvider from './providers';
 
@@ -13,16 +12,18 @@ import SWRProvider from './providers';
 // LAYOUT RACINE — coquille commune à toutes les surfaces du dépôt
 // =================================================================
 // Ce layout ne contient que ce que les surfaces partagent réellement : le document, les
-// polices, les scripts d'amorçage et les providers. Le dépôt template en sert deux, à
-// des racines différentes (depuis P4.2) ; un dépôt éjecté n'a plus que la seconde.
+// polices, les scripts d'amorçage et les providers. Le dépôt template porte deux
+// surfaces, servies l'une OU l'autre selon `SURFACE` (cf. next.config.ts), toutes deux
+// à la racine du déploiement :
 //
-//   src/app/(docs)/  → le site de DOCUMENTATION, à la racine ('/'), avec son propre
-//                      chrome (barre supérieure, sidebar de sections, sommaire).
-//                      MONOLINGUE, en français : c'est la documentation du template,
-//                      pas un livrable du consommateur (décision de P5.4).
-//   src/app/(site)/  → l'APPLICATION pilotée par le manifeste, sous /demo/<langue> dans
-//                      le dépôt template (à la racine une fois éjecté), avec <Header> et
-//                      <Footer> — qui vivent dans le layout du segment [locale].
+//   src/app/(docs)/  → la DOCUMENTATION (`npm run dev`, fichiers `*.docs.jsx`), avec son
+//                      propre chrome (barre supérieure, sidebar de sections, sommaire).
+//   src/app/(site)/  → le SITE piloté par le manifeste (`npm run dev:site`, fichiers
+//                      `*.site.jsx`), sous /<langue>, avec <Header> et <Footer> — qui
+//                      vivent dans le layout du segment [locale].
+//
+// Ce fichier garde l'extension nue : il sert aux deux surfaces, et reste tel quel dans
+// un dépôt éjecté, qui n'a plus que le site.
 //
 // Aucun <main> ici : chaque branche pose le sien (cf. les en-têtes des layouts).
 
@@ -108,7 +109,7 @@ const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(
 // Le problème qu'il résout : `lang` est un attribut de <html>, et <html> est rendu par ce
 // layout — qui est au-dessus du segment [locale] et ne peut donc pas lire la langue
 // (`rootParams()` existe en Next 16 mais force le rendu dynamique, incompatible avec
-// `output: 'export'`). Le HTML servi porte donc `lang="fr"` même sur /demo/en.
+// `output: 'export'`). Le HTML servi porte donc `lang="fr"` même sur /en.
 //
 // Deux remèdes se complètent, et aucun ne suffit seul :
 //   • le layout de langue pose `lang={locale}` sur son propre élément racine. Le HTML
@@ -120,23 +121,14 @@ const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(
 // LocaleProvider prend ensuite le relais pour les navigations CLIENTES, que ce script ne
 // rejoue pas.
 //
-// CE DÉTOUR N'EXISTE QUE PARCE QUE LE DÉPÔT TEMPLATE HÉBERGE DEUX SURFACES. L'éjection
-// (scripts/eject.js) met DEMO_BASE_PATH à '' et remonte [locale] en premier segment ; le
-// script ci-dessous continue alors de fonctionner tel quel (voir le calcul du préfixe juste en dessous),
-// mais un consommateur peut aussi promouvoir son layout de langue en layout racine et
-// écrire `<html lang={locale}>` directement. Voir le guide « Internationalisation ».
-//
-// Le préfixe est calculé avec withBasePath : `location.pathname` porte le sous-chemin de
-// DÉPLOIEMENT (/<dépôt> sur GitHub Pages), que /demo seul ne reconnaîtrait pas. L'oubli
-// serait invisible en local, où le préfixe est vide — le mode de défaillance habituel de
-// l'export statique.
-//
-// `|| '/'` N'EST PAS COSMÉTIQUE : withBasePath('') renvoie '' sans rien préfixer (c'est
-// son contrat pour les entrées non absolues), si bien qu'après un eject le sous-chemin
-// de déploiement disparaîtrait du calcul et le premier segment lu serait le nom du dépôt
-// au lieu de la langue. Passer '/' force le préfixage et donne [] en développement,
-// ['<dépôt>'] à l'export — les deux valeurs correctes.
-const localePrefixSegments = withBasePath(DEMO_BASE_PATH || '/').split('/').filter(Boolean);
+// La langue est le PREMIER segment du chemin, dans les deux surfaces. Seul le sous-chemin
+// de DÉPLOIEMENT (/<dépôt> sur GitHub Pages) le précède dans `location.pathname` : il est
+// calculé avec withBasePath, qui donne [] en développement et ['<dépôt>'] à l'export.
+// L'oubli serait invisible en local, où le préfixe est vide — le mode de défaillance
+// habituel de l'export statique. Un chemin dont ce segment n'est pas une langue servie
+// (l'accueil de la documentation, la porte d'entrée `/` du site) garde la langue par
+// défaut.
+const localePrefixSegments = withBasePath('/').split('/').filter(Boolean);
 const localeInitScript = `(function(){try{var b=${JSON.stringify(localePrefixSegments)};var l=${JSON.stringify(siteConfig.site.locales)};var p=location.pathname.split('/').filter(Boolean);if(p.slice(0,b.length).join('/')!==b.join('/'))return;var c=p[b.length];if(l.indexOf(c)>-1){document.documentElement.lang=c;}}catch(e){}})();`;
 
 export default function RootLayout({

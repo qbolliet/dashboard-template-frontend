@@ -17,7 +17,7 @@
 //      système. React signale le désaccord et remonte le sous-arbre.
 //   2. Redondance — la négociation système existe déjà, testée et partagée, dans
 //      src/utils/i18n/negotiateLocale.js, appelée par le redirecteur d'entrée
-//      src/app/(site)/demo/page.jsx. Une seconde implémentation dériverait.
+//      src/app/(site)/page.site.jsx. Une seconde implémentation dériverait.
 // Répartition retenue : la NÉGOCIATION revient au redirecteur, la MÉMORISATION à
 // LocaleProvider (localStorage + cookie NEXT_LOCALE), et la langue courante est
 // décidée par l'URL. Ce hook, lui, se contente de `defaultValue ?? languages[0]`.

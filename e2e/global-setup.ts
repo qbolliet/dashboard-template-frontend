@@ -2,7 +2,6 @@ import { chromium, type FullConfig } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { docsRoutes, demoRoutes } from './helpers/routes';
 
 // =================================================================
 // RÉCHAUFFAGE — une passe séquentielle avant le run parallèle
@@ -10,20 +9,24 @@ import { docsRoutes, demoRoutes } from './helpers/routes';
 // `next dev` compile chaque route À LA DEMANDE, au premier hit. Plusieurs workers
 // Playwright touchant pour la première fois la MÊME route neuve en parallèle peuvent
 // recevoir une réponse tronquée pendant la compilation (observé : `SyntaxError:
-// Unexpected end of JSON input` côté serveur sur /demo/comptabilite-nationale/france,
-// disparu en isolation — signature classique d'une course de compilation, pas un bug
-// applicatif). Un aller séquentiel sur chaque route AVANT le run élimine la course à
+// Unexpected end of JSON input` côté serveur sur une page de groupe d'indicateurs du
+// site, disparu en isolation — signature classique d'une course de compilation, pas un
+// bug applicatif). Un aller séquentiel sur chaque route AVANT le run élimine la course à
 // la source, plutôt que de la reporter sur `retries`.
+//
+// Générique sur les projets de playwright.config.ts : chacun déclare son serveur
+// (`use.baseURL`) et ses routes à réchauffer (`metadata.warmup`).
 
 // =================================================================
 // DÉTECTION DU PANIC DU SERVEUR DE DEV
 // =================================================================
-// Un cache persistant de Turbopack périmé (`.next/dev/cache`) faisait paniquer Next 16.2.9
+// Un cache persistant de Turbopack périmé (`<distDir>/dev/cache`) faisait paniquer Next 16.2.9
 // (« Failed to write app endpoint … Next.js package not found ») DÈS qu'un navigateur se
 // connecte au HMR — une simple requête `fetch` ne déclenche rien, d'où le navigateur
 // ci-dessous. Sans cette garde, le serveur boucle (la page se recharge ~1 fois par
 // seconde) et une trentaine de tests expirent chacun à 60 s, sans jamais nommer la cause.
-const DEPANNAGE = 'supprimez `.next/dev/cache` puis relancez la suite';
+const DEPANNAGE =
+  'supprimez `.next-e2e/dev/cache` et `.next-e2e-docs/dev/cache` puis relancez la suite';
 
 // Au-delà de ce nombre de navigations principales en quelques secondes, la page est en
 // boucle de rechargement. Une marge de 3 absorbe le rechargement complet légitime que
@@ -95,43 +98,51 @@ async function assertDevServerHealthy(
   }
 }
 
-export default async function globalSetup(config: FullConfig): Promise<void> {
-  const baseURL = config.projects[0]?.use?.baseURL as string | undefined;
-  if (!baseURL) return;
-  const startedAt = Date.now();
-
+/**
+ * Waits for a dev server to answer 200 on its root.
+ *
+ * @param baseURL - Origin of the dev server.
+ * @throws If the server never answers 200 within the deadline.
+ */
+async function waitForServer(baseURL: string): Promise<void> {
   // Le serveur peut encore être en train de démarrer (webServer et globalSetup ne
   // sont pas garantis strictement séquentiels selon la version) : on attend sa
   // première réponse plutôt que de supposer un ordre.
   const deadline = Date.now() + 170_000;
-  let ready = false;
   for (;;) {
     try {
       const response = await fetch(baseURL);
-      if (response.ok) {
-        ready = true;
-        break;
-      }
+      if (response.ok) return;
     } catch {
       // Pas encore prêt.
     }
-    if (Date.now() > deadline) break;
+    // Un serveur qui répond mais jamais 200 sur « / » (variante « 404 sur toutes les
+    // routes » du même panic) ferait expirer toute la suite : on s'arrête ici, avec un
+    // message qui dit où chercher.
+    if (Date.now() > deadline) {
+      throw new Error(`Le serveur de dev ne répond pas 200 sur ${baseURL}/ : ${DEPANNAGE}`);
+    }
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
-  // Un serveur qui répond mais jamais 200 sur « / » (variante « 404 sur toutes les
-  // routes » du même panic) ferait expirer toute la suite : on s'arrête ici, avec un
-  // message qui dit où chercher.
-  if (!ready) {
-    throw new Error(`Le serveur de dev ne répond pas 200 sur ${baseURL}/ : ${DEPANNAGE}`);
-  }
+}
 
-  const routes = [...docsRoutes(), ...demoRoutes()];
-  for (const route of routes) {
-    // Une route qui échoue ici échouera de toute façon, bruyamment et avec le bon
-    // contexte, dans e2e/smoke.spec.ts — inutile de dupliquer le diagnostic.
-    await fetch(baseURL + route).catch(() => {});
-  }
+export default async function globalSetup(config: FullConfig): Promise<void> {
+  const startedAt = Date.now();
 
-  // Une page de chaque surface (documentation, démo), ouverte dans un vrai navigateur.
-  await assertDevServerHealthy(baseURL, [docsRoutes()[0], demoRoutes()[0]], startedAt);
+  for (const project of config.projects) {
+    const baseURL = project.use?.baseURL as string | undefined;
+    const warmup = (project.metadata?.warmup ?? []) as string[];
+    if (!baseURL) continue;
+
+    await waitForServer(baseURL);
+
+    for (const route of warmup) {
+      // Une route qui échoue ici échouera de toute façon, bruyamment et avec le bon
+      // contexte, dans la spec de fumée du projet — inutile de dupliquer le diagnostic.
+      await fetch(baseURL + route).catch(() => {});
+    }
+
+    // Une page du projet, ouverte dans un vrai navigateur.
+    if (warmup.length > 0) await assertDevServerHealthy(baseURL, [warmup[0]], startedAt);
+  }
 }

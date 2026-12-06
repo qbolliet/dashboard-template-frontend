@@ -4,43 +4,32 @@ import { readLocaleFromPath, swapLocaleInPath, localeHomePath } from './localePa
 const OPTIONS = { locales: ['fr', 'en'] };
 
 describe('readLocaleFromPath', () => {
-  it('reads the locale segment that follows the prefix', () => {
-    expect(readLocaleFromPath('/demo/en/comptabilite-nationale', OPTIONS)).toBe('en');
-    expect(readLocaleFromPath('/demo/fr', OPTIONS)).toBe('fr');
+  it('reads the first segment as the locale', () => {
+    expect(readLocaleFromPath('/en/comptabilite-nationale', OPTIONS)).toBe('en');
+    expect(readLocaleFromPath('/fr', OPTIONS)).toBe('fr');
   });
 
   // trailingSlash vaut true à l'export statique et false en développement : les deux
   // formes du même chemin doivent se lire identiquement.
   it('tolerates a trailing slash', () => {
-    expect(readLocaleFromPath('/demo/en/', OPTIONS)).toBe('en');
-    expect(readLocaleFromPath('/demo/en/pib/', OPTIONS)).toBe('en');
+    expect(readLocaleFromPath('/en/', OPTIONS)).toBe('en');
+    expect(readLocaleFromPath('/en/pib/', OPTIONS)).toBe('en');
   });
 
-  it('returns null for the bare prefix', () => {
-    expect(readLocaleFromPath('/demo', OPTIONS)).toBeNull();
-    expect(readLocaleFromPath('/demo/', OPTIONS)).toBeNull();
-  });
-
-  it('returns null outside the prefix — such a surface has no locale segment', () => {
+  it('returns null for the root — the entry point that negotiates the locale', () => {
     expect(readLocaleFromPath('/', OPTIONS)).toBeNull();
+    expect(readLocaleFromPath('', OPTIONS)).toBeNull();
+  });
+
+  it('returns null when the first segment is not a shipped locale', () => {
+    expect(readLocaleFromPath('/de/pib', OPTIONS)).toBeNull();
+    expect(readLocaleFromPath('/pib/en', OPTIONS)).toBeNull();
     expect(readLocaleFromPath('/guides/api-graphql', OPTIONS)).toBeNull();
-    expect(readLocaleFromPath('/en/guides', OPTIONS)).toBeNull();
   });
 
-  it('does not mistake a longer segment for the prefix', () => {
-    expect(readLocaleFromPath('/demolition/en', OPTIONS)).toBeNull();
-  });
-
-  it('returns null when the segment is not a shipped locale', () => {
-    expect(readLocaleFromPath('/demo/de/pib', OPTIONS)).toBeNull();
-    expect(readLocaleFromPath('/demo/pib', OPTIONS)).toBeNull();
-  });
-
-  it('honours a custom prefix', () => {
-    expect(readLocaleFromPath('/app/en/pib', { ...OPTIONS, prefix: '/app' })).toBe('en');
-    // Préfixe vide : la locale est le premier segment. C'est la forme qu'obtient un
-    // dépôt éjecté, dont l'application est montée à la racine.
-    expect(readLocaleFromPath('/en/pib', { ...OPTIONS, prefix: '' })).toBe('en');
+  it('does not mistake a longer segment for a locale', () => {
+    expect(readLocaleFromPath('/english/pib', OPTIONS)).toBeNull();
+    expect(readLocaleFromPath('/fra', OPTIONS)).toBeNull();
   });
 
   it('returns null for non-string input', () => {
@@ -50,40 +39,39 @@ describe('readLocaleFromPath', () => {
 
 describe('swapLocaleInPath', () => {
   it('rewrites the locale segment and keeps the rest of the path', () => {
-    expect(swapLocaleInPath('/demo/fr/comptabilite-nationale/france/pib', 'en', OPTIONS))
-      .toBe('/demo/en/comptabilite-nationale/france/pib');
+    expect(swapLocaleInPath('/fr/comptabilite-nationale/france/pib', 'en', OPTIONS))
+      .toBe('/en/comptabilite-nationale/france/pib');
   });
 
-  it('rewrites the home page of the demo', () => {
-    expect(swapLocaleInPath('/demo/fr', 'en', OPTIONS)).toBe('/demo/en');
+  it('rewrites the home page of a locale', () => {
+    expect(swapLocaleInPath('/fr', 'en', OPTIONS)).toBe('/en');
   });
 
   it('preserves the trailing slash convention of the input', () => {
-    expect(swapLocaleInPath('/demo/fr/pib/', 'en', OPTIONS)).toBe('/demo/en/pib/');
-    expect(swapLocaleInPath('/demo/fr/pib', 'en', OPTIONS)).toBe('/demo/en/pib');
-    expect(swapLocaleInPath('/demo/fr/', 'en', OPTIONS)).toBe('/demo/en/');
+    expect(swapLocaleInPath('/fr/pib/', 'en', OPTIONS)).toBe('/en/pib/');
+    expect(swapLocaleInPath('/fr/pib', 'en', OPTIONS)).toBe('/en/pib');
+    expect(swapLocaleInPath('/fr/', 'en', OPTIONS)).toBe('/en/');
   });
 
   it('returns the path untouched when it carries no locale segment', () => {
     expect(swapLocaleInPath('/guides/api-graphql', 'en', OPTIONS)).toBe('/guides/api-graphql');
-    expect(swapLocaleInPath('/demo', 'en', OPTIONS)).toBe('/demo');
     expect(swapLocaleInPath('/', 'en', OPTIONS)).toBe('/');
   });
 
   it('is idempotent when the target locale is the current one', () => {
-    expect(swapLocaleInPath('/demo/fr/pib', 'fr', OPTIONS)).toBe('/demo/fr/pib');
+    expect(swapLocaleInPath('/fr/pib', 'fr', OPTIONS)).toBe('/fr/pib');
   });
 
   it('round-trips with readLocaleFromPath', () => {
-    const swapped = swapLocaleInPath('/demo/fr/pib', 'en', OPTIONS);
+    const swapped = swapLocaleInPath('/fr/pib', 'en', OPTIONS);
 
     expect(readLocaleFromPath(swapped, OPTIONS)).toBe('en');
   });
 });
 
 describe('localeHomePath', () => {
-  it('builds the demo home path of a locale', () => {
-    expect(localeHomePath('en')).toBe('/demo/en');
-    expect(localeHomePath('fr', '/app')).toBe('/app/fr');
+  it('builds the home path of a locale', () => {
+    expect(localeHomePath('en')).toBe('/en');
+    expect(localeHomePath('fr')).toBe('/fr');
   });
 });

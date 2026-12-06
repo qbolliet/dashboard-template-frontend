@@ -1,4 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
+import { docsRoutes } from './e2e/docs/helpers/routes';
+import { siteRoutes } from './e2e/helpers/routes';
 
 // =================================================================
 // PLAYWRIGHT — fumée, parcours et régression visuelle
@@ -7,19 +9,31 @@ import { defineConfig, devices } from '@playwright/test';
 // d'écran, et faire varier le moteur de rendu entre exécutions ajouterait une
 // source de diff sans rapport avec le composant testé. Voir la section
 // « Testing » de README.md pour la procédure de régénération des instantanés.
+//
+// DEUX PROJETS, DEUX SERVEURS. La documentation et le site sont deux surfaces servies
+// l'une OU l'autre par Next (cf. SURFACES dans next.config.ts) : chaque projet a son
+// dossier de specs, son port et son `webServer`. Les ports (3100, 3101) diffèrent de ceux
+// des serveurs de développement (3000, 3001), et `PLAYWRIGHT=1` leur donne leur propre
+// `distDir` : la suite tourne à côté d'un `npm run dev` ouvert, sans conflit de verrou.
+//
+// Les commandes appellent `next dev` directement, avec `SURFACE` explicite, plutôt que
+// les scripts de package.json, dont le sens dépend du dépôt : `npm run dev` sert la
+// documentation dans le dépôt template, le site après `npm run eject --keep-docs`.
 
-const PORT = 3100;
-const BASE_URL = `http://localhost:${PORT}`;
+const DOCS_PORT = 3100;
+const SITE_PORT = 3101;
+const DOCS_URL = `http://localhost:${DOCS_PORT}`;
+const SITE_URL = `http://localhost:${SITE_PORT}`;
 
 export default defineConfig({
-  testDir: './e2e',
-  // Les instantanés ne sont versionnés que pour `win32` (suffixe -chromium-win32) : sous
+  // Les instantanés ne sont versionnés que pour `win32` (suffixe -<projet>-win32) : sous
   // Linux ils n'existent pas, et les générer sur un autre OS que celui de la CI donnerait
   // des diffs de rastérisation de police. E2E_SKIP_VISUAL=1 (posé par le job `e2e` de
   // verify.yml) écarte donc la régression visuelle ; elle reste jouée en local.
   testIgnore: process.env.E2E_SKIP_VISUAL ? ['**/visual.spec.ts'] : [],
-  // Réchauffe toutes les routes séquentiellement avant le run parallèle — cf. le
-  // commentaire de tête de e2e/global-setup.ts (course de compilation de `next dev`).
+  // Réchauffe les routes de chaque projet (`metadata.warmup`) séquentiellement avant le
+  // run parallèle — cf. le commentaire de tête de e2e/global-setup.ts (course de
+  // compilation de `next dev`).
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -48,7 +62,7 @@ export default defineConfig({
   // dans ce genre d'environnement (headless, sans GPU) et est mesurablement lent — constaté
   // en pratique, une exécution à 4 workers fait timeouter des routes normalement rapides
   // (/features/filter, /features/globe) par simple famine CPU pendant que les tests du
-  // globe tournent. e2e/edge-cases.spec.ts isole déjà SES propres tests Globe entre eux
+  // globe tournent. e2e/docs/edge-cases.spec.ts isole déjà SES propres tests Globe entre eux
   // (`test.describe.serial`) ; ce plafond global les isole aussi des AUTRES fichiers.
   // 1 en CI (runners à 2 cœurs partagés, mêmes raisons) ; 2 en local.
   workers: process.env.CI ? 1 : 2,
@@ -57,7 +71,6 @@ export default defineConfig({
   timeout: 60_000,
 
   use: {
-    baseURL: BASE_URL,
     trace: 'on-first-retry',
     // Neutralise une source d'instabilité citée par la consigne : les animations
     // pilotées par CSS (@media (prefers-reduced-motion: reduce), 22 fichiers du
@@ -79,7 +92,7 @@ export default defineConfig({
 
   expect: {
     // Tolérance globale : anti-aliasing/rendu sous-pixel, pas motif de faux positif.
-    // Le globe (WebGL) est exclu de la comparaison pixel — cf. e2e/edge-cases.spec.ts.
+    // Le globe (WebGL) est exclu de la comparaison pixel — cf. e2e/docs/edge-cases.spec.ts.
     //
     // `caret: 'initial'` : par défaut Playwright pose `caret-color: transparent` sur le DOM
     // le temps du cliché, ce que React voit comme un écart d'hydratation (style inline
@@ -90,21 +103,38 @@ export default defineConfig({
 
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'docs',
+      testDir: './e2e/docs',
+      use: { ...devices['Desktop Chrome'], baseURL: DOCS_URL },
+      metadata: { warmup: docsRoutes() },
+    },
+    {
+      name: 'site',
+      testDir: './e2e/site',
+      use: { ...devices['Desktop Chrome'], baseURL: SITE_URL },
+      metadata: { warmup: siteRoutes() },
     },
   ],
 
-  // `npm run dev` fait tourner tout le pipeline de préconstruction (cf. le script `dev` de
-  // package.json) avant next dev — donc les artefacts générés sont déjà résolus quand le
-  // serveur répond. `reuseExistingServer` en
-  // local évite de relancer un serveur déjà démarré à la main pendant le développement des
-  // tests ; en CI, toujours un serveur frais.
-  webServer: {
-    command: 'npm run dev',
-    url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-    env: { PORT: String(PORT), PLAYWRIGHT: '1' },
-  },
+  // Chaque commande fait tourner les générateurs dont SA surface a besoin avant `next dev`
+  // — donc les artefacts générés sont déjà résolus quand le serveur répond : tout le
+  // pipeline pour la documentation (`generate`), l'index de recherche seul pour le site.
+  // `reuseExistingServer` en local évite de relancer un serveur déjà démarré à la main sur
+  // le même port pendant le développement des tests ; en CI, toujours un serveur frais.
+  webServer: [
+    {
+      command: `npm run generate && npx next dev --port ${DOCS_PORT}`,
+      url: DOCS_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+      env: { SURFACE: 'docs', PLAYWRIGHT: '1' },
+    },
+    {
+      command: `npm run build:search && npx next dev --port ${SITE_PORT}`,
+      url: SITE_URL,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+      env: { SURFACE: 'site', PLAYWRIGHT: '1' },
+    },
+  ],
 });

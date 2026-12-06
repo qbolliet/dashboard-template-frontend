@@ -6,8 +6,8 @@ order: 4
 
 # Internationalisation
 
-Le template sert **plusieurs langues simultanément**. L'application de démonstration vit
-sous `/demo/<langue>` — `/demo/fr/…`, `/demo/en/…` —, la langue d'un nouveau visiteur est
+Le template sert **plusieurs langues simultanément**. Le site de démonstration
+(`npm run dev:site`) vit sous `/<langue>` — `/fr/…`, `/en/…` —, la langue d'un nouveau visiteur est
 déduite de son navigateur, et un sélecteur dans le header lui permet d'en changer sans
 quitter la page qu'il lit.
 
@@ -72,7 +72,7 @@ const fr = {
 Le layout de langue le charge une fois et le distribue :
 
 ```jsx
-// src/app/(site)/demo/[locale]/layout.jsx
+// src/app/(site)/[locale]/layout.site.jsx
 const dictionary = await getDictionary(locale);
 
 <Header labels={dictionary} locale={locale} />
@@ -208,11 +208,14 @@ anglaises sont rendues dans le même processus Node.
 ## Le routage
 
 ```
-/                       site de documentation (celui que vous lisez) — monolingue
-/demo                   porte d'entrée : négocie la langue et redirige
-/demo/fr/…              application, en français
-/demo/en/…              la même, en anglais
+npm run dev        /        site de documentation (celui que vous lisez) — monolingue
+npm run dev:site   /        porte d'entrée du site : négocie la langue et redirige
+                   /fr/…    site, en français
+                   /en/…    le même, en anglais
 ```
+
+Les deux surfaces ont la même forme d'URL et ne sont jamais servies par le même serveur :
+c'est la variable `SURFACE` qui choisit (cf. `next.config.ts`).
 
 La langue est un **segment d'URL**, donc une dimension de build : chaque paire
 (langue, page) est un fichier écrit par `generateStaticParams`. Ce n'est pas un détail
@@ -220,14 +223,15 @@ d'implémentation — c'est ce qui rend chaque page partageable, indexable, et s
 directement dans la bonne langue sans clignotement.
 
 Le `localStorage` et le cookie ne mémorisent qu'une **préférence**, consultée uniquement
-par `/demo` pour choisir où envoyer un visiteur qui n'a pas précisé de langue. Ils ne
+par la porte d'entrée `/` pour choisir où envoyer un visiteur qui n'a pas précisé de langue. Ils ne
 décident jamais de ce qui est rendu.
 
 ### La négociation, et pourquoi elle est côté client
 
 Le déploiement de référence est un **export statique** (GitHub Pages). Next refuse un
 `middleware.ts` sous `output: 'export'` : il n'y a ni serveur pour lire `Accept-Language`,
-ni redirection 30x. `/demo` est donc une page réelle qui choisit dans le navigateur :
+ni redirection 30x. La porte d'entrée `/` est donc une page réelle qui choisit dans le
+navigateur :
 
 1. un choix explicite mémorisé (`localStorage`), qui prime — quelqu'un dont le navigateur
    est en anglais mais qui a choisi le français veut le français ;
@@ -295,12 +299,12 @@ complètent pour que la langue soit malgré tout juste : le layout de langue pos
 sa propre racine (WCAG 3.1.2), un script inline corrige `<html lang>` avant le premier
 paint, et `LocaleProvider` le maintient lors des navigations clientes.
 
-**`npm run eject` remonte `[locale]` en premier segment** (voir
-[Installation](/introduction/installation)). Le script inline continue de fonctionner tel
-quel — il calcule son préfixe depuis `DEMO_BASE_PATH`, qui devient vide —, mais rien ne
-vous oblige à le garder : votre layout de langue étant désormais juste sous la racine, vous
-pouvez promouvoir son contenu dans `src/app/layout.tsx` et écrire simplement
-`<html lang={locale}>`.
+**Le script inline lit le premier segment du chemin**, après le seul sous-chemin de
+déploiement : c'est la langue, dans le dépôt template comme après `npm run eject` (voir
+[Partir du template](/guides/partir-du-template)). Un dépôt éjecté sans la documentation
+n'a plus que le site sous son layout racine, et rien ne vous oblige alors à garder ce
+montage : votre layout de langue étant juste sous la racine, vous pouvez promouvoir son
+contenu dans `src/app/layout.tsx` et écrire simplement `<html lang={locale}>`.
 
 Enfin, `src/features/chart/sources/demoData.js` reste en français : c'est un **jeu de
 démonstration**, pas de l'interface. Il ne sert qu'aux playgrounds et aux exemples du
@@ -323,11 +327,11 @@ Vous ne voulez pas de site multilingue, juste un site anglais.
 ```bash
 npm run validate:config
 npm run check:i18n        # signale fr.js présent mais non déclaré — sans gravité
-npm run dev
+npm run dev:site
 ```
 
 Les libellés d'interface viennent désormais de `en.js`, les nombres et les dates des
-conventions `en-US`, et l'URL est `/demo/en/…`. Supprimez `fr.js` et sa branche dans
+conventions `en-US`, et l'URL est `/en/…`. Supprimez `fr.js` et sa branche dans
 `getDictionary.js` si vous ne comptez jamais y revenir — mais gardez à l'esprit que la
 **référence** de `check:i18n` est la langue par défaut : c'est désormais `en.js` qui joue
 ce rôle.

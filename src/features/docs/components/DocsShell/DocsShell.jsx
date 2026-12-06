@@ -18,7 +18,7 @@ import './DocsShell.scss';
 // C'est ICI qu'est posé le <main id="main-content">, une fois pour toutes les pages de
 // documentation — contrairement à la branche (site), où chaque page pose le sien parce
 // qu'elle passe par un gabarit intermédiaire. Corollaire : la route
-// src/app/(docs)/[[...slug]]/page.jsx ne rend AUCUN <main>.
+// src/app/(docs)/[[...slug]]/page.docs.jsx ne rend AUCUN <main>.
 //
 // <article class="docs-prose"> est la cible de toute la typographie du contenu rédigé :
 // la feuille vise les balises NUES à l'intérieur, ce qui évite d'avoir à surcharger

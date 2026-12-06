@@ -8,8 +8,6 @@
   // ===== BARRE SUPÉRIEURE =====
   --docs-header-bg: var(--color-surface);
   --docs-header-border: var(--color-border);
-  --docs-header-link-color: var(--color-text-primary);
-  --docs-header-link-hover-color: var(--color-primary-500);
   --docs-header-badge-bg: var(--color-primary-subtle);
   --docs-header-badge-color: var(--color-primary-500);
 
@@ -62,11 +60,6 @@
 }
 
 // ===== THÈME SOMBRE =====
-// Un seul rôle survit ici : celui dont le contraste ne suit pas automatiquement. Les
-// fonds (survol de la sidebar, bloc de code, pastille de version, lien courant) passent
-// par --color-surface-muted et --color-primary-subtle, qui basculent seuls — ce qui
-// rétablit au passage le contrat annoncé en tête de fichier, « aucune valeur brute »
-// (les deux `211 80% 20%` qui traînaient ici sont remontés au niveau 2).
-[data-theme="dark"] {
-  --docs-header-link-hover-color: var(--color-white);
-}
+// Aucun rôle à redéclarer : les fonds (survol de la sidebar, bloc de code, pastille de
+// version, lien courant) passent par --color-surface-muted et --color-primary-subtle, qui
+// basculent seuls. C'est le contrat annoncé en tête de fichier, « aucune valeur brute ».

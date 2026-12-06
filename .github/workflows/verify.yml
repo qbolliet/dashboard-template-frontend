@@ -48,6 +48,8 @@ jobs:
       - name: Unit tests
         run: npm run test
 
+      # Les deux surfaces, chacune en export statique : la documentation dans out/, le site
+      # dans out-site/. Toutes deux construisent dans .next/, d'où le cache ci-dessus.
       - name: Build
         run: npm run build
 
@@ -94,14 +96,16 @@ jobs:
   # =================================================================
   # EJECT — le dépôt reste éjectable
   # =================================================================
-  # scripts/eject.js déplace des dossiers et remplace des chaînes EXACTES : c'est ce qui
-  # le fait échouer bruyamment plutôt que de laisser passer un eject à moitié fait, mais
-  # c'est aussi ce qui le fait pourrir au premier renommage. Ce job est la barrière.
+  # scripts/eject.js remplace des chaînes EXACTES : c'est ce qui le fait échouer
+  # bruyamment plutôt que de laisser passer un eject à moitié fait, mais c'est aussi ce qui
+  # le fait pourrir au premier renommage. Ce job est la barrière, pour les deux modes.
   #
-  # Deux étages, du moins cher au plus cher :
+  # Du moins cher au plus cher :
   #   • --dry-run, qui vérifie CHAQUE motif de remplacement sans rien écrire ;
-  #   • l'eject réel dans une copie, suivi d'un build complet — la seule preuve que le
-  #     résultat compile encore une fois la documentation retirée.
+  #   • l'eject réel dans une copie, puis le manifeste minimal qu'il écrit
+  #     (validate:config), la barrière complète du dépôt éjecté (verify) et ses builds —
+  #     la seule preuve que le résultat compile encore une fois la documentation retirée
+  #     ou réduite à un squelette.
   eject:
     runs-on: ubuntu-latest
     strategy:
@@ -129,12 +133,28 @@ jobs:
           cd ../ejected
           node scripts/eject.js ${{ matrix.mode }} --yes --force
 
-      # `npm run verify` est la commande que le workflow du dépôt ÉJECTÉ exécutera (l'eject
-      # le réécrit en ce sens) : la lancer ici prouve que ce workflow sera vert, lint,
-      # tests, config, i18n strict et — en --keep-docs — générateurs compris.
-      - name: Install, verify and build the ejected copy
+      - name: Install the ejected copy
         working-directory: ../ejected
-        run: |
-          npm install --no-audit --no-fund
-          npm run verify
-          npm run build
+        run: npm install --no-audit --no-fund
+
+      # Le manifeste minimal (accueil + « À propos ») et l'accueil qui pointe vers lui.
+      - name: Validate the minimal manifest
+        working-directory: ../ejected
+        run: npm run validate:config
+
+      # `npm run verify` est la commande que le workflow du dépôt ÉJECTÉ exécutera (l'eject
+      # le réécrit en ce sens) : la lancer ici prouve que ce workflow sera vert — lint,
+      # tests, config, i18n strict et, en --keep-docs, générateurs de la doc compris.
+      - name: Verify the ejected copy
+        working-directory: ../ejected
+        run: npm run verify
+
+      - name: Build the site
+        working-directory: ../ejected
+        run: npm run build
+
+      # En --keep-docs, la documentation reste une surface déployable à part.
+      - name: Build the docs
+        if: ${{ matrix.mode == '--keep-docs' }}
+        working-directory: ../ejected
+        run: npm run build:docs

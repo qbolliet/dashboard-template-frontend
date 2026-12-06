@@ -15,6 +15,15 @@ since the copy they took.
 
 ### Breaking
 
+- **`utils-i18n` — `localePath` loses its `prefix` option.** The locale is always the
+  first path segment now: `readLocaleFromPath(pathname, { locales })`,
+  `swapLocaleInPath(pathname, next, { locales })` and `localeHomePath(locale)` (which
+  returns `/<locale>`). A `prefix` passed by an existing caller is ignored; a site that
+  mounts its locales under a prefix must strip it before calling these helpers.
+- **`utils-navigation` — `basePaths.js` is removed**, with `DEMO_BASE_PATH`. Nothing
+  mounts the site under a prefix anymore (see *Changed* below); a consumer that imported
+  the constant replaces `${DEMO_BASE_PATH}/${locale}` with `/${locale}`.
+
 - **`<Globe>` — layer API aligned on `<Chart>`.** `points` and `arcs` now each take a
   layer spec, a "mini-Chart": `{ data, mark, hue, z, labels, format }` (plus `fill`,
   `pulse` and `icon` for points). An array alone is still accepted as a shorthand for
@@ -189,6 +198,36 @@ since the copy they took.
 
 ### Changed
 
+- **The documentation and the site are two surfaces, served one at a time.** Both live at
+  the root of the URL space; the `SURFACE` environment variable picks the one Next serves,
+  through `pageExtensions` (route files end in `.docs.jsx` or `.site.jsx` — see the
+  `SURFACES` block of `next.config.ts`). `npm run dev` serves the documentation only (port
+  3000); the new `npm run dev:site` serves the site at the root, `/fr/…` and `/en/…`, on
+  port 3001, and `dev:api` / `dev:mock` follow it there. `npm run build` now exports both
+  surfaces — the documentation into `out/` (`npm run build:docs`, unchanged for GitHub
+  Pages), the site into `out-site/` (`npm run build:site`). The static-export flag is
+  renamed `STATIC_EXPORT` (was `DOCS_STATIC_EXPORT`), each surface has its own `distDir`
+  (`.next-docs`, `.next`) and its own tsconfig (`tsconfig.docs.json`, `tsconfig.json`).
+  In a working copy that ran the former `npm run dev`, delete `.next/dev/` once: its
+  generated route types still declare `/demo/[locale]` and fail the site's type check.
+- **Playwright runs two projects**, `docs` (`e2e/docs/`, port 3100) and `site`
+  (`e2e/site/`, port 3101), each with its own dev server building into its own
+  `.next-e2e*` folder, so the suite runs next to open dev servers. Shared helpers stay in
+  `e2e/helpers/`; site specs derive their pages from the manifest instead of hard-coding
+  the demo tree. Snapshots are renamed after their project (`*-docs-win32.png`,
+  `*-site-win32.png`), pixels unchanged.
+- **`npm run eject` no longer moves folders.** Both modes replace the demo manifest with a
+  minimal one — home and "About" only, the demo tree kept as
+  `config/site.config.example.json` — and remove the template's prose (now including
+  `PROMPTS_*` and `DOCS_REFONTE_*` notes). Without option, the documentation surface is
+  removed, the site's route files lose their `.site.jsx` suffix, the `SURFACES` block and
+  MDX leave `next.config.ts`, and `dev` / `build` (server, with `start`) / `build:static`
+  serve the site. With `--keep-docs`, the site becomes the default surface (`npm run dev`,
+  port 3000) and the documentation stays a separately served and deployed surface
+  (`npm run dev:docs`, port 3001; `npm run build:docs`, whose base path and registry URL
+  `docs.yml` derives from the repository name). The CI `eject` job now runs
+  `validate:config`, `verify` and the builds of the ejected copy in both modes.
+
 - **Default font: Inter, and components no longer impose any font.** The template's own
   application (`src/app/`) now uses Inter instead of Geist, loaded by `next/font/local`
   from `@fontsource-variable/inter` (weights 400–700, latin and latin-ext): no request to
@@ -304,6 +343,13 @@ since the copy they took.
   "remote flags only" (`flagSrc={flagCdnSrc}`).
 
 ### Removed
+
+- **The `/demo` URL prefix.** The site is served at the root of its own surface; the
+  template's `/demo/…` links have no replacement on the documentation server. With it go
+  the "Démonstration" link of the documentation header, the two-entry-point 404 (one
+  link back to the root now, `notFound.entryPoints` removed from the dictionaries) and the
+  template's `prebuild` and `start` scripts — both builds are static exports, and
+  `npm run eject` restores `start` with a server build.
 
 - **`--font-sans` and `--font-mono` are no longer declared by `tokens-global`**
   (`typography.scss`). They overrode the font of any host site using Tailwind. If your own

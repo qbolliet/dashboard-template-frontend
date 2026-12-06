@@ -36,13 +36,16 @@ npm run dev
 Node 22 ou plus est requis : les scripts de build chargent des modules ESM par détection de
 syntaxe, ce que les versions antérieures ne font pas.
 
-`npm run dev` lance les cinq générateurs (index de recherche, registry, tables de props,
-index de la documentation, référence des tokens) puis le serveur de développement :
+Le dépôt porte deux surfaces, servies chacune par son propre serveur de développement :
 
-| URL | Ce que vous y trouvez |
-|---|---|
-| `http://localhost:3000/` | cette documentation, servie par votre propre copie |
-| `http://localhost:3000/demo` | l'application de démonstration, générée depuis `config/site.config.json` |
+| Commande | URL | Ce que vous y trouvez |
+|---|---|---|
+| `npm run dev` | `http://localhost:3000/` | cette documentation, servie par votre propre copie |
+| `npm run dev:site` | `http://localhost:3001/` | le site de démonstration, généré depuis `config/site.config.json`, sous `/fr/…` et `/en/…` |
+
+`npm run dev` lance d'abord les cinq générateurs (index de recherche, registry, tables de
+props, index de la documentation, référence des tokens) ; `npm run dev:site` n'a besoin que
+de l'index de recherche. Les deux serveurs peuvent tourner ensemble.
 
 Aucune configuration n'est nécessaire pour cette première exécution : sans
 `NEXT_PUBLIC_API_URL`, l'application sert les fixtures locales de `src/lib/api/fixtures/`.
@@ -51,12 +54,13 @@ C'est un mode de fonctionnement à part entière, pas un repli sur erreur — vo
 
 ### Détacher votre projet de cette documentation
 
-Ce partage — la documentation à la racine, votre application sous `/demo` — est celui du
-dépôt modèle, pas celui de votre projet. `npm run eject` le renverse en une commande :
-votre application remonte à la racine et la documentation est retirée (ou conservée sous
-`/docs` avec `--keep-docs`). L'opération exige un arbre git propre, dont le diff est le seul
-retour arrière. Le choix des modes, la procédure et la checklist de publication sont dans
-[Partir du template](/guides/partir-du-template).
+Ces deux surfaces sont celles du dépôt modèle, pas celles de votre projet : la
+documentation documente le template, et le site sert un arbre de démonstration.
+`npm run eject` repart d'un site vierge en une commande — un manifeste minimal (accueil et
+« À propos ») à la place de la démonstration, la documentation retirée ou, avec
+`--keep-docs`, réduite à un squelette et servie à part. L'opération exige un arbre git
+propre, dont le diff est le seul retour arrière. Le choix des modes, la procédure et la
+checklist de publication sont dans [Partir du template](/guides/partir-du-template).
 
 ## Projet existant — la CLI du registry
 

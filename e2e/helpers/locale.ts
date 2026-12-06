@@ -12,12 +12,12 @@ import type { Browser, Page } from '@playwright/test';
 //
 // D'où deux helpers, qui répondent à deux questions différentes :
 //
-//   `gotoLocale`         — « la page /demo/en est-elle bien en anglais ? » On y va,
+//   `gotoLocale`         — « la page /en est-elle bien en anglais ? » On y va,
 //                          simplement. C'est le cas courant.
 //   `contextWithLanguages` — « un visiteur dont le navigateur est en allemand arrive
-//                          sur /demo : où atterrit-il ? » Là seulement les préférences
-//                          système comptent, parce que /demo négocie côté client
-//                          (cf. src/features/i18n/components/LocaleRedirect).
+//                          sur / : où atterrit-il ? » Là seulement les préférences
+//                          système comptent, parce que la racine du site négocie côté
+//                          client (cf. src/features/i18n/components/LocaleRedirect).
 //
 // `seedLocalePreference` couvre le troisième cas : un choix EXPLICITE déjà mémorisé,
 // qui doit primer sur les préférences système.
@@ -36,7 +36,7 @@ export async function gotoLocale(page: Page, locale: string, path = ''): Promise
     throw new Error(`Locale « ${locale} » absente de site.locales (${locales.join(', ')})`);
   }
 
-  await page.goto(`/demo/${locale}${path}`);
+  await page.goto(`/${locale}${path}`);
 }
 
 /**

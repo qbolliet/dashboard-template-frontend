@@ -269,8 +269,8 @@ const HeaderContent = ({
  *   and an empty or nullish override is ignored rather than blanking a label.
  * @param {string} [props.homeHref='/'] - Destination of the logo link. Defaults to the site
  *   root, which is what a third party installing this item on its own expects; this
- *   repository mounts its demo application under /demo/<locale> and therefore passes that
- *   value from `src/app/(site)/demo/[locale]/layout.jsx`. Not to be confused with the
+ *   repository serves one home page per language and therefore passes `/<locale>` from
+ *   `src/app/(site)/[locale]/layout.site.jsx`. Not to be confused with the
  *   deployment base path, which `next/link` adds on top of this value by itself.
  * @returns {JSX.Element} The rendered header component
  */

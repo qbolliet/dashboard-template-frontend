@@ -83,7 +83,7 @@
           "$ref": "#/$defs/localizedString"
         },
         "locales": {
-          "description": "Langues servies par le site, dans l'ordre de préférence. Chacune donne un segment d'URL sous `/demo` (`/demo/fr/…`, `/demo/en/…`) et exige un dictionnaire d'interface dans `src/i18n/dictionaries/`. L'ORDRE compte : quand le navigateur demande une langue sans région (`pt`) et que plusieurs variantes existent (`pt-BR`, `pt-PT`), la première déclarée l'emporte. Ajouter une langue ici sans son dictionnaire fait échouer `npm run check:i18n`.",
+          "description": "Langues servies par le site, dans l'ordre de préférence. Chacune donne le premier segment d'URL du site (`/fr/…`, `/en/…`) et exige un dictionnaire d'interface dans `src/i18n/dictionaries/`. L'ORDRE compte : quand le navigateur demande une langue sans région (`pt`) et que plusieurs variantes existent (`pt-BR`, `pt-PT`), la première déclarée l'emporte. Ajouter une langue ici sans son dictionnaire fait échouer `npm run check:i18n`.",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
@@ -151,7 +151,7 @@
       ],
       "properties": {
         "path": {
-          "description": "Facultatif sur un nœud qui a des `children`. Segment d'URL du nœud, **relatif à son parent** et précédé d'une barre oblique. Le chemin complet d'une page est la concaténation des `path` de ses ancêtres : un nœud `/pib` sous `/france` sous `/comptabilite-nationale` répond à `/comptabilite-nationale/france/pib`. N'écrivez donc pas le chemin complet ici. Format imposé : minuscules, chiffres et traits d'union (kebab-case), sans barre finale. La racine du site s'écrit `/`. Le chemin NE SE TRADUIT PAS : la langue est portée par un segment distinct, en amont (`/demo/en/comptabilite-nationale`), ce qui garde une seule arborescence à maintenir. SANS `path`, le nœud est un simple dossier : ni page, ni `type`, ni segment d'URL — ses enfants se montent sur le plus proche ancêtre qui en a un (`/france` + `/pib` sous un dossier « Pays » donne `/france/pib`). Il faut alors des `children`, et les chemins qui en résultent doivent rester uniques.",
+          "description": "Facultatif sur un nœud qui a des `children`. Segment d'URL du nœud, **relatif à son parent** et précédé d'une barre oblique. Le chemin complet d'une page est la concaténation des `path` de ses ancêtres : un nœud `/pib` sous `/france` sous `/comptabilite-nationale` répond à `/comptabilite-nationale/france/pib`. N'écrivez donc pas le chemin complet ici. Format imposé : minuscules, chiffres et traits d'union (kebab-case), sans barre finale. La racine du site s'écrit `/`. Le chemin NE SE TRADUIT PAS : la langue est portée par un segment distinct, en amont (`/en/comptabilite-nationale`), ce qui garde une seule arborescence à maintenir. SANS `path`, le nœud est un simple dossier : ni page, ni `type`, ni segment d'URL — ses enfants se montent sur le plus proche ancêtre qui en a un (`/france` + `/pib` sous un dossier « Pays » donne `/france/pib`). Il faut alors des `children`, et les chemins qui en résultent doivent rester uniques.",
           "type": "string",
           "pattern": "^/$|^(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+$"
         },

@@ -5,12 +5,11 @@ import { useRouter } from 'next/navigation';
 import { negotiateLocale } from '@/utils/i18n/negotiateLocale';
 import { localeHomePath } from '@/utils/i18n/localePath';
 import { LOCALES, DEFAULT_LOCALE } from '@/i18n/config';
-import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
 
 // =================================================================
 // LOCALE REDIRECT — la détection de la langue système, côté navigateur
 // =================================================================
-// Monté par la seule page /demo. Il fait ce qu'un middleware ferait sur un serveur, avec
+// Monté par la seule porte d'entrée du site (`/`). Il fait ce qu'un middleware ferait sur un serveur, avec
 // la même fonction de négociation (src/utils/i18n/negotiateLocale.js) : c'est ce partage
 // qui garantit que les deux modes de déploiement choisissent la même langue.
 //
@@ -26,11 +25,11 @@ import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
 //   3. `DEFAULT_LOCALE` — le repli du manifeste.
 //
 // `router.replace` et non `push` : la page de transit ne doit pas rester dans
-// l'historique, sinon un retour en arrière depuis /demo/fr repasse par /demo, qui
+// l'historique, sinon un retour en arrière depuis /fr repasse par /, qui
 // redirige de nouveau — l'utilisateur reste piégé et ne peut plus sortir du site.
 
 /**
- * Sends the visitor to the demo home page in their language.
+ * Sends the visitor to the home page in their language.
  *
  * Renders nothing: the page hosting it provides the `<noscript>` fallback and the
  * markup a search engine sees.
@@ -58,7 +57,7 @@ const LocaleRedirect = () => {
                   DEFAULT_LOCALE,
               );
 
-        router.replace(localeHomePath(locale, DEMO_BASE_PATH));
+        router.replace(localeHomePath(locale));
         // `router` est stable et LOCALES/DEFAULT_LOCALE sont des constantes de module :
         // l'effet ne doit se jouer qu'au montage.
     }, [router]);

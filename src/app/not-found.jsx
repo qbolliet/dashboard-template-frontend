@@ -4,21 +4,21 @@ import SkipLink from '@/components/common/SkipLink/SkipLink';
 import ThemeToggleButton from '@/features/theme/components/ThemeToggleButton/ThemeToggleButton';
 import { getDictionary } from '@/i18n/getDictionary';
 import { DEFAULT_LOCALE } from '@/i18n/config';
-import { DEMO_BASE_PATH } from '@/utils/navigation/basePaths';
 import './not-found.scss';
 
 // =================================================================
 // 404 — la frontière qui rend RÉELLEMENT, hors de toute enveloppe
 // =================================================================
-// C'est celle-ci qui s'affiche pour toute URL n'appariant aucune route, sur TOUTES les
-// surfaces du dépôt : /inconnu comme /demo/inconnu dans le dépôt template. Les routes attrape-tout
+// C'est celle-ci qui s'affiche pour toute URL n'appariant aucune route, quelle que soit la
+// surface servie (documentation ou site, cf. SURFACES dans next.config.ts) : ce fichier
+// garde l'extension nue et sert aux deux. Les routes attrape-tout
 // déclarent `dynamicParams = false`, donc un chemin absent de leur generateStaticParams
 // n'entre jamais dans leur segment — le 404 de groupe qui s'y trouverait n'est pas
 // atteint, seul le 404 RACINE l'est. Vérifié en développement, et c'est aussi le
 // comportement de l'export statique, qui fait de ce fichier out/404.html : le document
 // que GitHub Pages sert pour toute adresse inconnue.
 //
-// Corollaire à connaître : src/app/(site)/not-found.jsx existe toujours mais n'est
+// Corollaire à connaître : src/app/(site)/[locale]/not-found.site.jsx existe toujours mais n'est
 // atteint que par un appel EXPLICITE à notFound() depuis une page du groupe (le cas
 // « type de nœud absent de PAGE_TYPES »). Il n'y a délibérément pas d'équivalent pour une
 // surface de documentation : sa route n'appelle notFound() que si le module des pages et
@@ -26,8 +26,9 @@ import './not-found.scss';
 //
 // N'ayant aucun layout intermédiaire, cette page apporte elle-même son lien
 // d'évitement, son <main> et sa bascule de thème. Elle ne peut pas afficher la sidebar
-// — il n'y a pas de page courante à situer — et offre à la place le ou les points
-// d'entrée du site.
+// — il n'y a pas de page courante à situer — et offre à la place un lien vers la racine
+// de la surface servie : l'accueil de la documentation, ou la porte d'entrée du site
+// qui négocie la langue.
 //
 // LANGUE : celle par défaut du site (DEFAULT_LOCALE), délibérément sans négociation. Cette
 // page est figée en out/404.html par l'export statique et servie telle quelle pour toute
@@ -40,7 +41,7 @@ export const metadata = {
 };
 
 /**
- * Last-resort 404, rendered outside both route groups.
+ * Last-resort 404, rendered outside every route group.
  *
  * @returns {JSX.Element} The rendered 404 page.
  */
@@ -62,10 +63,9 @@ const NotFound = async () => {
                     Cette adresse ne correspond à aucune page de ce site.
                 </p>
 
-                <nav className="not-found__links" aria-label={dictionary.notFound.entryPoints}>
-                    <Link href="/">Documentation</Link>
-                    <Link href={DEMO_BASE_PATH}>Application de démonstration</Link>
-                </nav>
+                <p className="not-found__links">
+                    <Link href="/">{dictionary.notFound.backHome}</Link>
+                </p>
             </main>
         </>
     );
