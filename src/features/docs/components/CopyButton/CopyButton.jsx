@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import CopyIcon from '@/components/icons/CopyIcon/CopyIcon';
 import CheckIcon from '@/components/icons/CheckIcon/CheckIcon';
 import { copyToClipboard } from '@/utils/clipboard/copyToClipboard';
+import { useDocsLocale } from '../../providers/DocsLocaleProvider';
 import './CopyButton.scss';
 
 // =================================================================
@@ -24,10 +25,12 @@ import './CopyButton.scss';
  *
  * @param {Object} props - Component props.
  * @param {string} props.code - Text handed to the clipboard.
- * @param {string} [props.label] - Accessible name of the button.
+ * @param {string} [props.label] - Accessible name of the button. Defaults to the
+ *   localized « copy the code » label of the documentation.
  * @returns {JSX.Element} The rendered button.
  */
-const CopyButton = ({ code, label = 'Copier le code' }) => {
+const CopyButton = ({ code, label }) => {
+    const { labels } = useDocsLocale();
     const [copied, setCopied] = useState(false);
     const timeoutRef = useRef(null);
 
@@ -51,9 +54,9 @@ const CopyButton = ({ code, label = 'Copier le code' }) => {
             onClick={handleClick}
             // L'état n'est pas porté par la seule couleur : le nom accessible change avec
             // lui, et aria-live l'annonce aux lecteurs d'écran.
-            aria-label={copied ? 'Code copié' : label}>
+            aria-label={copied ? labels.copy.done : (label ?? labels.copy.label)}>
             {copied ? <CheckIcon /> : <CopyIcon />}
-            <span className="doc-copy-btn__text" aria-hidden="true">{copied ? 'Copié' : 'Copier'}</span>
+            <span className="doc-copy-btn__text" aria-hidden="true">{copied ? labels.copy.doneText : labels.copy.text}</span>
         </button>
     );
 };

@@ -1,0 +1,27 @@
+// ===== IMPORTS =====
+@use '@/styles/globals/typography';
+@use '../../_colors';
+@use '../../_tokens';
+
+// =================================================================
+// EN-TÊTE DE PAGE — titre et description tirés du frontmatter
+// =================================================================
+// Rendu sobre et provisoire, aligné sur l'ancien `h1` de .docs-prose : la mise en forme
+// définitive (titre, lede, marges) est celle de §6.1 de l'architecture de la refonte.
+.docs-page-header {
+  margin-bottom: calc(2 * var(--docs-prose-rhythm));
+}
+
+.docs-page-header__title {
+  color: hsl(var(--docs-prose-heading-color));
+  font-size: var(--font-size-4xl);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
+
+.docs-page-header__description {
+  margin-top: var(--docs-prose-rhythm);
+  color: hsl(var(--color-text-secondary));
+  font-size: var(--font-size-lg);
+  line-height: var(--docs-prose-line-height);
+}

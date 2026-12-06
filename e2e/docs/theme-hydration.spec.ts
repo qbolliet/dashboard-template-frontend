@@ -18,7 +18,7 @@ import { setSiteTheme } from '../helpers/theme';
 /** Messages React d'hydratation (le filtre exclut volontairement l'avertissement CSS C21). */
 const HYDRATION_ERROR = /hydrat|didn't match|server rendered HTML/i;
 
-const SECTIONS = ['/composants', '/features'];
+const SECTIONS = ['/fr/components', '/fr/features'];
 
 const isSectionPage = (path: string): boolean =>
   SECTIONS.some((section) => path === section || path.startsWith(`${section}/`));
@@ -89,13 +89,13 @@ async function expectFrameConsistent(frame: Locator, theme: 'light' | 'dark'): P
 }
 
 test.describe('thème mémorisé sombre — cadres d\'aperçu', () => {
-  test('/composants/tabs : aucun avertissement, attributs cohérents, un seul clic bascule', async ({ page }) => {
+  test('/fr/components/tabs : aucun avertissement, attributs cohérents, un seul clic bascule', async ({ page }) => {
     await setSiteTheme(page, 'dark');
     const hydrationErrors = watchHydrationErrors(page);
 
-    await page.goto('/composants/tabs', { waitUntil: 'networkidle' });
+    await page.goto('/fr/components/tabs', { waitUntil: 'networkidle' });
     const count = await waitForFramesHydrated(page);
-    expect(count, 'cadres d\'aperçu sur /composants/tabs').toBeGreaterThan(0);
+    expect(count, 'cadres d\'aperçu sur /fr/components/tabs').toBeGreaterThan(0);
 
     expect(hydrationErrors, 'erreurs d\'hydratation').toEqual([]);
 

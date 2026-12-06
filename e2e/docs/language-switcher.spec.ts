@@ -5,7 +5,7 @@ import { expectFlagFallback, openMenu, routeFlags } from '../helpers/flags';
 // =================================================================
 // LANGUAGESWITCHER — playground de la documentation
 // =================================================================
-// Ce que seul un vrai navigateur vérifie, sur /composants/language-switcher :
+// Ce que seul un vrai navigateur vérifie, sur /fr/features/language-switcher :
 //
 //   C5  — fichiers locaux ET flagcdn.com injoignables : le code pays remplace l'icône
 //         d'image cassée de Chromium, sans décaler la mise en page (cf.
@@ -17,7 +17,7 @@ import { expectFlagFallback, openMenu, routeFlags } from '../helpers/flags';
 // Le même composant monté dans le header du site est couvert par
 // e2e/site/language-switcher.spec.ts.
 
-const PLAYGROUND = '/composants/language-switcher';
+const PLAYGROUND = '/fr/features/language-switcher';
 
 test.describe('LanguageSwitcher — drapeaux injoignables, repli sur le code pays (C5)', () => {
   test("playground : fichier local et CDN injoignables, le code pays remplace l'image cassée, sans décalage", async ({ browser, baseURL }) => {

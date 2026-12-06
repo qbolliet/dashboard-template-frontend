@@ -122,7 +122,7 @@ const TokenReference = () => {
             // « Exceptions » = les niveaux 3 et 4 qui redéfinissent une valeur sombre.
             // La règle veut que le thème ne se joue qu'aux niveaux 1 et 2 : cette option
             // affiche exactement ce qui y déroge, sans qu'aucune page ait à recopier une
-            // liste qui se périmerait (cf. /fondations/theme-sombre).
+            // liste qui se périmerait (cf. /design-system/dark-theme).
             || (dark === 'exception' && token.dark !== null && token.level >= 3))
     ));
 

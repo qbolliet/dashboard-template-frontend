@@ -1,6 +1,8 @@
 // Importation des modules
 import Link from 'next/link';
 import { slugify } from '@/utils/format/slugify';
+import { localizePath } from '@/utils/i18n/localePath';
+import { isDocsLink } from '@/features/docs/utils/docsLinks';
 import ComponentPlayground from '@/features/docs/components/ComponentPlayground/ComponentPlayground';
 import ComponentPreview from '@/features/docs/components/ComponentPreview/ComponentPreview';
 import ComponentPreviewSource from '@/features/docs/components/ComponentPreview/ComponentPreviewSource';
@@ -20,13 +22,19 @@ import TokenReference from '@/features/docs/components/TokenReference/TokenRefer
 // Aucune directive 'use client' : ce sont des Server Components. Le contenu rédigé de
 // la documentation ne part donc jamais dans le bundle navigateur.
 //
-// La typographie du corps de texte n'est PAS faite ici : le shell enveloppe le contenu
+// La typographie du corps de texte n'est PAS faite ici : <DocsPage> enveloppe le contenu
 // dans <article class="docs-prose"> et la feuille de style vise les balises nues. On ne
 // surcharge donc que ce qui demande du COMPORTEMENT :
 //   • les titres, pour poser un `id` d'ancre que le sommaire puisse viser ;
 //   • les liens internes, pour passer par <Link> (préchargement + basePath) ;
 //   • les tableaux, pour réutiliser la feuille partagée des tables d'API ;
 //   • les blocs de code balisés, pour les rendre COLORÉS et COPIABLES.
+//
+// LANGUE. `useMDXComponents` ne connaît pas la langue de la page (il est appelé par le
+// module MDX lui-même). La route de la documentation passe donc en plus, par la prop
+// `components` de chaque page, la carte de `mdxComponentsFor(locale, labels)` : liens
+// internes préfixés par /<langue> et <PropsTable> lié à ses libellés. Ces surcharges
+// l'emportent sur la carte par défaut.
 
 /**
  * Flattens an MDX children tree down to plain text.
@@ -91,6 +99,28 @@ const MdxPre = ({ children, ...props }) => {
 };
 
 /**
+ * Renders an MDX link: internal links through <Link>, others as plain anchors.
+ *
+ * @param {Object} props - Props MDX passes to the `a` tag.
+ * @param {string} [props.href] - Link target.
+ * @param {React.ReactNode} props.children - Link text.
+ * @returns {JSX.Element} The rendered link.
+ */
+const MdxLink = ({ href = '', children, ...props }) =>
+    href.startsWith('/')
+        ? <Link href={href} {...props}>{children}</Link>
+        : (
+            <a
+                href={href}
+                rel="noreferrer noopener"
+                target={href.startsWith('http') ? '_blank' : undefined}
+                {...props}
+            >
+                {children}
+            </a>
+        );
+
+/**
  * Maps MDX tags to this project's components.
  *
  * @param {Object} [components] - Per-file overrides passed by MDX.
@@ -103,19 +133,7 @@ export function useMDXComponents(components) {
         h2: anchoredHeading('h2'),
         h3: anchoredHeading('h3'),
 
-        a: ({ href = '', children, ...props }) =>
-            href.startsWith('/')
-                ? <Link href={href} {...props}>{children}</Link>
-                : (
-                    <a
-                        href={href}
-                        rel="noreferrer noopener"
-                        target={href.startsWith('http') ? '_blank' : undefined}
-                        {...props}
-                    >
-                        {children}
-                    </a>
-                ),
+        a: MdxLink,
 
         // Réutilise la feuille partagée des tables d'API (src/styles/pages/_api-table.scss),
         // importée par DocsShell.scss.
@@ -135,6 +153,7 @@ export function useMDXComponents(components) {
         // ===== SURFACES GÉNÉRÉES DES PAGES DE COMPOSANTS =====
         // Server Component, contrairement aux trois surfaces ci-dessus : la table est
         // lue dans docs/__props__.json à la génération de la page et n'a aucun état.
+        // Ses libellés lui sont liés par `mdxComponentsFor` (ci-dessous).
         PropsTable,
 
         // ===== SURFACES DE LA SECTION « FONDATIONS » =====
@@ -148,3 +167,38 @@ export function useMDXComponents(components) {
         ...components,
     };
 }
+
+/**
+ * Locale-bound overrides of the MDX component map, for one documentation page.
+ *
+ * Passed by the documentation route as the `components` prop of the MDX module, which
+ * MDX merges over `useMDXComponents`.
+ *
+ * @param {string} locale - Language of the page being rendered.
+ * @param {Object} labels - The `docs` dictionary namespace of `locale`.
+ * @returns {Object} The overriding component map.
+ */
+export const mdxComponentsFor = (locale, labels) => {
+    /**
+     * Link of a documentation page: the content writes paths WITHOUT locale (D2), the
+     * locale of the page being read is prepended here.
+     *
+     * @param {Object} props - Props MDX passes to the `a` tag.
+     * @returns {JSX.Element} The rendered link.
+     */
+    const LocalizedLink = ({ href = '', ...props }) => (
+        // Seuls les liens de page de doc sont préfixés : un fichier de public/
+        // (`/images/schema.svg`) n'existe qu'une fois, sans langue.
+        <MdxLink href={isDocsLink(href) ? localizePath(href, locale) : href} {...props} />
+    );
+
+    /**
+     * PropsTable bound to the labels of the page's language.
+     *
+     * @param {Object} props - Props written in the MDX.
+     * @returns {JSX.Element} The rendered table.
+     */
+    const LocalizedPropsTable = (props) => <PropsTable labels={labels} {...props} />;
+
+    return { a: LocalizedLink, PropsTable: LocalizedPropsTable };
+};

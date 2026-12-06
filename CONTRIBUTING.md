@@ -10,7 +10,7 @@ instead.
 
 `src/` is organized in four layers with a strict dependency direction. Full
 detail — including CSS token scoping — lives in [CLAUDE.md](./CLAUDE.md) and
-[the design-system pages](./docs/content/fondations/design-system.mdx); the short version:
+[the design-system pages](./docs/content/fr/design-system/overview.mdx); the short version:
 
 ```
 styles/      → global CSS primitives and semantic tokens
@@ -120,7 +120,7 @@ distributable component:
 5. Fill in the editorial fields the sync step preserves but doesn't write:
    `title`, `description`, `categories`, `docs`, and, if relevant, `author`
    and `published`.
-6. Write the documentation page: a `.mdx` file under `docs/content/composants/`
+6. Write the documentation page: a `.mdx` file under `docs/content/fr/components/`
    (or the relevant section) with a `<ComponentPlayground>` and one
    `<ComponentPreview>` per example — the page doubles as the component's
    test bench (dogfooding; see `docs-internal/TEMPLATIZATION_ARCHITECTURE.md`).

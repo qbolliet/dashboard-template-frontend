@@ -5,6 +5,8 @@ import { createContext } from 'react';
 import { useTheme } from '@/features/theme/hooks/useTheme';
 import ThemeScope from '@/features/theme/providers/ThemeScope';
 import SunMoonIcon from '@/components/icons/SunMoonIcon/SunMoonIcon';
+import { interpolate } from '@/utils/i18n/interpolate';
+import { useDocsLocale } from '../../providers/DocsLocaleProvider';
 import './PreviewFrame.scss';
 
 /**
@@ -74,6 +76,7 @@ export const PreviewThemeContext = createContext(null);
  */
 const PreviewFrameSurface = ({ children, label, padded, style }) => {
     const { theme, toggleTheme } = useTheme();
+    const { labels } = useDocsLocale();
     const next = theme === 'dark' ? 'light' : 'dark';
 
     return (
@@ -84,14 +87,14 @@ const PreviewFrameSurface = ({ children, label, padded, style }) => {
                 // conteneur, pas du document.
                 data-theme={theme}
                 style={style}
-                aria-label={label}>
+                aria-label={label ?? labels.frame.label}>
                 <button
                     type="button"
                     className="doc-preview-frame__theme"
                     onClick={toggleTheme}
                     aria-pressed={theme === 'dark'}
-                    title={`Afficher cet aperçu en thème ${next}`}
-                    aria-label={`Thème de l'aperçu : ${theme}. Basculer en ${next}.`}>
+                    title={interpolate(labels.frame.themeTitle, { next })}
+                    aria-label={interpolate(labels.frame.theme, { theme, next })}>
                     <SunMoonIcon width={18} height={18} />
                 </button>
 
@@ -110,14 +113,15 @@ const PreviewFrameSurface = ({ children, label, padded, style }) => {
  *
  * @param {Object} props - Component props.
  * @param {React.ReactNode} props.children - What to display inside the frame.
- * @param {string} [props.label] - Accessible name of the frame.
+ * @param {string} [props.label] - Accessible name of the frame. Defaults to the localized
+ *   « component preview » label of the documentation.
  * @param {boolean} [props.padded] - Whether to inset the content (defaults to true).
  * @param {Object} [props.style] - CSS custom properties overriding the frame's layout
  *   (`--docs-demo-min-height`, `--docs-demo-justify`) for a component whose overlay
  *   (an open menu) must fit inside the frame.
  * @returns {JSX.Element} The rendered frame.
  */
-const PreviewFrame = ({ children, label = 'Aperçu du composant', padded = true, style }) => (
+const PreviewFrame = ({ children, label, padded = true, style }) => (
     <ThemeScope>
         <PreviewFrameSurface label={label} padded={padded} style={style}>
             {children}

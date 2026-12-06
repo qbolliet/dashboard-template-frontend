@@ -25,14 +25,14 @@ async function iconProgress(icon: Locator): Promise<string> {
 }
 
 /**
- * Opens /features/header with a light site and returns the Header playground frame.
+ * Opens /fr/features/header with a light site and returns the Header playground frame.
  *
  * @param page - Page under test.
  * @returns The frame locator.
  */
 async function openHeaderPlayground(page: Page): Promise<Locator> {
   await setSiteTheme(page, 'light');
-  await page.goto('/features/header', { waitUntil: 'networkidle' });
+  await page.goto('/fr/features/header', { waitUntil: 'networkidle' });
 
   const frame = playgroundFrame(page, 'Header');
   await expect(frame.locator('.theme-toggle')).toBeVisible();
@@ -40,7 +40,7 @@ async function openHeaderPlayground(page: Page): Promise<Locator> {
   return frame;
 }
 
-test.describe('portée des boutons de thème — /features/header', () => {
+test.describe('portée des boutons de thème — /fr/features/header', () => {
   test('le bouton de thème rendu dans le cadre ne bascule que le cadre', async ({ page }) => {
     const frame = await openHeaderPlayground(page);
     const html = page.locator('html');

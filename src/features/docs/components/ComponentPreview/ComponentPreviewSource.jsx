@@ -2,6 +2,8 @@
 
 // Importation des modules
 import { examples } from '@registry/__registry__';
+import { interpolate } from '@/utils/i18n/interpolate';
+import { useDocsLocale } from '../../providers/DocsLocaleProvider';
 import DocsCodeBlock from '../DocsCodeBlock/DocsCodeBlock';
 import DocsMissing from '../DocsMissing/DocsMissing';
 
@@ -21,15 +23,17 @@ import DocsMissing from '../DocsMissing/DocsMissing';
  * @returns {JSX.Element} The rendered code block, or an explicit message.
  */
 const ComponentPreviewSource = ({ name }) => {
+    const { labels } = useDocsLocale();
     const example = examples[name];
 
     if (!example) {
         return (
             <DocsMissing
                 name={name}
-                kind="Exemple"
+                kind={labels.missing.example}
                 available={Object.keys(examples).sort()}
-                hint="Les exemples sont les fichiers de registry/examples/, indexés au build par scripts/build-registry.js." />
+                hint={labels.missing.exampleHint}
+                labels={labels.missing} />
         );
     }
 
@@ -38,7 +42,7 @@ const ComponentPreviewSource = ({ name }) => {
             code={example.code}
             lang="jsx"
             caption={`registry/examples/${name}.jsx`}
-            copyLabel={`Copier le code de l'exemple ${name}`} />
+            copyLabel={interpolate(labels.copy.example, { name })} />
     );
 };
 

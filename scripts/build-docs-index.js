@@ -1,53 +1,87 @@
 #!/usr/bin/env node
 
 // =================================================================
-// INDEX DE DOCUMENTATION — docs/content/**.mdx → deux modules générés
+// INDEX DE DOCUMENTATION — docs/content/<langue>/**.mdx → deux modules générés
 // =================================================================
-// Balaye les pages MDX rédigées, lit leur frontmatter et leurs titres, et émet :
+// Balaye les pages MDX de chaque langue servie, lit leur frontmatter, leurs titres et
+// leurs liens, et émet :
 //
-//   docs/__docs__.js        DONNÉES SEULES (arbre de sections, métadonnées par page,
-//                           liste des chemins). Aucun import de .mdx : c'est ce qui
-//                           permet aux composants CLIENTS du chrome (sidebar, fil
-//                           d'Ariane, sommaire, pagination) de l'importer sans tirer
-//                           tout le contenu dans le bundle navigateur.
+//   docs/__docs__.js        DONNÉES SEULES, par langue : sections de la sidebar
+//                           (DOCS_SECTIONS), métadonnées par page (DOCS_PAGES) et liste
+//                           des couples { locale, path } (DOCS_PATHS). Aucun import de
+//                           .mdx : c'est ce qui permet aux composants CLIENTS du chrome
+//                           (sidebar, fil d'Ariane, sommaire, pagination) de l'importer
+//                           sans tirer tout le contenu dans le bundle navigateur.
 //
-//   docs/__docs-pages__.js  Correspondance chemin → CHARGEUR de module, une ligne par
-//                           page, chaque import() avec un chemin LITTÉRAL. Un import à
-//                           chemin variable ne serait pas analysable par Turbopack et
-//                           forcerait le bundle du dossier entier.
+//   docs/__docs-pages__.js  Correspondance langue → chemin → CHARGEUR de module, chaque
+//                           import() avec un chemin LITTÉRAL. Un import à chemin variable
+//                           ne serait pas analysable par Turbopack et forcerait le bundle
+//                           du dossier entier.
+//
+// ARBORESCENCE ATTENDUE (cf. DOCS_REFONTE_ARCHITECTURE.md §3.1) :
+//
+//   docs/content/<langue>/index.mdx               la Présentation, hors section
+//   docs/content/<langue>/<section>/_meta.json    { "title", "order" } de la section
+//   docs/content/<langue>/<section>/<page>.mdx    une page
+//
+// Les langues et la langue de RÉFÉRENCE (la langue par défaut) viennent de
+// config/site.config.json, comme pour le site. La référence fixe la structure : sections,
+// pages et ordre. Une autre langue ne fournit que le texte ; une page qui lui manque est
+// servie depuis le fichier de référence avec `fallback: true`, et la page affiche alors un
+// bandeau « pas encore traduit » (D8). Les chemins sont donc identiques dans toutes les
+// langues, et le sélecteur de langue n'a qu'à changer le préfixe.
+//
+// CONTRÔLES :
+//   • erreurs, toujours : `index.mdx` dans une section (une section n'est pas une page),
+//     sous-dossier de section, page sans titre, page traduite sans original, chemin en
+//     double, section de référence sans _meta.json ;
+//   • avertissements, ou erreurs avec `--strict` : pages servies en repli, liens internes
+//     morts (page inexistante ou ancre h2/h3 absente).
+// Les fichiers et dossiers préfixés `_` (gabarits commentés) sont ignorés, `_meta.json`
+// excepté.
+//
+// Les fonctions qui raisonnent sur le contenu sont dans scripts/lib/docsIndex.js, testées
+// à part ; ce fichier ne fait que lire le disque et écrire les modules.
 //
 // Même famille que scripts/build-search-index.js et scripts/build-registry.js : script
-// CommonJS sans dépendance, câblé dans `generate` (donc `dev:docs` et `build:docs`) et `verify`.
+// CommonJS sans dépendance, câblé dans `generate` (donc `dev:docs` et `build:docs`) et
+// `verify`.
 //
-// LIMITE DE BOUCLE DE DEV À CONNAÎTRE : ajouter, renommer ou supprimer un .mdx, ou
-// éditer son frontmatter, demande de relancer `npm run dev:docs` — ces modules sont générés
-// une fois au démarrage. Éditer la PROSE d'un fichier existant recharge à chaud
-// normalement.
+// LIMITE DE BOUCLE DE DEV À CONNAÎTRE : ajouter, renommer ou supprimer un .mdx, ou éditer
+// son frontmatter, demande de relancer `npm run build:docs-index` — le module régénéré est
+// rechargé à chaud. Éditer la PROSE d'un fichier existant recharge à chaud normalement.
 
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const { parsePage, buildLocaleIndex, checkLinks } = require('./lib/docsIndex');
 
 const PROJECT_ROOT = path.join(__dirname, '..');
 const CONTENT_DIR = path.join(PROJECT_ROOT, 'docs/content');
+const SITE_CONFIG = path.join(PROJECT_ROOT, 'config/site.config.json');
 const INDEX_PATH = path.join(PROJECT_ROOT, 'docs/__docs__.js');
 const MODULES_PATH = path.join(PROJECT_ROOT, 'docs/__docs-pages__.js');
+
+const STRICT = process.argv.includes('--strict');
 
 // `import()` exige une URL file:// sous Windows (un chemin `C:\...` brut lève
 // ERR_UNSUPPORTED_ESM_URL_SCHEME) — même contournement que build-search-index.js.
 const importEsm = (filePath) => import(pathToFileURL(filePath).href);
 
+const errors = [];
+const warnings = [];
+
 /**
- * Recursively lists every .mdx file under a directory.
+ * Recursively lists the .mdx files of a locale folder, skipping `_`-prefixed entries.
  *
  * @param {string} dir - Directory to walk.
  * @param {string} [prefix=''] - Accumulated path relative to the walk root.
  * @returns {string[]} Slash-separated paths relative to the walk root.
  */
 function listMdx(dir, prefix = '') {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name.startsWith('_')) return [];
 
-  return entries.flatMap((entry) => {
     // Séparateur normalisé sur '/' dès la construction : tout le reste du script
     // raisonne en chemins d'URL, pas en chemins de fichiers Windows.
     const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
@@ -58,77 +92,66 @@ function listMdx(dir, prefix = '') {
 }
 
 /**
- * Reads a flat YAML frontmatter block off the top of a file.
+ * Reads the `_meta.json` of every section folder of a locale.
  *
- * Deliberately hand-rolled rather than pulling in `gray-matter`: the accepted shape is
- * a flat `key: value` list, and the other build scripts of this repository are equally
- * dependency-free. Values are trimmed and unquoted; `order` is coerced to a number and
- * `draft` to a boolean.
- *
- * @param {string} source - Raw file content.
- * @returns {{data: Object, body: string}} Parsed fields and the content below the block.
+ * @param {string} localeDir - Absolute path of `docs/content/<locale>`.
+ * @param {string} locale - Locale code, for messages.
+ * @returns {Object<string, {title: string, order: number}>} Section metadata by slug.
  */
-function readFrontmatter(source) {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(source);
-  if (!match) return { data: {}, body: source };
+function readMetas(localeDir, locale) {
+  const metas = {};
 
-  const data = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const field = /^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$/.exec(line);
-    if (!field) continue;
+  for (const entry of fs.readdirSync(localeDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
 
-    const key = field[1];
-    const raw = field[2].trim().replace(/^["'](.*)["']$/, '$1');
+    const file = path.join(localeDir, entry.name, '_meta.json');
+    if (!fs.existsSync(file)) continue;
 
-    if (key === 'order') data[key] = Number(raw);
-    else if (key === 'draft') data[key] = raw === 'true';
-    else data[key] = raw;
+    try {
+      const meta = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (typeof meta.title !== 'string' || meta.title.trim() === '') {
+        errors.push(`docs/content/${locale}/${entry.name}/_meta.json : champ « title » manquant.`);
+        continue;
+      }
+      metas[entry.name] = { title: meta.title, order: Number.isFinite(meta.order) ? meta.order : undefined };
+    } catch (err) {
+      errors.push(`docs/content/${locale}/${entry.name}/_meta.json illisible : ${err.message}`);
+    }
   }
 
-  return { data, body: source.slice(match[0].length) };
+  return metas;
 }
 
 /**
- * Converts a content-relative file path into the page's site path.
+ * Parses every page of a locale folder.
  *
- * `index.mdx` → '/', `fondations/index.mdx` → '/fondations',
- * `fondations/tokens.mdx` → '/fondations/tokens'.
- *
- * @param {string} relative - Slash-separated path relative to docs/content.
- * @returns {string} The absolute site path.
+ * @param {string} locale - Locale code.
+ * @param {Object} helpers - `{ slugify, isDocsLink }`.
+ * @returns {Map<string, Object>} Parsed pages by path, each with its `file` (relative to
+ *   docs/content).
  */
-function toPagePath(relative) {
-  const withoutExtension = relative.replace(/\.mdx$/, '');
-  const withoutIndex = withoutExtension.replace(/(^|\/)index$/, '');
+function readLocale(locale, helpers) {
+  const localeDir = path.join(CONTENT_DIR, locale);
+  const pages = new Map();
+  if (!fs.existsSync(localeDir)) return pages;
 
-  return withoutIndex === '' ? '/' : `/${withoutIndex}`;
-}
+  for (const relative of listMdx(localeDir)) {
+    const file = `${locale}/${relative}`;
+    const parsed = parsePage({ relative, source: fs.readFileSync(path.join(localeDir, relative), 'utf8') }, helpers);
 
-/**
- * Extracts the h2/h3 headings of a page, in document order.
- *
- * Fenced code blocks are stripped first, otherwise a `# comment` inside a shell snippet
- * would be mistaken for a heading. The ids come from the SAME `slugify` that
- * src/mdx-components.jsx applies at render time — that shared function is the whole
- * contract making the table of contents point at anchors that actually exist.
- *
- * @param {string} body - Page content, frontmatter already removed.
- * @param {Function} slugify - The shared slug function.
- * @returns {Array<{depth: number, id: string, text: string}>} The headings.
- */
-function extractHeadings(body, slugify) {
-  const withoutCode = body.replace(/^```[\s\S]*?^```/gm, '');
-  const headings = [];
+    if (parsed.error) {
+      errors.push(`docs/content/${file} : ${parsed.error}.`);
+      continue;
+    }
+    if (pages.has(parsed.path)) {
+      errors.push(`docs/content/${file} et docs/content/${pages.get(parsed.path).file} produisent le même chemin « ${parsed.path} ».`);
+      continue;
+    }
 
-  for (const line of withoutCode.split(/\r?\n/)) {
-    const match = /^(#{2,3})\s+(.+?)\s*$/.exec(line);
-    if (!match) continue;
-
-    const text = match[2];
-    headings.push({ depth: match[1].length, id: slugify(text), text });
+    pages.set(parsed.path, { ...parsed, file });
   }
 
-  return headings;
+  return pages;
 }
 
 /**
@@ -146,131 +169,122 @@ async function main() {
   }
 
   const { slugify } = await importEsm(path.join(PROJECT_ROOT, 'src/utils/format/slugify.js'));
+  const { isDocsLink, splitDocsLink } = await importEsm(path.join(PROJECT_ROOT, 'src/features/docs/utils/docsLinks.js'));
+
+  const { site } = JSON.parse(fs.readFileSync(SITE_CONFIG, 'utf8'));
+  const locales = site.locales;
+  const referenceLocale = site.defaultLocale;
 
   // ---------------------------------------------------------------
   // 1. Lecture
   // ---------------------------------------------------------------
-  const pages = [];
-  const seen = new Map();
-
-  for (const relative of listMdx(CONTENT_DIR)) {
-    const source = fs.readFileSync(path.join(CONTENT_DIR, relative), 'utf8');
-    const { data, body } = readFrontmatter(source);
-
-    // Échec bruyant plutôt que page silencieusement sans titre : une page de doc sans
-    // titre est invisible dans la sidebar et sans <title>, ce qui se remarque tard.
-    if (!data.title) {
-      console.error(`build:docs-index : docs/content/${relative} n'a pas de champ « title » dans son frontmatter.`);
-      process.exit(1);
+  for (const entry of fs.readdirSync(CONTENT_DIR, { withFileTypes: true })) {
+    if (entry.isDirectory() && !entry.name.startsWith('_') && !locales.includes(entry.name)) {
+      warnings.push(`docs/content/${entry.name}/ ne correspond à aucune langue de site.locales : ignoré.`);
     }
+  }
 
-    if (data.draft) continue;
+  if (!fs.existsSync(path.join(CONTENT_DIR, referenceLocale))) {
+    console.error(`build:docs-index : docs/content/${referenceLocale}/ (langue de référence) est introuvable.`);
+    process.exit(1);
+  }
 
-    const pagePath = toPagePath(relative);
+  const helpers = { slugify, isDocsLink };
+  const pagesByLocale = Object.fromEntries(locales.map((locale) => [locale, readLocale(locale, helpers)]));
+  const metasByLocale = Object.fromEntries(
+    locales.map((locale) => {
+      const dir = path.join(CONTENT_DIR, locale);
+      return [locale, fs.existsSync(dir) ? readMetas(dir, locale) : {}];
+    }),
+  );
 
-    if (seen.has(pagePath)) {
-      console.error(
-        `build:docs-index : docs/content/${relative} et docs/content/${seen.get(pagePath)} produisent le même chemin « ${pagePath} ».`,
-      );
-      process.exit(1);
+  const referencePages = pagesByLocale[referenceLocale];
+  const referenceMetas = metasByLocale[referenceLocale];
+
+  if (!referencePages.has('/')) errors.push(`docs/content/${referenceLocale}/index.mdx (la Présentation) est introuvable.`);
+
+  for (const page of referencePages.values()) {
+    if (page.section && !referenceMetas[page.section]) {
+      errors.push(`docs/content/${referenceLocale}/${page.section}/_meta.json est introuvable (section de ${page.file}).`);
     }
-    seen.set(pagePath, relative);
+  }
 
-    pages.push({
-      path: pagePath,
-      file: relative,
-      title: data.title,
-      description: data.description ?? '',
-      order: Number.isFinite(data.order) ? data.order : Number.MAX_SAFE_INTEGER,
-      // Section = premier segment du chemin. La page d'accueil ('/') n'appartient à
-      // aucune section : elle est l'entrée du site, pas un élément de sidebar.
-      section: pagePath === '/' ? null : `/${pagePath.split('/')[1]}`,
-      headings: extractHeadings(body, slugify),
+  for (const locale of locales) {
+    if (locale === referenceLocale) continue;
+    if (!fs.existsSync(path.join(CONTENT_DIR, locale))) {
+      warnings.push(`docs/content/${locale}/ est introuvable : toute la doc ${locale} est servie en ${referenceLocale}.`);
+    }
+    for (const page of pagesByLocale[locale].values()) {
+      if (!referencePages.has(page.path)) {
+        errors.push(`docs/content/${page.file} n'a pas d'original en ${referenceLocale} (docs/content/${referenceLocale}${page.path}.mdx) : la langue de référence fixe la structure.`);
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    for (const message of errors) console.error(`build:docs-index : ${message}`);
+    process.exit(1);
+  }
+
+  // ---------------------------------------------------------------
+  // 2. Index par langue
+  // ---------------------------------------------------------------
+  const indexes = {};
+  const deadLinks = [];
+  const fallbacks = [];
+
+  for (const locale of locales) {
+    const index = buildLocaleIndex({
+      locale,
+      referenceLocale,
+      pages: pagesByLocale[locale],
+      referencePages,
+      metas: metasByLocale[locale],
+      referenceMetas,
+      collator: locale,
     });
-  }
 
-  // Tri stable : `order` d'abord, titre ensuite pour départager. Le tri s'applique à
-  // plat, donc les index de section se classent entre eux par leur propre `order`.
-  pages.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, 'fr'));
+    indexes[locale] = index;
+    warnings.push(...index.warnings);
+    fallbacks.push(...index.missing.map((pagePath) => `${locale}${pagePath === '/' ? '' : pagePath}`));
 
-  // ---------------------------------------------------------------
-  // 2. Sections (sidebar)
-  // ---------------------------------------------------------------
-  const byPath = new Map(pages.map((page) => [page.path, page]));
-  const sections = [];
-
-  for (const page of pages) {
-    if (page.section === null || page.path !== page.section) continue;
-
-    sections.push({
-      title: page.title,
-      path: page.path,
-      description: page.description,
-      items: pages
-        .filter((child) => child.section === page.section && child.path !== page.path)
-        .map((child) => ({ title: child.title, path: child.path, description: child.description })),
+    // Le fichier RÉELLEMENT servi pour chaque chemin de cette langue, traduit ou non.
+    const sources = index.reading.map((pagePath) => {
+      const own = pagesByLocale[locale].get(pagePath);
+      const page = own && !own.draft ? own : referencePages.get(pagePath);
+      return { file: page.file, links: page.links };
     });
-  }
 
-  // ---------------------------------------------------------------
-  // 3. Ordre de lecture — alimente précédent/suivant
-  // ---------------------------------------------------------------
-  // Ordre d'affichage de la sidebar aplati : l'accueil, puis chaque section suivie de
-  // ses pages. C'est l'ordre dans lequel un lecteur parcourt le site, et donc celui que
-  // la pagination doit suivre — pas l'ordre de tri brut, qui entrelacerait les sections.
-  const reading = [];
-  if (byPath.has('/')) reading.push(byPath.get('/'));
-  for (const section of sections) {
-    reading.push(byPath.get(section.path));
-    for (const item of section.items) reading.push(byPath.get(item.path));
-  }
-
-  // Filet : une page orpheline (section sans index.mdx) serait absente de `reading` et
-  // donc introuvable à l'exécution. On la rattache en fin de parcours plutôt que de la
-  // perdre en silence.
-  const orphans = pages.filter((page) => !reading.includes(page));
-  if (orphans.length > 0) {
-    for (const orphan of orphans) {
-      console.warn(
-        `build:docs-index : ${orphan.file} n'appartient à aucune section indexée (il manque un index.mdx à « ${orphan.section} ») — page rattachée en fin de parcours.`,
-      );
+    for (const link of checkLinks(index.entries, sources, splitDocsLink)) {
+      deadLinks.push(`[${locale}] docs/content/${link.file} → ${link.href} : ${link.reason}`);
     }
-    reading.push(...orphans);
+  }
+
+  // ---------------------------------------------------------------
+  // 3. Rapport
+  // ---------------------------------------------------------------
+  // Liens morts dédoublonnés : une page de repli est contrôlée dans chaque langue qui la
+  // sert, et le même lien mort y apparaîtrait autant de fois.
+  const uniqueDead = [...new Set(deadLinks)];
+
+  for (const message of warnings) console.warn(`build:docs-index : ${message}`);
+
+  if (fallbacks.length > 0) {
+    console.warn(`build:docs-index : ${fallbacks.length} page(s) servie(s) en repli (${referenceLocale}) : ${fallbacks.join(', ')}`);
+  }
+  for (const message of uniqueDead) console.warn(`build:docs-index : lien mort ${message}`);
+
+  if (STRICT && (fallbacks.length > 0 || uniqueDead.length > 0)) {
+    console.error('build:docs-index : échec en mode --strict (pages non traduites ou liens morts ci-dessus).');
+    process.exit(1);
   }
 
   // ---------------------------------------------------------------
   // 4. Émission
   // ---------------------------------------------------------------
-  const sectionOf = new Map();
-  for (const section of sections) {
-    sectionOf.set(section.path, section);
-    for (const item of section.items) sectionOf.set(item.path, section);
-  }
-
-  const entries = reading.map((page, index) => {
-    const section = sectionOf.get(page.path) ?? null;
-    const previous = reading[index - 1];
-    const next = reading[index + 1];
-
-    const breadcrumb = [];
-    if (section && section.path !== page.path) {
-      breadcrumb.push({ title: section.title, path: section.path });
-    }
-    if (page.path !== '/') breadcrumb.push({ title: page.title, path: page.path });
-
-    return [
-      page.path,
-      {
-        title: page.title,
-        description: page.description,
-        section: section && { title: section.title, path: section.path },
-        breadcrumb,
-        headings: page.headings,
-        previous: previous && { title: previous.title, path: previous.path },
-        next: next && { title: next.title, path: next.path },
-      },
-    ];
-  });
+  const sections = Object.fromEntries(locales.map((locale) => [locale, indexes[locale].sections]));
+  const pages = Object.fromEntries(locales.map((locale) => [locale, indexes[locale].entries]));
+  const paths = locales.flatMap((locale) => indexes[locale].reading.map((pagePath) => ({ locale, path: pagePath })));
 
   const indexModule = `// Généré par scripts/build-docs-index.js — NE PAS ÉDITER À LA MAIN.
 //
@@ -279,34 +293,43 @@ async function main() {
 // l'importent pour se situer ; s'il tirait le contenu, tout le corpus MDX partirait
 // dans le bundle navigateur.
 //
-// Source : docs/content/**.mdx (frontmatter + titres de niveau 2 et 3).
+// Les chemins sont SANS préfixe de langue ('/components/stat-card') : le chrome y ajoute
+// /<langue> au rendu.
+//
+// Source : docs/content/<langue>/**.mdx (frontmatter, titres h2/h3) et _meta.json.
 
-/** Sections de la sidebar, dans l'ordre d'affichage. */
+/** Sections de la sidebar, par langue, dans l'ordre d'affichage. */
 export const DOCS_SECTIONS = ${literal(sections)};
 
-/** Métadonnées par chemin de page : fil d'Ariane, sommaire, page précédente/suivante. */
-export const DOCS_PAGES = ${literal(Object.fromEntries(entries))};
+/** Métadonnées par langue puis par chemin : section, sommaire, précédent/suivant, repli. */
+export const DOCS_PAGES = ${literal(pages)};
 
-/** Tous les chemins de page, dans l'ordre de lecture. Alimente generateStaticParams. */
-export const DOCS_PATHS = ${literal(reading.map((page) => page.path))};
+/** Tous les couples { locale, path }, dans l'ordre de lecture. */
+export const DOCS_PATHS = ${literal(paths)};
 `;
 
-  const loaders = reading
-    .map((page) => `  ${literal(page.path)}: () => import(${literal(`./content/${page.file}`)}),`)
+  const loaderBlocks = locales
+    .map((locale) => {
+      const lines = indexes[locale].reading
+        .map((pagePath) => `    ${literal(pagePath)}: () => import(${literal(`./content/${indexes[locale].loaders[pagePath]}`)}),`)
+        .join('\n');
+      return `  ${literal(locale)}: {\n${lines}\n  },`;
+    })
     .join('\n');
 
   const modulesModule = `// Généré par scripts/build-docs-index.js — NE PAS ÉDITER À LA MAIN.
 //
-// Correspondance chemin → CHARGEUR du module MDX. Chaque import() porte un chemin
-// LITTÉRAL, une ligne par page : un import à chemin variable ne serait pas analysable
-// statiquement par Turbopack, qui se rabattrait sur un bundle du dossier entier.
+// Correspondance langue → chemin → CHARGEUR du module MDX. Chaque import() porte un
+// chemin LITTÉRAL, une ligne par page : un import à chemin variable ne serait pas
+// analysable statiquement par Turbopack, qui se rabattrait sur un bundle du dossier
+// entier. Une page de repli charge le fichier de la langue de référence.
 //
-// Consommé par src/app/(docs)/[[...slug]]/page.docs.jsx, un Server Component async qui se
-// contente d'attendre le chargeur — ni React.lazy, ni next/dynamic, ni Suspense : le
-// MDX n'atteint jamais une frontière client.
+// Consommé par src/app/(docs)/[locale]/[[...slug]]/page.docs.jsx, un Server Component
+// async qui se contente d'attendre le chargeur — ni React.lazy, ni next/dynamic, ni
+// Suspense : le MDX n'atteint jamais une frontière client.
 
 export const DOCS_MODULES = {
-${loaders}
+${loaderBlocks}
 };
 `;
 
@@ -314,9 +337,10 @@ ${loaders}
   fs.writeFileSync(INDEX_PATH, indexModule, 'utf8');
   fs.writeFileSync(MODULES_PATH, modulesModule, 'utf8');
 
-  console.log(
-    `build:docs-index : ${reading.length} page(s), ${sections.length} section(s) → docs/__docs__.js + docs/__docs-pages__.js`,
-  );
+  const summary = locales
+    .map((locale) => `${locale} : ${indexes[locale].reading.length} page(s), ${indexes[locale].sections.length} section(s)`)
+    .join(' ; ');
+  console.log(`build:docs-index : ${summary} → docs/__docs__.js + docs/__docs-pages__.js`);
 }
 
 main().catch((err) => {

@@ -3,7 +3,10 @@
 // Importation des modules
 import { Suspense, use, useState } from 'react';
 import { PLAYGROUND_MODULES } from '@docs/playgrounds';
+import { interpolate } from '@/utils/i18n/interpolate';
 import { serializeJsx, unwrapExpr, defaultsOf } from '../../utils/serializeJsx';
+import { localizeText } from '../../utils/localizeText';
+import { useDocsLocale } from '../../providers/DocsLocaleProvider';
 import PlaygroundControlPanel from '../PlaygroundControls/PlaygroundControlPanel';
 import PreviewFrame from '../PreviewFrame/PreviewFrame';
 import DocsCodeBlock from '../DocsCodeBlock/DocsCodeBlock';
@@ -55,7 +58,19 @@ const loadPlayground = (name) => {
  */
 const PlaygroundBody = ({ name }) => {
     const schema = use(loadPlayground(name));
-    const { controls, scaffold, toProps, default: Render, hint, frame } = schema;
+    const { controls: schemaControls, scaffold, toProps, default: Render, hint, frame } = schema;
+    const { locale, defaultLocale, labels } = useDocsLocale();
+
+    // Valeurs par défaut TEXTUELLES déclarées `{ fr, en }` (un titre de démonstration) :
+    // résolues dans la langue de la page AVANT d'entrer dans l'état et dans le code
+    // généré, qui ne doivent contenir que des chaînes. Les libellés, eux, sont résolus par
+    // le panneau de contrôles.
+    const controls = Object.fromEntries(
+        Object.entries(schemaControls).map(([key, control]) => [
+            key,
+            { ...control, default: localizeText(control.default, locale, defaultLocale) },
+        ]),
+    );
 
     const [values, setValues] = useState(() => defaultsOf(controls));
 
@@ -68,7 +83,7 @@ const PlaygroundBody = ({ name }) => {
     const code = serializeJsx(scaffold, props, defaults);
 
     return (
-        <section className="doc-playground" aria-label={`Playground — ${scaffold.component}`}>
+        <section className="doc-playground" aria-label={interpolate(labels.playground.label, { component: scaffold.component })}>
             <PlaygroundControlPanel
                 controls={controls}
                 values={values}
@@ -76,7 +91,7 @@ const PlaygroundBody = ({ name }) => {
                 onChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))} />
 
             <div className="doc-playground__panes">
-                <PreviewFrame label={`Rendu — ${scaffold.component}`} style={frame}>
+                <PreviewFrame label={interpolate(labels.playground.render, { component: scaffold.component })} style={frame}>
                     {/* unwrapExpr : les valeurs marquées par expr() sortent verbatim dans
                         le code mais doivent arriver au composant sous leur forme réelle. */}
                     <Render {...unwrapExpr(props)} />
@@ -85,8 +100,8 @@ const PlaygroundBody = ({ name }) => {
                 <DocsCodeBlock
                     code={code}
                     lang="jsx"
-                    caption="code généré"
-                    copyLabel={`Copier le code de ${scaffold.component}`} />
+                    caption={labels.playground.generated}
+                    copyLabel={interpolate(labels.copy.component, { component: scaffold.component })} />
             </div>
         </section>
     );
@@ -100,18 +115,21 @@ const PlaygroundBody = ({ name }) => {
  * @returns {JSX.Element} The rendered playground, or an explicit message.
  */
 const ComponentPlayground = ({ name }) => {
+    const { labels } = useDocsLocale();
+
     if (!PLAYGROUND_MODULES[name]) {
         return (
             <DocsMissing
                 name={name}
-                kind="Playground"
+                kind={labels.missing.playground}
                 available={Object.keys(PLAYGROUND_MODULES).sort()}
-                hint="Les playgrounds sont déclarés dans docs/playgrounds/ et recensés dans docs/playgrounds/index.js." />
+                hint={labels.missing.playgroundHint}
+                labels={labels.missing} />
         );
     }
 
     return (
-        <Suspense fallback={<p className="doc-playground__loading">Chargement du playground…</p>}>
+        <Suspense fallback={<p className="doc-playground__loading">{labels.playground.loading}</p>}>
             {/* key : changer de `name` doit repartir des défauts du NOUVEAU schéma, pas
                 réutiliser l'état des contrôles de l'ancien. */}
             <PlaygroundBody key={name} name={name} />

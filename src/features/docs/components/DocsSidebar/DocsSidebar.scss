@@ -17,24 +17,14 @@
   gap: var(--docs-sidebar-item-padding-y);
 }
 
-// Le titre de section est lui-même un lien : chaque section a une page d'accueil
-// (son index.mdx), il serait absurde de la rendre inatteignable.
+// Le titre de section est un simple LIBELLÉ, pas un lien : une section n'a pas de page
+// propre (D3). Il nomme la liste qui le suit (aria-labelledby). Style provisoire : la mise
+// en forme définitive (petites capitales, couleur tertiaire) est celle de §6.3.
 .docs-sidebar__section-title {
   padding: var(--docs-sidebar-item-padding-y) var(--docs-sidebar-item-padding-x);
-  border-radius: var(--docs-sidebar-item-radius);
   color: hsl(var(--docs-sidebar-section-color));
   font-size: var(--font-size-sm);
   font-weight: 600;
-  text-decoration: none;
-
-  &:hover {
-    background-color: hsl(var(--docs-sidebar-link-hover-bg));
-  }
-
-  &[aria-current='page'] {
-    color: hsl(var(--docs-sidebar-link-active-color));
-    background-color: hsl(var(--docs-sidebar-link-active-bg));
-  }
 }
 
 .docs-sidebar__list {
@@ -45,6 +35,13 @@
   padding-left: var(--docs-sidebar-item-padding-x);
   border-left: var(--docs-marker-width) solid hsl(var(--docs-sidebar-border));
   list-style: none;
+}
+
+// La Présentation, hors section : pas de titre au-dessus, donc pas de filet d'imbrication.
+.docs-sidebar__list--home {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: none;
 }
 
 .docs-sidebar__link {
@@ -68,7 +65,10 @@
 }
 
 // Sur petit écran la sidebar cesse d'être une colonne : elle se replie en bandeau
-// horizontal défilant au-dessus du contenu (cf. DocsShell.scss).
+// horizontal défilant au-dessus du contenu (cf. DocsShell.scss). Les titres de section
+// n'étant plus des liens, le bandeau montre les PAGES de la section courante, précédées
+// de la Présentation ; sur la Présentation elle-même (aucune section courante), il montre
+// les pages de toutes les sections à la suite.
 @include breakpoint-down('medium') {
   .docs-sidebar {
     flex-direction: row;
@@ -76,7 +76,7 @@
     overflow-x: auto;
   }
 
-  .docs-sidebar__list {
+  .docs-sidebar[data-has-current-section] .docs-sidebar__section:not([data-current]) {
     display: none;
   }
 
@@ -84,9 +84,18 @@
   // tenir toutes à l'écran (titres écrasés ou coupés) au lieu de défiler dans son cadre.
   .docs-sidebar__section {
     flex: none;
+    flex-direction: row;
+    align-items: center;
   }
 
-  .docs-sidebar__section-title {
+  .docs-sidebar__list {
+    flex-direction: row;
+    margin-left: 0;
+    border-left: none;
+  }
+
+  .docs-sidebar__section-title,
+  .docs-sidebar__link {
     white-space: nowrap;
   }
 }

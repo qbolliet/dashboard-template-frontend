@@ -19,6 +19,14 @@ export { default as DocsSidebar } from './components/DocsSidebar/DocsSidebar';
 export { default as DocsBreadcrumb } from './components/DocsBreadcrumb/DocsBreadcrumb';
 export { default as DocsToc } from './components/DocsToc/DocsToc';
 export { default as DocsPagination } from './components/DocsPagination/DocsPagination';
+export { default as DocsPage } from './components/DocsPage/DocsPage';
+export { default as DocsFallbackNotice } from './components/DocsFallbackNotice/DocsFallbackNotice';
+export { default as DocsLocaleSwitcher } from './components/DocsLocaleSwitcher/DocsLocaleSwitcher';
+
+// ===== LANGUE =====
+// Le chrome ne lit JAMAIS src/i18n/ : le layout [locale] lui passe la langue et les
+// libellés du namespace `docs` par ce fournisseur (§3.4 de l'architecture de la refonte).
+export { default as DocsLocaleProvider, useDocsLocale } from './providers/DocsLocaleProvider';
 
 // ===== SURFACES DE DÉMONSTRATION =====
 // Injectées dans le MDX par src/mdx-components.jsx : elles sont donc disponibles dans

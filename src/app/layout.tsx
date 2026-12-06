@@ -19,8 +19,11 @@ import SWRProvider from './providers';
 //   src/app/(site)/  → le SITE piloté par le manifeste (`npm run dev`, fichiers
 //                      `*.site.jsx`), sous /<langue>, avec <Header> et <Footer> — qui
 //                      vivent dans le layout du segment [locale].
-//   src/app/(docs)/  → la DOCUMENTATION (`npm run dev:docs`, fichiers `*.docs.jsx`), avec
-//                      son propre chrome (barre supérieure, sidebar de sections, sommaire).
+//   src/app/(docs)/  → la DOCUMENTATION (`npm run dev:docs`, fichiers `*.docs.jsx`), elle
+//                      aussi sous /<langue>, avec son propre chrome (barre supérieure,
+//                      sidebar de sections, sommaire) dans le layout de son segment [locale].
+//
+// Chaque surface a sa porte d'entrée `/`, sans langue, qui négocie la langue et redirige.
 //
 // Ce fichier garde l'extension nue : il sert aux deux surfaces, et reste tel quel dans
 // un dépôt éjecté, qui n'a plus que le site.
@@ -112,22 +115,22 @@ const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(
 // `output: 'export'`). Le HTML servi porte donc `lang="fr"` même sur /en.
 //
 // Deux remèdes se complètent, et aucun ne suffit seul :
-//   • le layout de langue pose `lang={locale}` sur son propre élément racine. Le HTML
+//   • le layout de langue (du site comme de la documentation) pose `lang={locale}` sur
+//     son propre élément racine. Le HTML
 //     SERVI est alors correct au sens de WCAG 3.1.2 (langue d'un passage), ce qui suffit
 //     aux technologies d'assistance et aux moteurs ;
 //   • ce script relit la langue dans l'URL et corrige `document.documentElement.lang`
 //     avant le premier paint, pour que le document entier soit cohérent à l'exécution
 //     (WCAG 3.1.1, langue de la page).
-// LocaleProvider prend ensuite le relais pour les navigations CLIENTES, que ce script ne
-// rejoue pas.
+// LocaleProvider (site) et DocsLocaleProvider (documentation) prennent ensuite le relais
+// pour les navigations CLIENTES, que ce script ne rejoue pas.
 //
 // La langue est le PREMIER segment du chemin, dans les deux surfaces. Seul le sous-chemin
 // de DÉPLOIEMENT (/<dépôt> sur GitHub Pages) le précède dans `location.pathname` : il est
 // calculé avec withBasePath, qui donne [] en développement et ['<dépôt>'] à l'export.
 // L'oubli serait invisible en local, où le préfixe est vide — le mode de défaillance
 // habituel de l'export statique. Un chemin dont ce segment n'est pas une langue servie
-// (l'accueil de la documentation, la porte d'entrée `/` du site) garde la langue par
-// défaut.
+// (la porte d'entrée `/` de chaque surface) garde la langue par défaut.
 const localePrefixSegments = withBasePath('/').split('/').filter(Boolean);
 const localeInitScript = `(function(){try{var b=${JSON.stringify(localePrefixSegments)};var l=${JSON.stringify(siteConfig.site.locales)};var p=location.pathname.split('/').filter(Boolean);if(p.slice(0,b.length).join('/')!==b.join('/'))return;var c=p[b.length];if(l.indexOf(c)>-1){document.documentElement.lang=c;}}catch(e){}})();`;
 

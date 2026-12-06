@@ -318,6 +318,95 @@ const en = {
         noLegendToMove: 'Already full width: no legend',
         legend: 'Globe legend',
     },
+
+    // <docs>
+    // Documentation du template — cf. le bloc `docs` de fr.js. Marqueurs utilisés par
+    // `npm run eject` : ne pas les supprimer.
+    docs: {
+        skipLink: 'Skip to content',
+        badge: 'docs',
+        sidebar: {
+            label: 'Documentation sections',
+        },
+        breadcrumb: {
+            label: 'Breadcrumb',
+            root: 'Documentation',
+        },
+        toc: {
+            label: 'Page contents',
+            title: 'On this page',
+        },
+        pagination: {
+            label: 'Previous and next pages',
+            previous: 'Previous',
+            next: 'Next',
+        },
+        fallback: {
+            title: 'Not translated yet',
+            body: 'This page has not been translated into English yet: it is shown in French.',
+        },
+        copy: {
+            label: 'Copy code',
+            done: 'Code copied',
+            text: 'Copy',
+            doneText: 'Copied',
+            component: 'Copy the {component} code',
+            example: 'Copy the code of the {name} example',
+        },
+        preview: {
+            tabs: 'Preview and code — {title}',
+            preview: 'Preview',
+            code: 'Code',
+            frame: 'Preview — {title}',
+            loading: 'Loading the preview…',
+        },
+        frame: {
+            label: 'Component preview',
+            theme: 'Preview theme: {theme}. Switch to {next}.',
+            themeTitle: 'Show this preview in the {next} theme',
+        },
+        playground: {
+            label: 'Playground — {component}',
+            render: 'Render — {component}',
+            generated: 'generated code',
+            controls: 'Component controls',
+            loading: 'Loading the playground…',
+            none: 'none',
+            empty: '(empty)',
+        },
+        tokenPlayground: {
+            frame: 'Token override — {title}',
+            defaultCaption: 'Default',
+            defaultLabel: 'Default render',
+            overrideCaption: 'With the override',
+            overrideLabel: 'Render with the overridden tokens',
+            loading: 'Loading…',
+            snippet: 'paste into your stylesheet — .{scope}',
+            copy: 'Copy the token override',
+            dark: '{label} (dark)',
+        },
+        propsTable: {
+            prop: 'Prop',
+            type: 'Type',
+            default: 'Default',
+            description: 'Description',
+            required: 'required',
+            undocumented: 'Undocumented.',
+            noProps: '{component} takes no props.',
+            noNamedProps: '{component} takes no named props: it forwards everything it receives to its root element.',
+        },
+        missing: {
+            title: '{kind} not found:',
+            available: 'Available names:',
+            playground: 'Playground',
+            example: 'Example',
+            props: 'Props table',
+            playgroundHint: 'Playgrounds are declared in docs/playgrounds/ and listed in docs/playgrounds/index.js.',
+            exampleHint: 'Examples are the files of registry/examples/, indexed at build time by scripts/build-registry.js.',
+            propsHint: 'Props tables are derived from the docstrings of the registry components, at build time, by scripts/build-props-doc.js. The expected name is the component name (`Chart`), not the item name (`chart`).',
+        },
+    },
+    // </docs>
 };
 
 export default en;

@@ -4,6 +4,8 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { DOCS_PAGES } from '@docs/__docs__';
+import { useDocsLocale } from '../../providers/DocsLocaleProvider';
+import { docsPathOf } from '../../utils/docsPath';
 import './DocsToc.scss';
 
 // =================================================================
@@ -28,8 +30,13 @@ import './DocsToc.scss';
  * @returns {(JSX.Element|null)} The rendered table of contents, or null.
  */
 const DocsToc = () => {
+    const { locale, labels } = useDocsLocale();
+    // L'index est rangé par langue puis par chemin SANS langue (cf. utils/docsPath.js).
+    // `pathname` garde la langue : c'est la clé du suivi au défilement ci-dessous, qui
+    // doit changer quand la langue change.
     const pathname = usePathname();
-    const headings = DOCS_PAGES[pathname]?.headings ?? [];
+    const path = docsPathOf(pathname, locale);
+    const headings = DOCS_PAGES[locale]?.[path]?.headings ?? [];
 
     // Le titre actif est mémorisé AVEC le chemin auquel il appartient, et non seul. Au
     // changement de page l'entrée périmée est ainsi ignorée au rendu — pas besoin d'un
@@ -43,7 +50,7 @@ const DocsToc = () => {
     // l'observateur en boucle. Le chemin est la vraie dépendance — c'est lui qui décide
     // quels titres observer.
     useEffect(() => {
-        const ids = (DOCS_PAGES[pathname]?.headings ?? []).map((heading) => heading.id);
+        const ids = (DOCS_PAGES[locale]?.[path]?.headings ?? []).map((heading) => heading.id);
         const elements = ids.map((id) => document.getElementById(id)).filter(Boolean);
 
         if (elements.length === 0) return undefined;
@@ -66,13 +73,13 @@ const DocsToc = () => {
         for (const element of elements) observer.observe(element);
 
         return () => observer.disconnect();
-    }, [pathname]);
+    }, [pathname, locale, path]);
 
     if (headings.length < 2) return null;
 
     return (
-        <nav className="docs-toc" aria-label="Sommaire de la page">
-            <p className="docs-toc__title">Sur cette page</p>
+        <nav className="docs-toc" aria-label={labels.toc.label}>
+            <p className="docs-toc__title">{labels.toc.title}</p>
 
             <ul className="docs-toc__list">
                 {headings.map((heading) => (

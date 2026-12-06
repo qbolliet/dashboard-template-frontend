@@ -40,7 +40,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.mjs'],
-    include: ['src/**/*.test.{js,jsx}'],
+    // scripts/ : fonctions pures des générateurs (ex. scripts/lib/docsIndex.js).
+    include: ['src/**/*.test.{js,jsx}', 'scripts/**/*.test.js'],
   },
   resolve: {
     alias: {

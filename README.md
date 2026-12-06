@@ -18,7 +18,7 @@ the tool of contributing back rather than of starting a project:
   Items are published as universal `registry:item`s, so no `components.json`
   and no Tailwind are required.
 
-See the [Installation guide](https://qbolliet.github.io/dashboard-template-frontend/introduction/installation)
+See the [Installation guide](https://qbolliet.github.io/dashboard-template-frontend/en/introduction/installation)
 for both paths in full.
 
 It targets teams who need to ship an internal or public-facing dashboard
@@ -155,8 +155,8 @@ src/
 └── app/            # Next.js App Router pages and layouts
 ```
 
-See [Structure du projet](https://qbolliet.github.io/dashboard-template-frontend/introduction/structure-du-projet)
-and [Theming](https://qbolliet.github.io/dashboard-template-frontend/fondations/theming)
+See [Project structure](https://qbolliet.github.io/dashboard-template-frontend/en/introduction/project-structure)
+and [Customizing the theme](https://qbolliet.github.io/dashboard-template-frontend/en/design-system/customization)
 for the full layer rules and design token conventions.
 
 ## Development commands
@@ -190,9 +190,9 @@ Two layers, colocated with what they exercise:
   (`playwright.config.ts`): `docs` (`e2e/docs/`, port 3100) and `site` (`e2e/site/`,
   port 3101); shared helpers live in `e2e/helpers/`. They drive the real documentation
   and the real site rather than a separate test harness (same dogfooding principle as
-  the rest of the docs — see `docs/content/composants/index.mdx`):
+  the rest of the docs):
   - `smoke.spec.ts` (both projects) — every documentation page (from
-    `docs/content/**.mdx`) and every route generated from `config/site.config.json`, in
+    `docs/content/<locale>/**.mdx`, in every language) and every route generated from `config/site.config.json`, in
     every language, loads with no console error and no failed request. Routes are
     derived at test-collection time (`e2e/docs/helpers/routes.ts`,
     `e2e/helpers/routes.ts`), never hard-coded, so a new page or manifest node is

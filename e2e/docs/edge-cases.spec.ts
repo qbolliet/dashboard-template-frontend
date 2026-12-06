@@ -10,13 +10,13 @@ import { playgroundFrame, previewFrame, clickTab } from './helpers/previewFrame'
 // pointe vers le commentaire qui l'a explicitement laissé en attente de cette suite.
 
 test.describe('Chart — coercition ISO et branchement loading/error/success', () => {
-  // chart-api.jsx (registry/examples), câblé dans docs/content/features/chart.mdx par
+  // chart-api.jsx (registry/examples), câblé dans docs/content/fr/features/chart.mdx par
   // ce lot : useFactTable() alimente <Chart x="date_obs"> avec une colonne ISO brute,
   // convertie en interne par `coerce()`. Le crawl de e2e/smoke.spec.ts vérifie déjà
   // l'absence d'erreur console sur cette page ; ce test vérifie en plus que la branche
   // SUCCESS est bien celle qui s'affiche (pas de blocage sur "Chargement…").
   test('la branche succès rend le graphique', async ({ page }) => {
-    await page.goto('/features/chart');
+    await page.goto('/fr/features/chart');
     const frame = previewFrame(page, 'Données API');
 
     await expect(frame.getByText('Erreur de chargement', { exact: false })).toHaveCount(0);
@@ -34,7 +34,7 @@ test.describe('Chart — heatmap, deux layouts de légende', () => {
   for (const [label, width] of [['etroit', 480], ['large', 1280]] as const) {
     test(label, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/features/chart');
+      await page.goto('/fr/features/chart');
       const frame = previewFrame(page, 'Heatmap');
       await expect(frame.locator('svg')).toBeVisible();
       // Laisse le calcul de mise en page visx/d3 (échelles, positionnement de la légende
@@ -65,13 +65,13 @@ test.describe('Table — lignes vides / branchement API', () => {
   // (« à créer en P5.2 », constat d'exécution de P4.6) : table-empty.jsx et
   // table-api.jsx (registry/examples) sont créés par ce même lot pour porter ces cas.
   test('data=[] affiche le message de remplacement', async ({ page }) => {
-    await page.goto('/features/table');
+    await page.goto('/fr/features/table');
     const frame = previewFrame(page, 'Aucune ligne');
     await expect(frame.getByText('Aucune ligne ne correspond aux filtres.')).toBeVisible();
   });
 
   test('la branche succès rend des lignes', async ({ page }) => {
-    await page.goto('/features/table');
+    await page.goto('/fr/features/table');
     const frame = previewFrame(page, 'Données API');
 
     await expect(frame.getByText('Erreur de chargement', { exact: false })).toHaveCount(0);
@@ -108,7 +108,7 @@ test.describe.serial('Globe', () => {
     // la consigne anticipe : « exclus [le globe] ou tolère un seuil de différence élevé » —
     // ici, exclu du contenu visuel, gardé pour ce qui reste observable de façon fiable :
     // absence d'erreur console et présence du canvas, ci-dessous et dans
-    // e2e/smoke.spec.ts (qui charge déjà /features/globe sous reducedMotion: 'reduce',
+    // e2e/smoke.spec.ts (qui charge déjà /fr/features/globe sous reducedMotion: 'reduce',
     // le défaut du projet — cf. playwright.config.ts).
     test('se monte sans erreur sous reduced-motion', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -118,7 +118,7 @@ test.describe.serial('Globe', () => {
         if (message.type() === 'error') consoleErrors.push(message.text());
       });
 
-      await page.goto('/features/globe');
+      await page.goto('/fr/features/globe');
 
       // .globe-stage canvas SEUL est ambigu : globe.mdx rend aussi deux <Globe> figés
       // en « Cas d'usage » (globe-toolbar-restricted, globe-points-only) — on cible
@@ -155,7 +155,7 @@ test.describe.serial('Globe', () => {
         }
       });
 
-      await page.goto('/features/globe');
+      await page.goto('/fr/features/globe');
       const initialCanvas = playgroundFrame(page, 'Globe').locator('canvas');
       await expect(initialCanvas).toBeVisible({ timeout: 15_000 });
       // Amorce : l'initialisation du moteur (géométrie de ~82k sommets, décodage de
@@ -185,9 +185,11 @@ test.describe.serial('Globe', () => {
         }).toPass({ timeout: 90_000, intervals: [0] });
       };
 
+      // Ordre de lecture : Globe (5) précède Header (6) dans la section Features — on part
+      // donc vers le header par « Suivant » et on revient au globe par « Précédent ».
       for (let i = 0; i < 5; i += 1) {
-        await followAndExpect(previous, '/features/header');
-        await followAndExpect(next, '/features/globe');
+        await followAndExpect(next, '/fr/features/header');
+        await followAndExpect(previous, '/fr/features/globe');
       }
 
       // Sanity finale : le canvas est toujours là et visible après le cycle — pas de
@@ -201,13 +203,13 @@ test.describe.serial('Globe', () => {
   });
 });
 
-test.describe('Tabs — cas limites de /test-tabs (docs/content/composants/tabs.mdx)', () => {
+test.describe('Tabs — cas limites de /test-tabs (docs/content/fr/components/tabs.mdx)', () => {
   // Les cinq exemples ci-dessous (registry/examples/tabs-*.jsx) sont, au mot près, le
   // « futur fixture direct d'un test P5.2 ciblé » annoncé par le constat d'exécution
   // de P4.6 pour chacun de ces cas.
 
   test('tabs-disabled — onglet désactivé non sélectionnable, sauté au clavier', async ({ page }) => {
-    await page.goto('/composants/tabs');
+    await page.goto('/fr/components/tabs');
     const frame = previewFrame(page, 'Onglet désactivé');
     const disabledTab = frame.getByRole('tab', { name: 'Invitations (indisponible)' });
 
@@ -235,7 +237,7 @@ test.describe('Tabs — cas limites de /test-tabs (docs/content/composants/tabs.
   });
 
   test('tabs-keep-mounted — la saisie survit à un aller-retour d’onglet', async ({ page }) => {
-    await page.goto('/composants/tabs');
+    await page.goto('/fr/components/tabs');
     const frame = previewFrame(page, 'Persistance');
     const input = frame.getByPlaceholder('Saisissez du texte…');
 
@@ -247,7 +249,7 @@ test.describe('Tabs — cas limites de /test-tabs (docs/content/composants/tabs.
   });
 
   test('tabs-controlled — le parent pilote l’onglet actif', async ({ page }) => {
-    await page.goto('/composants/tabs');
+    await page.goto('/fr/components/tabs');
     const frame = previewFrame(page, 'Mode contrôlé');
 
     await expect(frame.getByText('Granularité active :')).toContainText('jour');
@@ -257,7 +259,7 @@ test.describe('Tabs — cas limites de /test-tabs (docs/content/composants/tabs.
   });
 
   test('tabs-no-default — repli du roving tabindex sans sélection', async ({ page }) => {
-    await page.goto('/composants/tabs');
+    await page.goto('/fr/components/tabs');
     const frame = previewFrame(page, 'repli du roving tabindex');
     const tabs = frame.getByRole('tab');
 
@@ -272,7 +274,7 @@ test.describe('Tabs — cas limites de /test-tabs (docs/content/composants/tabs.
   });
 
   test('tabs-overflow — la piste déborde et défile horizontalement', async ({ page }) => {
-    await page.goto('/composants/tabs');
+    await page.goto('/fr/components/tabs');
     const frame = previewFrame(page, 'défilement horizontal');
     const track = frame.getByRole('tablist');
 

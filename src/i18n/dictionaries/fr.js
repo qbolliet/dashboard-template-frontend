@@ -351,6 +351,105 @@ const fr = {
         noLegendToMove: 'Déjà en pleine largeur : aucune légende',
         legend: 'Légende du globe',
     },
+
+    // <docs>
+    // -------------------------------------------------------------
+    // Documentation du template (surface `npm run dev:docs`)
+    // -------------------------------------------------------------
+    // Chrome de la doc seulement : sidebar, fil d'Ariane, sommaire, pagination, bandeau de
+    // repli, surfaces de démonstration. Le layout src/app/(docs)/[locale]/ le transmet en
+    // props et par DocsLocaleProvider ; aucun composant de src/features/docs/ n'importe ce
+    // fichier. Les marqueurs `<docs>` encadrent le bloc que `npm run eject` retire avec la
+    // documentation : ne pas les supprimer.
+    docs: {
+        skipLink: 'Passer au contenu',
+        badge: 'docs',
+        sidebar: {
+            label: 'Sections de la documentation',
+        },
+        breadcrumb: {
+            label: "Fil d'Ariane",
+            root: 'Documentation',
+        },
+        toc: {
+            label: 'Sommaire de la page',
+            title: 'Sur cette page',
+        },
+        pagination: {
+            label: 'Pages précédente et suivante',
+            previous: 'Précédent',
+            next: 'Suivant',
+        },
+        // Bandeau d'une page servie dans la langue de référence faute de traduction. Jamais
+        // affiché en français, langue de référence : la clé existe pour la parité.
+        fallback: {
+            title: 'Pas encore traduit',
+            body: "Cette page n'est pas encore traduite dans cette langue : elle s'affiche dans sa version d'origine.",
+        },
+        copy: {
+            label: 'Copier le code',
+            done: 'Code copié',
+            text: 'Copier',
+            doneText: 'Copié',
+            component: 'Copier le code de {component}',
+            example: "Copier le code de l'exemple {name}",
+        },
+        preview: {
+            tabs: 'Aperçu et code — {title}',
+            preview: 'Aperçu',
+            code: 'Code',
+            frame: 'Aperçu — {title}',
+            loading: "Chargement de l'aperçu…",
+        },
+        // Cadre d'aperçu : {theme} et {next} reçoivent les valeurs brutes `light` / `dark`
+        // de data-theme, que les tests e2e lisent dans le nom accessible.
+        frame: {
+            label: 'Aperçu du composant',
+            theme: "Thème de l'aperçu : {theme}. Basculer en {next}.",
+            themeTitle: 'Afficher cet aperçu en thème {next}',
+        },
+        playground: {
+            label: 'Playground — {component}',
+            render: 'Rendu — {component}',
+            generated: 'code généré',
+            controls: 'Contrôles du composant',
+            loading: 'Chargement du playground…',
+            none: 'aucun',
+            empty: '(vide)',
+        },
+        tokenPlayground: {
+            frame: 'Surcharge de tokens — {title}',
+            defaultCaption: 'Par défaut',
+            defaultLabel: 'Rendu par défaut',
+            overrideCaption: 'Avec la surcharge',
+            overrideLabel: 'Rendu avec les tokens surchargés',
+            loading: 'Chargement…',
+            snippet: 'à coller dans votre feuille de styles — .{scope}',
+            copy: 'Copier la surcharge de tokens',
+            dark: '{label} (sombre)',
+        },
+        propsTable: {
+            prop: 'Prop',
+            type: 'Type',
+            default: 'Défaut',
+            description: 'Description',
+            required: 'requis',
+            undocumented: 'Non documentée.',
+            noProps: '{component} ne prend aucune prop.',
+            noNamedProps: "{component} ne prend aucune prop nommée : il relaie tout ce qu'il reçoit à son élément racine.",
+        },
+        missing: {
+            title: '{kind} introuvable :',
+            available: 'Noms disponibles :',
+            playground: 'Playground',
+            example: 'Exemple',
+            props: 'Table de props',
+            playgroundHint: 'Les playgrounds sont déclarés dans docs/playgrounds/ et recensés dans docs/playgrounds/index.js.',
+            exampleHint: 'Les exemples sont les fichiers de registry/examples/, indexés au build par scripts/build-registry.js.',
+            propsHint: "Les tables de props sont dérivées des docstrings des composants du registry, au build, par scripts/build-props-doc.js. Le nom attendu est celui du composant (`Chart`), pas celui de l'item (`chart`).",
+        },
+    },
+    // </docs>
 };
 
 export default fr;

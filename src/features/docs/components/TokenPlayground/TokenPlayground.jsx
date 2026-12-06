@@ -3,6 +3,9 @@
 // Importation des modules
 import { Suspense, useContext, useId, useState } from 'react';
 import { examples } from '@registry/__registry__';
+import { interpolate } from '@/utils/i18n/interpolate';
+import { useDocsLocale } from '../../providers/DocsLocaleProvider';
+import { localizeText } from '../../utils/localizeText';
 import PlaygroundControlPanel from '../PlaygroundControls/PlaygroundControlPanel';
 import PreviewFrame, { PreviewThemeContext } from '../PreviewFrame/PreviewFrame';
 import DocsCodeBlock from '../DocsCodeBlock/DocsCodeBlock';
@@ -61,15 +64,17 @@ const initialValues = (tokens, field) => Object.fromEntries(
  * a token name can never contain an `@`, so the two families cannot collide.
  *
  * @param {Array<Object>} tokens - Token descriptors.
+ * @param {Function} labelOf - Resolves the visible label of a token, in the page language.
+ * @param {string} darkTemplate - Label of a dark control, holding a `{label}` placeholder.
  * @returns {Object} A `controls` map in the playground schema format.
  */
-const toControls = (tokens) => {
+const toControls = (tokens, labelOf, darkTemplate) => {
     const controls = {};
 
     for (const token of tokens) {
         const base = {
             type: token.type,
-            label: token.label ?? token.name,
+            label: labelOf(token),
             min: token.min,
             max: token.max,
             step: token.step,
@@ -79,7 +84,7 @@ const toControls = (tokens) => {
 
         controls[token.name] = { ...base, row: 0 };
         if (token.dark !== undefined) {
-            controls[`${token.name}@dark`] = { ...base, label: `${base.label} (sombre)`, row: 1 };
+            controls[`${token.name}@dark`] = { ...base, label: interpolate(darkTemplate, { label: base.label }), row: 1 };
         }
     }
 
@@ -134,6 +139,8 @@ const TokenPlayground = ({ example, tokens, scopeName = 'ma-page', note }) => {
     // caractères non alphanumériques doivent sauter pour former un sélecteur valide, et
     // le préfixe garantit que la classe ne commence jamais par un chiffre.
     const scopeClass = `token-scope-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+    const { locale, defaultLocale, labels } = useDocsLocale();
+    const text = labels.tokenPlayground;
 
     const [values, setValues] = useState(() => initialValues(tokens, 'default'));
     const [darkValues, setDarkValues] = useState(() => initialValues(tokens, 'dark'));
@@ -144,9 +151,10 @@ const TokenPlayground = ({ example, tokens, scopeName = 'ma-page', note }) => {
         return (
             <DocsMissing
                 name={example}
-                kind="Exemple"
+                kind={labels.missing.example}
                 available={Object.keys(examples).sort()}
-                hint="Les exemples sont les fichiers de registry/examples/, indexés au build par scripts/build-registry.js." />
+                hint={labels.missing.exampleHint}
+                labels={labels.missing} />
         );
     }
 
@@ -205,15 +213,19 @@ const TokenPlayground = ({ example, tokens, scopeName = 'ma-page', note }) => {
             <style dangerouslySetInnerHTML={{ __html: injected }} />
 
             <PlaygroundControlPanel
-                controls={toControls(tokens)}
+                controls={toControls(
+                    tokens,
+                    (token) => localizeText(token.label ?? token.name, locale, defaultLocale),
+                    text.dark,
+                )}
                 values={controlValues}
                 onChange={handleChange}
                 hint={note} />
 
-            <PreviewFrame label={`Surcharge de tokens — ${entry.title ?? example}`}>
+            <PreviewFrame label={interpolate(text.frame, { title: entry.title ?? example })}>
                 <div className="token-playground__pair">
-                    <PreviewColumn caption="Par défaut" label="Rendu par défaut">
-                        <Suspense fallback={<p className="token-playground__loading">Chargement…</p>}>
+                    <PreviewColumn caption={text.defaultCaption} label={text.defaultLabel}>
+                        <Suspense fallback={<p className="token-playground__loading">{text.loading}</p>}>
                             <Example />
                         </Suspense>
                     </PreviewColumn>
@@ -221,9 +233,9 @@ const TokenPlayground = ({ example, tokens, scopeName = 'ma-page', note }) => {
                     {/* MÊME composant, MÊMES props. Seule la classe du conteneur change. */}
                     <PreviewColumn
                         scopeClass={scopeClass}
-                        caption="Avec la surcharge"
-                        label="Rendu avec les tokens surchargés">
-                        <Suspense fallback={<p className="token-playground__loading">Chargement…</p>}>
+                        caption={text.overrideCaption}
+                        label={text.overrideLabel}>
+                        <Suspense fallback={<p className="token-playground__loading">{text.loading}</p>}>
                             <Example />
                         </Suspense>
                     </PreviewColumn>
@@ -233,8 +245,8 @@ const TokenPlayground = ({ example, tokens, scopeName = 'ma-page', note }) => {
             <DocsCodeBlock
                 code={css}
                 lang="scss"
-                caption={`à coller dans votre feuille de styles — .${scopeName}`}
-                copyLabel="Copier la surcharge de tokens" />
+                caption={interpolate(text.snippet, { scope: scopeName })}
+                copyLabel={text.copy} />
         </figure>
     );
 };

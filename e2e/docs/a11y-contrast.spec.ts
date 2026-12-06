@@ -10,9 +10,9 @@ import type { ContrastPage } from '../helpers/contrast';
 // tableau des props, blocs de code et cadres d'aperçu.
 
 const PAGES: ContrastPage[] = [
-  { label: 'StatCard (pastilles, props, code)', path: '/composants/stat-card', ready: 'main' },
-  { label: 'Chart (playground, code)', path: '/features/chart', ready: 'main' },
-  { label: 'Thème sombre', path: '/fondations/theme-sombre', ready: 'main' },
+  { label: 'StatCard (pastilles, props, code)', path: '/fr/components/stat-card', ready: 'main' },
+  { label: 'Chart (playground, code)', path: '/fr/features/chart', ready: 'main' },
+  { label: 'Thème sombre', path: '/fr/design-system/dark-theme', ready: 'main' },
 ];
 
 for (const target of PAGES) {

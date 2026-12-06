@@ -27,8 +27,8 @@ import './not-found.scss';
 // N'ayant aucun layout intermédiaire, cette page apporte elle-même son lien
 // d'évitement, son <main> et sa bascule de thème. Elle ne peut pas afficher la sidebar
 // — il n'y a pas de page courante à situer — et offre à la place un lien vers la racine
-// de la surface servie : l'accueil de la documentation, ou la porte d'entrée du site
-// qui négocie la langue.
+// de la surface servie : sa porte d'entrée, qui négocie la langue (documentation comme
+// site).
 //
 // LANGUE : celle par défaut du site (DEFAULT_LOCALE), délibérément sans négociation. Cette
 // page est figée en out/404.html par l'export statique et servie telle quelle pour toute

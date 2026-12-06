@@ -57,6 +57,14 @@
 
 // Sur petit écran le nom du site disparaît : logo, pastille et bascule suffisent à
 // situer, et la place manque.
+// Langue puis thème, collés au bord droit (le `margin-right: auto` de la marque pousse
+// ce groupe à droite).
+.docs-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
 @include breakpoint-down('small') {
   .docs-header__title {
     display: none;

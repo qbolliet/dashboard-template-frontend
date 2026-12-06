@@ -17,7 +17,7 @@
 // publier (méthodologie, sources, mentions légales) s'écrit dans le site lui-même, en
 // pages de type `content` (Markdown ou MDX, cf. src/page-templates/components/ContentPage/)
 // — même navigation, même recherche, mêmes langues, un seul déploiement. Le détail par
-// dossier est dans docs/content/guides/partir-du-template.mdx.
+// dossier est dans docs/content/fr/tutorials/start-from-template.mdx.
 //
 // CONTRAINTE DE CONCEPTION : aucune dépendance, et CommonJS comme les autres scripts/*.js
 // — le script doit tourner sur un dépôt fraîchement cloné, AVANT `npm install`.
@@ -79,7 +79,7 @@ Options
   -h, --help    Affiche cette aide.
 
 Ce qui est conservé ou retiré, dossier par dossier, et la procédure complète : guide
-« Partir du template » (docs/content/guides/partir-du-template.mdx).
+« Partir du template » (docs/content/fr/tutorials/start-from-template.mdx).
 `;
 
 // =================================================================
@@ -509,7 +509,7 @@ function assertKnownOptions() {
         fail(
             "l'option --keep-docs n'existe plus : la documentation du template part toujours. " +
             'Rédigez votre propre texte dans le site, en pages de type `content` ' +
-            '(cf. docs/content/guides/pages-depuis-json.mdx).',
+            '(cf. docs/content/fr/tutorials/pages-from-json.mdx).',
         );
     }
 
@@ -851,6 +851,24 @@ function removeDocsSurface() {
 }
 
 /**
+ * Removes the `docs` namespace from every dictionary.
+ *
+ * Le chrome de la documentation lit ses libellés dans le namespace `docs` des
+ * dictionnaires de l'application (src/i18n/dictionaries/). La documentation partie, ce bloc
+ * n'a plus de lecteur : il est retiré entre ses deux marqueurs `// <docs>` et
+ * `// </docs>`, ligne vide qui le précède comprise. Un marqueur absent fait échouer
+ * l'éjection (replaceBlock), plutôt que de laisser des libellés orphelins.
+ */
+function removeDocsDictionaries() {
+    const dictionaries = listFiles('src/i18n/dictionaries').filter((file) => /\/[a-z]{2}(-[A-Z]{2})?\.js$/.test(file));
+    if (dictionaries.length === 0) fail('aucun dictionnaire sous src/i18n/dictionaries/ — mettez scripts/eject.js à jour.');
+
+    for (const dictionary of dictionaries) {
+        replaceBlock(dictionary, '\n    // <docs>\n', '    // </docs>\n', '');
+    }
+}
+
+/**
  * Turns every `*.site.jsx` route file into a plain `*.jsx` one.
  *
  * Le suffixe ne servait qu'à distinguer les routes du site de celles de la documentation
@@ -906,9 +924,19 @@ function rewriteSharedAppComments() {
             '// La langue est le PREMIER segment du chemin. Seul le sous-chemin',
         ],
         [
-            `// (l'accueil de la documentation, la porte d'entrée \`/\` du site) garde la langue par
-// défaut.`,
+            "// (la porte d'entrée `/` de chaque surface) garde la langue par défaut.",
             "// (la porte d'entrée `/` du site) garde la langue par défaut.",
+        ],
+        [
+            `//   • le layout de langue (du site comme de la documentation) pose \`lang={locale}\` sur
+//     son propre élément racine.`,
+            '//   • le layout de langue pose `lang={locale}` sur son propre élément racine.',
+        ],
+        [
+            `// LocaleProvider (site) et DocsLocaleProvider (documentation) prennent ensuite le relais
+// pour les navigations CLIENTES, que ce script ne rejoue pas.`,
+            `// LocaleProvider prend ensuite le relais pour les navigations CLIENTES, que ce script ne
+// rejoue pas.`,
         ],
     ]);
     replaceBlock(
@@ -939,8 +967,8 @@ function rewriteSharedAppComments() {
 `,
         ],
         [
-            `// de la surface servie : l'accueil de la documentation, ou la porte d'entrée du site
-// qui négocie la langue.
+            `// de la surface servie : sa porte d'entrée, qui négocie la langue (documentation comme
+// site).
 `,
             `// du site : la porte d'entrée qui négocie la langue.
 `,
@@ -1550,6 +1578,7 @@ function runOperations() {
     removeDemoBaselines();
 
     removeDocsSurface();
+    removeDocsDictionaries();
     renameSiteRoutes();
     rewriteSharedAppComments();
     stripNextConfig();

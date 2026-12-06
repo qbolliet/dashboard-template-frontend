@@ -1,5 +1,6 @@
 // Importation des modules
 import propsDoc from '@docs/__props__.json';
+import { interpolateNodes } from '@/utils/i18n/interpolateNodes';
 import DocsMissing from '../DocsMissing/DocsMissing';
 import './PropsTable.scss';
 
@@ -45,26 +46,33 @@ const withInlineCode = (text) => text.split(/`([^`]+)`/).map((part, index) => (
  *
  * @param {Object} props - Component props.
  * @param {string} props.name - Component display name, e.g. `'Chart'`.
+ * @param {Object} props.labels - The `docs` dictionary namespace of the page's locale. Bound
+ *   by `mdxComponentsFor` (src/mdx-components.jsx): this Server Component cannot read the
+ *   client-side DocsLocaleProvider.
  * @returns {JSX.Element} The rendered table, or an explicit message.
  */
-const PropsTable = ({ name }) => {
+const PropsTable = ({ name, labels }) => {
+    const text = labels.propsTable;
+
     const component = propsDoc.components[name];
 
     if (!component) {
         return (
             <DocsMissing
                 name={name}
-                kind="Table de props"
+                kind={labels.missing.props}
                 available={Object.keys(propsDoc.components)}
-                hint="Les tables de props sont dérivées des docstrings des composants du registry, au build, par scripts/build-props-doc.js. Le nom attendu est celui du composant (`Chart`), pas celui de l'item (`chart`)." />
+                hint={labels.missing.propsHint}
+                labels={labels.missing} />
         );
     }
 
     if (component.props.length === 0) {
         return (
             <p className="props-table__empty">
-                <code>{`<${name}>`}</code> ne prend aucune prop
-                {component.restProps && ' nommée : il relaie tout ce qu\'il reçoit à son élément racine'}.
+                {interpolateNodes(component.restProps ? text.noNamedProps : text.noProps, {
+                    component: <code>{`<${name}>`}</code>,
+                })}
             </p>
         );
     }
@@ -78,10 +86,10 @@ const PropsTable = ({ name }) => {
                 <table className="api-table props-table__table">
                     <thead>
                         <tr>
-                            <th scope="col">Prop</th>
-                            <th scope="col">Type</th>
-                            <th scope="col">Défaut</th>
-                            <th scope="col">Description</th>
+                            <th scope="col">{text.prop}</th>
+                            <th scope="col">{text.type}</th>
+                            <th scope="col">{text.default}</th>
+                            <th scope="col">{text.description}</th>
                         </tr>
                     </thead>
 
@@ -91,7 +99,7 @@ const PropsTable = ({ name }) => {
                                 <th scope="row" className="props-table__name">
                                     <code>{prop.name}</code>
                                     {prop.required && (
-                                        <span className="props-table__required">requis</span>
+                                        <span className="props-table__required">{text.required}</span>
                                     )}
                                 </th>
 
@@ -102,7 +110,7 @@ const PropsTable = ({ name }) => {
                                 <td>
                                     {prop.description
                                         ? withInlineCode(prop.description)
-                                        : <span className="props-table__undocumented">Non documentée.</span>}
+                                        : <span className="props-table__undocumented">{text.undocumented}</span>}
                                 </td>
                             </tr>
                         ))}

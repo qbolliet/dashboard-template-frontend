@@ -15,42 +15,67 @@ import './DocsShell.scss';
 // depuis un Server Component ne le rend pas client lui-même, et le contenu MDX qu'il
 // enveloppe reste donc entièrement rendu côté serveur.
 //
-// C'est ICI qu'est posé le <main id="main-content">, une fois pour toutes les pages de
-// documentation — contrairement à la branche (site), où chaque page pose le sien parce
-// qu'elle passe par un gabarit intermédiaire. Corollaire : la route
-// src/app/(docs)/[[...slug]]/page.docs.jsx ne rend AUCUN <main>.
+// LANGUE. La doc est servie sous /<langue>/… : le layout [locale] passe ici la langue et
+// des libellés déjà traduits, et pose autour <DocsLocaleProvider>, où les composants
+// clients du chrome lisent les leurs. Aucun texte n'est écrit en dur ici. `lang` est posé
+// sur la racine : c'est la langue de cette partie du document (WCAG 3.1.2), le layout
+// racine, au-dessus de [locale], ne pouvant pas l'écrire sur <html>.
 //
-// <article class="docs-prose"> est la cible de toute la typographie du contenu rédigé :
-// la feuille vise les balises NUES à l'intérieur, ce qui évite d'avoir à surcharger
-// chaque balise dans src/mdx-components.jsx (qui ne s'occupe que du comportement).
+// C'est ICI qu'est posé le <main id="main-content">, une fois pour toutes les pages de
+// documentation. L'en-tête de page et l'<article class="docs-prose"> sont rendus par la
+// route, via <DocsPage> : ils dépendent de la page (titre, repli de traduction), que ce
+// layout ne connaît pas.
 
 /**
  * Full chrome of the documentation site.
  *
  * @param {Object} props - Component props.
- * @param {Array<Object>} props.sections - Sidebar sections, from the generated index.
+ * @param {string} props.locale - Current documentation locale.
+ * @param {Array<Object>} props.sections - Sidebar sections of this locale, from the generated index.
+ * @param {{path: string, title: string}} [props.home] - The overview page, listed first in the sidebar.
+ * @param {string} props.siteTitle - Site title, already resolved in `locale`.
+ * @param {Object} props.labels - The `docs` dictionary namespace of `locale`.
+ * @param {Object} [props.themeLabels] - Labels of the theme toggle button.
+ * @param {Array<{code: string, country: string, name: string}>} props.languages - Languages
+ *   offered by the language switcher.
+ * @param {{button: string, list: string}} props.switcherLabels - Labels of the language switcher.
  * @param {string} [props.className] - Extra class names for the root, e.g. the next/font variable
  *   classes that define `--font-jetbrains-mono` (the variable must live on this element).
- * @param {React.ReactNode} props.children - The rendered MDX page.
+ * @param {React.ReactNode} props.children - The rendered page.
  * @returns {JSX.Element} The wrapped page.
  */
-const DocsShell = ({ sections = [], className, children }) => (
-    <div className={className ? `docs-shell ${className}` : 'docs-shell'}>
-        <SkipLink href="#main-content">Passer au contenu</SkipLink>
+const DocsShell = ({
+    locale,
+    sections = [],
+    home,
+    siteTitle,
+    labels,
+    themeLabels,
+    languages,
+    switcherLabels,
+    className,
+    children,
+}) => (
+    <div className={className ? `docs-shell ${className}` : 'docs-shell'} lang={locale}>
+        <SkipLink href="#main-content">{labels.skipLink}</SkipLink>
 
-        <DocsHeader />
+        <DocsHeader
+            locale={locale}
+            siteTitle={siteTitle}
+            badge={labels.badge}
+            themeLabels={themeLabels}
+            languages={languages}
+            switcherLabels={switcherLabels} />
 
         <div className="docs-shell__body">
             <aside className="docs-shell__sidebar">
-                <DocsSidebar sections={sections} />
+                <DocsSidebar sections={sections} home={home} />
             </aside>
 
             <main id="main-content" className="docs-shell__main">
                 <DocsBreadcrumb />
 
-                <article className="docs-prose">
-                    {children}
-                </article>
+                {children}
 
                 <DocsPagination />
             </main>

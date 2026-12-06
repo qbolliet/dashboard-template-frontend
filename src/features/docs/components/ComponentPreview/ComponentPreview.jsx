@@ -4,6 +4,8 @@
 import { Suspense } from 'react';
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui';
 import { examples } from '@registry/__registry__';
+import { interpolate } from '@/utils/i18n/interpolate';
+import { useDocsLocale } from '../../providers/DocsLocaleProvider';
 import PreviewFrame from '../PreviewFrame/PreviewFrame';
 import DocsCodeBlock from '../DocsCodeBlock/DocsCodeBlock';
 import DocsMissing from '../DocsMissing/DocsMissing';
@@ -44,34 +46,37 @@ const availableNames = () => Object.keys(examples).sort();
  * @returns {JSX.Element} The rendered preview, or an explicit message.
  */
 const ComponentPreview = ({ name }) => {
+    const { labels } = useDocsLocale();
     const example = examples[name];
 
     if (!example) {
         return (
             <DocsMissing
                 name={name}
-                kind="Exemple"
+                kind={labels.missing.example}
                 available={availableNames()}
-                hint="Les exemples sont les fichiers de registry/examples/, indexés au build par scripts/build-registry.js." />
+                hint={labels.missing.exampleHint}
+                labels={labels.missing} />
         );
     }
 
     const Example = example.component;
+    const title = example.title ?? name;
 
     return (
         <Tabs defaultValue="apercu" variant="enclosed" size="sm" className="doc-preview">
-            <TabList label={`Aperçu et code — ${example.title ?? name}`}>
-                <Tab value="apercu">Aperçu</Tab>
-                <Tab value="code">Code</Tab>
+            <TabList label={interpolate(labels.preview.tabs, { title })}>
+                <Tab value="apercu">{labels.preview.preview}</Tab>
+                <Tab value="code">{labels.preview.code}</Tab>
             </TabList>
 
             <TabPanels>
                 <TabPanel value="apercu">
-                    <PreviewFrame label={`Aperçu — ${example.title ?? name}`}>
+                    <PreviewFrame label={interpolate(labels.preview.frame, { title })}>
                         {/* React.lazy impose une frontière de suspension : le composant
                             d'exemple n'est chargé que si l'onglet Aperçu est ouvert, ce
                             qui évite d'embarquer les vingt exemples dans chaque page. */}
-                        <Suspense fallback={<p className="doc-preview__loading">Chargement de l&apos;aperçu…</p>}>
+                        <Suspense fallback={<p className="doc-preview__loading">{labels.preview.loading}</p>}>
                             <Example />
                         </Suspense>
                     </PreviewFrame>
@@ -82,7 +87,7 @@ const ComponentPreview = ({ name }) => {
                         code={example.code}
                         lang="jsx"
                         caption={`registry/examples/${name}.jsx`}
-                        copyLabel={`Copier le code de l'exemple ${name}`} />
+                        copyLabel={interpolate(labels.copy.example, { name })} />
                 </TabPanel>
             </TabPanels>
         </Tabs>

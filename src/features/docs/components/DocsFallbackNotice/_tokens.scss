@@ -1,0 +1,8 @@
+// ===== TOKENS DU BANDEAU DE REPLI =====
+// Métriques propres au SEUL DocsFallbackNotice. Importées par DocsFallbackNotice.scss.
+
+:root {
+  --docs-fallback-padding: var(--spacing-md) var(--spacing-lg);
+  // Filet gauche : même épaisseur que le rail de la sidebar, pour rester dans la famille.
+  --docs-fallback-rule-width: calc(2 * var(--docs-marker-width));
+}

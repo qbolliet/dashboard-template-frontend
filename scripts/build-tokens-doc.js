@@ -4,7 +4,7 @@
 // RÉFÉRENCE DES TOKENS — src/**/*.scss → public/tokens.json
 // =================================================================
 // Balaye la cascade de propriétés personnalisées du dépôt et émet le JSON consommé par
-// <TokenReference> (docs/content/fondations/tokens.mdx). Même famille que
+// <TokenReference> (docs/content/fr/design-system/tokens.mdx). Même famille que
 // scripts/build-docs-index.js et scripts/build-search-index.js : CommonJS, sans
 // dépendance, câblé dans `generate` (donc `dev:docs` et `build:docs`) et `verify`.
 //

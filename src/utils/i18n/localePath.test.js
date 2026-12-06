@@ -24,7 +24,7 @@ describe('readLocaleFromPath', () => {
   it('returns null when the first segment is not a shipped locale', () => {
     expect(readLocaleFromPath('/de/pib', OPTIONS)).toBeNull();
     expect(readLocaleFromPath('/pib/en', OPTIONS)).toBeNull();
-    expect(readLocaleFromPath('/guides/api-graphql', OPTIONS)).toBeNull();
+    expect(readLocaleFromPath('/tutorials/graphql-api', OPTIONS)).toBeNull();
   });
 
   it('does not mistake a longer segment for a locale', () => {
@@ -54,7 +54,7 @@ describe('swapLocaleInPath', () => {
   });
 
   it('returns the path untouched when it carries no locale segment', () => {
-    expect(swapLocaleInPath('/guides/api-graphql', 'en', OPTIONS)).toBe('/guides/api-graphql');
+    expect(swapLocaleInPath('/tutorials/graphql-api', 'en', OPTIONS)).toBe('/tutorials/graphql-api');
     expect(swapLocaleInPath('/', 'en', OPTIONS)).toBe('/');
   });
 
