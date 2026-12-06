@@ -468,6 +468,52 @@ code.
 - Les contrôles reprennent l'esprit des « tweaks » du prototype (`design-system/project/
   tweaks-panel.jsx`), mais intégrés au-dessus du cadre et non en panneau flottant.
 
+### 8.4 Acquis de l'ancienne page « Composants »
+
+L'index de section `composants/index.mdx` a été supprimé au prompt 3 (D3). Ses idées
+utiles sont conservées ici : le gabarit `docs/content/_TEMPLATE.component.mdx` (prompt 5)
+les reprend en commentaire, et les pages Composants et Features peuvent s'en servir pour
+présenter leurs surfaces. Texte d'origine, à condenser selon §11.
+
+**Playground et exemples ne répondent pas à la même question.**
+
+- Le **playground** répond à « que fait ce composant si je change ce paramètre ? ». Ses
+  contrôles pilotent les props, le rendu se met à jour en direct, et le code affiché est
+  **généré depuis l'état courant des contrôles** : il se colle tel quel dans un fichier
+  vierge.
+- Les **exemples** répondent à « à quoi ressemble l'usage canonique ? ». Ils sont figés, et
+  leur code est le fichier réel de `registry/examples/`, celui que la CLI installe.
+- Un playground par composant, autant d'exemples que de cas d'usage. Quand la prose suffit
+  à expliquer le contexte, seul le code est montré : `<ComponentPreviewSource name="tabs-basic" />`.
+
+**Le cadre d'aperçu bascule tout seul.** Le bouton en coin de chaque aperçu change le thème
+de ce cadre uniquement, en posant `data-theme` sur son propre conteneur plutôt que sur le
+document. C'est la démonstration que les tokens sont des propriétés personnalisées CSS,
+donc héritées, donc surchargeables sur un sous-arbre : deux apparences du même composant
+coexistent sur une page, sans variante de code, sans prop supplémentaire, sans rebuild.
+
+**La table des props n'est pas écrite.** Elle est lue dans le code au build, en croisant la
+signature déstructurée du composant avec ses `@param` (`<PropsTable name="AccessibleIcon" />`).
+C'est une garantie, pas une commodité : la dérive est impossible dans un sens (une prop
+ajoutée apparaît sans que personne y pense) et détectée dans l'autre
+(`scripts/build-props-doc.js` fait échouer `npm run verify` si une docstring décrit une prop
+qui n'existe plus ou annonce un défaut que le code contredit).
+
+| Colonne | Source |
+|---|---|
+| Prop, et son ordre | les clés déstructurées de la signature |
+| Requis | l'absence de valeur par défaut **et** de crochets `[…]` dans la docstring |
+| Défaut | la valeur de la déstructuration |
+| Type et description | la balise `@param` correspondante |
+
+L'ordre des lignes est celui de la signature, pas l'alphabet : c'est l'ordre dans lequel
+l'auteur a pensé le composant, et les props obligatoires y viennent d'elles-mêmes en tête.
+Une prop sans description est affichée quand même, marquée comme telle : la masquer
+laisserait croire que le composant ne la prend pas.
+
+**Installer un composant** : la section était restée « À rédiger ». La ligne
+d'installation de l'en-tête (§8.1, bloc 1) la remplace.
+
 ### 8.3 Inventaire
 
 Règle : chaque item de registry de type `registry:ui` ou `registry:block` **qui rend

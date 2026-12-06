@@ -414,14 +414,28 @@ référence si l'écart est voulu.
 | Opus 5.5 | high | **oui** | `feat(docs): uniform component page template with top controls, behaviour cards and use cases` |
 
 ```text
-Lis d'abord DOCS_REFONTE_ARCHITECTURE.md en entier (surtout §7, §8, §11 et §12), puis
-CLAUDE.md. Ouvre design-system/project/ds/stat-card.html, tables.html et
+Lis d'abord DOCS_REFONTE_ARCHITECTURE.md en entier (surtout §7, §8 dont §8.4, §11 et
+§12), puis CLAUDE.md. Ouvre design-system/project/ds/stat-card.html, tables.html et
 design-system/project/tweaks-panel.jsx comme modèles. Ne commite pas. Termine par un
 résumé, le résultat des vérifications et le message de commit proposé dans
 DOCS_REFONTE_PROMPTS.md.
 
 Objectif : poser le gabarit unique de §8.1 et l'appliquer à la page StatCard, qui sert
 ensuite de référence aux prompts 6 à 9.
+
+Déjà en place depuis le prompt 3 (à réutiliser, pas à refaire) :
+- L'index généré (@docs/__docs__) porte `registryItem` dans `DOCS_PAGES[locale][path]`
+  quand le frontmatter le déclare ; l'en-tête de page est rendu par
+  src/features/docs/components/DocsPage/.
+- Les libellés des playgrounds (`label`, `labels` d'options, `placeholder`, `hint`) et les
+  valeurs par défaut textuelles acceptent `{ fr, en }`, résolus par
+  src/features/docs/utils/localizeText.js dans PlaygroundControlPanel et
+  ComponentPlayground.
+- Libellés du chrome : namespace `docs` des dictionnaires. Les composants clients les lisent
+  par `useDocsLocale()` ; un Server Component (comme PropsTable) les reçoit en props, liés
+  par `mdxComponentsFor(locale, labels)` dans src/mdx-components.jsx. Une nouvelle
+  primitive serveur qui affiche du texte suit le même chemin.
+- build-docs-index ignore déjà les fichiers préfixés par `_`.
 
 À faire :
 1. En-tête de page de composant : quand le frontmatter porte `registryItem`, le chrome
@@ -442,8 +456,9 @@ ensuite de référence aux prompts 6 à 9.
    (PropsTable de StatCard et de CardGrid). Libellés du playground en `{ fr, en }`.
 5. Documenter le gabarit pour les sessions suivantes : un fichier
    docs/content/_TEMPLATE.component.mdx ignoré par build-docs-index (préfixe `_`), qui
-   montre la structure commentée. Y reprendre en commentaire les deux idées utiles de
-   l'ancienne page « Composants » (playground vs exemples, table des props générée).
+   montre la structure commentée. Y reprendre en commentaire les idées utiles de
+   l'ancienne page « Composants », conservées en §8.4 de l'architecture (playground vs
+   exemples, cadre d'aperçu au thème local, table des props générée).
 
 Vérifications : §12 de l'architecture. Contrôle visuel de /fr/components/stat-card en
 1440 px et 768 px, clair et sombre, cadre au thème inversé. Le code généré se colle tel
