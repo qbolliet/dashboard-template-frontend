@@ -81,7 +81,6 @@
 // Typographie portée par le LIBELLÉ seul (et non par le <button>) : l'infobulle,
 // sœur du libellé, garde ainsi la police du document sans réinitialisation.
 .toolbar-btn-caption {
-  font-family: var(--font-mono);
   font-size: var(--toolbar-caption-font-size);
   font-weight: 600;
   letter-spacing: 0.04em;

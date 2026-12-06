@@ -44,7 +44,7 @@
 .data-table-meta {
   margin: 0;
   padding: var(--spacing-2px) 0.4375rem; // 2px 7px
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--data-table-meta-font-size);
   letter-spacing: 0.02em;
   color: hsl(var(--data-table-meta-color));
@@ -84,15 +84,15 @@
 .data-table-grid tbody tr:last-child .data-table-td { border-bottom: none; }
 .data-table-grid tbody tr:hover .data-table-td { background: hsl(var(--data-table-row-hover-bg)); }
 
-// Colonnes numériques / monospace : alignement droite (num), police mono compacte.
+// Colonnes numériques / codes : alignement droite (num), chiffres tabulaires (colonnes alignées).
 .data-table-td--num {
   text-align: right;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--data-table-cell-font-size);
   color: hsl(var(--data-table-cell-muted-color));
 }
 .data-table-td--mono {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--data-table-cell-font-size);
   color: hsl(var(--data-table-cell-muted-color));
 }

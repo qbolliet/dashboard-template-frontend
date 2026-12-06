@@ -1,6 +1,7 @@
 // Importation des modules
 import { DOCS_SECTIONS } from '@docs/__docs__';
 import DocsShell from '@/features/docs/components/DocsShell/DocsShell';
+import { docsFontClassName } from './docsFonts';
 
 // =================================================================
 // LAYOUT (docs) — chrome du SITE DE DOCUMENTATION
@@ -15,6 +16,9 @@ import DocsShell from '@/features/docs/components/DocsShell/DocsShell';
 // RACINE du déploiement, et l'application de démonstration sous /demo (cf.
 // src/utils/navigation/basePaths.js).
 //
+// La police du code (JetBrains Mono) est chargée par ./docsFonts.js et posée sur la racine de
+// <DocsShell> : elle ne concerne que la documentation, jamais <html> (cf. ce fichier).
+//
 // Le <main id="main-content"> est posé par <DocsShell>, une fois pour toutes les pages
 // de documentation. Corollaire — la route (docs)/[[...slug]] ne rend AUCUN <main>.
 
@@ -26,7 +30,7 @@ import DocsShell from '@/features/docs/components/DocsShell/DocsShell';
  * @returns {JSX.Element} The wrapped page.
  */
 const DocsLayout = ({ children }) => (
-    <DocsShell sections={DOCS_SECTIONS}>{children}</DocsShell>
+    <DocsShell sections={DOCS_SECTIONS} className={docsFontClassName}>{children}</DocsShell>
 );
 
 export default DocsLayout;

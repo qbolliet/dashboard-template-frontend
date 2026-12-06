@@ -74,7 +74,17 @@
   // la page à chaque bascule d'onglet.
   --docs-demo-min-height: 12rem;
   --docs-demo-font-size: var(--font-size-xs);
+}
 
+// ===== POLICE DU CODE =====
+// Sur `.docs-shell` et non sur `:root`. `--font-jetbrains-mono` est posée par next/font sur
+// la racine de DocsShell (src/app/(docs)/docsFonts.js) : un var() résolu sur :root ne la
+// verrait pas, et le token serait invalide pour toute la page. JetBrains Mono ne sert qu'à
+// la documentation (blocs de code, `code` en ligne, valeurs de tokens) ; les composants du
+// template, eux, n'imposent aucune police. Les replis couvrent un chargement échoué.
+.docs-shell {
+  --docs-font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 }
 
 // ===== RESPONSIVE =====

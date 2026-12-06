@@ -29,11 +29,13 @@ import './DocsShell.scss';
  *
  * @param {Object} props - Component props.
  * @param {Array<Object>} props.sections - Sidebar sections, from the generated index.
+ * @param {string} [props.className] - Extra class names for the root, e.g. the next/font variable
+ *   classes that define `--font-jetbrains-mono` (the variable must live on this element).
  * @param {React.ReactNode} props.children - The rendered MDX page.
  * @returns {JSX.Element} The wrapped page.
  */
-const DocsShell = ({ sections = [], children }) => (
-    <div className="docs-shell">
+const DocsShell = ({ sections = [], className, children }) => (
+    <div className={className ? `docs-shell ${className}` : 'docs-shell'}>
         <SkipLink href="#main-content">Passer au contenu</SkipLink>
 
         <DocsHeader />

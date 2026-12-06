@@ -94,14 +94,13 @@
   font-size: var(--table-pop-bar-font-size);
   color: hsl(var(--table-pop-control-color));
   border-radius: var(--border-radius-sm);
-  font-family: var(--font-sans);
 }
 .data-table-pop-bar-actions button:hover {
   background: hsl(var(--table-pop-control-hover-bg));
   color: hsl(var(--table-pop-control-hover-color));
 }
 .data-table-pop-bar-count {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--table-pop-count-font-size);
   color: hsl(var(--table-pop-control-color));
 }
@@ -161,7 +160,7 @@
   text-overflow: ellipsis;
 }
 .data-table-pop-item-count {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--table-pop-count-font-size);
   color: hsl(var(--table-pop-control-color));
 }

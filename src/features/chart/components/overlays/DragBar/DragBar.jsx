@@ -151,8 +151,8 @@ const DragBar = ({
         <g transform={`translate(${isX ? cur : 4}, ${isX ? 11 : cur - 5})`}>
           <text
             className="chart-dragbar-label" textAnchor={isX ? 'middle' : 'start'}
-            fontSize="10.5" fontFamily="var(--font-mono)" fill={color}
-            style={{ paintOrder: 'stroke', stroke: 'hsl(var(--color-surface))', strokeWidth: 3 }}
+            fontSize="10.5" fill={color}
+            style={{ paintOrder: 'stroke', stroke: 'hsl(var(--color-surface))', strokeWidth: 3, fontVariantNumeric: 'tabular-nums' }}
           >
             {label}
           </text>

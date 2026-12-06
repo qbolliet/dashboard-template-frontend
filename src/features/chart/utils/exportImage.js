@@ -39,7 +39,7 @@ function collectComputedCssVariables(el) {
     const prop = computed[i];
     // Filtre sur le préfixe « -- » : exclusion des propriétés CSS standard
     // (déjà portées par les règles de la feuille collectée à côté), conservation
-    // des seules variables custom (--color-*, --chart-*, --font-*, …).
+    // des seules variables custom (--color-*, --chart-*, …).
     if (prop.startsWith('--')) {
       // Valeur RÉSOLUE (le résultat final, pas la référence var(...) d'origine) ;
       // trim car certains moteurs SCSS laissent un espace de tête après ':'.
@@ -93,6 +93,15 @@ function cloneSelfContainedSvg(svgEl) {
   // (ouvert hors navigateur, ou dans un onglet séparé sans document HTML
   // parent) soit reconnu comme du SVG valide par tout lecteur.
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+  // Police du graphique FIGÉE sur le clone. Le chart n'impose aucune police : il hérite de
+  // celle de la page hôte, que le fichier exporté, détaché du document, n'hérite plus de
+  // rien — il retomberait sur la police par défaut du lecteur (souvent une serif). On lit
+  // donc la famille CALCULÉE de l'élément affiché, jamais une chaîne en dur. Le fichier ne
+  // transporte que le nom de la famille, pas les glyphes : un lecteur qui ne la possède pas
+  // utilise le repli déclaré dans la liste.
+  const family = window.getComputedStyle(svgEl).fontFamily;
+  if (family) clone.style.fontFamily = family;
 
   // Élément <style> à injecter en tête du clone : porteur à la fois des
   // règles de mise en forme (via collectStylesheetText) et des variables

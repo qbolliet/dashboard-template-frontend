@@ -28,7 +28,6 @@
 .chart-seq-scale {
   display: flex;
   justify-content: space-between;
-  font-family: var(--font-mono);
   font-size: var(--legend-value-font-size);
   color: hsl(var(--legend-value-color));
   font-variant-numeric: tabular-nums;
@@ -52,7 +51,6 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-family: var(--font-mono);
   font-size: var(--legend-value-font-size);
   color: hsl(var(--legend-value-color));
   font-variant-numeric: tabular-nums;

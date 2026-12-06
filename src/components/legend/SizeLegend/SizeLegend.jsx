@@ -15,9 +15,6 @@ const PAD_Y = 7;
 // Écart vertical minimal (px) entre deux valeurs : de petits cercles ont des sommets
 // trop proches pour y aligner chacune leur valeur sans chevauchement.
 const LABEL_GAP = 12;
-// Famille des valeurs (`--font-mono` de SizeLegend.scss) : la mesure doit porter sur la
-// même police, une chasse fixe étant plus large que la police d'interface.
-const VALUE_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 /**
  * Size legend: three nested reference circles, bottom-aligned, each with a leader
@@ -42,8 +39,8 @@ const SizeLegend = ({ zMax, rMax, formatValue, label }) => {
   const cx = rLargest + 1;
   const baseY = PAD_Y + 2 * rLargest;
   const texts = values.map((v) => String(formatValue(v)));
-  // Largeur réservée aux valeurs : mesurée à MEASURE_FONT_SIZE, dans la police des valeurs
-  const textW = Math.ceil(Math.max(...texts.map((t) => measureText(t, MEASURE_FONT_SIZE, VALUE_FONT))));
+  // Largeur réservée aux valeurs : mesurée à MEASURE_FONT_SIZE, dans la police héritée du site (celle que les valeurs affichent)
+  const textW = Math.ceil(Math.max(...texts.map((t) => measureText(t, MEASURE_FONT_SIZE))));
   const lineEnd = 2 * rLargest + 1 + LEADER_GAP;
   const width = lineEnd + 4 + textW;
   // Sommet de chaque cercle, et ordonnée de sa valeur (repoussée vers le bas si besoin)

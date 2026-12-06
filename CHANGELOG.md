@@ -189,16 +189,26 @@ since the copy they took.
 
 ### Changed
 
-- **Fonts served locally.** Geist and Geist Mono now come from the `geist` npm package
-  (`next/font/local`) instead of `next/font/google`: no request to Google Fonts at build
-  time, and the same typography with or without network access. The CSS variables
-  (`--font-geist-sans`, `--font-geist-mono`) are unchanged.
-- **Body text now uses Geist.** `--font-sans` (typography.scss) points to Geist and
-  overrides Tailwind's token of the same name, so the preflight and every
-  `var(--font-sans)` render Geist instead of the OS system font (Segoe UI, San
-  Francisco…): the site looks the same on every platform. The `--font-geist-*` classes
-  moved from `<body>` to `<html>`, where `--font-sans` / `--font-mono` resolve them —
-  `--font-mono` was silently falling back to the system monospace before.
+- **Default font: Inter, and components no longer impose any font.** The template's own
+  application (`src/app/`) now uses Inter instead of Geist, loaded by `next/font/local`
+  from `@fontsource-variable/inter` (weights 400–700, latin and latin-ext): no request to
+  Google Fonts, the same typography with or without network access. The font is chosen in
+  two non-distributed files only — `src/app/layout.tsx` (loading, `--font-inter` on
+  `<html>`) and `src/app/globals.scss` (`--font-sans`, which Tailwind's preflight applies
+  to `html`). Components, features and page templates declare no `font-family` any more:
+  installed in a third-party site by the shadcn CLI, they take the host site's font.
+  Digits that used to rely on the monospace font (table cells, legends, counters,
+  AND/OR connectors, tooltips) now use `font-variant-numeric: tabular-nums`, so columns and
+  values stay aligned. Text measured or drawn in JavaScript reads the computed font of the
+  page (`measureText`, SVG export) instead of a hard-coded family.
+- **Documentation code font: JetBrains Mono.** Loaded by `next/font/local` in the
+  documentation layout only (`@fontsource-variable/jetbrains-mono`), exposed as
+  `--docs-font-mono` and used for code blocks, inline code and token values. The template
+  application never downloads it.
+- **New guard `npm run check:fonts`** (part of `npm run verify`): fails when a file under
+  `src/components/`, `src/features/` (except `docs/`), `src/page-templates/`, `src/hooks/`,
+  `src/utils/` or `src/styles/` declares a `font-family` other than `inherit`, references a
+  font token or family name, or hard-codes a font string in JavaScript.
 - **`<Chart fitOnZoom>` — the value axis now fits the zoom by default.** When the
   principal axis (x, or y for horizontal bars) is zoomed and the value axis is not, the
   value axis is recomputed on the visible rows, with the same zero rule and rounded
@@ -292,6 +302,14 @@ since the copy they took.
   A single-string `flagSrc` behaves as before. The eight `public/flags/*.svg` now ship with
   the `language-switcher` registry unit; the `language-switcher-local-flags` example became
   "remote flags only" (`flagSrc={flagCdnSrc}`).
+
+### Removed
+
+- **`--font-sans` and `--font-mono` are no longer declared by `tokens-global`**
+  (`typography.scss`). They overrode the font of any host site using Tailwind. If your own
+  styles read `var(--font-mono)` to get a monospace font, declare the token yourself; the
+  template's own fonts moved to `src/app/` (not distributed). The `geist` package is
+  uninstalled, and with it `--font-geist-sans` / `--font-geist-mono`.
 
 ### Fixed
 

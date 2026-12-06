@@ -49,7 +49,7 @@
   border-radius: 50%;
   background: hsl(var(--criterion-step-bg));
   color: hsl(var(--criterion-step-color));
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--criterion-step-font-size);
   font-weight: 600;
 }

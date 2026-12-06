@@ -43,7 +43,6 @@
   font-size: 0.71875rem; // 11.5px
 }
 .data-table-chip-key {
-  font-family: var(--font-mono);
   color: hsl(var(--data-table-chip-key-color));
   font-size: 0.65625rem; // 10.5px
 }
@@ -94,7 +93,6 @@
   height: 0.6875rem;
 }
 .data-table-chip-dir {
-  font-family: var(--font-mono);
   font-size: 0.625rem; // 10px
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -108,7 +106,6 @@
   margin-left: auto;
   font-size: var(--font-size-xs);
   color: hsl(var(--data-table-chips-reset-color));
-  font-family: var(--font-sans);
 }
 .data-table-chips-reset:hover {
   color: hsl(var(--data-table-chips-reset-hover-color));

@@ -42,9 +42,9 @@
   width: var(--multi-criterion-connector-select-width);
 }
 
-// Connecteur figé : libellé mono non interactif.
+// Connecteur figé : libellé non interactif, chiffres tabulaires.
 .mcm-connector__static {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   font-size: var(--font-size-xs);
   letter-spacing: 0.04em;

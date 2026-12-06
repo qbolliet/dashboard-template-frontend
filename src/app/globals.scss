@@ -2,6 +2,19 @@
 @use "../styles/globals/resets.scss";
 @use "../styles/globals/accessibility.scss";
 
+// Police par défaut du TEMPLATE : Inter (chargée par src/app/layout.tsx, qui pose
+// `--font-inter` sur <html>). `--font-sans` est le nom du token de Tailwind : le preflight
+// (`html { font-family: var(--default-font-family) }`, alias de `--font-sans`) applique donc
+// Inter à <html>, et tout descendant l'hérite. Ce fichier n'est PAS distribué par le
+// registry : un composant installé dans un site tiers ne déclare aucune police et prend
+// celle de son site hôte. Pour changer de police dans ce dépôt, c'est ici (et dans
+// layout.tsx) qu'il faut agir, nulle part ailleurs.
+// Déclaré hors couche comme l'était l'ancien token : il l'emporte sur `@layer theme`.
+:root {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
 // Fond et couleur de texte GLOBAUX de l'application. Sans eux, <body> reste transparent :
 // en thème sombre le canvas du navigateur est blanc, et le texte primaire (blanc) y est
 // illisible. Posés ici, sur <body>, plutôt que dans un layout : toutes les surfaces du dépôt

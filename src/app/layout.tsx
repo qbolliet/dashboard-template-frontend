@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import localFont from "next/font/local";
 import "./globals.scss";
 import ThemeProvider from '@/features/theme/providers/ThemeProvider';
 import siteConfig from '@config/site.config.json';
@@ -29,13 +28,56 @@ import SWRProvider from './providers';
 
 const DEFAULT_LOCALE = siteConfig.site.defaultLocale;
 
-// Polices Geist servies depuis le paquet npm `geist` (next/font/local) et non depuis
-// Google Fonts : les fichiers .woff2 sont dans node_modules et copiés dans le build. Le
-// site rend donc la même typographie avec ou sans accès à internet — au build comme à
-// l'exécution (next/font/google télécharge les polices au build et retombe sur la police
-// système hors ligne). Les variables CSS exposées sont les mêmes qu'avant
-// (--font-geist-sans, --font-geist-mono, cf. styles/globals/typography.scss).
-// Variante « Variable » : un seul fichier par famille couvre toutes les graisses (100–900).
+// Inter, police par DÉFAUT du template, servie depuis le paquet npm
+// `@fontsource-variable/inter` (next/font/local) et non depuis Google Fonts : les .woff2
+// sont dans node_modules et copiés dans le build, si bien que le rendu est identique avec
+// ou sans accès à internet. Variante « Variable » : un seul fichier par sous-ensemble
+// couvre toutes les graisses ; seules 400 à 700 sont déclarées, ce sont les seules que le
+// template utilise.
+//
+// POURQUOI DEUX APPELS. next/font/local ne sait pas attacher un `unicode-range` à chaque
+// fichier d'une liste `src` (l'option `subsets` n'existe que pour next/font/google). Sans
+// plage, le dernier @font-face déclaré masquerait l'autre. On déclare donc un appel par
+// sous-ensemble, avec la même `font-family` (via `declarations`) et sa propre plage
+// Unicode : le navigateur compose les deux faces et ne télécharge latin-ext que si un
+// caractère de cette plage apparaît. Les plages sont celles de `unicode.json` du paquet.
+// Les options doivent rester des littéraux : next/font les analyse statiquement. La valeur
+// de `--font-inter` est le nom de la constante (`inter`) : les deux faces déclarent ce nom.
+//
+// `inter` expose la variable `--font-inter`, la seule que lit `globals.scss` ;
+// `interLatinExt` n'a de variable que pour être référencé (donc conservé au build) : c'est
+// son @font-face qui compte. C'est `globals.scss` qui la branche sur `--font-sans`, de sorte
+// que les composants n'imposent aucune police et héritent de celle du site hôte.
+const inter = localFont({
+  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "400 700",
+  display: "swap",
+  variable: "--font-inter",
+  declarations: [
+    { prop: "font-family", value: "inter" },
+    {
+      prop: "unicode-range",
+      value:
+        "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+    },
+  ],
+});
+
+const interLatinExt = localFont({
+  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2",
+  weight: "400 700",
+  display: "swap",
+  preload: false,
+  variable: "--font-inter-latin-ext",
+  declarations: [
+    { prop: "font-family", value: "inter" },
+    {
+      prop: "unicode-range",
+      value:
+        "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+    },
+  ],
+});
 
 // Métadonnées dérivées du manifeste : le titre et la description du site s'éditent dans
 // config/site.config.json, pas ici. Elles sont rendues dans la langue par DÉFAUT — ce
@@ -105,14 +147,13 @@ export default function RootLayout({
   // suppressHydrationWarning : les scripts d'amorçage posent data-theme et lang sur
   // <html> avant l'hydratation ; React doit ignorer ces divergences d'attribut sur cet
   // élément.
-  // Variables de police (--font-geist-*) posées sur <html> et non sur <body> : les
-  // tokens --font-sans / --font-mono (typography.scss) sont déclarés sur :root et y
-  // résolvent leur var() — déclarées plus bas, elles y seraient inconnues et ces tokens
-  // retomberaient sur leur repli système.
+  // Variable de police (--font-inter) posée sur <html> et non sur <body> : `--font-sans`
+  // (globals.scss) est déclaré sur :root et y résout son var() — déclarée plus bas, elle y
+  // serait inconnue et le token retomberait sur la police système.
   return (
     <html
       lang={DEFAULT_LOCALE}
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${inter.variable} ${interLatinExt.variable}`}
       suppressHydrationWarning
     >
       <head>

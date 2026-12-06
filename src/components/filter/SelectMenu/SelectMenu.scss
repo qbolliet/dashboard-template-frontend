@@ -300,7 +300,7 @@
   &--compact {
     min-height: 1.9rem;
     justify-content: center;
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: var(--font-size-xs);
     letter-spacing: 0.04em;
   }
@@ -320,7 +320,7 @@
   }
 
   .select-single {
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
     font-size: var(--font-size-xs);
     text-align: center;

@@ -35,6 +35,11 @@
     color: hsl(var(--color-text-primary));
     font-weight: 400;
   }
+
+  // Signature de type : lue comme du code, donc dans la police du code de la doc.
+  .api-typ {
+    font-family: var(--docs-font-mono);
+  }
 }
 
 // Pastille « requis ». Posée à la suite du nom plutôt qu'en cinquième colonne : une
@@ -46,7 +51,6 @@
   border-radius: var(--border-radius-sm);
   background: hsl(var(--props-table-required) / 0.10);
   color: hsl(var(--props-table-required-text));
-  font-family: var(--font-sans);
   // Un cran SOUS le plus petit token de la grille : la pastille est une annotation
   // posée dans la cellule du nom, elle ne doit pas peser autant que lui. Dérivée par
   // calc plutôt que déclarée, faute de palier plus bas dans typography.scss.

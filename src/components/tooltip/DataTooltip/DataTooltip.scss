@@ -50,7 +50,7 @@
 .data-tooltip-subtitle {
   margin-top: var(--spacing-2px);
   color: hsl(var(--data-tooltip-label-color));
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--data-tooltip-label-font-size);
   font-weight: 400;
 }
@@ -58,7 +58,6 @@
 .data-tooltip-body { margin: 0; }
 
 .data-tooltip-row--hue .data-tooltip-value {
-  font-family: var(--font-sans);
   font-weight: 600;
   color: hsl(var(--data-tooltip-hue-value-color));
 }
@@ -94,7 +93,6 @@
   margin: 0;
   color: hsl(var(--data-tooltip-value-color));
   font-weight: 500;
-  font-family: var(--font-mono);
   font-size: var(--data-tooltip-value-font-size);
   flex: 0 0 auto;
   white-space: nowrap;

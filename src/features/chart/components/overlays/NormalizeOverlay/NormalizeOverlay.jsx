@@ -54,8 +54,8 @@ const NormalizeOverlay = ({ ctx, config, value, onValue }) => {
           <circle cx={cx} cy={cy} r={6.5} fill="none" stroke={color} strokeWidth={1.6} />
           <circle cx={cx} cy={cy} r={1.8} fill={color} />
           <text
-            x={cx + 9} y={cy - 8} fontSize="10.5" fontFamily="var(--font-mono)" fill={color}
-            style={{ paintOrder: 'stroke', stroke: 'hsl(var(--color-surface))', strokeWidth: 3 }}
+            x={cx + 9} y={cy - 8} fontSize="10.5" fill={color}
+            style={{ paintOrder: 'stroke', stroke: 'hsl(var(--color-surface))', strokeWidth: 3, fontVariantNumeric: 'tabular-nums' }}
           >
             {label}
           </text>

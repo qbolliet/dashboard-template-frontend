@@ -1,5 +1,13 @@
 // ===== SYSTÈME TYPOGRAPHIQUE =====
 // Base: 1rem = 16px
+//
+// AUCUNE FAMILLE DE POLICE n'est déclarée ici, volontairement. Ce fichier est distribué par
+// l'item `tokens-global` : installé dans un site tiers, il ne doit pas toucher à sa police.
+// Les composants héritent donc de celle du site hôte (`font-family` n'est jamais posé, sauf
+// `inherit` sur les contrôles de formulaire — voir resets.scss). Les chiffres alignés
+// s'obtiennent par `font-variant-numeric: tabular-nums`, pas par une police à chasse fixe.
+// Dans CE dépôt, la police par défaut (Inter) est choisie dans src/app/layout.tsx
+// (chargement) et src/app/globals.scss (`--font-sans`), deux fichiers non distribués.
 
 @use 'sass:map';
 @use '@/styles/utils/breakpoints' as bp;
@@ -12,25 +20,6 @@
   @each $name, $px in bp.$breakpoints-down-px {
     --breakpoint-#{$name}: #{$px}px;
   }
-
-  // Familles de police
-  // Texte courant : Geist (paquet `geist`, servi en local — aucune dépendance réseau).
-  // `--font-sans` est aussi le nom du token de Tailwind : cette déclaration (hors
-  // couche) l'emporte sur celle de `@layer theme`, si bien que le preflight
-  // (`html { font-family: var(--default-font-family) }`, alias de `--font-sans`) et la
-  // classe `font-sans` utilisent Geist sans configuration supplémentaire. Même repli
-  // interne que `--font-mono` ci-dessous, pour un composant installé hors next/font.
-  --font-sans: var(--font-geist-sans, ui-sans-serif), system-ui, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-
-  // `--font-geist-mono` est déclarée sur <html> par next/font (src/app/layout.tsx) ;
-  // ce token n'est que l'alias stable que consomme le SCSS, pour ne pas coder en dur
-  // le nom de la police dans 29 fichiers. Le repli interne `ui-monospace` est
-  // indispensable : installé seul, un composant peut atterrir dans un
-  // projet sans next/font — sans lui, `var(--font-geist-mono)` non résolue rendrait
-  // toute la déclaration invalide à l'instant du calcul et la police retomberait sur
-  // la sans-serif héritée (exactement le bug que ce token corrige).
-  --font-mono: var(--font-geist-mono, ui-monospace), SFMono-Regular, Menlo, Consolas, monospace;
 
   // Tailles de police basées sur une échelle modulaire
   --font-size-xs: 0.75rem;      // 12px
