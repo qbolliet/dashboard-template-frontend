@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readLocaleFromPath, swapLocaleInPath, localeHomePath } from './localePath';
+import { readLocaleFromPath, swapLocaleInPath, localeHomePath, localizePath } from './localePath';
 
 const OPTIONS = { locales: ['fr', 'en'] };
 
@@ -73,5 +73,24 @@ describe('localeHomePath', () => {
   it('builds the home path of a locale', () => {
     expect(localeHomePath('en')).toBe('/en');
     expect(localeHomePath('fr')).toBe('/fr');
+  });
+});
+
+describe('localizePath', () => {
+  it('mounts a manifest path under the locale', () => {
+    expect(localizePath('/comptabilite-nationale/france', 'en')).toBe('/en/comptabilite-nationale/france');
+    expect(localizePath('/a-propos#sources', 'fr')).toBe('/fr/a-propos#sources');
+  });
+
+  it('maps the manifest root to the locale home', () => {
+    expect(localizePath('/', 'fr')).toBe('/fr');
+  });
+
+  it('leaves external, protocol-relative, anchor and relative links untouched', () => {
+    expect(localizePath('https://example.org/x', 'fr')).toBe('https://example.org/x');
+    expect(localizePath('//cdn.example.org/x.png', 'fr')).toBe('//cdn.example.org/x.png');
+    expect(localizePath('#sources', 'fr')).toBe('#sources');
+    expect(localizePath('mailto:contact@example.org', 'fr')).toBe('mailto:contact@example.org');
+    expect(localizePath('voisine', 'fr')).toBe('voisine');
   });
 });

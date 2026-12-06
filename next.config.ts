@@ -19,8 +19,9 @@ const basePath = isStaticExport
 // =================================================================
 // Le dépôt template porte deux surfaces qui ont la même forme d'URL (`/`, `/fr/…`,
 // `/en/…`) : la documentation (src/app/(docs)/) et le site piloté par le manifeste
-// (src/app/(site)/). `SURFACE` choisit celle que Next sert ; les scripts de package.json
-// la posent toujours explicitement.
+// (src/app/(site)/). `SURFACE` choisit celle que Next sert : le SITE par défaut — c'est
+// lui que sert `npm run dev`, comme dans un dépôt éjecté —, la documentation avec
+// `SURFACE=docs`, que posent les scripts `dev:docs` et `build:docs`.
 //
 // LE MÉCANISME EST `pageExtensions`. Une surface ajoute son suffixe en TÊTE de liste :
 // `page.site.jsx` n'est un fichier de route que si `site.jsx` y figure, et
@@ -47,7 +48,7 @@ const basePath = isStaticExport
 // Pas de 'mdx' dans pageExtensions : le contenu de la documentation vit dans
 // docs/content/** et est importé par la route attrape-tout de src/app/(docs)/, jamais posé
 // comme fichier de route.
-const SURFACE = process.env.SURFACE ?? "docs";
+const SURFACE = process.env.SURFACE ?? "site";
 
 if (SURFACE !== "docs" && SURFACE !== "site") {
   throw new Error(`SURFACE vaut « ${SURFACE} » : valeurs admises « docs » et « site ».`);

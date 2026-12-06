@@ -88,6 +88,7 @@ vérifie le même contrat ; il fait partie de `npm run verify`.
 | `path` | Segment d'URL **relatif au parent**, précédé d'une barre oblique. Minuscules, chiffres et traits d'union. La racine s'écrit `/`. |
 | `name` | Libellé affiché : navigation, fil d'Ariane, résultats de recherche. Accents et majuscules bienvenus. |
 | `type` | Le gabarit qui rend la page. Doit exister dans `src/config/pageTypes.js`. |
+| `source` | Pages de type `content` seulement, et obligatoire pour elles : le fichier Markdown ou MDX du corps de la page. Voir [Pages de contenu rédigé](#pages-de-contenu-redige). |
 | `description` | Facultatif. Alimente la métadonnée de la page **et** la recherche, où il est indexé au même titre que `name`. |
 | `searchable` | Facultatif, `true` par défaut. À `false`, la page reste navigable mais sort de l'index de recherche. |
 | `children` | Facultatif. **Omettez la clé** sur une page terminale — n'écrivez ni `null` ni `[]`. |
@@ -103,6 +104,46 @@ Notez aussi qu'un nœud parent est **lui-même une page**. `/comptabilite-nation
 enfants et son propre gabarit (`indicator_group`, qui liste ses sous-pages) : ce n'est pas
 un simple dossier de regroupement.
 
+## Pages de contenu rédigé
+
+Méthodologie, sources, mentions légales, présentation du projet : une page de **texte** est
+un nœud de type `content`, dont le corps vient d'un fichier Markdown ou MDX désigné par
+`source`. Rien d'autre à écrire — ni composant, ni route.
+
+```jsonc
+{
+  "path": "/methodologie",
+  "name": { "fr": "Méthodologie", "en": "Methodology" },
+  "type": "content",
+  "source": { "fr": "pages/methodologie.fr.md", "en": "pages/methodologie.en.md" },
+  "description": { "fr": "Sources et méthodes de calcul.", "en": "Sources and methods." }
+}
+```
+
+- **Où vivent les fichiers.** `source` est relatif à `config/content/`, à côté de
+  `home.json` : tout le contenu rédigé du site est au même endroit. Un chemin seul sert
+  toutes les langues ; un objet `{ fr, en }` donne un fichier par langue, et une langue
+  sans fichier affiche celui de la langue par défaut.
+- **Titre et chapeau.** Ce sont le `name` et la `description` du nœud, rendus en tête de
+  page comme partout. Le fichier commence donc à ses titres de niveau 2 (`##`). Un bloc
+  `---` de frontmatter éventuel est ignoré.
+- **`.md` ou `.mdx`.** Un `.md` est du Markdown (CommonMark et extensions GFM : tableaux,
+  listes de tâches, liens nus) ; un `<` ou une accolade s'y écrivent tels quels. Un `.mdx`
+  accepte en plus du JSX : les composants déclarés dans
+  `src/page-templates/components/ContentPage/contentComponents.jsx` s'y utilisent sans
+  `import` — ajoutez-y une clé pour en offrir un nouveau.
+- **Liens internes.** Ils s'écrivent comme les chemins du manifeste, sans langue :
+  `[le PIB](/comptabilite-nationale/france/pib)`. La langue de la page leur est ajoutée au
+  rendu, et ils sont routés côté client. Les images de `public/` s'écrivent de même
+  (`![Schéma](/images/schema.svg)`) et reçoivent le sous-chemin de déploiement.
+- **Contrôles.** Le schéma refuse un chemin absolu, un `..` ou une autre extension ;
+  `npm run validate:config` vérifie que chaque fichier existe, langue par langue.
+
+Le fichier est compilé côté serveur par `@mdx-js/mdx`, au build pour l'export statique :
+la page publiée est du HTML, sans aucun JavaScript de compilation envoyé au navigateur.
+Le texte n'est pas indexé par la recherche du site, seuls le `name`, la `description` et
+les `keywords` du nœud le sont.
+
 ## Ajouter un type de page
 
 `src/config/pageTypes.js` est le chaînon entre le manifeste et le rendu. La route
@@ -113,7 +154,7 @@ export const PAGE_TYPES = {
     home: { component: HomePage, query: null },
     indicator: { component: IndicatorPage, query: GET_FACT_TABLE_WITH_METADATA },
     indicator_group: { component: IndicatorGroupPage, query: null },
-    about: { component: AboutPage, query: null },
+    content: { component: ContentPage, query: null },
 };
 ```
 
@@ -339,7 +380,7 @@ un nœud marqué pour l'injection.
         "description": "Toutes les séries du catalogue.",
         "generated": "indicators"
       },
-      { "path": "/about", "name": "À propos", "type": "about" }
+      { "path": "/a-propos", "name": "À propos", "type": "content", "source": "pages/a-propos.md" }
     ]
   }
 }

@@ -55,15 +55,15 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# registry (généré par scripts/build-registry.js, cf. scripts dev / prebuild)
+# registry (généré par scripts/build-registry.js, cf. npm run generate)
 /public/r/
 /registry/__registry__.js
 
-# documentation (généré par scripts/build-docs-index.js, cf. scripts dev / prebuild)
+# documentation (généré par scripts/build-docs-index.js, cf. npm run generate)
 /docs/__docs__.js
 /docs/__docs-pages__.js
 
-# tables de props (généré par scripts/build-props-doc.js, cf. scripts dev / prebuild)
+# tables de props (généré par scripts/build-props-doc.js, cf. npm run generate)
 /docs/__props__.json
 
 # vérification de l'export statique sous sous-chemin (cf. npm run build:docs)

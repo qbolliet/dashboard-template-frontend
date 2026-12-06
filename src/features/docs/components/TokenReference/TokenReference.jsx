@@ -104,8 +104,8 @@ const TokenReference = () => {
             <aside className="token-reference__state" role="note">
                 <p>
                     La référence des tokens n’a pas pu être chargée ({error}). Elle est produite par
-                    {' '}<code>npm run build:tokens</code>, exécuté automatiquement par <code>npm run dev</code>
-                    {' '}et <code>npm run build</code>.
+                    {' '}<code>npm run build:tokens</code>, exécuté automatiquement par <code>npm run dev:docs</code>
+                    {' '}et <code>npm run build:docs</code>.
                 </p>
             </aside>
         );

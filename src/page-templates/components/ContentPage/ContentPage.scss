@@ -1,0 +1,130 @@
+// ===== CONTENT PAGE - PAGE DE CONTENU RÉDIGÉ =====
+@use '@/styles/globals/tokens/semantic-colors';
+@use '@/styles/globals/typography';
+
+// Le Markdown produit des balises NUES (h2, p, ul, table…), sans classe : on les style
+// donc par descendance depuis la section, plutôt que par une classe par élément que
+// l'auteur du texte ne pourrait pas poser.
+.content-page__prose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    // Mesure de lecture : au-delà, l'œil perd la ligne d'un paragraphe à l'autre.
+    max-width: 70ch;
+
+    color: hsl(var(--color-text-secondary));
+    line-height: var(--line-height-relaxed);
+
+    h2,
+    h3 {
+        color: hsl(var(--color-text-primary));
+        font-weight: 600;
+        line-height: var(--line-height-tight);
+    }
+
+    h2 {
+        font-size: var(--font-size-2xl);
+
+        // Marge haute uniquement à partir du deuxième titre : le `gap` du conteneur
+        // suffit après le premier.
+        &:not(:first-child) {
+            margin-top: var(--spacing-2xl);
+        }
+    }
+
+    h3 {
+        font-size: var(--font-size-xl);
+        margin-top: var(--spacing-md);
+    }
+
+    strong {
+        color: hsl(var(--color-text-primary));
+        font-weight: 600;
+    }
+
+    a {
+        color: hsl(var(--color-primary));
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+
+        &:hover {
+            color: hsl(var(--color-primary-hover));
+        }
+    }
+
+    ul,
+    ol {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+        padding-left: var(--spacing-2xl);
+    }
+
+    ul {
+        list-style: disc;
+    }
+
+    ol {
+        list-style: decimal;
+    }
+
+    blockquote {
+        padding-left: var(--spacing-lg);
+        border-left: var(--spacing-xs) solid hsl(var(--color-border));
+        font-style: italic;
+    }
+
+    code {
+        padding: 0 var(--spacing-xs);
+        font-size: var(--font-size-sm);
+        border: 1px solid hsl(var(--color-border));
+        border-radius: var(--border-radius-sm);
+    }
+
+    pre {
+        padding: var(--spacing-lg);
+        overflow-x: auto;
+        background: hsl(var(--color-surface-muted));
+        border-radius: var(--border-radius-md);
+
+        // Le bloc porte déjà son cadre : le <code> qu'il contient n'en remet pas un.
+        code {
+            padding: 0;
+            border: none;
+        }
+    }
+
+    // Un tableau large ne doit pas élargir la page sur mobile : il défile seul. `block`
+    // garde les rôles de tableau (thead, th…) pour les lecteurs d'écran récents.
+    table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        border-collapse: collapse;
+        font-size: var(--font-size-sm);
+    }
+
+    th,
+    td {
+        padding: var(--spacing-sm) var(--spacing-md);
+        border-bottom: 1px solid hsl(var(--color-border));
+        text-align: left;
+        vertical-align: top;
+    }
+
+    th {
+        color: hsl(var(--color-text-primary));
+        font-weight: 600;
+    }
+
+    hr {
+        border: none;
+        border-top: 1px solid hsl(var(--color-border));
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--border-radius-md);
+    }
+}

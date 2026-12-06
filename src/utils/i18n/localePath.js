@@ -84,3 +84,23 @@ export const swapLocaleInPath = (pathname, nextLocale, { locales }) => {
  * @returns {string} e.g. '/en'.
  */
 export const localeHomePath = (locale) => `/${locale}`;
+
+/**
+ * Mounts a manifest path under a locale.
+ *
+ * Les contenus rédigés (config/content/home.json, pages de type `content`) écrivent leurs
+ * liens internes comme les chemins du manifeste, SANS langue : `/comptabilite-nationale`.
+ * Cette fonction leur ajoute le segment de langue de la page qui les affiche — le même
+ * préfixe que celui qu'applique resolveNavigationTree à l'arbre. Un lien ne peut donc pas
+ * mener vers la mauvaise langue.
+ *
+ * @param {string} link - Manifest path ('/' for the home node), or any other href.
+ * @param {string} locale - Locale code.
+ * @returns {string} The localized path. External URLs, protocol-relative URLs, anchors
+ *   and relative links are returned untouched.
+ */
+export const localizePath = (link, locale) => {
+  if (typeof link !== 'string' || !link.startsWith('/') || link.startsWith('//')) return link;
+
+  return link === '/' ? localeHomePath(locale) : `${localeHomePath(locale)}${link}`;
+};

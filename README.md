@@ -57,15 +57,16 @@ Install dependencies and start the dev servers:
 
 ```bash
 npm install
-npm run dev        # the documentation, on http://localhost:3000
-npm run dev:site   # the manifest-driven site, on http://localhost:3001
+npm run dev        # the manifest-driven site, on http://localhost:3000
+npm run dev:docs   # the documentation, on http://localhost:3001
 ```
 
 This repository carries **two surfaces with the same URL shape**, each served by its
-own Next server: the documentation (`src/app/(docs)/`, route files `*.docs.jsx`) and the
-site generated from `config/site.config.json` (`src/app/(site)/`, route files
-`*.site.jsx`, under `/fr/…` and `/en/…`). The `SURFACE` environment variable picks one —
-see the `SURFACES` block of `next.config.ts`. Both servers can run side by side.
+own Next server: the site generated from `config/site.config.json` (`src/app/(site)/`,
+route files `*.site.jsx`, under `/fr/…` and `/en/…`) and the documentation
+(`src/app/(docs)/`, route files `*.docs.jsx`). The `SURFACE` environment variable picks
+one — the site by default, the docs with `SURFACE=docs`; see the `SURFACES` block of
+`next.config.ts`. Both servers can run side by side.
 
 ### If you started from *Use this template*: run `npm run eject` first
 
@@ -78,12 +79,12 @@ One command, run once, that starts you from a blank site: the demonstration tree
 `config/site.config.example.json`, and the entire documentation surface is removed —
 `docs/`, `src/features/docs/`, the registry, four of the five generators, the MDX
 dependencies, the Pages deploy workflow. The site's route files lose their `.site.jsx`
-suffix, and from then on `npm run dev` serves **your** site on port 3000.
+suffix, and `npm run dev` keeps serving **your** site on port 3000.
 
-To keep the documentation machinery and document your own dashboard with it, use
-`npm run eject -- --keep-docs`: the site becomes the default surface (`npm run dev`,
-port 3000), the docs stay a separately served and deployed surface (`npm run dev:docs`,
-port 3001; `npm run build:docs`), and `docs/content/` is reduced to a two-page skeleton.
+Your own prose — methodology, sources, legal notices — goes into the site itself, as
+pages of type `content`: a manifest node whose `source` names a Markdown or MDX file under
+`config/content/`. The minimal manifest's "About" page is one, and explains how to write
+the next.
 
 The script deletes itself when done. It therefore requires a clean git tree: `git diff`
 is the only way back. Add `--dry-run` to see the plan without writing anything.
@@ -125,8 +126,11 @@ To query your own API instead, copy `.env.example` to `.env.local` and set
 `config/site.config.json` is the single manifest describing the site: its
 title, description and locale under `site`, and its page tree under
 `navigation`. Each node carries a `path` (a segment **relative to its parent**,
-concatenated down the tree), a `name`, a `type`, optional `children`, and the
-optional `description` and `searchable` fields that feed the search. Set
+concatenated down the tree), a `name`, a `type` (`home`, `indicator`,
+`indicator_group` or `content`), optional `children`, and the optional `description` and
+`searchable` fields that feed the search. A `content` node also names, in `source`, the
+Markdown or MDX file of its body, relative to `config/content/` — one per locale if
+needed (`{ "fr": "pages/a-propos.fr.md", "en": "pages/a-propos.en.md" }`). Set
 `navigation.type` to `topbar`, `sidebar` or `auto` (the default: topbar up to two levels,
 sidebar beyond) to pick the header layout, and `navigation.linkedNodes` to choose whether
 internal nodes are links or only open their children.
@@ -157,10 +161,10 @@ for the full layer rules and design token conventions.
 
 ## Development commands
 
-- `npm run eject` — start a copy of this template from a blank site, with or without
-  the documentation (see [Getting started](#getting-started)); `--dry-run` previews it
-- `npm run dev` — start the documentation's development server (port 3000)
-- `npm run dev:site` — start the site's development server (port 3001, in-memory fixtures)
+- `npm run eject` — start a copy of this template from a blank site, without the
+  template's documentation (see [Getting started](#getting-started)); `--dry-run` previews it
+- `npm run dev` — start the site's development server (port 3000, in-memory fixtures)
+- `npm run dev:docs` — start the documentation's development server (port 3001)
 - `npm run dev:mock` — start the site's dev server against a local mock GraphQL endpoint
 - `npm run dev:api` — start the site's dev server against `NEXT_PUBLIC_API_URL`
 - `npm run mock:api` — start just the mock GraphQL endpoint (`http://localhost:4000/graphql`)

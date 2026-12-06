@@ -1,8 +1,8 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-06T15:50:29.833Z",
+  "generatedAt": "2026-12-06T19:20:27.420Z",
   "unitCount": 62,
-  "fileCount": 543,
+  "fileCount": 545,
   "fanoutThreshold": 3,
   "units": {
     "accessible-icon": {
@@ -2937,18 +2937,22 @@
         "src/page-templates"
       ],
       "clientBoundary": true,
-      "fileCount": 16,
+      "fileCount": 18,
       "files": [
         {
           "path": "src/page-templates/_tokens.scss",
           "kind": "tokens"
         },
         {
-          "path": "src/page-templates/components/AboutPage/AboutPage.jsx",
+          "path": "src/page-templates/components/ContentPage/contentComponents.jsx",
+          "kind": "lib"
+        },
+        {
+          "path": "src/page-templates/components/ContentPage/ContentPage.jsx",
           "kind": "component"
         },
         {
-          "path": "src/page-templates/components/AboutPage/AboutPage.scss",
+          "path": "src/page-templates/components/ContentPage/ContentPage.scss",
           "kind": "style"
         },
         {
@@ -2996,6 +3000,10 @@
           "kind": "style"
         },
         {
+          "path": "src/page-templates/utils/contentSource.js",
+          "kind": "util"
+        },
+        {
           "path": "src/page-templates/utils/deriveEncoding.js",
           "kind": "util"
         },
@@ -3004,7 +3012,11 @@
           "kind": "util"
         }
       ],
-      "npm": [],
+      "npm": [
+        "@mdx-js/mdx",
+        "remark-frontmatter",
+        "remark-gfm"
+      ],
       "npmAsyncOnly": [],
       "asyncOnlyFiles": [],
       "internal": [
@@ -3016,7 +3028,8 @@
         "tokens-global",
         "ui",
         "utils-format",
-        "utils-i18n"
+        "utils-i18n",
+        "utils-url"
       ],
       "internalCode": [
         "api-client",
@@ -3026,7 +3039,8 @@
         "table",
         "ui",
         "utils-format",
-        "utils-i18n"
+        "utils-i18n",
+        "utils-url"
       ],
       "internalTokens": [
         "tokens-global"
@@ -4538,6 +4552,21 @@
         ]
       },
       {
+        "unit": "pages",
+        "count": 9,
+        "dependencies": [
+          "api-client",
+          "chart",
+          "filter",
+          "select-menu",
+          "table",
+          "ui",
+          "utils-format",
+          "utils-i18n",
+          "utils-url"
+        ]
+      },
+      {
         "unit": "table",
         "count": 9,
         "dependencies": [
@@ -4592,20 +4621,6 @@
           "utils-math",
           "utils-navigation",
           "utils-url"
-        ]
-      },
-      {
-        "unit": "pages",
-        "count": 8,
-        "dependencies": [
-          "api-client",
-          "chart",
-          "filter",
-          "select-menu",
-          "table",
-          "ui",
-          "utils-format",
-          "utils-i18n"
         ]
       },
       {
@@ -4685,8 +4700,7 @@
       "@visx/clip-path",
       "@visx/group",
       "d3-time-format",
-      "graphql",
-      "remark-frontmatter"
+      "graphql"
     ],
     "fixtures": [
       {

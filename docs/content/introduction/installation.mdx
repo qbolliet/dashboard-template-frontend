@@ -40,12 +40,12 @@ Le dépôt porte deux surfaces, servies chacune par son propre serveur de dével
 
 | Commande | URL | Ce que vous y trouvez |
 |---|---|---|
-| `npm run dev` | `http://localhost:3000/` | cette documentation, servie par votre propre copie |
-| `npm run dev:site` | `http://localhost:3001/` | le site de démonstration, généré depuis `config/site.config.json`, sous `/fr/…` et `/en/…` |
+| `npm run dev` | `http://localhost:3000/` | le site de démonstration, généré depuis `config/site.config.json`, sous `/fr/…` et `/en/…` |
+| `npm run dev:docs` | `http://localhost:3001/` | cette documentation, servie par votre propre copie |
 
-`npm run dev` lance d'abord les cinq générateurs (index de recherche, registry, tables de
-props, index de la documentation, référence des tokens) ; `npm run dev:site` n'a besoin que
-de l'index de recherche. Les deux serveurs peuvent tourner ensemble.
+`npm run dev` n'a besoin que de l'index de recherche ; `npm run dev:docs` lance d'abord les
+cinq générateurs (index de recherche, registry, tables de props, index de la documentation,
+référence des tokens). Les deux serveurs peuvent tourner ensemble.
 
 Aucune configuration n'est nécessaire pour cette première exécution : sans
 `NEXT_PUBLIC_API_URL`, l'application sert les fixtures locales de `src/lib/api/fixtures/`.
@@ -57,10 +57,11 @@ C'est un mode de fonctionnement à part entière, pas un repli sur erreur — vo
 Ces deux surfaces sont celles du dépôt modèle, pas celles de votre projet : la
 documentation documente le template, et le site sert un arbre de démonstration.
 `npm run eject` repart d'un site vierge en une commande — un manifeste minimal (accueil et
-« À propos ») à la place de la démonstration, la documentation retirée ou, avec
-`--keep-docs`, réduite à un squelette et servie à part. L'opération exige un arbre git
-propre, dont le diff est le seul retour arrière. Le choix des modes, la procédure et la
-checklist de publication sont dans [Partir du template](/guides/partir-du-template).
+« À propos ») à la place de la démonstration, et la documentation du template retirée.
+Votre propre texte (méthodologie, sources) s'écrit ensuite dans le site, en pages de type
+`content`. L'opération exige un arbre git propre, dont le diff est le seul retour arrière.
+Ce qui change, la procédure et la checklist de publication sont dans
+[Partir du template](/guides/partir-du-template).
 
 ## Projet existant — la CLI du registry
 

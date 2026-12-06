@@ -17,10 +17,10 @@
 //                           forcerait le bundle du dossier entier.
 //
 // Même famille que scripts/build-search-index.js et scripts/build-registry.js : script
-// CommonJS sans dépendance, câblé dans `dev`, `prebuild` et `verify`.
+// CommonJS sans dépendance, câblé dans `generate` (donc `dev:docs` et `build:docs`) et `verify`.
 //
 // LIMITE DE BOUCLE DE DEV À CONNAÎTRE : ajouter, renommer ou supprimer un .mdx, ou
-// éditer son frontmatter, demande de relancer `npm run dev` — ces modules sont générés
+// éditer son frontmatter, demande de relancer `npm run dev:docs` — ces modules sont générés
 // une fois au démarrage. Éditer la PROSE d'un fichier existant recharge à chaud
 // normalement.
 

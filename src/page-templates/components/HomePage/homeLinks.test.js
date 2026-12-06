@@ -74,7 +74,7 @@ describe('validate:config — navigation', () => {
   });
 
   it('rejects a folder under linkedNodes "all" only', () => {
-    const tree = [{ name: 'Dossier', children: [{ path: '/x', name: 'X', type: 'about' }] }];
+    const tree = [{ name: 'Dossier', children: [{ path: '/x', name: 'X', type: 'content' }] }];
     expect(collectNavigationProblems(base(tree, { linkedNodes: 'all' }))).toHaveLength(1);
     expect(collectNavigationProblems(base(tree, { linkedNodes: 'auto' }))).toEqual([]);
     expect(collectNavigationProblems(base(tree, { linkedNodes: 'leaves' }))).toEqual([]);

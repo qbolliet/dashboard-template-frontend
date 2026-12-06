@@ -8,7 +8,7 @@
 // description change apparaît dans la documentation au prochain build, et une
 // documentation qui ment est SIGNALÉE (cf. la check-list de fin de script). Même
 // famille que scripts/build-tokens-doc.js et scripts/build-registry.js : CommonJS,
-// câblé dans `dev`, `prebuild` et `verify`.
+// câblé dans `generate` (donc `dev:docs` et `build:docs`) et `verify`.
 //
 // SORTIE DANS docs/ ET NON DANS public/ : contrairement à la référence des tokens,
 // qui est une page unique de 880 lignes chargée par `fetch`, une table de props est
@@ -74,7 +74,7 @@
 // pas une régression.
 //
 // LIMITE DE BOUCLE DE DEV À CONNAÎTRE, la même que celle de build-docs-index.js :
-// le JSON est produit UNE FOIS au démarrage de `npm run dev`. Éditer une docstring
+// le JSON est produit UNE FOIS au démarrage de `npm run dev:docs`. Éditer une docstring
 // demande donc de relancer la commande — ou `npm run build:props` seul — pour voir la
 // table changer.
 

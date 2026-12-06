@@ -116,12 +116,6 @@ const en = {
         measures: 'Chart measures',
         measuresPlaceholder: 'Choose one or more measures',
         chartTruncated: 'Chart limited to the first {count} groups: narrow the filter to see them all.',
-        aboutSources: 'Data sources',
-        aboutProse:
-            'The pages of this site are generated from the {manifest} manifest: every '
-            + 'navigation entry declares its path, its label and its page type. The data '
-            + 'shown comes from the GraphQL API configured by {envVar}; without one, the '
-            + 'template serves local demonstration datasets.',
     },
 
     notFound: {

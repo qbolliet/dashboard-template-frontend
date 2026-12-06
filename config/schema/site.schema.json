@@ -67,6 +67,27 @@
         }
       ]
     },
+    "contentSource": {
+      "title": "Fichier de contenu rédigé",
+      "description": "Chemin d'un fichier Markdown (`.md`) ou MDX (`.mdx`), RELATIF au dossier `config/content/` — par exemple `pages/methodologie.md`. Le format suit l'extension : `.md` pour du texte (CommonMark et tableaux GFM ; un `<` ou une accolade s'écrivent tels quels), `.mdx` pour y placer aussi des composants (ceux de `src/page-templates/components/ContentPage/contentComponents.jsx`, sans import). Ni chemin absolu, ni `..`.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*(?:\\.[A-Za-z0-9_-]+)*\\.mdx?$"
+    },
+    "localizedContentSource": {
+      "title": "Fichier de contenu, éventuellement un par langue",
+      "description": "Accepte DEUX formes, comme `localizedString`. Un chemin seul — le même fichier dans toutes les langues. Ou un objet indexé par code de langue — `{ \"fr\": \"pages/a-propos.fr.md\", \"en\": \"pages/a-propos.en.md\" }`. Sous la forme objet, la langue déclarée dans `site.defaultLocale` est OBLIGATOIRE : une langue sans fichier affiche celui de la langue par défaut. `npm run validate:config` vérifie que chaque fichier existe.",
+      "oneOf": [
+        { "$ref": "#/$defs/contentSource" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z]{2}(-[A-Z]{2})?$": { "$ref": "#/$defs/contentSource" }
+          }
+        }
+      ]
+    },
     "site": {
       "title": "Identité du site",
       "description": "Métadonnées globales du site. Consommées par `src/app/layout.tsx` pour l'objet `metadata` de Next et l'attribut `lang` de la balise `<html>`.",
@@ -147,6 +168,11 @@
           "if": { "required": ["path"], "properties": { "path": true } },
           "then": { "required": ["type"], "properties": { "type": true } },
           "else": { "required": ["children"], "properties": { "children": true, "type": false } }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "content" } } },
+          "then": { "required": ["source"], "properties": { "source": true } },
+          "else": { "properties": { "source": false } }
         }
       ],
       "properties": {
@@ -160,9 +186,13 @@
           "$ref": "#/$defs/localizedString"
         },
         "type": {
-          "description": "Obligatoire si le nœud a un `path`, interdit sinon. Type de page, qui détermine le gabarit de rendu du nœud. `home` : page d'accueil. `indicator` : page d'un indicateur (graphique, tableau, filtres). `indicator_group` : regroupement d'indicateurs, qui liste ses sous-pages. `about` : page de contenu rédigé. Cette énumération doit rester le miroir exact du registre des gabarits, `src/config/pageTypes.js` : un type déclaré ici mais absent du registre produit une page introuvable.",
+          "description": "Obligatoire si le nœud a un `path`, interdit sinon. Type de page, qui détermine le gabarit de rendu du nœud. `home` : page d'accueil. `indicator` : page d'un indicateur (graphique, tableau, filtres). `indicator_group` : regroupement d'indicateurs, qui liste ses sous-pages. `content` : page de texte rédigé (méthodologie, sources, mentions légales…), dont le corps vient du fichier désigné par `source`. Cette énumération doit rester le miroir exact du registre des gabarits, `src/config/pageTypes.js` : un type déclaré ici mais absent du registre produit une page introuvable.",
           "type": "string",
-          "enum": ["home", "indicator", "indicator_group", "about"]
+          "enum": ["home", "indicator", "indicator_group", "content"]
+        },
+        "source": {
+          "description": "Obligatoire pour un nœud de `type` `content`, interdit sinon. Fichier Markdown ou MDX qui porte le corps de la page, relatif à `config/content/` ; un par langue au besoin (voir `localizedContentSource`). Le titre et le chapeau de la page restent `name` et `description` : le texte commence à ses titres de niveau 2 (`##`).",
+          "$ref": "#/$defs/localizedContentSource"
         },
         "description": {
           "description": "Résumé d'une phrase de ce que contient la page. Facultatif. Sert à alimenter la recherche : le texte y est indexé au même titre que `name`, et affiché sous le titre dans la liste des suggestions. Traduisible : voir `localizedString`.",

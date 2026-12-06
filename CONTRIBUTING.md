@@ -29,15 +29,15 @@ violated, the resolution lives in `utils/`, not in an exception.
 
 ## Two surfaces, one served at a time
 
-The repository carries the documentation and the manifest-driven site, both at the
+The repository carries the manifest-driven site and the documentation, both at the
 root of the URL space. Next serves one of them per server, picked by the `SURFACE`
-environment variable through `pageExtensions` (see the `SURFACES` block of
-`next.config.ts`):
+environment variable through `pageExtensions` — the site by default, the docs with
+`SURFACE=docs` (see the `SURFACES` block of `next.config.ts`):
 
 | Surface | Command | Port | Route files |
 |---|---|---|---|
-| Documentation | `npm run dev` | 3000 | `src/app/(docs)/**/*.docs.jsx` |
-| Site | `npm run dev:site` | 3001 | `src/app/(site)/**/*.site.jsx` |
+| Site | `npm run dev` | 3000 | `src/app/(site)/**/*.site.jsx` |
+| Documentation | `npm run dev:docs` | 3001 | `src/app/(docs)/**/*.docs.jsx` |
 
 A route file (`page`, `layout`, `not-found`…) MUST carry its surface's suffix, or it
 is served by both surfaces. Files shared by both keep the bare extension:
@@ -93,11 +93,11 @@ touching interactive components. They run as two Playwright projects, `docs`
 (`e2e/docs/`) and `site` (`e2e/site/`), each against its own dev server.
 
 `scripts/eject.js` rewrites exact strings in a dozen files; renaming one of
-them can break it. The `eject` job of `verify.yml` runs it in both modes on a
-copy, then `validate:config`, `verify` and the builds of the ejected repository.
-Run `node scripts/eject.js --dry-run` and `node scripts/eject.js --keep-docs
---dry-run` locally when you touch `next.config.ts`, `package.json`,
-`playwright.config.ts`, the CI workflows or the root app files.
+them can break it. The `eject` job of `verify.yml` runs it on a copy, then
+`validate:config`, `verify` and the build of the ejected repository. Run
+`node scripts/eject.js --dry-run` locally when you touch `next.config.ts`,
+`package.json`, `playwright.config.ts`, the CI workflows, the root app files or the
+demo content pages (`config/content/pages/`).
 
 ## Adding a component to the registry
 

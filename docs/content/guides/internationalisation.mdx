@@ -7,8 +7,8 @@ order: 4
 # Internationalisation
 
 Le template sert **plusieurs langues simultanément**. Le site de démonstration
-(`npm run dev:site`) vit sous `/<langue>` — `/fr/…`, `/en/…` —, la langue d'un nouveau visiteur est
-déduite de son navigateur, et un sélecteur dans le header lui permet d'en changer sans
+(`npm run dev`) vit sous `/<langue>` — `/fr/…`, `/en/…` —, la langue d'un nouveau visiteur
+est déduite de son navigateur, et un sélecteur dans le header lui permet d'en changer sans
 quitter la page qu'il lit.
 
 Cette page décrit d'abord **le mécanisme**, puis les **trois gestes de maintenance** :
@@ -208,10 +208,10 @@ anglaises sont rendues dans le même processus Node.
 ## Le routage
 
 ```
-npm run dev        /        site de documentation (celui que vous lisez) — monolingue
-npm run dev:site   /        porte d'entrée du site : négocie la langue et redirige
+npm run dev        /        porte d'entrée du site : négocie la langue et redirige
                    /fr/…    site, en français
                    /en/…    le même, en anglais
+npm run dev:docs   /        site de documentation (celui que vous lisez) — monolingue
 ```
 
 Les deux surfaces ont la même forme d'URL et ne sont jamais servies par le même serveur :
@@ -327,7 +327,7 @@ Vous ne voulez pas de site multilingue, juste un site anglais.
 ```bash
 npm run validate:config
 npm run check:i18n        # signale fr.js présent mais non déclaré — sans gravité
-npm run dev:site
+npm run dev
 ```
 
 Les libellés d'interface viennent désormais de `en.js`, les nombres et les dates des

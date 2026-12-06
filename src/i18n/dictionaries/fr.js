@@ -142,17 +142,6 @@ const fr = {
         measures: 'Mesures du graphique',
         measuresPlaceholder: 'Choisir une ou plusieurs mesures',
         chartTruncated: 'Graphique limité aux {count} premiers groupes : affinez le filtre pour tout afficher.',
-        aboutSources: 'Sources des données',
-        // Les trous portent ici des <code>, pas du texte : voir
-        // src/utils/i18n/interpolateNodes.jsx. La phrase entière est dans le
-        // dictionnaire pour que sa traduction puisse replacer les trous où sa syntaxe
-        // l'exige, ce qu'un découpage en JSX interdirait.
-        aboutProse:
-            'Les pages de ce site sont générées à partir du manifeste {manifest} : '
-            + 'chaque entrée de la navigation y déclare son chemin, son libellé et son '
-            + 'type de page. Les données affichées proviennent de l’API GraphQL '
-            + 'configurée par {envVar} ; en son absence, le template sert des jeux de '
-            + 'démonstration locaux.',
     },
 
     notFound: {

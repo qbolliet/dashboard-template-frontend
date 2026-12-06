@@ -1,7 +1,7 @@
 // =================================================================
 // FEATURE DOCS — chrome du site de documentation
 // =================================================================
-// Surface de développement du template : `npm run dev` sert la documentation, et
+// Surface de développement du template : `npm run dev:docs` sert la documentation, et
 // ajouter un composant se fait en écrivant sa page de doc, qui est aussi son banc
 // d'essai. C'est ce qui garantit que la documentation ne se périme pas — elle casse en
 // même temps que le code qu'elle décrit.

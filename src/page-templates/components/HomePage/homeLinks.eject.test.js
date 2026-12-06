@@ -11,7 +11,11 @@ import homeData from '@config/content/home.json';
 
 const require = createRequire(import.meta.url);
 const { collectHomeLinkProblems } = require('../../../../scripts/validate-config.js');
-const { MINIMAL_SITE_CONFIG, MINIMAL_HOME_CONTENT } = require('../../../../scripts/eject.js');
+const {
+  MINIMAL_SITE_CONFIG,
+  MINIMAL_HOME_CONTENT,
+  MINIMAL_CONTENT_PAGES,
+} = require('../../../../scripts/eject.js');
 
 describe('manifeste et accueil minimaux écrits par eject', () => {
   it('all point to a node of the minimal manifest', () => {
@@ -20,5 +24,17 @@ describe('manifeste et accueil minimaux écrits par eject', () => {
 
   it('does not accept the demo home against the minimal manifest', () => {
     expect(collectHomeLinkProblems(MINIMAL_SITE_CONFIG, homeData).length).toBeGreaterThan(0);
+  });
+
+  // validate:config vérifie la présence des fichiers sur disque ; avant l'eject ils
+  // n'existent pas encore, d'où une comparaison avec ce que le script va ÉCRIRE.
+  it('writes exactly the content files the minimal manifest names', () => {
+    const named = MINIMAL_SITE_CONFIG.navigation.tree
+      .filter((node) => node.type === 'content')
+      .flatMap((node) => (typeof node.source === 'string' ? [node.source] : Object.values(node.source)))
+      .map((source) => `config/content/${source}`);
+
+    expect(named.length).toBeGreaterThan(0);
+    expect(named.sort()).toEqual(Object.keys(MINIMAL_CONTENT_PAGES).sort());
   });
 });

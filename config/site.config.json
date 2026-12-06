@@ -97,7 +97,8 @@
       {
         "path": "/about",
         "name": { "fr": "À propos", "en": "About" },
-        "type": "about",
+        "type": "content",
+        "source": { "fr": "pages/about.fr.md", "en": "pages/about.en.md" },
         "description": {
           "fr": "Présentation du projet, sources des données et mentions légales.",
           "en": "Project overview, data sources and legal notices."

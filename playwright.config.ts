@@ -16,9 +16,9 @@ import { siteRoutes } from './e2e/helpers/routes';
 // des serveurs de développement (3000, 3001), et `PLAYWRIGHT=1` leur donne leur propre
 // `distDir` : la suite tourne à côté d'un `npm run dev` ouvert, sans conflit de verrou.
 //
-// Les commandes appellent `next dev` directement, avec `SURFACE` explicite, plutôt que
-// les scripts de package.json, dont le sens dépend du dépôt : `npm run dev` sert la
-// documentation dans le dépôt template, le site après `npm run eject --keep-docs`.
+// Les commandes appellent `next dev` directement, avec `SURFACE` et le port explicites,
+// plutôt que les scripts de package.json, qu'un projet adapte à ses besoins : la suite
+// ne dépend que de `next`.
 
 const DOCS_PORT = 3100;
 const SITE_PORT = 3101;

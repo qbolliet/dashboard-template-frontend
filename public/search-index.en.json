@@ -116,7 +116,7 @@
   {
     "title": "About",
     "path": "/en/about",
-    "type": "about",
+    "type": "content",
     "description": "Project overview, data sources and legal notices.",
     "keywords": [],
     "breadcrumb": []

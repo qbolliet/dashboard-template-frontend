@@ -16,11 +16,11 @@ import SWRProvider from './providers';
 // surfaces, servies l'une OU l'autre selon `SURFACE` (cf. next.config.ts), toutes deux
 // à la racine du déploiement :
 //
-//   src/app/(docs)/  → la DOCUMENTATION (`npm run dev`, fichiers `*.docs.jsx`), avec son
-//                      propre chrome (barre supérieure, sidebar de sections, sommaire).
-//   src/app/(site)/  → le SITE piloté par le manifeste (`npm run dev:site`, fichiers
+//   src/app/(site)/  → le SITE piloté par le manifeste (`npm run dev`, fichiers
 //                      `*.site.jsx`), sous /<langue>, avec <Header> et <Footer> — qui
 //                      vivent dans le layout du segment [locale].
+//   src/app/(docs)/  → la DOCUMENTATION (`npm run dev:docs`, fichiers `*.docs.jsx`), avec
+//                      son propre chrome (barre supérieure, sidebar de sections, sommaire).
 //
 // Ce fichier garde l'extension nue : il sert aux deux surfaces, et reste tel quel dans
 // un dépôt éjecté, qui n'a plus que le site.

@@ -26,7 +26,7 @@ import './DocsHeader.scss';
 // Le site de DOCUMENTATION est monolingue, en français (décision de P5.4) : il n'a pas
 // de segment [locale] et résout donc le titre du manifeste dans la langue par défaut.
 // Le titre reste traduisible dans config/site.config.json — c'est le site, servi à part
-// (`npm run dev:site`), qui en exploite les variantes.
+// (`npm run dev`), qui en exploite les variantes.
 const siteTitle = resolveLocalized(siteConfig.site.title, DEFAULT_LOCALE, DEFAULT_LOCALE);
 
 /**

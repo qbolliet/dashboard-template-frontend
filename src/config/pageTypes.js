@@ -2,7 +2,7 @@
 import HomePage from '@/page-templates/components/HomePage/HomePage';
 import IndicatorPage from '@/page-templates/components/IndicatorPage/IndicatorPage';
 import IndicatorGroupPage from '@/page-templates/components/IndicatorGroupPage/IndicatorGroupPage';
-import AboutPage from '@/page-templates/components/AboutPage/AboutPage';
+import ContentPage from '@/page-templates/components/ContentPage/ContentPage';
 import { GET_FACT_TABLE_WITH_METADATA } from '@/lib/api/documents';
 
 // =================================================================
@@ -38,5 +38,5 @@ export const PAGE_TYPES = {
     home: { component: HomePage, query: null },
     indicator: { component: IndicatorPage, query: GET_FACT_TABLE_WITH_METADATA },
     indicator_group: { component: IndicatorGroupPage, query: null },
-    about: { component: AboutPage, query: null },
+    content: { component: ContentPage, query: null },
 };

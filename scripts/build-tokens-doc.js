@@ -6,7 +6,7 @@
 // Balaye la cascade de propriétés personnalisées du dépôt et émet le JSON consommé par
 // <TokenReference> (docs/content/fondations/tokens.mdx). Même famille que
 // scripts/build-docs-index.js et scripts/build-search-index.js : CommonJS, sans
-// dépendance, câblé dans `dev`, `prebuild` et `verify`.
+// dépendance, câblé dans `generate` (donc `dev:docs` et `build:docs`) et `verify`.
 //
 // SORTIE DANS public/ ET NON DANS UN MODULE JS : la page charge le fichier par `fetch`
 // (via withBasePath, comme useSearchIndex), donc ces ~900 entrées et leurs chaînes de
@@ -39,7 +39,7 @@ const OUTPUT_PATH = path.join(PROJECT_ROOT, 'public/tokens.json');
 const BREAKPOINTS_PATH = path.join(SRC_DIR, 'styles/utils/breakpoints.scss');
 
 // `--strict` fait sortir en 1 dès qu'un conflit est détecté. Câblé dans `verify`
-// seulement : `dev` et `prebuild` ne doivent pas casser sur un point de documentation.
+// seulement : `dev:docs` et `build:docs` ne doivent pas casser sur un point de documentation.
 const STRICT = process.argv.includes('--strict');
 
 const REM_IN_PX = 16;

@@ -320,7 +320,7 @@ fichiers existants et met en place la mécanique. Le contenu anglais sera écrit
    depuis l'ancien layout + dictionnaire), page [locale]/[[...slug]] (metadata localisée,
    alternates hreflang, `mdxComponentsFor(locale)`). Lire node_modules/next/dist/docs/
    pour les layouts à paramètres et generateStaticParams imbriqués de Next 16. Vérifier
-   que `npm run dev:site` sert toujours le site.
+   que `npm run dev` sert toujours le site.
 4. src/app/layout.tsx : vérifier que le script de langue (simplifié au prompt 2b)
    couvre la doc. Mettre à jour les commentaires qui décrivent la doc comme monolingue.
 5. Chrome : DocsShell, DocsSidebar, DocsBreadcrumb, DocsToc, DocsPagination et DocsHeader
@@ -338,19 +338,19 @@ fichiers existants et met en place la mécanique. Le contenu anglais sera écrit
 8. Bandeau de repli (D8) : `<Callout>` n'existe pas encore (prompt 4). Créer ici un rendu
    minimal dans le chrome, que le prompt 4 remplacera par Callout.
 9. Hors de la doc : e2e/helpers/routes.ts et tous les specs qui visent des chemins de la
-   doc, scripts/eject.js (squelette de docs/content/ écrit en mode --keep-docs, qui
-   suit maintenant l'arborescence par langue), README.md,
+   doc, scripts/eject.js (chemins de la doc qu'il retire ou réécrit), README.md,
    CONTRIBUTING.md, CLAUDE.md (chemin du guide d'internationalisation),
    DESIGN_SYSTEM.md (pointeurs). Chercher avec
    `grep -rn "fondations/\|composants/\|/guides/\|/blocks/\|introduction/" --
    ':!docs/content' ':!node_modules'`.
-10. Test du mode éjecté : `node scripts/eject.js --dry-run --keep-docs` (et sans
-    --keep-docs) ne doit plus référencer d'anciens chemins.
+10. Test de l'éjection : `node scripts/eject.js --dry-run` ne doit plus référencer
+    d'anciens chemins.
 
 Vérifications : §12 de l'architecture, plus `npm run build` (export des pages fr et en)
 et `npm run test:e2e`. Contrôle visuel : /, /fr, /en (bandeau de repli),
 /fr/components/stat-card, passage fr ↔ en par le sélecteur sur une page avec ancre. Le
-site (`npm run dev:site`, port 3001) sert toujours /fr.
+site (`npm run dev`, port 3000) sert toujours /fr ; la doc est sur `npm run dev:docs`
+(port 3001).
 ```
 
 ---
@@ -732,7 +732,7 @@ prompt 2b, c'est le seul endroit où le lecteur de la doc voit des pages complè
    lisible et le justifier). Gérer `layout: wide` dans le chrome (sommaire masqué,
    colonne élargie).
 2. Exemples de registry, publiés sous l'item `pages` (`meta.of: "pages"`) :
-   - page-home.jsx : la page d'accueil du site (`npm run dev:site`, /fr : Hero +
+   - page-home.jsx : la page d'accueil du site (`npm run dev`, /fr : Hero +
      LinkCardsSection), à
      partir de HomePage, avec des données en dur ou les fixtures ;
    - page-summary.jsx : une rangée de StatCard (CardGrid) puis une Table, sur les
@@ -846,13 +846,15 @@ Pour chaque page :
    GraphQL dans le dépôt (package.json, src/lib/api/, config/schema/, scripts/).
 4. Couper les blocs de code au strict nécessaire, avec une légende (nom de fichier).
 5. Liens vers les pages de composants et de features concernées.
-6. Le site n'est plus servi par `npm run dev` (prompt 2b) : chaque étape qui fait
-   « voir le résultat » indique `npm run dev:site` et l'URL à ouvrir.
+6. Le site est servi par `npm run dev`, la doc par `npm run dev:docs` (prompt 2b,
+   révisé) : chaque étape qui fait « voir le résultat » indique `npm run dev` et l'URL
+   à ouvrir. Le tutoriel pages-from-json présente aussi les pages de type `content`
+   (texte en Markdown/MDX, `source` relatif à config/content/).
 Respecter la charte §11.
 
 Vérifications : §12 de l'architecture. Contrôle visuel des deux pages, clair et sombre,
 en 1440 px et 768 px. Dérouler pour de vrai les étapes de pages-from-json sur le site
-(`npm run dev:site`), puis annuler les modifications de test.
+(`npm run dev`), puis annuler les modifications de test.
 ```
 
 ---
@@ -873,10 +875,10 @@ Objectif : réécrire les trois derniers tutoriels sur le même modèle que le p
 
 Pages :
 - /fr/tutorials/start-from-template, « Créer son dashboard à partir du template » :
-  les deux surfaces du dépôt template (`npm run dev` pour la doc, `npm run dev:site`
-  pour le site), puis l'éjection telle que le prompt 2b l'a implémentée : sans option
-  (site vierge sur manifeste minimal), --keep-docs (doc conservée, déployable à part
-  avec `build:docs`). Ce qu'on ne peut pas défaire sans git, checklist avant
+  les deux surfaces du dépôt template (`npm run dev` pour le site, `npm run dev:docs`
+  pour la doc), puis l'éjection telle que le prompt 2b l'a implémentée, en un seul mode :
+  site vierge sur manifeste minimal, doc du template retirée, texte propre au projet
+  rédigé en pages `content`. Ce qu'on ne peut pas défaire sans git, checklist avant
   publication. Décrire le comportement réel de scripts/eject.js, lu dans son code.
 - /fr/tutorials/internationalization, « Traduire l'interface et ajouter une langue » :
   mettre à jour la partie « Ce qui reste monolingue » (la doc est maintenant bilingue,
@@ -886,8 +888,7 @@ Pages :
 Mêmes règles que le prompt 14 (structure de tutoriel, vérification dans le dépôt,
 blocs de code courts, charte §11).
 
-Vérifications : §12 de l'architecture (`node scripts/eject.js --dry-run --keep-docs`
-compris). Contrôle visuel des trois pages, clair et sombre.
+Vérifications : §12 de l'architecture (`node scripts/eject.js --dry-run` compris). Contrôle visuel des trois pages, clair et sombre.
 ```
 
 ---
@@ -1024,8 +1025,8 @@ Objectif : verrouiller la refonte.
    existent, et que les liens et polices fonctionnent sous le sous-chemin de
    déploiement. Vérifier que la sortie de la doc ne contient aucune page du site, et
    inversement.
-8. `node scripts/eject.js --dry-run` et `--dry-run --keep-docs`, puis une éjection réelle
-   de chaque mode sur une copie hors de l'arbre de travail, suivie de `npm run verify`.
+8. `node scripts/eject.js --dry-run`, puis une éjection réelle sur une copie hors de
+   l'arbre de travail, suivie de `npm run verify` et `npm run build`.
 
 Vérifications : §12 de l'architecture au complet.
 ```

@@ -27,6 +27,7 @@ const addFormats = require('ajv-formats');
 const CONFIG_PATH = path.join(__dirname, '../config/site.config.json');
 const SCHEMA_PATH = path.join(__dirname, '../config/schema/site.schema.json');
 const HOME_PATH = path.join(__dirname, '../config/content/home.json');
+const CONTENT_DIR = path.join(__dirname, '../config/content');
 
 /**
  * Reads and parses a JSON file, exiting with a readable message on syntax errors.
@@ -262,6 +263,48 @@ function collectHomeLinkProblems(config, home) {
   });
 }
 
+/**
+ * Reports the `content` pages whose source file does not exist.
+ *
+ * Le schéma garantit la FORME du chemin (relatif, sans `..`, en .md ou .mdx) ; seul ce
+ * contrôle sait si le fichier est là. Sans lui, la page manquante ne casserait qu'au
+ * rendu — au build pour l'export statique, à la première visite en développement.
+ * Chaque langue est vérifiée : un fichier par langue, c'est autant de fichiers à oublier.
+ *
+ * @param {Object} config - The parsed manifest.
+ * @param {string} [contentDir=CONTENT_DIR] - Absolute path of config/content/.
+ * @returns {string[]} One message per missing file; empty when all of them exist.
+ */
+function collectContentProblems(config, contentDir = CONTENT_DIR) {
+  const problems = [];
+
+  const walk = (nodes, pointer) =>
+    nodes.forEach((node, index) => {
+      const here = `${pointer}/${index}`;
+
+      if (node.type === 'content' && node.source !== undefined) {
+        // Chemin seul (toutes les langues) ou carte par langue : même contrôle.
+        const sources =
+          typeof node.source === 'string' ? [['', node.source]] : Object.entries(node.source);
+
+        for (const [locale, source] of sources) {
+          if (!fs.existsSync(path.join(contentDir, source))) {
+            problems.push(
+              `${here}/source${locale ? `/${locale}` : ''} désigne config/content/${source}, ` +
+                'qui est introuvable'
+            );
+          }
+        }
+      }
+
+      walk(node.children ?? [], `${here}/children`);
+    });
+
+  walk(config.navigation.tree, '/navigation/tree');
+
+  return problems;
+}
+
 function main() {
   const schema = readJson(SCHEMA_PATH, 'Le schéma');
   const config = readJson(CONFIG_PATH, 'Le manifeste');
@@ -306,6 +349,16 @@ function main() {
     process.exit(1);
   }
 
+  const contentProblems = collectContentProblems(config);
+  if (contentProblems.length > 0) {
+    console.error(
+      `validate:config: ${contentProblems.length} fichier(s) de contenu manquant(s) pour ` +
+        'les pages de type `content` :\n'
+    );
+    for (const problem of contentProblems) console.error(`  - ${problem}`);
+    process.exit(1);
+  }
+
   const home = readJson(HOME_PATH, "Le contenu de l'accueil");
   const homeProblems = collectHomeLinkProblems(config, home);
   if (homeProblems.length > 0) {
@@ -327,4 +380,9 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { collectNodePaths, collectNavigationProblems, collectHomeLinkProblems };
+module.exports = {
+  collectNodePaths,
+  collectNavigationProblems,
+  collectHomeLinkProblems,
+  collectContentProblems,
+};

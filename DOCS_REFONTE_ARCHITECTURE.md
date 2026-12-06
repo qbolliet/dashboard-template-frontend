@@ -23,7 +23,7 @@ changer après le prompt 3 coûte cher.
 | D1 | URL de la doc préfixées par la langue : `/fr/...` et `/en/...`. La racine `/` négocie la langue et redirige, comme `/demo` aujourd'hui. | Français sans préfixe à la racine, anglais sous `/en` : deux régimes de chemins à maintenir. |
 | D2 | **Slugs identiques dans les deux langues, en anglais** (`/fr/components/stat-card`, `/en/components/stat-card`). Le sélecteur de langue n'a qu'à changer le préfixe. | Slugs traduits : chaque page devrait porter une clé d'appariement. |
 | D3 | Les en-têtes de section ne sont plus des pages. Ils deviennent de simples libellés dans la sidebar et dans le fil d'Ariane. Les pages d'index actuelles sont supprimées. | Garder des pages d'index : elles répètent la liste de la sidebar. |
-| D4 | **Deux surfaces, jamais servies ensemble** (§3.0). `npm run dev` ne sert que la documentation. `npm run dev:site` sert le site piloté par le manifeste, à la racine (`/fr/…`), sans préfixe `/demo`. Le lien « Démonstration » et le préfixe `/demo` disparaissent. `npm run eject` retire la surface documentation (ou la garde, déployable à part, avec `--keep-docs`) et repart d'un manifeste minimal. | (a) Garder `/demo` sans lien : la doc ne serait plus seule à s'afficher. (b) Ranger le code du site hors de `src/app/` et le matérialiser à l'éjection : le routage du manifeste ne tournerait plus jamais en développement et pourrirait. |
+| D4 | **Deux surfaces, jamais servies ensemble** (§3.0). `npm run dev` sert le site piloté par le manifeste, à la racine (`/fr/…`), sans préfixe `/demo` — comme dans un dépôt éjecté. `npm run dev:docs` sert la documentation. Le lien « Démonstration » et le préfixe `/demo` disparaissent. `npm run eject` retire la surface documentation et repart d'un manifeste minimal ; le texte propre à un projet s'écrit dans le site, en pages de type `content` (révision après le prompt 2b : `dev` / `dev:site` inversés, `--keep-docs` retiré). | (a) Garder `/demo` sans lien : la doc ne serait plus seule à s'afficher. (b) Ranger le code du site hors de `src/app/` et le matérialiser à l'éjection : le routage du manifeste ne tournerait plus jamais en développement et pourrirait. |
 | D5 | La sidebar garde un **rail vertical** et non des puces. Le rail est fin et neutre, et le segment de la page active prend la couleur primaire. Les titres de section adoptent le style du prototype (petites capitales, couleur tertiaire). | Puces du prototype : un point par ligne ajoute du bruit visuel et ne montre pas mieux la page active. |
 | D6 | Pages de composant : la table des props (générée) reste, en dernière section « API ». | La supprimer : on perdrait la seule référence exhaustive et vérifiée des props. |
 | D7 | Les sources des exemples de registry (`registry/examples/*.jsx`) ne sont pas traduites. Ce sont les fichiers que la CLI installe. La version anglaise traduit tout ce qui les entoure : titres, textes, libellés des playgrounds. | Dupliquer chaque exemple par langue. |
@@ -140,11 +140,11 @@ variable d'environnement choisit celle que Next sert : **une seule à la fois**.
 
 | Surface | Fichiers de route | Commandes | Sortie |
 |---|---|---|---|
-| Documentation | `src/app/(docs)/**/page.docs.jsx`, `layout.docs.jsx`… | `npm run dev`, `npm run build:docs` | `.next-docs/`, `out/` (GitHub Pages) |
-| Site | `src/app/(site)/**/page.site.jsx`, `layout.site.jsx`… | `npm run dev:site`, `npm run build:site` | `.next/`, `out-site/` |
+| Site | `src/app/(site)/**/page.site.jsx`, `layout.site.jsx`… | `npm run dev` (port 3000), `npm run build:site` | `.next/`, `out-site/` |
+| Documentation | `src/app/(docs)/**/page.docs.jsx`, `layout.docs.jsx`… | `npm run dev:docs` (port 3001), `npm run build:docs` | `.next-docs/`, `out/` (GitHub Pages) |
 | Commun | `src/app/layout.tsx`, `not-found.jsx`, `globals.scss`, `providers.jsx` | — | — |
 
-**Mécanisme : `pageExtensions`.** `next.config.ts` lit `SURFACE` (`docs` par défaut).
+**Mécanisme : `pageExtensions`.** `next.config.ts` lit `SURFACE` (`site` par défaut).
 Il déclare `pageExtensions: ['docs.jsx', 'tsx', 'ts', 'jsx', 'js']` pour la doc, et
 `['site.jsx', 'tsx', 'ts', 'jsx', 'js']` pour le site. Un fichier `page.site.jsx` n'est donc
 pas une route en surface doc, et inversement. Les fichiers communs gardent l'extension
@@ -170,20 +170,20 @@ site garde alors des fichiers de route aux noms standard.
 - Le premier segment d'URL est la langue dans les deux surfaces. Le script
   `localeInitScript` de `src/app/layout.tsx` se simplifie d'autant.
 - `npm run eject` devient court :
-  - **sans option** : il supprime la surface doc (routes `*.docs.jsx`, `docs/`,
+  - **un seul mode** : il supprime la surface doc (routes `*.docs.jsx`, `docs/`,
     `src/features/docs/`, générateurs propres à la doc, workflow `docs.yml`). Il renomme
     `*.site.jsx` en `*.jsx` et retire `SURFACE` de la config. Il remplace
     `config/site.config.json` par un **manifeste minimal** (une page d'accueil et une page
-    « À propos », bilingues), pour repartir d'un site vierge. Les features, composants,
-    gabarits de page, fixtures et le transport `mock` restent : le site tourne sans API ;
-  - **`--keep-docs`** : il garde les deux surfaces. `dev` et `build` servent le site,
-    `dev:docs` et `build:docs` la doc, que l'utilisateur déploie séparément. Le contenu de
-    `docs/content/` est réduit à un squelette.
+    « À propos », bilingues, la seconde étant une page `content` en Markdown), pour
+    repartir d'un site vierge. Les features, composants, gabarits de page, fixtures et
+    le transport `mock` restent : le site tourne sans API. L'ancien `--keep-docs` est
+    retiré : il gardait une doc de bibliothèque de composants (registry, props,
+    playgrounds), rarement ce qu'un site veut publier.
 - Tests e2e : Playwright déclare deux projets, chacun avec son `webServer` (doc sur le
-  port 3000, site sur le port 3001). Les specs de navigation, d'i18n du site et de
+  port 3100, site sur le port 3101). Les specs de navigation, d'i18n du site et de
   `LanguageSwitcher` visent le projet site.
-- CI (`verify.yml`) : build des deux surfaces. Le job `eject` reste et vérifie les deux
-  modes sur une copie.
+- CI (`verify.yml`) : build des deux surfaces. Le job `eject` reste et vérifie
+  l'éjection sur une copie.
 
 ### 3.1 Arborescence des fichiers
 
@@ -551,7 +551,7 @@ filtre pour tout », « le schéma décide du tracé »…), puis une section «
 
 | Page | Contenu de l'aperçu | Source |
 |---|---|---|
-| Page d'accueil | La page d'accueil du site de démonstration (`npm run dev:site`, `/fr`) : hero, sections de cartes de lien. | `HomePage` (`src/page-templates/components/HomePage/`) |
+| Page d'accueil | La page d'accueil du site de démonstration (`npm run dev`, `/fr`) : hero, sections de cartes de lien. | `HomePage` (`src/page-templates/components/HomePage/`) |
 | Page de synthèse | Rangée de `StatCard` + `Table`. | nouvel exemple `registry/examples/page-summary.jsx` |
 | Page d'accueil de section | Globe + cartes de lien vers les pages de la section. | nouvel exemple `registry/examples/page-section.jsx` (s'inspire d'`IndicatorGroupPage`) |
 | Page de détail | `MultiCriterionMenu`, puis `Tabs` : onglet « Graphique » (`Chart`), onglet « Données » (`Table`). Le filtre pilote les deux onglets. | nouvel exemple `registry/examples/page-detail.jsx` (reprend le câblage d'`IndicatorExplorer`) |
@@ -631,8 +631,9 @@ npm run verify
 ```
 
 - **Serveur de développement** : l'utilisateur fait tourner la doc dans un PowerShell sur
-  `http://localhost:3000`. Ne pas en lancer un second. Pour voir le site (§3.0), lancer
-  `npm run dev:site` sur le port 3001 en arrière-plan, puis l'arrêter en fin de session. Après un ajout ou un renommage de
+  `http://localhost:3001` (`npm run dev:docs`). Ne pas en lancer un second. Pour voir le
+  site (§3.0), lancer `npm run dev` sur le port 3000 en arrière-plan, puis l'arrêter en
+  fin de session. Après un ajout ou un renommage de
   `.mdx`, relancer `npm run build:docs-index` : le module régénéré est rechargé à chaud.
   Si un redémarrage est indispensable, le demander à l'utilisateur. Un `next dev` lancé
   par la session puis arrêté reste parfois vivant sur le port 3000 : le tuer avec

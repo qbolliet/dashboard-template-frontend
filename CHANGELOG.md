@@ -23,6 +23,11 @@ since the copy they took.
 - **`utils-navigation` — `basePaths.js` is removed**, with `DEMO_BASE_PATH`. Nothing
   mounts the site under a prefix anymore (see *Changed* below); a consumer that imported
   the constant replaces `${DEMO_BASE_PATH}/${locale}` with `/${locale}`.
+- **Manifest — the `about` page type is replaced by `content`.** `AboutPage` rendered a
+  fixed text from the dictionaries (`pages.aboutSources`, `pages.aboutProse`, both
+  removed); a `content` page renders the Markdown or MDX file named by its `source` (see
+  *Added*). Migrate a node by changing its `type` and adding a `source`; the former text
+  of the demo's About page lives on in `config/content/pages/about.{fr,en}.md`.
 
 - **`<Globe>` — layer API aligned on `<Chart>`.** `points` and `arcs` now each take a
   layer spec, a "mini-Chart": `{ data, mark, hue, z, labels, format }` (plus `fill`,
@@ -75,6 +80,20 @@ since the copy they took.
 
 ### Added
 
+- **`content` page type — written prose in Markdown or MDX.** A manifest node
+  `{ "type": "content", "source": "pages/methodologie.md" }` renders the file at
+  `config/content/pages/methodologie.md` under the node's `name` and `description`; a
+  `{ fr, en }` map gives one file per locale, falling back to the default locale's.
+  `.md` is CommonMark + GFM (tables, task lists, bare links); `.mdx` also accepts the
+  components registered in `src/page-templates/components/ContentPage/contentComponents.jsx`,
+  without import. Internal links are written as manifest paths and receive the page's
+  locale; images from `public/` receive the deployment base path. The file is compiled
+  server-side by `@mdx-js/mdx` (now a direct dependency, with `remark-gfm`), at build time
+  under a static export. The schema rejects absolute paths, `..` and other extensions;
+  `npm run validate:config` reports missing files, locale by locale.
+- **`utils-i18n` — `localizePath(link, locale)`**, which mounts a manifest path under a
+  locale (`'/a-propos'` → `'/fr/a-propos'`, `'/'` → `'/fr'`) and leaves external URLs,
+  anchors and relative links untouched. Shared by the home page links and `content` pages.
 - **`<Chart defaultZoom>` — initial zoom window.** `{ x?, y? }`, one spec per axis in data
   units: `[from, to]` (Date or ISO string on a date axis, number, category value; clamped
   to the domain, any order), `{ last: n }` or `{ first: n }` (the n last / first distinct
@@ -198,35 +217,38 @@ since the copy they took.
 
 ### Changed
 
-- **The documentation and the site are two surfaces, served one at a time.** Both live at
-  the root of the URL space; the `SURFACE` environment variable picks the one Next serves,
-  through `pageExtensions` (route files end in `.docs.jsx` or `.site.jsx` — see the
-  `SURFACES` block of `next.config.ts`). `npm run dev` serves the documentation only (port
-  3000); the new `npm run dev:site` serves the site at the root, `/fr/…` and `/en/…`, on
-  port 3001, and `dev:api` / `dev:mock` follow it there. `npm run build` now exports both
+- **The site and the documentation are two surfaces, served one at a time.** Both live
+  at the root of the URL space; the `SURFACE` environment variable picks the one Next
+  serves, through `pageExtensions` (route files end in `.site.jsx` or `.docs.jsx` — see the
+  `SURFACES` block of `next.config.ts`). The site is the default: `npm run dev` serves it
+  at the root, `/fr/…` and `/en/…`, on port 3000, as `dev:api` / `dev:mock` do. The
+  documentation moves to the new `npm run dev:docs`, on port 3001 — the same commands as
+  in an ejected repository, where the site is all there is. `npm run build` now exports both
   surfaces — the documentation into `out/` (`npm run build:docs`, unchanged for GitHub
   Pages), the site into `out-site/` (`npm run build:site`). The static-export flag is
   renamed `STATIC_EXPORT` (was `DOCS_STATIC_EXPORT`), each surface has its own `distDir`
   (`.next-docs`, `.next`) and its own tsconfig (`tsconfig.docs.json`, `tsconfig.json`).
   In a working copy that ran the former `npm run dev`, delete `.next/dev/` once: its
-  generated route types still declare `/demo/[locale]` and fail the site's type check.
+  generated route types still declare the documentation's routes or `/demo/[locale]`,
+  and fail the site's type check.
 - **Playwright runs two projects**, `docs` (`e2e/docs/`, port 3100) and `site`
   (`e2e/site/`, port 3101), each with its own dev server building into its own
   `.next-e2e*` folder, so the suite runs next to open dev servers. Shared helpers stay in
   `e2e/helpers/`; site specs derive their pages from the manifest instead of hard-coding
   the demo tree. Snapshots are renamed after their project (`*-docs-win32.png`,
   `*-site-win32.png`), pixels unchanged.
-- **`npm run eject` no longer moves folders.** Both modes replace the demo manifest with a
-  minimal one — home and "About" only, the demo tree kept as
-  `config/site.config.example.json` — and remove the template's prose (now including
-  `PROMPTS_*` and `DOCS_REFONTE_*` notes). Without option, the documentation surface is
-  removed, the site's route files lose their `.site.jsx` suffix, the `SURFACES` block and
-  MDX leave `next.config.ts`, and `dev` / `build` (server, with `start`) / `build:static`
-  serve the site. With `--keep-docs`, the site becomes the default surface (`npm run dev`,
-  port 3000) and the documentation stays a separately served and deployed surface
-  (`npm run dev:docs`, port 3001; `npm run build:docs`, whose base path and registry URL
-  `docs.yml` derives from the repository name). The CI `eject` job now runs
-  `validate:config`, `verify` and the builds of the ejected copy in both modes.
+- **`npm run eject` has a single mode and no longer moves folders.** It replaces the demo
+  manifest with a minimal one — home and an "About" page of type `content`, whose two
+  Markdown files explain how to write the next ones; the demo tree is kept as
+  `config/site.config.example.json` — and removes the template's prose (now including
+  `PROMPTS_*` and `DOCS_REFONTE_*` notes) and the whole documentation surface: the site's
+  route files lose their `.site.jsx` suffix, the `SURFACES` block and the MDX loader leave
+  `next.config.ts`, and `build` (server, with `start`) / `build:static` serve the site.
+  **`--keep-docs` is removed** (the script now refuses it, and any unknown option, with an
+  explanation): it kept a documentation built for a component library — registry, props
+  tables, playgrounds — as a second surface to deploy. A project's own prose now belongs
+  in the site, as `content` pages. The CI `eject` job runs `validate:config`, `verify`
+  and the build of the ejected copy.
 
 - **Default font: Inter, and components no longer impose any font.** The template's own
   application (`src/app/`) now uses Inter instead of Geist, loaded by `next/font/local`

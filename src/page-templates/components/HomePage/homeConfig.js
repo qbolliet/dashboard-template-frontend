@@ -1,6 +1,7 @@
 // Configuration data loader for home page
 import homeData from '@config/content/home.json';
 import { resolveLocalized } from '@/utils/i18n/resolveLocalized';
+import { localizePath } from '@/utils/i18n/localePath';
 import { DEFAULT_LOCALE } from '@/i18n/config';
 
 // =================================================================
@@ -16,25 +17,10 @@ import { DEFAULT_LOCALE } from '@/i18n/config';
 //
 // Les `link` ne sont pas traduits non plus, mais ils sont PRÉFIXÉS : dans home.json ils
 // s'écrivent comme les chemins du manifeste (`/comptabilite-nationale/france/pib`), sans
-// langue, et `resolveLink` ajoute `/${locale}` — le même préfixe que celui qu'applique
-// resolveNavigationTree à l'arbre (cf. src/app/(site)/[locale]/layout.site.jsx). Un lien
-// ne peut donc pas pointer vers la mauvaise langue, et validate:config vérifie qu'il
-// désigne un nœud existant.
-
-/**
- * Prefixes a manifest path with the locale.
- *
- * Absolute URLs and anchors pass through untouched.
- *
- * @param {string} link - Path of a manifest node ('/' for the home node), or an external URL.
- * @param {string} locale - Site locale code.
- * @returns {string} The href to render.
- */
-const resolveLink = (link, locale) => {
-  if (typeof link !== 'string' || !link.startsWith('/')) return link;
-  const prefix = `/${locale}`;
-  return link === '/' ? prefix : prefix + link;
-};
+// langue, et `localizePath` (src/utils/i18n/localePath.js) ajoute `/${locale}` — le même
+// préfixe que celui qu'applique resolveNavigationTree à l'arbre (cf.
+// src/app/(site)/[locale]/layout.site.jsx). Un lien ne peut donc pas pointer vers la
+// mauvaise langue, et validate:config vérifie qu'il désigne un nœud existant.
 
 /**
  * Resolves the localized fields of every card.
@@ -45,7 +31,7 @@ const resolveLink = (link, locale) => {
 const resolveCards = (locale) =>
   homeData.cards.map((card) => ({
     ...card,
-    link: resolveLink(card.link, locale),
+    link: localizePath(card.link, locale),
     title: resolveLocalized(card.title, locale, DEFAULT_LOCALE),
     description: resolveLocalized(card.description, locale, DEFAULT_LOCALE),
   }));
@@ -87,7 +73,7 @@ export const getHeroConfig = (locale = DEFAULT_LOCALE) => ({
   description: resolveLocalized(homeData.hero.description, locale, DEFAULT_LOCALE),
   ctaButton: {
     ...homeData.hero.ctaButton,
-    link: resolveLink(homeData.hero.ctaButton.link, locale),
+    link: localizePath(homeData.hero.ctaButton.link, locale),
     text: resolveLocalized(homeData.hero.ctaButton.text, locale, DEFAULT_LOCALE),
   },
 });

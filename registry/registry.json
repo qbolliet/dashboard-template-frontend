@@ -2289,7 +2289,11 @@
       "categories": [
         "mise en page"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "@mdx-js/mdx",
+        "remark-frontmatter",
+        "remark-gfm"
+      ],
       "registryDependencies": [
         "api-client",
         "chart",
@@ -2299,7 +2303,8 @@
         "tokens-global",
         "ui",
         "utils-format",
-        "utils-i18n"
+        "utils-i18n",
+        "utils-url"
       ],
       "files": [
         {
@@ -2318,14 +2323,19 @@
           "target": "~/src/page-templates/_tokens.scss"
         },
         {
-          "path": "src/page-templates/components/AboutPage/AboutPage.jsx",
+          "path": "src/page-templates/components/ContentPage/contentComponents.jsx",
           "type": "registry:file",
-          "target": "~/src/page-templates/components/AboutPage/AboutPage.jsx"
+          "target": "~/src/page-templates/components/ContentPage/contentComponents.jsx"
         },
         {
-          "path": "src/page-templates/components/AboutPage/AboutPage.scss",
+          "path": "src/page-templates/components/ContentPage/ContentPage.jsx",
           "type": "registry:file",
-          "target": "~/src/page-templates/components/AboutPage/AboutPage.scss"
+          "target": "~/src/page-templates/components/ContentPage/ContentPage.jsx"
+        },
+        {
+          "path": "src/page-templates/components/ContentPage/ContentPage.scss",
+          "type": "registry:file",
+          "target": "~/src/page-templates/components/ContentPage/ContentPage.scss"
         },
         {
           "path": "src/page-templates/components/HomePage/homeConfig.js",
@@ -2381,6 +2391,11 @@
           "path": "src/page-templates/components/PageHeader/PageHeader.scss",
           "type": "registry:file",
           "target": "~/src/page-templates/components/PageHeader/PageHeader.scss"
+        },
+        {
+          "path": "src/page-templates/utils/contentSource.js",
+          "type": "registry:file",
+          "target": "~/src/page-templates/utils/contentSource.js"
         },
         {
           "path": "src/page-templates/utils/deriveEncoding.js",

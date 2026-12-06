@@ -1,20 +1,23 @@
 #!/usr/bin/env node
 
 // =================================================================
-// EJECT — repartir d'un site vierge, avec ou sans la documentation
+// EJECT — repartir d'un site vierge
 // =================================================================
 // Le dépôt template porte deux surfaces servies l'une OU l'autre par Next, selon la
-// variable `SURFACE` (cf. le bloc SURFACES de next.config.ts) : la documentation du
-// template (src/app/(docs)/, fichiers `*.docs.jsx`, `npm run dev`) et le site piloté par
-// le manifeste (src/app/(site)/, fichiers `*.site.jsx`, `npm run dev:site`). Les deux
+// variable `SURFACE` (cf. le bloc SURFACES de next.config.ts) : le site piloté par le
+// manifeste (src/app/(site)/, fichiers `*.site.jsx`, `npm run dev`) et la documentation
+// du template (src/app/(docs)/, fichiers `*.docs.jsx`, `npm run dev:docs`). Les deux
 // sont déjà à la racine : rien n'est à déplacer. Ce qu'un consommateur du template doit
 // faire en partant, c'est retirer ce qui documente le TEMPLATE et repartir d'un site
 // vierge — un manifeste minimal (accueil + « À propos ») à la place de l'arbre de
 // démonstration. C'est l'objet de ce script, exécuté une fois, qui laisse un diff git
 // relisible.
 //
-// DEUX MODES : décrits une seule fois, dans HELP ci-dessous (`--help`), et détaillés par
-// dossier dans docs/content/guides/partir-du-template.mdx.
+// UN SEUL MODE : la documentation du template part toujours. Le texte qu'un projet veut
+// publier (méthodologie, sources, mentions légales) s'écrit dans le site lui-même, en
+// pages de type `content` (Markdown ou MDX, cf. src/page-templates/components/ContentPage/)
+// — même navigation, même recherche, mêmes langues, un seul déploiement. Le détail par
+// dossier est dans docs/content/guides/partir-du-template.mdx.
 //
 // CONTRAINTE DE CONCEPTION : aucune dépendance, et CommonJS comme les autres scripts/*.js
 // — le script doit tourner sur un dépôt fraîchement cloné, AVANT `npm install`.
@@ -45,7 +48,6 @@ const PROJECT_ROOT = path.join(__dirname, '..');
 
 const argv = process.argv.slice(2);
 const options = {
-    keepDocs: argv.includes('--keep-docs'),
     yes: argv.includes('--yes') || argv.includes('-y'),
     force: argv.includes('--force'),
     dryRun: argv.includes('--dry-run'),
@@ -57,19 +59,17 @@ Usage : node scripts/eject.js [options]
 
 Repart d'un site vierge : l'arbre de démonstration de config/site.config.json est
 remplacé par un manifeste minimal (accueil + « À propos ») et conservé en
-config/site.config.example.json. Sans option, la documentation du template est
-retirée : le dépôt ne sert plus que le site, à la racine (\`npm run dev\`, port 3000).
+config/site.config.example.json. La documentation du template est retirée : le dépôt
+ne sert plus que le site, à la racine (\`npm run dev\`, port 3000). Pour publier votre
+propre texte (méthodologie, sources…), ajoutez des pages de type \`content\` au
+manifeste : la page « À propos » du manifeste minimal en est un exemple.
+
 Opération unique et irréversible — le script se supprime lui-même à la fin. Il retire
 aussi ce qui ne concerne que le template : CHANGELOG et CONTRIBUTING, notes de chantier
 (docs-internal/, RECETTE_*, PROMPTS_*, DOCS_REFONTE_*…), dossier assets/ s'il n'est
 référencé nulle part, et le job \`eject\` de la CI.
 
 Options
-  --keep-docs   Conserve la machinerie de documentation (MDX, playgrounds, tables de
-                props, registry) pour documenter votre propre dashboard. Les deux
-                surfaces restent déployables à part : le site sur \`npm run dev\` (port
-                3000), la documentation sur \`npm run dev:docs\` (port 3001), et
-                docs/content/ est réduit à un squelette.
   --dry-run     Déroule l'opération complète sans rien écrire : tous les motifs de
                 remplacement sont vérifiés et chaque suppression est listée. C'est la
                 forme utilisée en CI pour détecter qu'un renommage a désynchronisé ce
@@ -478,10 +478,9 @@ function assertCleanTree() {
     }
 }
 
-// Signature du dépôt template : la surface par défaut est la documentation. Les deux modes
-// la font disparaître — le bloc SURFACES est retiré sans option, et son défaut passe à
-// « site » avec --keep-docs.
-const TEMPLATE_SURFACE_DEFAULT = 'const SURFACE = process.env.SURFACE ?? "docs";';
+// Signature du dépôt template : le sélecteur de surface du bloc SURFACES, que l'eject
+// retire avec le reste de la documentation.
+const TEMPLATE_SURFACE_DEFAULT = 'const SURFACE = process.env.SURFACE ?? "site";';
 
 /**
  * Refuses to run twice.
@@ -491,10 +490,33 @@ function assertNotEjected() {
 
     if (!config.includes(TEMPLATE_SURFACE_DEFAULT)) {
         fail(
-            'next.config.ts ne sert pas la documentation par défaut ' +
+            'next.config.ts ne choisit plus de surface ' +
             `(\`${TEMPLATE_SURFACE_DEFAULT}\` absent) : ce dépôt a déjà été éjecté.`,
         );
     }
+}
+
+/**
+ * Refuses the options this script no longer understands, with what replaced them.
+ *
+ * `--keep-docs` conservait la documentation du template comme seconde surface ; elle
+ * documentait une bibliothèque de composants (registry, tables de props, playgrounds),
+ * rarement ce dont un site a besoin. Un appel resté dans une CI ou une note échoue donc
+ * en disant quoi faire, plutôt que d'éjecter en silence dans un autre mode.
+ */
+function assertKnownOptions() {
+    if (argv.includes('--keep-docs')) {
+        fail(
+            "l'option --keep-docs n'existe plus : la documentation du template part toujours. " +
+            'Rédigez votre propre texte dans le site, en pages de type `content` ' +
+            '(cf. docs/content/guides/pages-depuis-json.mdx).',
+        );
+    }
+
+    const known = new Set(['--yes', '-y', '--force', '--dry-run', '--help', '-h']);
+    const unknown = argv.filter((arg) => !known.has(arg));
+
+    if (unknown.length > 0) fail(`option(s) inconnue(s) : ${unknown.join(' ')} — voir --help.`);
 }
 
 /**
@@ -554,7 +576,8 @@ const MINIMAL_SITE_CONFIG = {
             {
                 path: '/a-propos',
                 name: { fr: 'À propos', en: 'About' },
-                type: 'about',
+                type: 'content',
+                source: { fr: 'pages/a-propos.fr.md', en: 'pages/a-propos.en.md' },
                 description: {
                     fr: 'Présentation du projet et sources des données.',
                     en: 'Project overview and data sources.',
@@ -603,112 +626,62 @@ const MINIMAL_HOME_CONTENT = {
     },
 };
 
-// docs/content/ en mode --keep-docs : deux pages, dont une qui montre les composants
-// injectés par src/mdx-components.jsx. Les pages du template sont retirées — elles
-// documentent le TEMPLATE, pas le dashboard du consommateur ; elles restent lisibles sur
-// le site de documentation en ligne et dans l'historique git du dépôt amont.
-const DOCS_SKELETON = {
-    'docs/content/index.mdx': `---
-title: Documentation
-description: Point d'entrée de la documentation de ce projet.
-order: 1
----
+// Corps de la page « À propos » du manifeste minimal : une page de type `content` qui
+// explique, en s'utilisant elle-même comme exemple, comment rédiger les suivantes. Une par
+// langue, pour montrer la forme `{ fr, en }` du champ `source`.
+const MINIMAL_CONTENT_PAGES = {
+    'config/content/pages/a-propos.fr.md': `## Le projet
 
-# Documentation
+Présentez ici votre tableau de bord : ce qu'il mesure, pour qui, et d'où viennent ses
+données.
 
-Cette page est l'accueil de votre documentation, servie par \`npm run dev:docs\` sur
-\`http://localhost:3001\`. Le contenu vit dans \`docs/content/**/*.mdx\` et l'index est
-reconstruit au lancement (\`scripts/build-docs-index.js\`) — **ajouter une page demande
-un redémarrage du serveur de développement**, l'index n'est pas en mode surveillance.
+## Rédiger une page comme celle-ci
 
-## Frontmatter
+Cette page est un fichier Markdown, \`config/content/pages/a-propos.fr.md\`, désigné par
+le champ \`source\` de son nœud dans \`config/site.config.json\`. Sa version anglaise est
+un fichier voisin. Pour ajouter une page de méthodologie ou de mentions légales :
 
-Chaque page déclare son titre, sa description et son rang dans la section :
+1. écrivez le fichier dans \`config/content/pages/\` ;
+2. ajoutez au manifeste un nœud \`"type": "content"\` dont le \`source\` le désigne ;
+3. vérifiez avec \`npm run validate:config\`.
 
-\`\`\`yaml
----
-title: Ma page
-description: Une phrase qui résume la page.
-order: 2
----
-\`\`\`
-
-Un dossier devient une section dès qu'il contient un \`index.mdx\` ; les autres
-fichiers du dossier en deviennent les entrées, triées par \`order\`.
-
-## Sommaire et ancres
-
-Les titres \`##\` et \`###\` alimentent le sommaire de droite. Leurs identifiants
-viennent de \`src/utils/format/slugify.js\`, partagé entre le script d'indexation et
-\`src/mdx-components.jsx\` : c'est ce contrat unique qui garantit que les ancres du
-sommaire existent réellement dans la page.
-
-## Déploiement
-
-\`npm run build:docs\` exporte la documentation dans \`out/\`, à part du site.
-Renseignez \`NEXT_PUBLIC_BASE_PATH\` si elle est servie depuis un sous-chemin (cf.
-\`.env.example\`) ; le workflow \`.github/workflows/docs.yml\` le déduit du nom du dépôt
-pour GitHub Pages.
+Le titre et le chapeau de la page sont le \`name\` et la \`description\` du nœud : le texte
+commence à ses titres de niveau 2. Un lien interne s'écrit comme un chemin du manifeste,
+sans langue — [retour à l'accueil](/). Un fichier \`.mdx\` accepte en plus les composants
+déclarés dans \`src/page-templates/components/ContentPage/contentComponents.jsx\`.
 `,
-    'docs/content/exemple.mdx': `---
-title: Exemple
-description: Les composants disponibles dans une page MDX, sans import.
-order: 2
----
+    'config/content/pages/a-propos.en.md': `## The project
 
-# Exemple
+Introduce your dashboard here: what it measures, for whom, and where its data comes
+from.
 
-\`src/mdx-components.jsx\` injecte ces composants dans **toutes** les pages MDX : ils
-s'utilisent sans \`import\`.
+## Writing a page like this one
 
-## Rendu d'un exemple
+This page is a Markdown file, \`config/content/pages/a-propos.en.md\`, named by the
+\`source\` field of its node in \`config/site.config.json\`. Its French version is a
+sibling file. To add a methodology or legal notice page:
 
-\`<ComponentPreview>\` rend un fichier de \`registry/examples/\` et en affiche la source.
-Le nom passé est celui du fichier, sans extension :
+1. write the file in \`config/content/pages/\`;
+2. add a \`"type": "content"\` node to the manifest, whose \`source\` names it;
+3. check it with \`npm run validate:config\`.
 
-\`\`\`mdx
-<ComponentPreview name="stat-card-basic" />
-\`\`\`
-
-<ComponentPreview name="stat-card-basic" />
-
-## Table des props
-
-\`<PropsTable>\` lit \`docs/__props__.json\`, généré par \`scripts/build-props-doc.js\`
-depuis les docstrings des composants :
-
-\`\`\`mdx
-<PropsTable component="StatCard" />
-\`\`\`
-
-## Playground
-
-\`<ComponentPlayground>\` monte un module de \`docs/playgrounds/\` avec ses contrôles.
-Ajouter un playground = un fichier dans \`docs/playgrounds/\` + une entrée dans
-\`docs/playgrounds/index.js\`, dont la carte d'import doit rester littérale.
+The page's title and lead are the node's \`name\` and \`description\`: the text starts at
+its level-2 headings. An internal link is written as a manifest path, without a language
+— [back to the home page](/). An \`.mdx\` file also accepts the components declared in
+\`src/page-templates/components/ContentPage/contentComponents.jsx\`.
 `,
 };
+
+// Pages « content » du manifeste de démonstration : elles partent avec lui. Le manifeste
+// conservé en .example.json les désigne encore — c'est un exemple à lire, pas à servir.
+const DEMO_CONTENT_PAGES = ['config/content/pages/about.fr.md', 'config/content/pages/about.en.md'];
 
 /**
  * Builds the README left in the consumer's repository.
  *
- * @param {boolean} keepDocs - Whether the documentation machinery was kept.
  * @returns {string} The full README content.
  */
-function starterReadme(keepDocs) {
-    const docsLine = keepDocs
-        ? `
-La documentation de ce projet est une seconde surface, servie et déployée à part :
-\`npm run dev:docs\` sur <http://localhost:3001>, \`npm run build:docs\` pour l'exporter.
-`
-        : '';
-
-    const docsCommands = keepDocs
-        ? `- \`npm run dev:docs\` — serveur de développement de la documentation (port 3001)
-- \`npm run build:docs\` — export statique de la documentation, dans \`out/\`
-`
-        : '';
-
+function starterReadme() {
     return `# Mon tableau de bord
 
 Construit à partir de [dashboard-template-frontend](https://github.com/qbolliet/dashboard-template-frontend).
@@ -723,21 +696,23 @@ npm run dev
 \`\`\`
 
 Le site est servi sur <http://localhost:3000>.
-${docsLine}
+
 ## Les trois premiers gestes
 
 1. **Décrire vos pages** — \`config/site.config.json\` est le manifeste unique : titre,
    langues, et arbre de navigation. Chaque nœud porte un \`path\` *relatif à son parent*,
-   un \`name\`, un \`type\` (\`home\`, \`indicator\`, \`indicator_group\`, \`about\`) et
+   un \`name\`, un \`type\` (\`home\`, \`indicator\`, \`indicator_group\`, \`content\`) et
    d'éventuels \`children\`. Ajouter une page, c'est ajouter un nœud — aucun composant à
-   écrire. L'arbre de démonstration du template est conservé en
+   écrire. Une page de texte (méthodologie, sources, mentions légales) est un nœud
+   \`content\` dont le \`source\` désigne un fichier Markdown de \`config/content/pages/\`.
+   L'arbre de démonstration du template est conservé en
    \`config/site.config.example.json\` comme exemple travaillé.
    Vérifiez le fichier avec \`npm run validate:config\`.
 
 2. **Brancher vos données** — copiez \`.env.example\` en \`.env.local\` et renseignez
    \`NEXT_PUBLIC_API_URL\`. Sans cette variable, l'application tourne sur les fixtures
-   en mémoire de \`src/lib/api/fixtures/\` : c'est un mode de fonctionnement à part
-   entière, pas un repli d'erreur.
+   en mémoire de \`src/lib/api/fixtures/\` (les données de démonstration du template) :
+   c'est un mode de fonctionnement à part entière, pas un repli d'erreur.
 
 3. **Poser votre identité visuelle** — surchargez les primitives de couleur dans
    \`src/styles/globals/primitives/\` ; toute la cascade de tokens en découle.
@@ -751,12 +726,18 @@ ${docsLine}
 - \`npm run build\` puis \`npm run start\` — build et serveur de production
 - \`npm run build:static\` — export statique (GitHub Pages et consorts) ; renseignez
   \`NEXT_PUBLIC_BASE_PATH\` si le site est servi depuis un sous-chemin
-${docsCommands}- \`npm run lint\` / \`npm run test\` / \`npm run test:e2e\`
+- \`npm run lint\` / \`npm run test\` / \`npm run test:e2e\`
 - \`npm run verify\` — la barrière complète, à brancher en CI
+
+Aucun workflow ne déploie le site : la cible (serveur Node, hébergeur statique) est à
+votre main. \`.github/workflows/verify.yml\` le construit à chaque push.
 
 ## Structure
 
 \`\`\`
+config/
+├── site.config.json  # Le manifeste : identité, langues, arbre des pages
+└── content/          # Le contenu rédigé : accueil (home.json), pages Markdown (pages/)
 src/
 ├── styles/         # Fondations CSS : primitives, tokens sémantiques, typographie
 ├── components/     # Primitives d'interface atomiques et sans état
@@ -776,7 +757,7 @@ MIT — voir [LICENSE](./LICENSE).
 }
 
 // =================================================================
-// Les opérations — communes aux deux modes
+// Les opérations — le manifeste et ses contenus
 // =================================================================
 
 /**
@@ -789,6 +770,11 @@ function resetManifest() {
     // L'accueil de la démo renvoie vers des nœuds de l'arbre de démo, absents du manifeste
     // minimal : on le remplace par un accueil dont chaque lien résout.
     write('config/content/home.json', `${JSON.stringify(MINIMAL_HOME_CONTENT, null, 2)}\n`);
+
+    // Même logique pour les pages de texte : celles de la démo partent, celle du manifeste
+    // minimal arrive, une par langue.
+    for (const page of DEMO_CONTENT_PAGES) removeExisting(page);
+    for (const [target, content] of Object.entries(MINIMAL_CONTENT_PAGES)) write(target, content);
 }
 
 /**
@@ -805,7 +791,7 @@ function removeDemoBaselines() {
 }
 
 // =================================================================
-// Les opérations — sans option : le site seul
+// Les opérations — la surface de documentation
 // =================================================================
 
 /**
@@ -837,7 +823,7 @@ function removeDocsSurface() {
     remove('src/features/globe/sources/demoData.js');
 
     // Déploiement de la documentation du template. La prose propre au template
-    // (CHANGELOG, CONTRIBUTING…) est traitée à part, car elle part dans les DEUX modes.
+    // (CHANGELOG, CONTRIBUTING…) est traitée à part, par removeTemplateProse().
     remove('.github/workflows/docs.yml');
 
     // Tests de bout en bout de la documentation, et le tsconfig de sa surface.
@@ -1074,11 +1060,15 @@ const DOCS_URL = \`http://localhost:\${DOCS_PORT}\`;
     replaceBlock(
         'playwright.config.ts',
         '// DEUX PROJETS, DEUX SERVEURS.',
-        '// documentation dans le dépôt template, le site après `npm run eject --keep-docs`.\n',
+        '// ne dépend que de `next`.\n',
         `// UN PROJET, UN SERVEUR, sur un port (3101) distinct de celui du serveur de
 // développement (3000) ; \`PLAYWRIGHT=1\` lui donne son propre \`distDir\` (cf.
 // next.config.ts) : la suite tourne à côté d'un \`npm run dev\` ouvert, sans conflit de
 // verrou.
+//
+// La commande appelle \`next dev\` directement, avec le port explicite, plutôt que les
+// scripts de package.json, qu'un projet adapte à ses besoins : la suite ne dépend que de
+// \`next\`.
 `,
     );
 
@@ -1091,118 +1081,70 @@ const DOCS_URL = \`http://localhost:\${DOCS_PORT}\`;
 }
 
 // =================================================================
-// Les opérations — --keep-docs : deux surfaces, le site par défaut
-// =================================================================
-
-// Ce qui reste de e2e/docs/ : la fumée et le débordement horizontal, qui dérivent leurs
-// routes de docs/content/ et restent donc vrais sur le squelette. Les autres specs
-// visaient des pages, des playgrounds et des instantanés du TEMPLATE.
-const KEPT_DOCS_E2E = ['e2e/docs/smoke.spec.ts', 'e2e/docs/responsive.spec.ts', 'e2e/docs/helpers/routes.ts'];
-
-/**
- * Makes the site the default surface, and reduces the documentation to a skeleton.
- */
-function keepDocsSurface() {
-    patch('next.config.ts', [
-        [TEMPLATE_SURFACE_DEFAULT, 'const SURFACE = process.env.SURFACE ?? "site";'],
-        [
-            "// Le dépôt template porte deux surfaces qui ont la même forme d'URL",
-            "// Ce dépôt porte deux surfaces qui ont la même forme d'URL",
-        ],
-    ]);
-
-    // Le contenu : les pages du template partent, un squelette prend leur place.
-    removeExisting('docs/content');
-    for (const [target, content] of Object.entries(DOCS_SKELETON)) write(target, content);
-
-    for (const kept of KEPT_DOCS_E2E) {
-        if (!exists(kept)) fail(`${kept} est introuvable — mettez KEPT_DOCS_E2E à jour.`);
-    }
-    // Un dossier sans fichier conservé part d'un bloc (instantanés) ; un dossier qui en
-    // contient un est vidé du reste (helpers/).
-    for (const entry of fs.readdirSync(abs('e2e/docs'), { withFileTypes: true })) {
-        const relative = `e2e/docs/${entry.name}`;
-        const holdsKept = KEPT_DOCS_E2E.some((kept) => isUnder(kept, [relative]));
-
-        if (!holdsKept) {
-            remove(relative);
-        } else if (entry.isDirectory()) {
-            for (const file of listFiles(relative)) if (!KEPT_DOCS_E2E.includes(file)) remove(file);
-        }
-    }
-}
-
-// =================================================================
-// Les opérations — fichiers de configuration, communs aux deux modes
+// Les opérations — fichiers de configuration
 // =================================================================
 
 /**
  * Rewrites package.json: scripts, then the dependencies the removed surface carried.
  *
- * Dans les deux modes, `npm run dev` sert le SITE sur le port 3000 et `npm run build`
- * en fait un build serveur (`npm run start`) ; l'export statique passe sur
- * `build:static`. Le sous-chemin de déploiement (NEXT_PUBLIC_BASE_PATH) et l'URL du
- * registry ne sont plus posés par les scripts : ils valaient ceux du dépôt template.
+ * `npm run dev` sert déjà le site dans le dépôt template, et le reste. `npm run build`
+ * devient un build serveur (`npm run start`) ; l'export statique passe sur
+ * `build:static`, qui reprend la commande de `build:site`. Le sous-chemin de déploiement
+ * (NEXT_PUBLIC_BASE_PATH) n'est plus posé par aucun script : il valait celui du dépôt
+ * template.
  *
- * @param {boolean} keepDocs - Whether the documentation machinery was kept.
+ * Les dépendances MDX de la PAGE `content` restent (@mdx-js/mdx, remark-frontmatter,
+ * remark-gfm) : seules partent celles du chargeur de modules MDX de la documentation.
  */
-function rewritePackageJson(keepDocs) {
+function rewritePackageJson() {
     patchJson('package.json', (pkg) => {
         const scripts = pkg.scripts;
-        for (const name of ['dev', 'dev:site', 'build', 'build:site', 'build:docs', 'dev:api', 'eject']) {
+        for (const name of ['dev', 'dev:docs', 'build', 'build:site', 'build:docs', 'dev:api', 'eject']) {
             if (!(name in scripts)) throw new Error(`script « ${name} » absent`);
         }
 
-        const site = keepDocs ? 'cross-env SURFACE=site ' : '';
-        scripts.dev = `npm run build:search && ${site}next dev`;
-        scripts.build = `npm run build:search && ${site}next build`;
+        scripts.build = 'npm run build:search && next build';
         scripts.start = 'next start';
-        scripts['build:static'] = `npm run build:search && cross-env ${keepDocs ? 'SURFACE=site ' : ''}STATIC_EXPORT=1 next build`;
-        scripts['dev:api'] = `npm run build:search && cross-env ${keepDocs ? 'SURFACE=site ' : ''}NEXT_PUBLIC_API_URL=http://localhost:4000/graphql next dev`;
+        scripts['build:static'] = scripts['build:site'];
 
-        delete scripts['dev:site'];
-        delete scripts['build:site'];
-        delete scripts.eject;
+        for (const script of [
+            'dev:docs',
+            'build:site',
+            'eject',
+            'generate',
+            'build:docs',
+            'build:inventory',
+            'build:registry',
+            'build:docs-index',
+            'build:props',
+            'build:tokens',
+        ]) {
+            delete scripts[script];
+        }
 
-        if (keepDocs) {
-            scripts['dev:docs'] = 'npm run generate && cross-env SURFACE=docs next dev --port 3001';
-            scripts['build:docs'] = 'npm run generate && cross-env SURFACE=docs STATIC_EXPORT=1 next build';
-        } else {
-            for (const script of [
-                'generate',
-                'build:docs',
-                'build:inventory',
-                'build:registry',
-                'build:docs-index',
-                'build:props',
-                'build:tokens',
-            ]) {
-                delete scripts[script];
-            }
+        // La barrière perd les contrôles des générateurs de la documentation.
+        scripts.verify = [
+            'npm run lint',
+            'npm run test',
+            'npm run check:palette',
+            'npm run check:fonts',
+            'npm run validate:config',
+            'npm run check:gql',
+            'npm run check:i18n -- --strict',
+        ].join(' && ');
 
-            // La barrière perd les contrôles des générateurs de la documentation.
-            scripts.verify = [
-                'npm run lint',
-                'npm run test',
-                'npm run check:palette',
-                'npm run check:fonts',
-                'npm run validate:config',
-                'npm run check:gql',
-                'npm run check:i18n -- --strict',
-            ].join(' && ');
-
-            for (const dep of [
-                '@mdx-js/loader',
-                '@mdx-js/react',
-                '@next/mdx',
-                'remark-frontmatter',
-                '@fontsource-variable/jetbrains-mono',
-            ]) {
-                delete pkg.dependencies[dep];
-            }
-            for (const dep of ['react-docgen', 'acorn', 'acorn-jsx']) {
-                delete pkg.devDependencies[dep];
-            }
+        for (const dep of [
+            '@mdx-js/loader',
+            '@mdx-js/react',
+            '@next/mdx',
+            '@fontsource-variable/jetbrains-mono',
+        ]) {
+            if (!(dep in pkg.dependencies)) throw new Error(`dépendance « ${dep} » absente`);
+            delete pkg.dependencies[dep];
+        }
+        for (const dep of ['react-docgen', 'acorn', 'acorn-jsx']) {
+            if (!(dep in pkg.devDependencies)) throw new Error(`dépendance de développement « ${dep} » absente`);
+            delete pkg.devDependencies[dep];
         }
 
         return pkg;
@@ -1220,38 +1162,17 @@ const ENV_STATIC_EXPORT_BANNER = `# ============================================
 /**
  * Builds the static-export section of .env.example for the ejected repository.
  *
- * @param {boolean} keepDocs - Whether the documentation machinery (and its registry) was kept.
  * @returns {string} The section, from its banner to the end of the file.
  */
-function envStaticExportSection(keepDocs) {
-    const scripts = keepDocs
-        ? `\`npm run build:static\` (le site, exporté dans out-site/) et
-# \`npm run build:docs\` (la documentation et son registry, exportés dans out/)`
-        : `\`npm run build:static\` (le site, exporté dans out/)`;
-
-    const derivation = keepDocs
-        ? `Le sous-chemin VAUT donc le nom du dépôt, et
-# l'URL du registry vaut l'URL complète des Pages : .github/workflows/docs.yml les en
-# déduit pour la documentation.`
-        : 'Le sous-chemin VAUT donc le nom du dépôt.';
-
-    const registry = keepDocs
-        ? `
-# REGISTRY_BASE_URL=https://<compte>.github.io/<dépôt>
-# URL publique du registry, gravée dans les \`registryDependencies\` de public/r/*.json
-# par scripts/build-registry.js (\`npm run build:docs\`). Une valeur fausse produit un
-# registry qui s'installe sans erreur mais télécharge ses dépendances depuis localhost.
-`
-        : '';
-
+function envStaticExportSection() {
     return `# =================================================================
 # EXPORT STATIQUE — hébergement sans serveur Node (GitHub Pages et consorts)
 # =================================================================
-# Ces variables ne servent qu'aux exports statiques : ${scripts}. Ni \`npm run dev\` ni
-# \`npm run build\` ne les lisent.
+# Ces variables ne servent qu'à l'export statique : \`npm run build:static\` (le site,
+# exporté dans out/). Ni \`npm run dev\` ni \`npm run build\` ne les lisent.
 #
 # Règle de dérivation : GitHub Pages sert un dépôt de projet sous
-# https://<compte>.github.io/<dépôt>/. ${derivation}
+# https://<compte>.github.io/<dépôt>/. Le sous-chemin VAUT donc le nom du dépôt.
 
 # STATIC_EXPORT=1
 # Active output:'export' + basePath + assetPrefix + images.unoptimized dans
@@ -1263,7 +1184,7 @@ function envStaticExportSection(keepDocs) {
 # la valeur doit être visible côté navigateur pour src/utils/url/withBasePath.js, qui
 # l'ajoute aux URL absolues que Next ne réécrit pas lui-même (fetch, textures WebGL,
 # url() en style inline). next/link et next/image, eux, la prennent en compte seuls.
-${registry}`;
+`;
 }
 
 /**
@@ -1271,34 +1192,19 @@ ${registry}`;
  *
  * Réécritures LITTÉRALES et ciblées — pas de substitution générique, qui laisserait passer
  * des phrases devenues fausses en ne changeant qu'un mot.
- *
- * @param {boolean} keepDocs - Whether the documentation machinery was kept.
  */
-function rewriteConfigFiles(keepDocs) {
+function rewriteConfigFiles() {
     patchWith('.env.example', (text, eol) => {
         const start = text.indexOf(ENV_STATIC_EXPORT_BANNER);
         if (start === -1) fail(patternMissing('.env.example', ENV_STATIC_EXPORT_BANNER, eol));
 
-        return text.slice(0, start) + envStaticExportSection(keepDocs);
+        return text.slice(0, start) + envStaticExportSection();
     });
-
-    const outputs = `      // Sorties de l'export statique : out/ est la documentation générée par
-      // \`npm run build:docs\`, out-site/ le site généré par \`npm run build:site\`, tmp/ la`;
-
-    if (keepDocs) {
-        patch('eslint.config.mjs', [
-            [
-                outputs,
-                `      // Sorties de l'export statique : out/ est la documentation générée par
-      // \`npm run build:docs\`, out-site/ le site généré par \`npm run build:static\`, tmp/ la`,
-            ],
-        ]);
-        return;
-    }
 
     patch('eslint.config.mjs', [
         [
-            outputs,
+            `      // Sorties de l'export statique : out/ est la documentation générée par
+      // \`npm run build:docs\`, out-site/ le site généré par \`npm run build:site\`, tmp/ la`,
             `      // Sorties de l'export statique : out/ est le site généré par
       // \`npm run build:static\`, tmp/ la`,
         ],
@@ -1328,10 +1234,8 @@ function rewriteConfigFiles(keepDocs) {
  *     la CI du dépôt éjecté échouerait au premier push ;
  *   • il enchaîne des commandes isolées au lieu de `npm run verify`, et laisse donc passer
  *     tout ce que la barrière complète vérifie (ex. `check:i18n --strict`).
- *
- * @param {boolean} keepDocs - Whether the documentation machinery was kept.
  */
-function rewriteWorkflows(keepDocs) {
+function rewriteWorkflows() {
     patch('.github/workflows/verify.yml', [
         [
             `      - name: Lint
@@ -1388,25 +1292,6 @@ function rewriteWorkflows(keepDocs) {
 
         return `${text.slice(0, start).trimEnd()}\n`;
     });
-
-    // Le déploiement de la doc survit en --keep-docs, mais `build:docs` ne pose plus le
-    // sous-chemin ni l'URL du registry du dépôt template : le workflow les déduit du dépôt
-    // qui le fait tourner, ce qui est la règle de GitHub Pages pour un dépôt de projet.
-    if (keepDocs) {
-        patch('.github/workflows/docs.yml', [
-            [
-                `      - name: Build docs site and registry
-        run: npm run build:docs`,
-                `      # GitHub Pages sert un dépôt de projet sous https://<compte>.github.io/<dépôt>/ :
-      # le sous-chemin et l'URL du registry en dérivent (cf. .env.example).
-      - name: Build docs site and registry
-        env:
-          NEXT_PUBLIC_BASE_PATH: /\${{ github.event.repository.name }}
-          REGISTRY_BASE_URL: https://\${{ github.repository_owner }}.github.io/\${{ github.event.repository.name }}
-        run: npm run build:docs`,
-            ],
-        ]);
-    }
 }
 
 // Fichiers de prose du dépôt template qui traînent à la racine : notes d'architecture et
@@ -1422,23 +1307,15 @@ const TEMPLATE_PROSE =
 const TEMPLATE_PROSE_DIR = 'docs-internal';
 
 /**
- * Removes the template's own prose and changelog, in both modes.
+ * Removes the template's own prose and changelog.
  *
  * CONTRIBUTING.md se présente comme « pour qui travaille sur le template lui-même » et
  * renvoie à un CLAUDE.md ignoré par git ; CHANGELOG.md raconte l'histoire du template. Ni
- * l'un ni l'autre n'est celui du consommateur. En mode --keep-docs, un CHANGELOG d'une
- * ligne prend la place du premier : le dépôt éjecté repart d'un journal vide.
- *
- * @param {boolean} keepDocs - Whether the documentation machinery was kept.
+ * l'un ni l'autre n'est celui du consommateur.
  */
-function removeTemplateProse(keepDocs) {
+function removeTemplateProse() {
     remove('CONTRIBUTING.md');
-
-    if (keepDocs) {
-        write('CHANGELOG.md', '# Changelog — tenez ici le journal des changements notables de votre projet.\n');
-    } else {
-        remove('CHANGELOG.md');
-    }
+    remove('CHANGELOG.md');
 
     const prose = fs.readdirSync(PROJECT_ROOT).filter((name) => TEMPLATE_PROSE.test(name));
     for (const name of prose.sort()) remove(name);
@@ -1451,13 +1328,11 @@ function removeTemplateProse(keepDocs) {
  *
  * Seules les entrées dont l'objet disparaît sont retirées : les artefacts générés par le
  * registry, l'index de documentation et les tables de props partent avec leurs
- * générateurs sans option, mais restent indispensables en --keep-docs, comme les dossiers
- * de la seconde surface. Les entrées d'ordre personnel (CLAUDE.md, .claude/…, TODO…) ne
- * concernent pas le template et sont laissées telles quelles.
- *
- * @param {boolean} keepDocs - Whether the documentation machinery was kept.
+ * générateurs, comme les dossiers de la seconde surface. Les entrées d'ordre personnel
+ * (CLAUDE.md, .claude/…, TODO…) ne concernent pas le template et sont laissées telles
+ * quelles.
  */
-function cleanGitignore(keepDocs) {
+function cleanGitignore() {
     // Les notes de chantier vivent dans docs-internal/, versionné : plus aucune entrée
     // .gitignore ne les concerne. Garde-fou — une entrée qui les ferait réapparaître comme
     // ignorées les soustrairait à git, donc à la copie de la CI, et l'étape de suppression
@@ -1468,8 +1343,6 @@ function cleanGitignore(keepDocs) {
         }
         return text;
     });
-
-    if (keepDocs) return;
 
     patch('.gitignore', [
         [
@@ -1483,15 +1356,15 @@ function cleanGitignore(keepDocs) {
 /.next-e2e/`,
         ],
         [
-            `# registry (généré par scripts/build-registry.js, cf. scripts dev / prebuild)
+            `# registry (généré par scripts/build-registry.js, cf. npm run generate)
 /public/r/
 /registry/__registry__.js
 
-# documentation (généré par scripts/build-docs-index.js, cf. scripts dev / prebuild)
+# documentation (généré par scripts/build-docs-index.js, cf. npm run generate)
 /docs/__docs__.js
 /docs/__docs-pages__.js
 
-# tables de props (généré par scripts/build-props-doc.js, cf. scripts dev / prebuild)
+# tables de props (généré par scripts/build-props-doc.js, cf. npm run generate)
 /docs/__props__.json
 
 `,
@@ -1591,14 +1464,14 @@ function retargetSiteRouteReferences() {
     }
 }
 
-// Ce qui ne doit plus exister nulle part dans le projet d'un dépôt éjecté sans option : un
+// Ce qui ne doit plus exister nulle part dans le projet d'un dépôt éjecté : un
 // suffixe de surface, ou la variable qui choisissait la surface.
 const SURFACE_LEFTOVER = /\.(site|docs)\.jsx\b|process\.env\.SURFACE|\bSURFACE=|cf\. SURFACES/;
 
 /**
  * Fails when a project file still refers to the surface machinery the eject removed.
  *
- * Filet du mode sans option : un fichier qui nomme encore `SURFACE` ou un suffixe de
+ * Filet de fin : un fichier qui nomme encore `SURFACE` ou un suffixe de
  * surface a été ajouté au template sans que ce script le sache. Mieux vaut un échec en CI
  * qu'un dépôt éjecté dont les commentaires, ou pire les scripts, mentent.
  */
@@ -1651,11 +1524,9 @@ function removeAssetsIfUnreferenced() {
 
 /**
  * Replaces the template's README with a starter one and removes the script itself.
- *
- * @param {boolean} keepDocs - Whether the documentation machinery was kept.
  */
-function finalise(keepDocs) {
-    write('README.md', starterReadme(keepDocs));
+function finalise() {
+    write('README.md', starterReadme());
     remove('scripts/eject.js');
 
     // Ce test lit les constantes exportées par le script : il ne survit pas à sa suppression.
@@ -1678,27 +1549,21 @@ function runOperations() {
     resetManifest();
     removeDemoBaselines();
 
-    if (options.keepDocs) {
-        keepDocsSurface();
-    } else {
-        removeDocsSurface();
-        renameSiteRoutes();
-        rewriteSharedAppComments();
-        stripNextConfig();
-        stripPlaywrightConfig();
-    }
+    removeDocsSurface();
+    renameSiteRoutes();
+    rewriteSharedAppComments();
+    stripNextConfig();
+    stripPlaywrightConfig();
 
-    removeTemplateProse(options.keepDocs);
-    cleanGitignore(options.keepDocs);
-    rewritePackageJson(options.keepDocs);
-    rewriteWorkflows(options.keepDocs);
-    rewriteConfigFiles(options.keepDocs);
-    finalise(options.keepDocs);
+    removeTemplateProse();
+    cleanGitignore();
+    rewritePackageJson();
+    rewriteWorkflows();
+    rewriteConfigFiles();
+    finalise();
 
-    if (!options.keepDocs) {
-        retargetSiteRouteReferences();
-        assertNoSurfaceLeftovers();
-    }
+    retargetSiteRouteReferences();
+    assertNoSurfaceLeftovers();
 
     removeAssetsIfUnreferenced();
 }
@@ -1721,6 +1586,7 @@ function main() {
         return;
     }
 
+    assertKnownOptions();
     assertNotEjected();
     assertCleanTree();
 
@@ -1741,12 +1607,8 @@ function main() {
         console.log(`\nContrôle préalable : ${checked} opérations vérifiées à blanc, arbre intact.`);
     }
 
-    console.log(`\neject — mode ${options.keepDocs ? '--keep-docs' : 'complet'}${options.dryRun ? ' (simulation)' : ''}`);
-    console.log(
-        options.keepDocs
-            ? '  Le site devient la surface par défaut (`npm run dev`), la documentation reste\n  servie à part (`npm run dev:docs`) et son contenu est réduit à un squelette.'
-            : '  Toute la surface de documentation est retirée : le dépôt ne sert plus que le site.',
-    );
+    console.log(`\neject${options.dryRun ? ' (simulation)' : ''}`);
+    console.log('  Toute la surface de documentation est retirée : le dépôt ne sert plus que le site.');
     console.log('  Le manifeste de démonstration est remplacé par un manifeste minimal.');
     console.log('  Cette opération est IRRÉVERSIBLE (hors `git checkout .`).');
 
@@ -1783,7 +1645,9 @@ Terminé. Vos trois gestes suivants :
                                        config/site.config.example.json)
   3. cp .env.example .env.local       et renseigner NEXT_PUBLIC_API_URL
 
-Puis « npm run dev » : votre site est servi sur http://localhost:3000${options.keepDocs ? ',\net « npm run dev:docs » sert la documentation sur http://localhost:3001' : ''}.
+Puis « npm run dev » : votre site est servi sur http://localhost:3000.
+Vos pages de texte (méthodologie, sources…) sont des nœuds « content » du manifeste :
+config/content/pages/a-propos.fr.md montre comment en rédiger une.
 Relisez « git diff » avant de committer.
 `);
 }
@@ -1792,4 +1656,4 @@ if (require.main === module) {
     main();
 }
 
-module.exports = { MINIMAL_SITE_CONFIG, MINIMAL_HOME_CONTENT };
+module.exports = { MINIMAL_SITE_CONFIG, MINIMAL_HOME_CONTENT, MINIMAL_CONTENT_PAGES };

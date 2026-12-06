@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { builtinModules } = require('module');
 const { Parser } = require('acorn');
 const jsx = require('acorn-jsx');
 
@@ -121,6 +122,13 @@ function firstExisting(candidates) {
  *   `npm` (with `package`), `file` (with a repo-relative `path`) or `unresolved`.
  */
 function resolveJsSpecifier(specifier, fromFile) {
+  // Modules intégrés de Node (`node:fs`, `path`…) : ni fichier ni paquet à installer.
+  // Un gabarit serveur peut les importer (ContentPage lit son fichier Markdown) ; les
+  // compter comme dépendances npm ferait exiger leur présence dans package.json.
+  if (specifier.startsWith('node:') || builtinModules.includes(specifier)) {
+    return { kind: 'builtin' };
+  }
+
   if (isBareSpecifier(specifier)) {
     return { kind: 'npm', package: packageNameOf(specifier) };
   }

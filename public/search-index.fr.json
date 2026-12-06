@@ -117,7 +117,7 @@
   {
     "title": "À propos",
     "path": "/fr/about",
-    "type": "about",
+    "type": "content",
     "description": "Présentation du projet, sources des données et mentions légales.",
     "keywords": [],
     "breadcrumb": []
