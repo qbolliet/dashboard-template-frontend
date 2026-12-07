@@ -1,256 +1,144 @@
 ---
 title: Chart
-description: Graphique adaptatif : le type de tracé est déduit du type des variables branchées.
+description: Trace un graphique dont le type se déduit des variables passées à x, y, z et hue. Branchez-le sur des lignes brutes ou sur des agrégats calculés par l'API.
 order: 1
+registryItem: chart
 ---
 
-`<Chart>` trace une variable `y` en fonction de `x`, avec une troisième dimension `z` et des
-canaux de série `hue` facultatifs. Vous ne choisissez pas le type de graphique : il se déduit
-du type des colonnes branchées. Il ne fait aucune requête — il reçoit des lignes (ou des
-valeurs déjà agrégées) et les métadonnées de leurs colonnes, ce qui permet de l'installer
-seul depuis le registry.
-
-## Explorer les paramètres
-
-Le playground pilote une instance de `<Chart>` : chaque contrôle modifie le rendu **et**
-le code affiché à côté. Les props laissées à leur valeur par défaut n'apparaissent pas
-dans le code — seul ce que vous avez changé s'y trouve, imports et jeu de données compris.
+## Aperçu
 
 <ComponentPlayground name="chart" />
 
-## Choix automatique du tracé
+## Comportements
 
-Chaque colonne est d'un des trois types **date**, **nombre** ou **catégorie**, et la
-combinaison de `x`, `y` et `z` décide du tracé :
+<Behaviors>
+<Behavior icon="ChartIcon" title="Tracé déduit des types">
+
+Chaque colonne est une date, un nombre ou une catégorie, et leur combinaison choisit le tracé (tableau ci-dessous). `categorical-x` et `categorical-y` forcent un axe en catégorie, par exemple pour une année lue comme une étiquette.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Canaux de série">
+
+`hue` accepte jusqu'à trois colonnes : la première donne la couleur, la deuxième le style de trait, la troisième le marqueur. Chaque canal a sa légende, et le survol d'une entrée estompe les autres séries.
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Axe des valeurs et zéro">
+
+Par défaut, les barres partent de 0 et une courbe suit l'étendue de ses données. `zeroBaseline` inclut toujours 0 (`true`) ou cale aussi les barres sur les données (`false`). Les piles partent toujours de 0 pour ne pas fausser la lecture des parts.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Zoom">
+
+Le brush des mini-vues sélectionne une fenêtre de l'axe principal, et la molette zoome quand l'outil `F.zoom()` est actif. L'axe des valeurs se recadre sur les lignes visibles (`fitOnZoom`), et la réinitialisation revient à la vue complète.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Troisième dimension">
+
+Un `z` numérique colore une heatmap, un violon ou une densité 2D. Avec `zMark="bubble"`, `z` se lit en taille : l'aire de chaque bulle lui est proportionnelle, et une légende de taille s'ajoute.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Formats tirés des métadonnées">
+
+Avec `fields`, le type de chaque colonne vient de sa `typeFamily` au lieu d'être deviné sur les valeurs : un code comme `'01012100'` reste une catégorie. Le `displayFormat` et l'`unit` d'une mesure mettent en forme son axe et son infobulle, sauf si `format` impose autre chose.
+
+</Behavior>
+<Behavior icon="TableIcon" title="Agrégation">
+
+Sur des lignes brutes, chaque barre ou cellule de heatmap résume ses lignes avec la `defaultAggregation` de la mesure, sinon leur moyenne. Avec `aggregate`, le graphique trace telles quelles les valeurs calculées par l'API.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Barre d'outils">
+
+Survolez le graphique pour afficher les infobulles, le survol au plus proche, l'export SVG ou PNG et l'agrandissement. `toolbar` y ajoute des outils d'analyse, affichés seulement si le tracé les accepte : intervalles de confiance, projection, base 100, zoom, mini-vues.
+
+</Behavior>
+</Behaviors>
+
+Le tableau suivant donne le tracé choisi pour chaque combinaison de types. Un `z` qui n'est pas numérique lève une erreur.
 
 | `x` | `y` | `z` | Tracé |
 |---|---|---|---|
-| date ou nombre | nombre | — | ligne (`fill="none"` : nuage de points) |
+| date ou nombre | nombre | — | courbe, ou nuage de points avec `fill="none"` |
 | catégorie | nombre ou date | — | barres verticales |
-| date ou nombre | catégorie | — | barres horizontales |
+| nombre ou date | catégorie | — | barres horizontales |
 | catégorie | catégorie | nombre | heatmap |
 | catégorie | nombre ou date | nombre | violon vertical |
 | nombre ou date | catégorie | nombre | violon horizontal |
-| nombre ou date | nombre ou date | nombre | densité |
-| (toute combinaison) | | nombre, `zMark="bubble"` | bulles |
+| nombre ou date | nombre ou date | nombre | densité 2D |
+| tout type | tout type | nombre, avec `zMark="bubble"` | bulles |
 
-`z` doit être numérique, sinon `<Chart>` lève. Les propriétés `categorical-x` et
-`categorical-y` forcent le traitement d'un axe en catégorie — utile pour un entier qui est un
-code (une année vue comme une étiquette, un numéro de département).
+## Usages
 
-## Axe des valeurs : zéro et recadrage
+<UseCase title="Comparer plusieurs pays sur une période" example="chart-hue">
 
-L'axe des valeurs (`y`, ou `x` pour des barres horizontales) suit une règle du zéro réglée
-par `zeroBaseline` :
+Une date en `x` et un nombre en `y` donnent une courbe. Passez le pays au premier canal de `hue` pour obtenir une courbe colorée par pays, et une deuxième colonne pour varier le trait.
 
-| Tracé | `'auto'` (défaut) | `true` | `false` |
-|---|---|---|---|
-| courbe, nuage | étendue des données | 0 inclus | étendue des données |
-| aire (`fill="fill"`) | étendue ; l'aire descend au bas du tracé | 0 inclus ; l'aire se ferme sur 0 | étendue des données |
-| barres | 0 inclus | 0 inclus | étendue des données |
-| piles (`stack`) | 0 inclus | 0 inclus | **0 inclus** |
+</UseCase>
 
-Les piles partent toujours de 0, quelle que soit la valeur : une pile tronquée fausse la
-lecture des parts qui la composent. Sur une liste de jeux, l'axe y est commun : la règle
-s'applique à l'ensemble des jeux (une aire suffit à l'ancrer en `'auto'`), sans surcharge
-par jeu.
+<UseCase title="Décomposer un total par catégorie" example="chart-stacked-bar">
 
-`zeroBaseline={false}` sert aux séries de grande amplitude qui varient peu : des barres en
-milliards ne sont plus écrasées en haut du tracé. Chaque barre part alors de la borne de
-l'axe la plus proche de 0 : sa hauteur ne se lit plus comme une proportion. Les graduations
-l'indiquent, il n'y a pas de repère de rupture d'axe.
+Une catégorie en `x` donne des barres. `fill="fill"` les remplit et `stack="color"` empile les séries du canal couleur au lieu de les juxtaposer.
 
-Une courbe suit l'inverse : par défaut, elle se cale sur l'étendue de ses données et se lit
-par sa forme. `zeroBaseline` (soit `true`) inclut 0 dans l'axe et ferme l'aire sur 0 :
-l'amplitude des variations se lit alors par rapport au total (rangée du bas).
+</UseCase>
 
-<ComponentPreview name="chart-value-axis" />
+<UseCase title="Croiser deux catégories" example="chart-heatmap">
 
-Au **zoom** sur l'axe principal (molette ou brush de la mini-vue), l'axe des valeurs se
-recadre par défaut sur les lignes visibles, avec la même règle du zéro (`fitOnZoom`). Le
-recadrage a lieu au relâchement du brush, jamais pendant le geste. Il ne crée pas de
-sélection sur l'axe des valeurs : le bouton de réinitialisation et la mini-vue de cet axe ne
-reflètent que votre propre zoom. `fitOnZoom={false}` garde l'amplitude de toute la série.
+Deux catégories en `x` et `y` et une mesure en `z` donnent une heatmap. Une légende en dégradé remplace la légende des séries.
 
-L'axe des valeurs garde une **marge de 5 %** de chaque côté libre (`VALUE_AXIS_PADDING`) :
-les points extrêmes ne se collent pas au cadre du tracé, même quand les bornes « rondes »
-tombent pile sur les données — cas fréquent d'une fenêtre zoomée. Un côté ancré à 0 n'a pas
-de marge, et la marge ne franchit jamais 0.
+</UseCase>
 
-## Zoom initial
+<UseCase title="Lire de faibles écarts sur de grandes valeurs" example="chart-value-axis">
 
-`defaultZoom` choisit la fenêtre affichée au premier rendu, axe par axe, en unités de
-données — par exemple les 5 dernières observations d'une courbe :
+Des barres en milliards qui varient peu restent écrasées tant que l'axe part de 0. `zeroBaseline={false}` cale l'axe sur les données, et ses graduations montrent qu'il ne part plus de 0.
 
-```jsx
-<Chart data={rows} x="mois" y="indice" defaultZoom={{ x: { last: 5 } }} />
-```
+</UseCase>
 
-| Spec | Fenêtre |
-|---|---|
-| `[from, to]` | entre deux valeurs : `Date` ou chaîne ISO sur un axe date, nombre, valeur de catégorie. Ordre libre ; bornes ramenées dans le domaine de l'axe |
-| `{ last: n }` | les `n` dernières valeurs **distinctes** de l'axe (ordre des bandes en catégoriel, croissant en continu) |
-| `{ first: n }` | les `n` premières |
+<UseCase title="Ouvrir sur les dernières observations" example="chart-default-zoom">
 
-Si `n` couvre toutes les valeurs, ou si la fenêtre couvre tout le domaine, le graphique
-s'ouvre en vue complète. Sur un axe continu, `{ last: 1 }` montre deux valeurs : une
-fenêtre de largeur nulle n'existe pas. Une fenêtre qui tombe entièrement hors du domaine,
-ou une catégorie absente, donne la vue complète. Une spec mal formée (bornes illisibles ou
-égales, `n` qui n'est pas un entier positif) est ignorée, avec un avertissement en
-développement.
+`defaultZoom` fixe la fenêtre du premier rendu, axe par axe : `{ last: n }`, `{ first: n }` ou `[from, to]` en unités de données. Le zoom se pose à l'arrivée des données et se réapplique quand un filtre change le domaine de l'axe.
 
-Seuls les axes **zoomables** acceptent une spec : l'axe principal (`x`, ou `y` pour des
-barres horizontales), et les deux axes d'une heatmap ou d'une densité. Une liste de jeux
-n'accepte que `x`, sur un axe continu. Une spec posée sur un autre axe est ignorée, avec un
-avertissement en développement. Le zoom initial se comporte comme un zoom de
-l'utilisateur : la mini-vue montre la fenêtre, l'axe des valeurs s'y recadre (`fitOnZoom`).
+</UseCase>
 
-<ComponentPreview name="chart-default-zoom" />
+<UseCase title="Tracer les lignes de l'API" example="chart-api">
 
-**Données asynchrones.** Le zoom initial ne se résout pas une seule fois au montage. Il se
-réapplique chaque fois que le domaine de l'axe change : les bornes de l'axe pour un axe
-continu, la liste des catégories pour un axe catégoriel. Un graphique qui reçoit `data=[]`
-pendant le chargement s'ouvre donc sur la bonne fenêtre quand les lignes arrivent.
+`useFactTable` renvoie les lignes et leurs métadonnées `fields`, à passer telles quelles au graphique. Gérez le chargement et l'erreur avec `loading` et `error`.
 
-**Changement de filtre.** Pour la même raison, un filtre qui change le domaine réapplique le
-zoom initial. Sans `defaultZoom`, il ramène à la vue complète : une sélection faite sur
-l'ancien domaine ne peut plus vider le graphique. À domaine égal, un nouveau tableau `data`
-aux mêmes valeurs ne touche pas au zoom choisi par l'utilisateur.
+</UseCase>
 
-**Réinitialisation.** Le bouton de réinitialisation de la barre d'outils revient à la vue
-**complète**, pas au zoom initial, comme dans la plupart des graphiques zoomables.
+<UseCase title="Agréger tout le jeu filtré" example="chart-aggregated">
 
-## Troisième dimension : densité ou bulles
+Une page de lignes ne suffit pas à calculer une barre par pays. `useAggregatedChart` demande les agrégats à l'API sur tout le jeu filtré et rend les props du graphique, `aggregate` compris.
 
-Par défaut (`zMark="density"`), `z` se lit en **couleur ou en densité** : heatmap, violon ou
-densité 2-D selon les types de `x` et `y`. Avec `zMark="bubble"`, il se lit en **taille** :
-chaque observation devient un marqueur centré en (x, y) dont l'**aire** est proportionnelle à
-`z` — doubler `z` double l'aire, pas le rayon. Un `z` nul, négatif ou absent n'est pas dessiné
-(une aire négative n'a pas de sens) ; si aucun `z` n'est positif, un message remplace le tracé.
+</UseCase>
+
+## API
+
+### Données attendues
+
+Passez à `data` un tableau d'objets au format long : une ligne par observation, une clé par colonne. C'est la sortie de `getFactTableWithMetadata` avec `format: OBJECTS`, sans reformatage. Les dates peuvent arriver en chaînes ISO 8601, que le graphique convertit. `data` accepte aussi une liste de jeux, chacun avec ses `data`, `fill` et `hue`, tracés sur des axes communs.
 
 ```jsx
-// Deux catégories : une bulle par cellule (et par série), comme une case de heatmap
-<Chart data={rows} x="Mois" y="Pays" z="Inflation" zMark="bubble" />
+import { Chart, useAggregatedChart, useFactTable } from '@/features/chart';
 
-// Une catégorie, un nombre : une bulle par ligne, séries décalées dans la bande
-<Chart data={rows} x="Modèle" y="RMSE" z="Échantillon" zMark="bubble" hue="Jeu" />
-
-// Deux nombres : un nuage de bulles, survol au plus proche (voronoï)
-<Chart data={rows} x="ChômageTaux" y="EmploiTaux" z="Densité" zMark="bubble" hue="Type" />
-```
-
-- **Position** : centre de la bande sur un axe catégoriel — du slot de la série quand le
-  canal couleur est actif —, valeur exacte sur un axe continu.
-- **Taille** : la plus grande bulle a le rayon du token `--chart-bubble-max-radius`
-  (`marks/_tokens.scss`), plafonné à la demi-bande (demi-slot) d'un axe catégoriel. Les
-  plus grandes sont dessinées d'abord ; leur remplissage est translucide
-  (`--chart-marks-bubble-fill-opacity`).
-- **Canaux** : la couleur remplit (`fill="fill"`) ou trace le contour (`fill="line"`) ; le
-  style hachure ou pointille ; le marqueur change la forme à aire égale. `fill="none"`
-  retombe sur `"fill"`, comme pour les autres tracés à `z`.
-- **Zoom, brush, mini-vues** : ceux du tracé remplacé (heatmap, violon ou densité). Zoomer
-  déplace les bulles sans les redimensionner.
-- **Légende** : trois cercles de référence, au format de `z`, titrés par `labels.z`.
-- **Agrégation** : sur deux catégories, `useAggregatedChart({ …, zMark: 'bubble' })` fait
-  regrouper l'API par x, y et les colonnes `hue` (une bulle par cellule et par série) ; sur
-  des lignes brutes, `<Chart>` réduit chaque cellule avec l'agrégation par défaut de `z`.
-  Ailleurs, chaque ligne est une bulle. Avec `aggregate`, `z` est lu tel quel.
-
-Une bulle proche du bord d'un axe continu peut être rognée par le cadre, comme un point du
-nuage. `zMark` ne vaut que pour un jeu unique : une liste de jeux ignore `z`.
-
-<ComponentPreview name="chart-bubble" />
-
-## Typer et formater avec les métadonnées : `fields`
-
-Sans autre indication, `<Chart>` devine le type d'une colonne en échantillonnant ses valeurs,
-et une chaîne comme `'01012100'` ou `'2024'` peut être prise pour un nombre ou une date. Avec
-la prop `fields` — les métadonnées de colonnes renvoyées par l'API, avec les lignes —, le
-type de chaque colonne décrite vient de sa **famille de type** :
-
-| `typeFamily` | Type de colonne |
-|---|---|
-| `DATE`, `TIMESTAMP` | date |
-| `INTEGER`, `NUMBER`, non catégoriel | nombre |
-| tout le reste (`TEXT`, `BOOLEAN`, `OTHER`, ou une colonne `isCategorical`) | catégorie |
-
-La détection sur les valeurs n'est alors même pas appelée pour cette colonne. `fields` règle
-aussi la mise en forme : le `displayFormat` (un format d3 : `,.1f`, `.1%`) et l'`unit` d'une
-colonne numérique mettent en forme son axe et son infobulle. Une prop `format={{ y: '.1f' }}`
-explicite l'emporte toujours sur ce qui est déduit.
-
-```jsx
+// Lignes brutes : une courbe par pays
 const { rows, fields } = useFactTable();
-
 <Chart data={rows} fields={fields} x="date_obs" y="gdp" hue="country" />
-```
 
-Une colonne que `fields` ne décrit pas retombe sur la détection par échantillon, comme avant.
-
-## Agréger côté serveur
-
-Un tracé qui **regroupe** — barres, barres horizontales, heatmap, ligne agrégée — réduit
-plusieurs lignes à une valeur par groupe. Fait sur les lignes chargées, ce calcul ne voit
-qu'une page de données (100 lignes) et ne sait rien de l'agrégation voulue de la mesure : la
-moyenne d'un taux n'est pas sa somme. Il y a donc deux façons de le faire, selon d'où viennent
-les lignes.
-
-**Lignes brutes en mémoire.** Le graphique réduit lui-même ses lignes avec la
-`defaultAggregation` de la mesure (`SUM`, `AVG`…) déclarée dans `fields`, et la moyenne quand
-elle n'en déclare pas.
-
-**Valeurs agrégées par l'API.** `useAggregatedChart` interroge `getAggregates` sur **tout** le
-jeu filtré et rend les props de `<Chart>`, dont `aggregate`. Cette prop dit au graphique que
-`data` contient déjà une ligne par groupe — la valeur dans `y` (`x` pour des barres
-horizontales, `z` pour une heatmap) — et qu'il ne doit ni la regrouper ni la recalculer. Pour
-`aggregate`, l'agrégation de la mesure ne sert qu'à décider comment les minimaps d'une heatmap
-projettent les cellules (sommées pour `SUM` / `COUNT`, moyennées sinon). Un tableau de mesures
-trace plusieurs mesures en format long, avec `hue` = mesure.
-
-```jsx
+// Agrégats de l'API : une barre par pays, sur tout le jeu filtré
 const chart = useAggregatedChart({
   x: 'country', measures: ['gdp'], fields, structuredFilters,
 });
-
 <Chart {...chart.chartProps} />
 ```
 
-Le hook choisit lui-même le mode d'après les métadonnées : serveur pour les tracés qui
-regroupent, lignes brutes pour le nuage de points, le violon et la densité, dont le tracé a
-besoin des observations individuelles. Ces lignes brutes, il les charge lui-même — les seules
-colonnes tracées, sous `structuredFilters`, jusqu'à 1000 lignes — sauf si vous lui passez
-`rows`. Tant que `fields` ne décrit pas toutes les colonnes tracées, il retombe sur les lignes
-brutes — on ne sait pas typer sans elles. Une colonne de groupe qui porte un code (nc8, INSEE)
-s'affiche par son libellé, lu dans la colonne `<nom>__label` que renvoie `getAggregates`.
+`useAggregatedChart` choisit d'après `fields` qui agrège. `getAggregates` calcule les barres, les courbes et la heatmap sur tout le jeu filtré. Le nuage de points, le violon et la densité gardent les lignes brutes : le hook en charge jusqu'à 1 000, sauf si vous lui passez `rows`. `truncated` signale qu'une requête a atteint ce plafond.
 
-## Cas d'usage
+<Callout tone="info">
 
-Contrairement au playground, un exemple est figé : c'est le fichier réel que le registry
-installe, montré tel quel.
+`<Chart>` ne fait aucune requête : il s'installe seul depuis le registry. Passez `locale` pour formater nombres et dates dans la langue du site.
 
-<ComponentPreview name="chart-hue" />
+</Callout>
 
-<ComponentPreview name="chart-heatmap" />
+### Props
 
-<ComponentPreview name="chart-api" />
-
-<ComponentPreview name="chart-aggregated" />
-
-## Données attendues
-
-`data` est un tableau d'objets au **format long**, une ligne par observation, dont les clés
-sont les noms de colonnes — exactement ce que renvoie `getFactTableWithMetadata` avec
-`format: OBJECTS`. Les dates peuvent arriver en chaînes ISO 8601 : le graphique les convertit.
-
-| Prop | Rôle |
-|---|---|
-| `x`, `y` | colonnes de l'abscisse et de l'ordonnée (`y` est obligatoire) |
-| `z` | troisième dimension : heatmap, violon, densité — ou bulles avec `zMark="bubble"` |
-| `zMark` | `'density'` (défaut) ou `'bubble'` : marque de la troisième dimension |
-| `hue` | colonne(s) de série : couleur, puis style de trait, puis marqueur |
-| `fields` | métadonnées de colonnes : types, `displayFormat`, `unit`, agrégation par défaut |
-| `aggregate` | `data` est déjà agrégé par l'API : ne pas ré-agréger |
-| `format`, `labels` | formats d3 et intitulés d'axes, qui l'emportent sur ce qui est déduit |
-
-La table complète des props est générée depuis le code ; les formats d3 passent par la locale
-du site (`locale`), jamais par un format américain écrit en dur.
+<PropsTable name="Chart" />

@@ -1,95 +1,133 @@
 ---
 title: Table
-description: Table de données triable et filtrable, adossée aux métadonnées de colonnes.
+description: Affiche des lignes de données triables et filtrables, avec exports et requêtes à copier. Les colonnes se déduisent des métadonnées renvoyées par l'API.
 order: 2
+registryItem: table
 ---
 
-`<Table>` affiche des lignes en format long, avec tri par colonne, filtre par valeurs,
-retrait de colonnes, exports et extraits de requête à copier. Comme `<Chart>`, il ne fait
-aucune requête : il reçoit `data` et, si vous les lui donnez, les métadonnées des colonnes —
-et c'est de ces métadonnées qu'il tire presque tout le reste.
-
-## Explorer les paramètres
-
-Le playground pilote une instance de `<Table>`, colonnes dérivées des
-métadonnées ou colonnes manuelles selon le contrôle `columnsMode`.
+## Aperçu
 
 <ComponentPlayground name="table" />
 
-## Colonnes et métadonnées
+## Comportements
 
-Passez `columnsMetadata` — les `fields` de `getFactTableWithMetadata`, ou `getCatalogSchema` —
-et vous n'avez plus de colonnes à décrire. Pour chaque colonne, le tableau en dérive :
+<Behaviors>
+<Behavior icon="SortAscIcon" title="Tri par colonne">
 
-- le **libellé** de l'en-tête (`label`, à défaut le nom) ;
-- l'**alignement** : une colonne `INTEGER` ou `NUMBER` est alignée à droite, en chiffres de
-  chasse fixe ;
-- le **format** des cellules numériques : le `displayFormat` de la colonne (un format d3 :
-  `,.2f`, `.1%`) et son `unit` (`€`, `%`), localisés d'après `locale`. Sans `displayFormat`, le
-  nombre est simplement localisé ;
-- le **tri** et les **valeurs du filtre**, d'après la famille de type.
+Cliquez sur un en-tête pour trier par ordre croissant, puis décroissant, puis revenir à l'ordre d'origine. Un nombre se trie par valeur, un texte dans l'ordre alphabétique de la langue (`locale`), et les cellules vides passent en dernier.
 
-La prop `columns` reste là pour reprendre la main. Donnée avec `columnsMetadata`, elle fixe
-l'ordre et surcharge, colonne par colonne (par `key`), ce qui est dérivé : un `render` pour un
-badge ou un lien, un `format`, une cellule `mono` ou `strong`.
+</Behavior>
+<Behavior icon="FilterIcon" title="Filtre par valeurs">
 
-**Codes et libellés.** Une colonne de codes peut déclarer, dans ses métadonnées, les colonnes
-qui la libellent (`labelFields`). Avec `codeLabels`, elle s'affiche « code — libellé » et la
-colonne de libellé est repliée dans la sienne ; le tri, les filtres et les exports gardent le
-code brut. Si les lignes ne portent pas la colonne de libellé, elle reste affichée telle
-quelle.
+L'entonnoir d'un en-tête liste les valeurs distinctes de la colonne avec leur nombre de lignes, une recherche et les raccourcis Tout et Aucun. Chaque filtre actif devient une pastille au-dessus du tableau, qui le retire d'un clic.
 
-## Données attendues
+</Behavior>
+<Behavior icon="CrossIcon" title="Retrait de colonne">
 
-`data` est un tableau d'objets, clé = nom de colonne : la sortie directe de
-`getFactTableWithMetadata` avec `format: OBJECTS`, sans reformatage. Le hook
-`useFactTableWithMetadata` rend les deux moitiés d'un seul appel :
+Une croix, visible au survol d'un en-tête, masque la colonne. Elle devient une pastille qui la restaure, et la dernière colonne visible ne peut pas être retirée.
+
+</Behavior>
+<Behavior icon="ResetIcon" title="Réinitialisation">
+
+Le bouton RESET de la barre d'outils efface d'un clic les filtres, le tri et les colonnes masquées, filtre par défaut compris. Il reste grisé tant que rien n'a changé.
+
+</Behavior>
+<Behavior icon="DownloadIcon" title="Exports">
+
+CSV exporte les colonnes visibles des lignes filtrées, dans l'ordre du tri. Adossés à l'API, CSV et Parquet exportent le jeu filtré entier, pas seulement la page affichée.
+
+</Behavior>
+<Behavior icon="CopyIcon" title="Requêtes à copier">
+
+La barre d'outils copie la requête du tableau en `fetch`, en Python ou en cURL, avec les filtres et le tri courants, ainsi que la commande d'export complet. Le code copié s'affiche quelques secondes sous le tableau.
+
+</Behavior>
+<Behavior icon="TableIcon" title="Colonnes dérivées des métadonnées">
+
+Avec `columnsMetadata`, chaque colonne tire son libellé, son alignement et son format de ses métadonnées : `label`, `typeFamily`, `displayFormat`, `unit`. `columns` fixe l'ordre et reprend la main sur une colonne par sa `key`, par exemple avec un `render`.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Codes et libellés">
+
+Avec `codeLabels`, une colonne de codes qui déclare des `labelFields` s'affiche « code — libellé », et la colonne de libellé disparaît. Le tri, les filtres et les exports gardent le code brut.
+
+</Behavior>
+</Behaviors>
+
+Le tableau fonctionne en mode statique par défaut. Passez `columnFilters` et `onColumnFiltersChange` pour le mode distant, quand les lignes viennent de l'API page par page.
+
+| | Mode statique (défaut) | Mode distant |
+|---|---|---|
+| Lignes | `data` complet, en mémoire | une page de l'API, affichée telle quelle |
+| Filtre des colonnes | appliqué par le tableau | gardé par l'appelant, envoyé à l'API en `structuredFilters` |
+| Valeurs de l'entonnoir | valeurs des lignes chargées, avec leur nombre | toutes les valeurs de la colonne, lues par `getSelectOptions` |
+| Aucune valeur cochée | aucune ligne | aucun filtre |
+| Tri | appliqué par le tableau | envoyé à l'API par `onSortChange`, sinon limité à la page chargée |
+| `defaultFilter` | converti en filtres de colonne modifiables | ignoré |
+| Export CSV | lignes chargées, filtrées et triées | jeu filtré entier, par `/api/export` |
+| Export Parquet | seulement avec `onExportParquet` | jeu filtré entier, par `/api/export` |
+
+L'export par `/api/export` demande une API configurée (`NEXT_PUBLIC_API_URL` ou `queryHint.apiBase`). Sans elle, le mode distant exporte les lignes chargées comme le mode statique.
+
+## Usages
+
+<UseCase title="Filtrer le tableau depuis un menu de critères" example="table-with-filter">
+
+Passez la sortie de `onChange` d'un `MultiCriterionMenu` à `defaultFilter`. Le tableau la convertit en filtres de colonne, que le lecteur peut ensuite modifier ou effacer.
+
+</UseCase>
+
+<UseCase title="Afficher un code avec son libellé" example="table-code-labels">
+
+Activez `codeLabels` quand une colonne de codes déclare ses `labelFields`. Le lecteur voit « code — libellé » dans une seule colonne.
+
+</UseCase>
+
+<UseCase title="Mettre en forme une colonne de statut" example="table-custom-columns">
+
+Décrivez la colonne dans `columns` et donnez-lui un `render` qui renvoie un nœud React, ici un badge. `format` suffit pour une simple mise en forme de nombre.
+
+</UseCase>
+
+<UseCase title="Publier un tableau en lecture seule" example="table-readonly">
+
+Passez `enableSort`, `enableFilter` et `enableColumnRemoval` à `false`. Le bouton RESET disparaît, mais l'export CSV et les requêtes à copier restent disponibles.
+
+</UseCase>
+
+<UseCase title="Annoncer qu'aucune ligne ne correspond" example="table-empty">
+
+Avec un `data` vide, les colonnes restent affichées et le corps du tableau annonce l'absence de résultat. Le message est le libellé `emptyRows` de `labels`.
+
+</UseCase>
+
+<UseCase title="Parcourir tout un jeu de l'API" example="table-api">
+
+En mode distant, `columnCriteria` convertit les sélections de colonne en critères, puis `andNodes` les combine au filtre de la page. Renseignez `queryHint` avec le même `catalog` et le même filtre, pour que les requêtes copiées et l'export portent sur le jeu affiché.
+
+</UseCase>
+
+## API
+
+### Données attendues
+
+Passez à `data` un tableau d'objets, une clé par colonne, et à `columnsMetadata` les métadonnées de ces colonnes. `useFactTableWithMetadata` renvoie les deux en un seul appel à `getFactTableWithMetadata`, sans reformatage.
 
 ```jsx
-const { data, columnsMetadata } = useFactTableWithMetadata({ structuredFilters });
+import { Table, useFactTableWithMetadata } from '@/features/table';
 
-<Table data={data} columnsMetadata={columnsMetadata} />
+const { data, columnsMetadata, loading, error } =
+  useFactTableWithMetadata({ structuredFilters });
+
+<Table
+  data={data}
+  columnsMetadata={columnsMetadata}
+  queryHint={{ structuredFilters }}
+/>
 ```
 
-### Données statiques ou données de l'API
+Sans métadonnées, décrivez chaque colonne dans `columns`. `columnCriteria`, `andNodes` et `toFilterNode` viennent de `@/features/filter/utils/filterEngine`.
 
-Le tableau a deux régimes, qui se choisissent par une seule prop.
+### Props
 
-**Données statiques** (le défaut). `data` est entièrement en mémoire : le tableau trie,
-filtre et exporte lui-même. `defaultFilter` accepte la sortie d'un `<MultiCriterionMenu>`
-(ou un arbre de critères) et la matérialise en filtres de colonne que le lecteur peut
-modifier ou effacer. L'export CSV porte sur les lignes chargées, et le bouton Parquet est
-masqué tant que vous n'avez pas fourni `onExportParquet`.
-
-**Mode distant**, pour des lignes qui viennent de l'API : passez `columnFilters` et
-`onColumnFiltersChange`. Le tableau n'évalue alors **plus rien** — filtrer les 100 lignes
-chargées ne dirait rien des autres — et affiche `data` tel que reçu. C'est à vous de garder les
-sélections de colonne, de les convertir en critères `IN` avec `columnCriteria`, de les
-combiner au filtre du dashboard avec `andNodes` et de les envoyer en `structuredFilters` ; les
-listes de valeurs de l'entonnoir d'une colonne viennent alors de `getSelectOptions`. `defaultFilter`
-est ignoré dans ce mode. Passez aussi `onSortChange` pour que le tri parte à l'API (`sort` de
-`getFactTableWithMetadata`) : le tableau affiche alors les lignes dans l'ordre reçu, triées sur
-tout le jeu filtré ; sans lui, il ne trie que la page chargée. L'exemple `table-api`, plus bas,
-est ce montage en entier.
-
-### Exporter
-
-Adossé à l'API (mode distant, avec `NEXT_PUBLIC_API_URL` ou `queryHint.apiBase`), les boutons
-CSV et Parquet téléchargent le **jeu filtré complet** par `/api/export`, pas la page affichée :
-les colonnes visibles, dans l'ordre, avec le tri et le filtre courants. Les refus de l'API
-(jeu trop volumineux, trop d'exports simultanés, API injoignable) sont annoncés dans la langue de l'interface.
-La barre d'outils propose aussi de copier la commande cURL de cet export. Renseignez
-`queryHint` avec le `catalog` et le `structuredFilters` du dashboard, pour que les extraits
-copiés et l'export portent sur le jeu affiché.
-
-## Cas d'usage
-
-<ComponentPreview name="table-default-filter" />
-
-<ComponentPreview name="table-code-labels" />
-
-<ComponentPreview name="table-extra-tools" />
-
-<ComponentPreview name="table-empty" />
-
-<ComponentPreview name="table-api" />
+<PropsTable name="Table" />

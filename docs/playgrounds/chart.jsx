@@ -42,63 +42,94 @@ export const controls = {
     nHue: {
         type: 'radio',
         options: [0, 1, 2, 3],
-        label: 'Canaux hue',
+        label: { fr: 'Canaux hue', en: 'Hue channels' },
         default: 2,
         row: 0,
     },
     fill: {
         type: 'radio',
         options: ['none', 'line', 'fill'],
-        labels: { none: 'Aucun', line: 'Ligne', fill: 'Plein' },
-        label: 'Remplissage',
+        labels: {
+            none: { fr: 'Aucun', en: 'None' },
+            line: { fr: 'Ligne', en: 'Line' },
+            fill: { fr: 'Plein', en: 'Filled' },
+        },
+        label: { fr: 'Remplissage', en: 'Fill' },
         default: 'line',
         row: 0,
     },
     stack: {
         type: 'select',
         options: ['none', 'color', 'style', 'marker', 'all'],
-        labels: { none: 'Aucun', color: 'Couleur', style: 'Style', marker: 'Marqueur', all: 'Toutes' },
-        label: 'Empilage',
+        labels: {
+            none: { fr: 'Aucun', en: 'None' },
+            color: { fr: 'Couleur', en: 'Color' },
+            style: { fr: 'Style', en: 'Style' },
+            marker: { fr: 'Marqueur', en: 'Marker' },
+            all: { fr: 'Toutes', en: 'All' },
+        },
+        label: { fr: 'Empilage', en: 'Stacking' },
         default: 'none',
         row: 0,
     },
     ciFill: {
         type: 'radio',
         options: ['fill', 'line', 'none'],
-        labels: { fill: 'Aire', line: 'Ligne/barres', none: 'Moustaches' },
-        label: 'Intervalles de confiance',
+        labels: {
+            fill: { fr: 'Aire', en: 'Area' },
+            line: { fr: 'Ligne/barres', en: 'Line/bars' },
+            none: { fr: 'Moustaches', en: 'Whiskers' },
+        },
+        label: { fr: 'Intervalles de confiance', en: 'Confidence intervals' },
         default: 'line',
         row: 1,
     },
     baSide: {
         type: 'radio',
         options: ['before', 'after'],
-        labels: { before: 'Avant', after: 'Après' },
-        label: 'Projection',
+        labels: {
+            before: { fr: 'Avant', en: 'Before' },
+            after: { fr: 'Après', en: 'After' },
+        },
+        label: { fr: 'Projection', en: 'Projection' },
         default: 'after',
         row: 1,
     },
-    baReplace: { type: 'boolean', label: 'Remplacer la série', default: false, row: 1 },
-    draggable: { type: 'boolean', label: 'Barres déplaçables', default: true, row: 1 },
+    baReplace: { type: 'boolean', label: { fr: 'Remplacer la série', en: 'Replace the series' }, default: false, row: 1 },
+    draggable: { type: 'boolean', label: { fr: 'Barres déplaçables', en: 'Draggable bars' }, default: true, row: 1 },
 
-    projName: { type: 'text', label: 'Nom projection', placeholder: 'Projection', default: 'Projection', row: 2 },
-    projColor: { type: 'color', label: 'Couleur projection', default: '#BD2D28', row: 2 },
+    projName: {
+        type: 'text',
+        label: { fr: 'Nom projection', en: 'Projection name' },
+        placeholder: { fr: 'Projection', en: 'Projection' },
+        default: { fr: 'Projection', en: 'Projection' },
+        row: 2,
+    },
+    projColor: { type: 'color', label: { fr: 'Couleur projection', en: 'Projection color' }, default: '#BD2D28', row: 2 },
     projDash: {
         type: 'select',
         options: ['6 4', '2 3', '10 4 2 4'],
-        labels: { '6 4': 'Tirets', '2 3': 'Pointillés', '10 4 2 4': 'Mixte' },
-        label: 'Trait projection',
+        labels: {
+            '6 4': { fr: 'Tirets', en: 'Dashes' },
+            '2 3': { fr: 'Pointillés', en: 'Dots' },
+            '10 4 2 4': { fr: 'Mixte', en: 'Dash-dot' },
+        },
+        label: { fr: 'Trait projection', en: 'Projection stroke' },
         default: '6 4',
         row: 2,
     },
 
-    normName: { type: 'text', label: 'Nom normalisation', placeholder: '100', default: '100', row: 3 },
-    normColor: { type: 'color', label: 'Couleur normalisation', default: '#7C4DBE', row: 3 },
+    normName: { type: 'text', label: { fr: 'Nom normalisation', en: 'Normalization name' }, placeholder: '100', default: '100', row: 3 },
+    normColor: { type: 'color', label: { fr: 'Couleur normalisation', en: 'Normalization color' }, default: '#7C4DBE', row: 3 },
     normDash: {
         type: 'select',
         options: ['', '5 4', '2 3'],
-        labels: { '': 'Plein', '5 4': 'Tirets', '2 3': 'Pointillés' },
-        label: 'Trait normalisation',
+        labels: {
+            '': { fr: 'Plein', en: 'Solid' },
+            '5 4': { fr: 'Tirets', en: 'Dashes' },
+            '2 3': { fr: 'Pointillés', en: 'Dots' },
+        },
+        label: { fr: 'Trait normalisation', en: 'Normalization stroke' },
         default: '5 4',
         row: 3,
     },
@@ -106,18 +137,36 @@ export const controls = {
     tickDensity: {
         type: 'radio',
         options: ['sparse', 'normal', 'dense'],
-        labels: { sparse: 'Peu', normal: 'Normal', dense: 'Dense' },
-        label: 'Densité de ticks',
+        labels: {
+            sparse: { fr: 'Peu', en: 'Sparse' },
+            normal: { fr: 'Normal', en: 'Normal' },
+            dense: { fr: 'Dense', en: 'Dense' },
+        },
+        label: { fr: 'Densité de ticks', en: 'Tick density' },
         default: 'normal',
         row: 4,
     },
     overlap: {
         type: 'select',
         options: ['auto', 'rotate', 'multiline', 'skip'],
-        labels: { auto: 'Auto', rotate: 'Rotation 45°', multiline: 'Multi-ligne', skip: 'Skip' },
-        label: 'Anti-overlap',
+        labels: {
+            auto: { fr: 'Auto', en: 'Auto' },
+            rotate: { fr: 'Rotation 45°', en: '45° rotation' },
+            multiline: { fr: 'Multi-ligne', en: 'Multiline' },
+            skip: { fr: 'Saut', en: 'Skip' },
+        },
+        label: { fr: 'Anti-chevauchement', en: 'Overlap handling' },
         default: 'auto',
         row: 4,
+    },
+    // Texte affiché DANS le graphique : un contrôle `text` à défaut `{ fr, en }`, seul
+    // moyen pour qu'il suive la langue de la page (les constantes de `toProps` ne sont
+    // pas traduites).
+    title: {
+        type: 'text',
+        label: { fr: 'Titre', en: 'Title' },
+        default: { fr: 'PIB mensuel — Pays × Entraînement × Modèle', en: 'Monthly GDP — Country × Training × Model' },
+        row: 5,
     },
 };
 
@@ -136,15 +185,22 @@ const forecast = makeLineForecast(rows);`,
     always: ['x', 'y', 'hue', 'format', 'labels', 'title', 'toolbar', 'defaults', 'height'],
 };
 
-export const hint = (
-    <>
-        Survolez le graphique : la barre d&apos;outils apparaît en haut à droite, et seules
-        les options compatibles avec le type de tracé détecté y figurent. Les contrôles
-        ci-dessus ne pilotent pas des props de <code>&lt;Chart&gt;</code> — ils construisent
-        les <em>descripteurs</em> passés à <code>toolbar</code>, ce que le code généré
-        montre tel quel.
-    </>
-);
+export const hint = {
+    fr: (
+        <>
+            Survolez le graphique pour afficher sa barre d&apos;outils, réduite aux outils que
+            le tracé accepte. Ces contrôles ne pilotent pas des props : ils construisent les
+            descripteurs passés à <code>toolbar</code>, que le code généré montre tels quels.
+        </>
+    ),
+    en: (
+        <>
+            Hover the chart to show its toolbar, which only holds the tools the plot accepts.
+            These controls do not drive props: they build the descriptors passed to{' '}
+            <code>toolbar</code>, which the generated code shows as is.
+        </>
+    ),
+};
 
 /**
  * Maps the control values onto real `<Chart>` props.
@@ -160,7 +216,7 @@ export const toProps = (values) => {
     const {
         nHue, fill, stack, ciFill, baSide, baReplace, draggable,
         projName, projColor, projDash, normName, normColor, normDash,
-        tickDensity, overlap,
+        tickDensity, overlap, title,
     } = values;
 
     const toolbarValue = [
@@ -210,7 +266,7 @@ export const toProps = (values) => {
         tickDensity,
         overlap,
         labels: { x: 'Date', y: 'PIB (indice 2020 = 100)', color: 'Pays', style: 'Entraînement', marker: 'Modèle' },
-        title: 'PIB mensuel — Pays × Entraînement × Modèle',
+        title,
         toolbar: expr(toolbarCode, toolbarValue),
         defaults: { confidence: true },
         height: 460,

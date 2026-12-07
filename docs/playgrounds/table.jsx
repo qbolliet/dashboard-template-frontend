@@ -52,18 +52,32 @@ const CUSTOM_COLUMNS_CODE = `[
   ]`;
 
 export const controls = {
-    enableSort: { type: 'boolean', label: 'Tri', default: true, row: 0 },
-    enableFilter: { type: 'boolean', label: 'Filtre par valeurs', default: true, row: 0 },
-    enableColumnRemoval: { type: 'boolean', label: 'Suppression de colonne', default: true, row: 0 },
+    enableSort: { type: 'boolean', label: { fr: 'Tri', en: 'Sorting' }, default: true, row: 0 },
+    enableFilter: { type: 'boolean', label: { fr: 'Filtre par valeurs', en: 'Value filter' }, default: true, row: 0 },
+    enableColumnRemoval: {
+        type: 'boolean',
+        label: { fr: 'Retrait de colonne', en: 'Column removal' },
+        default: true,
+        row: 0,
+    },
     columnsMode: {
         type: 'radio',
         options: ['auto', 'custom'],
-        labels: { auto: 'Auto', custom: 'Manuel' },
-        label: 'Colonnes',
+        labels: {
+            auto: { fr: 'Auto', en: 'Auto' },
+            custom: { fr: 'Manuel', en: 'Manual' },
+        },
+        label: { fr: 'Colonnes', en: 'Columns' },
         default: 'auto',
         row: 1,
     },
-    title: { type: 'text', label: 'Titre', default: 'Catalogue des indicateurs', row: 2 },
+    // Texte affiché DANS le tableau : défaut `{ fr, en }`, résolu dans la langue de la page.
+    title: {
+        type: 'text',
+        label: { fr: 'Titre', en: 'Title' },
+        default: { fr: 'Catalogue des indicateurs', en: 'Indicator catalog' },
+        row: 2,
+    },
 };
 
 export const scaffold = {
@@ -79,17 +93,27 @@ export const scaffold = {
     // columnsMetadata : constante du point de vue de toProps (elle ne dépend d'aucun
     // contrôle) — sans `always`, la règle 1 la comparerait à elle-même et l'omettrait,
     // et le snippet copié ne compilerait plus (Table exige columns OU columnsMetadata).
-    always: ['columnsMetadata'],
+    // title : texte visible de l'aperçu, que le lecteur s'attend à retrouver dans le code.
+    always: ['columnsMetadata', 'title'],
 };
 
-export const hint = (
-    <>
-        <code>Colonnes</code> est une molette de démonstration, pas une prop de{' '}
-        <code>&lt;Table&gt;</code> : en <em>Auto</em>, seules les <code>columnsMetadata</code>{' '}
-        pilotent libellé et alignement ; en <em>Manuel</em>, un tableau <code>columns</code>{' '}
-        figé reprend la main (par clé) sur ce qui serait dérivé.
-    </>
-);
+export const hint = {
+    fr: (
+        <>
+            <code>Colonnes</code> n&apos;est pas une prop de <code>&lt;Table&gt;</code>. En
+            mode <em>Auto</em>, les <code>columnsMetadata</code> seules décrivent les colonnes.
+            En mode <em>Manuel</em>, un tableau <code>columns</code> reprend la main, colonne
+            par colonne.
+        </>
+    ),
+    en: (
+        <>
+            <code>Columns</code> is not a <code>&lt;Table&gt;</code> prop. In <em>Auto</em>{' '}
+            mode, <code>columnsMetadata</code> alone describes the columns. In{' '}
+            <em>Manual</em> mode, a <code>columns</code> array takes over, column by column.
+        </>
+    ),
+};
 
 /**
  * Maps the control values onto real `<Table>` props.

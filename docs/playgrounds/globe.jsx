@@ -49,52 +49,75 @@ export const controls = {
     mode: {
         type: 'radio',
         options: ['globe', 'plane'],
-        labels: { globe: 'Globe', plane: 'Planisphère' },
-        label: 'Projection initiale',
+        labels: {
+            globe: { fr: 'Globe', en: 'Globe' },
+            plane: { fr: 'Planisphère', en: 'Flat map' },
+        },
+        label: { fr: 'Projection initiale', en: 'Initial projection' },
         default: 'globe',
         row: 0,
     },
-    rotate: { type: 'boolean', label: 'Rotation auto', default: true, row: 1 },
-    wheelZoom: { type: 'boolean', label: 'Zoom molette', default: true, row: 1 },
-    points: { type: 'boolean', label: 'Points', default: true, row: 1 },
-    arcs: { type: 'boolean', label: 'Flux', default: true, row: 2 },
-    tooltips: { type: 'boolean', label: 'Tooltips', default: true, row: 2 },
-    arcsDynamic: { type: 'boolean', label: 'Flux dynamiques', default: false, row: 2 },
-    expanded: { type: 'boolean', label: 'Agrandi (légende au-dessus)', default: false, row: 3 },
+    rotate: { type: 'boolean', label: { fr: 'Rotation auto', en: 'Auto-rotation' }, default: true, row: 1 },
+    wheelZoom: { type: 'boolean', label: { fr: 'Zoom molette', en: 'Wheel zoom' }, default: true, row: 1 },
+    points: { type: 'boolean', label: { fr: 'Points', en: 'Points' }, default: true, row: 1 },
+    arcs: { type: 'boolean', label: { fr: 'Flux', en: 'Flows' }, default: true, row: 2 },
+    tooltips: { type: 'boolean', label: { fr: 'Infobulles', en: 'Tooltips' }, default: true, row: 2 },
+    arcsDynamic: { type: 'boolean', label: { fr: 'Flux animés', en: 'Animated flows' }, default: false, row: 2 },
+    expanded: {
+        type: 'boolean',
+        label: { fr: 'Agrandi (légende au-dessus)', en: 'Expanded (legend above)' },
+        default: false,
+        row: 3,
+    },
     pointMark: {
         type: 'radio',
         options: ['badge', 'bubble'],
-        labels: { badge: 'Badges', bubble: 'Bulles' },
-        label: 'Mark des points',
+        labels: {
+            badge: { fr: 'Pastilles', en: 'Badges' },
+            bubble: { fr: 'Bulles', en: 'Bubbles' },
+        },
+        label: { fr: 'Marque des points', en: 'Point mark' },
         default: 'badge',
         row: 4,
     },
     pointHue: {
         type: 'radio',
         options: ['none', 'color', 'all'],
-        labels: { none: 'Aucun', color: 'Couleur', all: 'Couleur + style + forme' },
-        label: 'Hue des points',
+        labels: {
+            none: { fr: 'Aucun', en: 'None' },
+            color: { fr: 'Couleur', en: 'Color' },
+            all: { fr: 'Couleur + style + forme', en: 'Color + style + shape' },
+        },
+        label: { fr: 'Hue des points', en: 'Point hue' },
         default: 'none',
         row: 4,
     },
-    pointZ: { type: 'boolean', label: 'Aire ∝ activité (z)', default: false, row: 5 },
+    pointZ: { type: 'boolean', label: { fr: 'Aire ∝ activité (z)', en: 'Area ∝ activity (z)' }, default: false, row: 5 },
     arcMark: {
         type: 'radio',
         options: ['arrow', 'line', 'glow'],
-        labels: { arrow: 'Flèches', line: 'Traits', glow: 'Décoratif' },
-        label: 'Mark des flux',
+        labels: {
+            arrow: { fr: 'Flèches', en: 'Arrows' },
+            line: { fr: 'Traits', en: 'Lines' },
+            glow: { fr: 'Décoratif', en: 'Decorative' },
+        },
+        label: { fr: 'Marque des flux', en: 'Flow mark' },
         default: 'arrow',
         row: 6,
     },
     arcHue: {
         type: 'radio',
         options: ['none', 'color', 'both'],
-        labels: { none: 'Aucun', color: 'Couleur', both: 'Couleur + style' },
-        label: 'Hue des flux',
+        labels: {
+            none: { fr: 'Aucun', en: 'None' },
+            color: { fr: 'Couleur', en: 'Color' },
+            both: { fr: 'Couleur + style', en: 'Color + style' },
+        },
+        label: { fr: 'Hue des flux', en: 'Flow hue' },
         default: 'none',
         row: 6,
     },
-    arcZ: { type: 'boolean', label: 'Épaisseur ∝ volume (z)', default: false, row: 7 },
+    arcZ: { type: 'boolean', label: { fr: 'Épaisseur ∝ volume (z)', en: 'Width ∝ volume (z)' }, default: false, row: 7 },
 };
 
 // Contrôles hue -> valeur de `hue` : colonnes de GLOBE_POINTS (`region`, `niveau`,
@@ -131,16 +154,22 @@ export const scaffold = {
     always: ['points', 'arcs'],
 };
 
-export const hint = (
-    <>
-        Glissez pour orienter le globe, molette pour zoomer, survolez un point pour sa
-        tooltip ou un flux pour la sienne. La toolbar (haut-droit, au survol) reflète
-        exactement les huit premiers interrupteurs ci-dessus — décochez-en un pour voir le
-        bouton correspondant changer d&apos;état. Avec une légende, survolez une modalité
-        pour mettre ses points ou ses flux en avant, et « Agrandir » la passe au-dessus du
-        globe.
-    </>
-);
+export const hint = {
+    fr: (
+        <>
+            Glissez pour orienter le globe et zoomez à la molette. Les huit premiers
+            contrôles fixent l&apos;état initial des boutons de la barre d&apos;outils, visible
+            au survol. Avec une légende, survolez une modalité pour mettre ses marques en avant.
+        </>
+    ),
+    en: (
+        <>
+            Drag to turn the globe and use the wheel to zoom. The first eight controls set the
+            initial state of the toolbar buttons, shown on hover. With a legend, hover an entry
+            to highlight its marks.
+        </>
+    ),
+};
 
 /**
  * Maps the control values onto real `<Globe>` props.
