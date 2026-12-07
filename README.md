@@ -201,8 +201,7 @@ Two layers, colocated with what they exercise:
     in `docs`, the header topbar, chart, table, stat card and criterion menu, captured
     via their documentation playground frozen on its default values; in `site`, the
     header in its sidebar variant, on the real site chrome.
-  - `e2e/docs/edge-cases.spec.ts` — the limit cases inherited from the removed `/test-*`
-    pages (the former `/test-*` smoke pages): chart ISO-date coercion and
+  - `e2e/docs/edge-cases.spec.ts` — the limit cases of the components: chart ISO-date coercion and
     loading/error/success branching, the heatmap's two legend layouts, table
     loading/error/empty states, the globe's `prefers-reduced-motion` behavior and
     repeated-mount WebGL context handling, and the five Tabs limit cases (disabled,

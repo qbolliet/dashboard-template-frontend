@@ -5,8 +5,7 @@
 // introduite par un glyphe de « fill » (barres / aire / points / ligne) qui
 // rappelle la façon dont le jeu est tracé. Sous le titre, les groupes de canaux
 // (couleur / style / marqueur) réutilisent le glyphe standard de <LegendGlyph>.
-// Transposé de MultiLegend du prototype (design-system/project/scripts/charts/
-// multi.jsx) ; seul le glyphe de fill est propre au mode multi-jeux.
+// Seul le glyphe de fill est propre au mode multi-jeux.
 
 // Importation des modules
 import LegendGlyph from '@/components/legend/LegendGlyph/LegendGlyph';

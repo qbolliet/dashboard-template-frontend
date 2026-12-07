@@ -1,11 +1,9 @@
 // =================================================================
 // HIGHLIGHT — coloration syntaxique sans dépendance, au runtime
 // =================================================================
-// Promue depuis src/features/table/utils/querySnippets.js, où elle ne servait qu'au
-// panneau de code de la table. Second consommateur non lié : les blocs de code de la
-// documentation du template. La règle de promotion
-// de CLAUDE.md s'applique, et `src/components/` ne peut de toute façon pas dépendre de
-// `src/features/`.
+// Partagée par le panneau de code de la table et par les blocs de code de la
+// documentation du template. La règle de promotion de CLAUDE.md s'applique, et
+// `src/components/` ne peut de toute façon pas dépendre de `src/features/`.
 //
 // POURQUOI PAS shiki (ni prism, ni highlight.js) : le code à colorier n'existe pas toujours au
 // build — un extrait de requête est sérialisé à partir de l'état courant des critères. Il faut donc un
@@ -14,17 +12,17 @@
 // différents dans la même page. Celui-ci est volontairement approximatif : il colore des
 // extraits courts que nous produisons nous-mêmes, ce n'est pas un analyseur syntaxique.
 //
-// DIFFÉRENCE AVEC LA VERSION D'ORIGINE — trois corrections, pas une simple copie :
-//   1. UNE SEULE PASSE. La version d'origine enchaînait des `replace` successifs, et la
-//      regex de chaînes rematchait les guillemets du balisage déjà injecté par la regex
-//      de commentaires : `class="c"` produisait un <span> imbriqué dans un attribut.
-//      Ici, une regex à alternation unique découpe la source en jetons, et le balisage
-//      n'est ajouté qu'APRÈS, sur du texte déjà consommé.
-//   2. ÉCHAPPEMENT COMPLET via escapeHtml (5 caractères) au lieu de trois `replace` qui
-//      laissaient passer les guillemets et apostrophes.
-//   3. CLASSES PRÉFIXÉES `hl-*`. Les lettres nues `.k .s .c .n` n'étaient tenables que
-//      parce qu'un unique ancêtre les scopait ; ce contrat devient public en montant
-//      dans src/utils/, et ce template est destiné à être installé chez des tiers.
+// TROIS CHOIX DE CONCEPTION :
+//   1. UNE SEULE PASSE. Des `replace` enchaînés laisseraient la regex de chaînes rematcher
+//      les guillemets du balisage déjà injecté par la regex de commentaires : `class="c"`
+//      produirait un <span> imbriqué dans un attribut. Ici, une regex à alternation unique
+//      découpe la source en jetons, et le balisage n'est ajouté qu'APRÈS, sur du texte
+//      déjà consommé.
+//   2. ÉCHAPPEMENT COMPLET via escapeHtml (5 caractères), guillemets et apostrophes
+//      compris.
+//   3. CLASSES PRÉFIXÉES `hl-*`. Des lettres nues `.k .s .c .n` ne seraient tenables que
+//      si un unique ancêtre les scopait ; ce contrat est public dans src/utils/, et ce
+//      template est destiné à être installé chez des tiers.
 
 // Importation des modules
 import { escapeHtml } from '@/utils/html/escapeHtml';

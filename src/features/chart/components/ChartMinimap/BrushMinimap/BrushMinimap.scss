@@ -1,8 +1,7 @@
 // =================================================================
 // BRUSH MINIMAP — surcharges du brush @visx + contenu miniature
 // =================================================================
-// Transposition des styles .ca-brush du prototype (design-system/project/styles/
-// charts.css). Les couleurs sont posées via CSS (et non via `selectedBoxStyle`)
+// Styles .ca-brush du prototype (design-system/project/styles/charts.css). Les couleurs sont posées via CSS (et non via `selectedBoxStyle`)
 // afin de surcharger les attributs de présentation par défaut de @visx/brush et
 // de suivre le thème (les règles CSS l'emportent sur les attributs SVG `fill`…).
 @use '@/features/chart/tokens' as *;

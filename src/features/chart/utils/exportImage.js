@@ -4,7 +4,7 @@
 // Module ES pur (aucun composant React), mais nécessairement dépendant du DOM
 // navigateur (canvas, Blob, URL, XMLSerializer) : appelé uniquement depuis des
 // gestionnaires d'événements de composants clients (ex. ChartToolbar), jamais
-// au rendu. Porté depuis design-system/project/scripts/charts/chart.jsx.
+// au rendu.
 //
 // Problème résolu par ce fichier : le SVG source vit dans une page qui porte la
 // feuille de styles de l'app (classes .chart-*, .visx-*, variables --color-*

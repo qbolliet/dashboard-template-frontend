@@ -19,15 +19,12 @@ const operationLabels = resolveOperationLabels(operations, DEFAULT_LOCALE, DEFAU
 // =================================================================
 // PLAYGROUND — MultiCriterionMenu
 // =================================================================
-// Porté depuis le panneau de contrôle de /test-multi-criterion-menu, contrôle pour
-// contrôle.
-//
 // DEUX CONTRÔLES NE SONT PAS DES PROPS : `showJson` et `showSql` pilotent les panneaux de
-// sortie que la PAGE affichait à côté du composant. Ils restent utiles — voir le JSON
+// sortie affichés à côté du composant. Ils restent utiles — voir le JSON
 // structuré se construire pendant qu'on compose un filtre est la meilleure explication du
 // composant — mais ils n'ont rien à faire dans le code généré. D'où `scaffold.omit`.
 //
-// `maxCriteria` : la page exposait 0 pour « illimité » parce qu'un champ numérique vide
+// `maxCriteria` : le contrôle expose 0 pour « illimité » parce qu'un champ numérique vide
 // n'a pas de sens ; le composant, lui, attend `null`. La traduction est dans `toProps`.
 
 // Sous-ensemble de démonstration : 4 numériques + 2 dates + 3 catégoriels + 2 textes.
@@ -84,8 +81,8 @@ export const hint = (
 );
 
 // Chaque feuille de l'arbre porte un drapeau `complete` : un critère auquel il manque la
-// variable, l'opération ou la valeur produit un « ? » dans le SQL. Logique reprise telle
-// quelle de `registry/examples/multi-criterion-menu-basic.jsx`.
+// variable, l'opération ou la valeur produit un « ? » dans le SQL. Même logique que
+// `registry/examples/multi-criterion-menu-basic.jsx`.
 const isComplete = (node) =>
     node.type === 'criterion' ? node.complete : node.children.every(isComplete);
 

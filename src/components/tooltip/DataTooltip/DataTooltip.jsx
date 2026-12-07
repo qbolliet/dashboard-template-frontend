@@ -1,8 +1,7 @@
 // =================================================================
 // DATA TOOLTIP — bulle de survol (glyphe de série + sections hue / valeurs)
 // =================================================================
-// Promue depuis src/features/chart/components/ChartTooltip/ (second consommateur :
-// le globe). Deux modes de placement :
+// Partagée par le chart et le globe. Deux modes de placement :
 //   • ANCRÉ (`position` fourni, chart) — la bulle s'ancre du côté OPPOSÉ au point
 //     (flip adaptatif) pour rester lisible quelle que soit la zone du graphe ;
 //   • HÉBERGÉ (`position` absent, globe) — la bulle ne pose aucune coordonnée et

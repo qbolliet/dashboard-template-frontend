@@ -8,9 +8,8 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // =================================================================
 // PLAYGROUND — SelectMenu
 // =================================================================
-// Porté depuis la section « Select Menu » de /filter-primitives (cinq cellules figées :
-// simple/multi croisé avec groupé, plus une désactivée). Ici, la matière des CINQ
-// combinaisons devient interactive via deux contrôles (`allowMulti`, `grouped`) plutôt
+// La matière des CINQ combinaisons (simple/multi croisé avec groupé, plus une
+// désactivée) devient interactive via deux contrôles (`allowMulti`, `grouped`) plutôt
 // que cinq blocs JSX séparés ; la combinaison désactivée figée (avec une valeur
 // preselectionnée, cas particulier du composant) reste un exemple de registry
 // (`select-menu-disabled`), pas un axe de contrôle.

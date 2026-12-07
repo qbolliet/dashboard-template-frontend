@@ -3,7 +3,7 @@ import { docsRoutes } from './helpers/routes';
 import { setSiteTheme } from '../helpers/theme';
 
 // =================================================================
-// HYDRATATION DU THÈME — C4 de RECETTE_G0.md
+// HYDRATATION DU THÈME
 // =================================================================
 // Avec `localStorage.theme = "dark"`, le HTML statique est rendu en `light` (le serveur ne
 // connaît pas la préférence) alors que le premier rendu client lisait déjà `dark`. React
@@ -15,7 +15,7 @@ import { setSiteTheme } from '../helpers/theme';
 // son `toPass` réessaie le clic jusqu'à ce que `data-theme` bouge, ce qui masquerait
 // exactement le défaut testé ici. Un seul clic, une seule vérification.
 
-/** Messages React d'hydratation (le filtre exclut volontairement l'avertissement CSS C21). */
+/** Messages React d'hydratation (le filtre exclut volontairement l'avertissement CSS). */
 const HYDRATION_ERROR = /hydrat|didn't match|server rendered HTML/i;
 
 const SECTIONS = ['/fr/components', '/fr/features'];

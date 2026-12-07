@@ -69,7 +69,7 @@ export const expandTool = ({
 });
 
 // Libellé par défaut de l'outil « tooltips » : bascule à une seule face (l'état
-// est porté par aria-pressed), comme sur le chart d'origine.
+// est porté par aria-pressed).
 const DEFAULT_TOOLTIP_LABEL = 'Tooltips au survol';
 
 /**

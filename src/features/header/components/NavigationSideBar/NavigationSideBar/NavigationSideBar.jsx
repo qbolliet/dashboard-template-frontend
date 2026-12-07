@@ -28,15 +28,15 @@ export const useSidebar = () => {
  *
  * The open/closed state is NOT owned here: it lives in `NavigationProvider`, so that the
  * header trigger and the sidebar drive the very same state — and the very same screen
- * reader announcement. There is deliberately no `defaultOpen` prop any more; a `defaultOpen`
- * used to seed a local state that then had to be resynchronised on every change, and that
- * second copy is exactly what let a toggle slip through without announcing itself.
+ * reader announcement. There is deliberately no `defaultOpen` prop: a `defaultOpen` would seed a
+ * local state that then has to be resynchronised on every change, and that second copy is
+ * exactly what lets a toggle slip through without announcing itself.
  *
  * @param {Array} navigationData - Array of navigation items to display
  * @param {Function} onItemClick - Optional callback when a navigation item is clicked
  * @param {boolean} useSwitcher - Whether to display a switcher for first-level navigation
  * @param {string} [siteTitle] - Site name shown next to the logo. Comes from the manifest
- *   via `<Header>`; the component used to hardcode it.
+ *   via `<Header>`.
  * @param {string} className - Optional additional CSS class for the sidebar
  * @returns {JSX.Element} The rendered navigation sidebar
  */
@@ -238,9 +238,7 @@ const NavigationSideBar = ({
                                     height={40}
                                     className="sidebar-logo"
                                 />
-                                {/* Nom du site issu du manifeste. Il était écrit
-                                    « Mon Site » en dur ici — la seule chaîne de marque
-                                    du dépôt qui doublonnait config/site.config.json. */}
+                                {/* Nom du site issu du manifeste (config/site.config.json). */}
                                 <span className="sidebar-logo-text">
                                     {siteTitle}
                                 </span>

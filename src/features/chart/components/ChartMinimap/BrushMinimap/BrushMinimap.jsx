@@ -31,8 +31,8 @@ import './BrushMinimap.scss';
  * @param {Function} props.onChange - Called with the COMMITTED selection (or null when
  *   cleared): once per gesture, on release — plus the wheel/reset mirror path.
  * @param {Function} [props.onPreview] - Called continuously DURING a drag gesture with the
- *   in-progress selection. When omitted, mid-gesture notifications fall back to `onChange`
- *   (legacy behaviour). Lets the parent drive a cheap visual preview (SVG transform) while
+ *   in-progress selection. When omitted, mid-gesture notifications fall back to `onChange`.
+ *   Lets the parent drive a cheap visual preview (SVG transform) while
  *   deferring its expensive pipeline (filtering, stacking) to the final `onChange`.
  * @param {React.ReactNode} props.content - Miniature content rendered under the brush.
  * @param {Function} [props.onBrushingChange] - Notifie le début (`true`) et la fin (`false`)
@@ -172,8 +172,7 @@ const BrushMinimap = ({
     const sel = domainToSel(domain);
     // Mi-geste : on notifie la PREVIEW (rendu allégé côté parent : simple
     // transform visuel) quand elle est câblée ; le commit (`onChange`) n'arrive
-    // qu'au relâchement (handleBrushEnd). Sans `onPreview`, repli sur `onChange`
-    // — comportement historique conservé pour les appelants non migrés.
+    // qu'au relâchement (handleBrushEnd). Sans `onPreview`, repli sur `onChange`.
     if (sel) { lastPreviewSel.current = sel; (onPreview ?? onChange)?.(sel); }
   };
 

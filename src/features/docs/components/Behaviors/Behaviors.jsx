@@ -4,8 +4,8 @@ import './Behaviors.scss';
 // =================================================================
 // BEHAVIORS — grille des comportements clés d'un composant
 // =================================================================
-// Server Component. Section « Comportements » des pages Composants et Features (§8.1,
-// bloc 3, de DOCS_REFONTE_ARCHITECTURE.md) : 2 à 8 cartes <Behavior>, chacune un titre
+// Server Component. Section « Comportements » des pages Composants et Features :
+// 2 à 8 cartes <Behavior>, chacune un titre
 // court et une ou deux phrases. Modèle : `.feat-grid` de design-system/project/ds/tables.html.
 //
 // Une liste (<ul>) et non une suite de <div> : un lecteur d'écran annonce « liste,

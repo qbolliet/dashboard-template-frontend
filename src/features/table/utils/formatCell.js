@@ -96,7 +96,7 @@ export function formatCell(value, col, row, intlLocale = DEFAULT_INTL_LOCALE) {
   }
   if (col.type === 'number') {
     // Le format de l'API (`displayFormat` + `unit`) prime sur le défaut localisé ; sans
-    // lui, `formatValue` rend `null` et le comportement historique s'applique.
+    // lui, `formatValue` rend `null` et le format par défaut s'applique.
     const formatted = formatValue(value, col, intlLocale);
     if (formatted != null) return formatted;
     const n = +value;

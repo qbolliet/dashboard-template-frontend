@@ -43,7 +43,7 @@
   // Une bulle d'aide doit rester une pastille CONTRASTÉE dans les deux thèmes : elle ne
   // suit donc pas l'inversion de l'échelle de gris. `var(--color-gray-900)` seul ne
   // convient pas — il s'inverse en 96 % de clarté en sombre et rend un texte blanc
-  // illisible (c'était le bug de components/filter/Tooltip).
+  // illisible.
   --color-surface-inverted: var(--color-gray-900);
   --color-text-inverted: var(--color-white);
 

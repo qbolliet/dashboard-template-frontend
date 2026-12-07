@@ -7,7 +7,7 @@ import { withBasePath } from '@/utils/url/withBasePath';
 // =================================================================
 // USE SEARCH INDEX — chargement paresseux de public/search-index.<langue>.json
 // =================================================================
-// UN INDEX PAR LANGUE (P5.4) : les libellés ET les chemins des suggestions diffèrent
+// UN INDEX PAR LANGUE : les libellés ET les chemins des suggestions diffèrent
 // d'une langue à l'autre. Le nom de fichier est le contrat partagé avec
 // scripts/build-search-index.js — le changer d'un côté seulement rend la recherche
 // muette sans lever d'erreur visible.

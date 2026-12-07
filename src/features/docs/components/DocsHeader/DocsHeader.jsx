@@ -50,8 +50,7 @@ const DocsHeader = ({ locale, siteTitle, badge, themeLabels, languages, switcher
             <span className="docs-header__badge">{badge}</span>
         </Link>
 
-        {/* Groupe d'actions à droite : langue, puis thème (§6.2 de l'architecture de la
-            refonte). Un <div> et non un <nav> : ce ne sont pas des liens de navigation. */}
+        {/* Groupe d'actions à droite : langue, puis thème. Un <div> et non un <nav> : ce ne sont pas des liens de navigation. */}
         <div className="docs-header__actions">
             <DocsLocaleSwitcher languages={languages} labels={switcherLabels} />
             <ThemeToggleButton labels={themeLabels} />

@@ -4,9 +4,8 @@
 // Descripteur (rôles encoder + overlay + interaction) + légende. La projection
 // se distingue de la vraie série par un canal libre selon le nombre de hue :
 // couleur (0), trait (1) ou marqueur (≥2). Mode `replace` : la série principale
-// est masquée d'un côté (clip géré côté <Chart> via `mainClip`). Porté du
-// prototype (features.jsx : beforeAfter, beforeAfterLegend), adapté au contrat de
-// <ChannelLegend> du repo.
+// est masquée d'un côté (clip géré côté <Chart> via `mainClip`). La légende suit
+// le contrat de <ChannelLegend>.
 
 // Importation des modules
 import { PALETTE } from '@/utils/encoding/scales';

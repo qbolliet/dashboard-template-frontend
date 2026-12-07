@@ -1,8 +1,7 @@
 // =================================================================
 // PLURALIZE — accord en nombre d'un libellé, selon les règles de la langue
 // =================================================================
-// Remplace le motif `n > 1 ? 's' : ''` qui traînait dans le dépôt (TableFooter,
-// TokenReference). Ce motif est doublement faux :
+// Évite le motif `n > 1 ? 's' : ''`, doublement faux :
 //
 //   • il est FAUX EN FRANÇAIS pour zéro — « 0 ligne » s'écrit au singulier, et
 //     `0 > 1` est bien `false`… mais `1.5 > 1` est `true`, or « 1,5 ligne » est aussi

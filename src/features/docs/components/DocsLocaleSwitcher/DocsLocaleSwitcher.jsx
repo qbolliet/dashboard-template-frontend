@@ -12,14 +12,14 @@ import { useDocsLocale } from '../../providers/DocsLocaleProvider';
 // Adaptateur entre la documentation et le sélecteur de présentation <LanguageSwitcher>
 // (src/features/i18n/), comme <LocaleSwitcher> l'est pour le site. Il ne dessine rien.
 //
-// Les slugs sont IDENTIQUES dans toutes les langues (D2 : /fr/components/stat-card et
+// Les slugs sont IDENTIQUES dans toutes les langues (/fr/components/stat-card et
 // /en/components/stat-card) : changer de langue revient à remplacer le premier segment
 // du chemin, et à CONSERVER l'ancre — le lecteur qui lisait une section précise la
 // retrouve dans l'autre langue. L'ancre n'est pas dans `usePathname()` : elle est relue
 // dans `window.location.hash` au moment du choix, côté client.
 //
 // Une page qui n'existe pas encore dans la langue cible est servie dans la langue de
-// référence avec un bandeau (repli D8) : le chemin existe toujours, jamais de 404.
+// référence avec un bandeau : le chemin existe toujours, jamais de 404.
 //
 // Le choix est mémorisé comme sur le site (`localStorage.locale` et cookie NEXT_LOCALE) :
 // c'est ce que relit <LocaleRedirect> sur la porte d'entrée `/`.

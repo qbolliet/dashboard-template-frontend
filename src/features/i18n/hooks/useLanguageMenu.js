@@ -9,8 +9,8 @@
 // consomme ce hook, et c'est elle qui ouvre la frontière client.
 //
 // ⚠️ POURQUOI AUCUNE DÉTECTION DE LA LANGUE SYSTÈME ICI
-// Le prototype amorçait la valeur non contrôlée avec `pickSystemLanguage()`, qui
-// lit `navigator.languages`. Fonction volontairement NON portée, pour deux
+// Amorcer la valeur non contrôlée avec la langue système (lecture de
+// `navigator.languages`, comme le fait le prototype) est volontairement évité, pour deux
 // raisons cumulées :
 //   1. Divergence d'hydratation — `navigator` n'existe pas au rendu serveur, qui
 //      produirait donc `languages[0]` là où le client produirait la langue

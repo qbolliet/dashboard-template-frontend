@@ -33,7 +33,7 @@ export const ThemeContext = createContext();
 // Pourquoi : le HTML statique est rendu en `light`. Un état initialisé depuis l'attribut
 // donnait `dark` dès le premier rendu client, donc une divergence d'hydratation que React
 // signale SANS la corriger (le DOM restait `light`, l'état était `dark` : premier clic
-// perdu sur les aperçus, C4). Avec useSyncExternalStore, l'hydratation rend `light` comme le
+// perdu sur les aperçus). Avec useSyncExternalStore, l'hydratation rend `light` comme le
 // serveur, puis React re-rend aussitôt avec la valeur réelle, sans avertissement.
 //
 // Conséquence pour la persistance : elle ne peut plus vivre dans un effet `[theme]` — au
@@ -53,7 +53,7 @@ export const ThemeProvider = ({ children }) => {
     // Minuteurs de la transition en cours (délai avant changement + retrait de la classe).
     // En refs (et non en state) : la classe `theme-transitioning` est purement visuelle
     // (CSS sur <body>) et ne doit pas faire re-render tous les consommateurs du contexte
-    // deux fois par toggle — cf. isTransitioning retiré de contextValue plus bas.
+    // deux fois par toggle.
     // themeChangeTimeoutsRef est un Set (et non un ref unique) car ces minuteurs sont
     // CUMULATIFS : chaque clic doit produire son propre basculement de thème, cf.
     // runThemeTransition ci-dessous.

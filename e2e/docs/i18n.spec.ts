@@ -4,9 +4,9 @@ import { docsEntryRoute } from './helpers/routes';
 // =================================================================
 // DOCUMENTATION BILINGUE — /<langue>/…, repli, sélecteur de langue
 // =================================================================
-// La documentation est servie sous /fr/… et /en/… (D1), avec les mêmes slugs dans les
-// deux langues (D2). Une page sans traduction est servie dans la langue de référence avec
-// un bandeau (D8). L'internationalisation du SITE est couverte par e2e/site/i18n.spec.ts.
+// La documentation est servie sous /fr/… et /en/…, avec les mêmes slugs dans les
+// deux langues. Une page sans traduction est servie dans la langue de référence avec
+// un bandeau. L'internationalisation du SITE est couverte par e2e/site/i18n.spec.ts.
 
 test('la porte d\'entrée / redirige vers une langue servie', async ({ page }) => {
   await page.goto(docsEntryRoute());

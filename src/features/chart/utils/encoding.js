@@ -9,10 +9,11 @@
 // uniquement sur `interpolateRgbBasis` de d3-interpolate.
 //
 // PALETTE, SEQUENTIAL, LINE_STYLES, HATCH_TYPES, MARKER_TYPES, colorScale, styleScale,
-// hatchScale, markerScale et distinctVals ont été promus dans src/utils/encoding/scales.js (second consommateur : les flux et
-// les bulles du globe), D3_SYMBOL et markerPath dans src/utils/encoding/markers.js (avec la
-// légende par canaux, partagée elle aussi avec le globe). Ce fichier ne garde que les helpers propres au chart ; l'API publique
-// de la feature les réexporte toujours (cf. src/features/chart/index.js).
+// hatchScale, markerScale et distinctVals vivent dans src/utils/encoding/scales.js
+// (partagés avec les flux et les bulles du globe), D3_SYMBOL et markerPath dans
+// src/utils/encoding/markers.js (avec la légende par canaux, partagée elle aussi avec le
+// globe). Ce fichier ne contient que les helpers propres au chart ; l'API publique de la
+// feature les réexporte (cf. src/features/chart/index.js).
 
 // Importation des modules
 import { interpolateRgbBasis } from 'd3-interpolate';

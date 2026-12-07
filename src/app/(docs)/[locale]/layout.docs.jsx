@@ -18,12 +18,12 @@ import { docsFontClassName } from './docsFonts';
 // documentation doit se lire en clair ET en sombre, ce qui en fait autant une
 // démonstration du système de tokens qu'une commodité de lecture.
 //
-// LANGUE (D1) : la documentation est servie sous /<langue>/…, comme le site. Ce layout est
+// LANGUE : la documentation est servie sous /<langue>/…, comme le site. Ce layout est
 // sous le segment [locale] pour la même raison que celui du site : il affiche du texte, et
 // seul un layout placé SOUS [locale] reçoit la langue. C'est aussi le seul endroit de la
 // doc qui appelle `getDictionary` : le namespace `docs` descend ensuite en props vers les
 // composants serveur et par <DocsLocaleProvider> vers les composants clients — aucun
-// composant de src/features/docs/ n'importe src/i18n/ (§3.4 de l'architecture de la refonte).
+// composant de src/features/docs/ n'importe src/i18n/.
 //
 // Le groupe (docs) n'ajoute aucun segment d'URL. Le site piloté par le manifeste a la
 // même forme d'URL et n'est jamais servi en même temps : le suffixe `.docs.jsx` de ce

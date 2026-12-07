@@ -10,12 +10,12 @@
 // pour le header, la route attrape-tout pour le routage). Tous les consommateurs en
 // aval — liens de la sidebar, isActivePath, fil d'Ariane, generateStaticParams —
 // travaillent ensuite sur des chemins absolus et n'ont plus rien à recomposer.
-// L'historique du dépôt montre pourquoi : la sidebar ne concaténait pas du tout
-// (liens cassés), la topbar concaténait à la main sur deux niveaux, et le fil
-// d'Ariane comparait un chemin relatif à un pathname absolu.
+// Sans cela, chaque consommateur concaténerait à sa façon (liens cassés, concaténation
+// à la main sur deux niveaux, fil d'Ariane comparant un chemin relatif à un pathname
+// absolu).
 //
 // Aucune dépendance et aucun import aliasé dans ce dossier : le script d'index de
-// recherche (P3.3) doit pouvoir importer ces fonctions par chemin relatif, hors
+// recherche doit pouvoir importer ces fonctions par chemin relatif, hors
 // bundler Next.
 
 /**
@@ -33,9 +33,9 @@ const joinPath = (parentPath, childPath) => {
     if (!childPath.startsWith('/')) return childPath;
     // Le nœud racine du manifeste HÉRITE du chemin de son parent — c'est ce qui permet
     // de monter tout l'arbre sous un préfixe (la langue, /fr) en ne changeant qu'un argument à
-    // l'appel. Renvoyer '/' en dur avalait ce préfixe pour le seul nœud d'accueil, et
-    // le laissait donc en collision avec la racine du déploiement.
-    // Quand parentPath vaut '/' (cas historique), le résultat est inchangé.
+    // l'appel. Renvoyer '/' en dur avalerait ce préfixe pour le seul nœud d'accueil, et
+    // le laisserait donc en collision avec la racine du déploiement.
+    // Quand parentPath vaut '/', le résultat est '/'.
     if (childPath === '/') return parentPath;
     // Racine traitée à part, sinon '/' + '/pib' donnerait '//pib'.
     return (parentPath === '/' ? '' : parentPath) + childPath;

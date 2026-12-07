@@ -1,10 +1,9 @@
 // =================================================================
 // MEASURE TEXT — mesure de texte et densité des graduations
 // =================================================================
-// measureText a été promu dans src/utils/text/measureText.js (second
-// consommateur : la légende de taille, partagée avec le globe). Il est réexporté
-// ici pour que les axes du chart, et les tests qui moquent ce module, restent
-// inchangés. tickCountFor, propre aux axes, reste dans la feature.
+// measureText vit dans src/utils/text/measureText.js (partagé avec la légende de
+// taille, utilisée aussi par le globe). Il est réexporté ici pour les axes du chart et
+// les tests qui moquent ce module. tickCountFor, propre aux axes, reste dans la feature.
 
 // Importation des modules
 import { measureText } from '@/utils/text/measureText';

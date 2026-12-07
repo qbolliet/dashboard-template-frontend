@@ -24,11 +24,11 @@ export { default as DocsLocaleSwitcher } from './components/DocsLocaleSwitcher/D
 
 // ===== LANGUE =====
 // Le chrome ne lit JAMAIS src/i18n/ : le layout [locale] lui passe la langue et les
-// libellés du namespace `docs` par ce fournisseur (§3.4 de l'architecture de la refonte).
+// libellés du namespace `docs` par ce fournisseur.
 export { default as DocsLocaleProvider, useDocsLocale } from './providers/DocsLocaleProvider';
 
 // ===== PRIMITIVES MDX =====
-// Catalogue fermé de §7 de l'architecture de la refonte, injecté dans le MDX par
+// Catalogue fermé, injecté dans le MDX par
 // src/mdx-components.jsx (dont l'en-tête tient la liste à jour).
 export { default as Callout } from './components/Callout/Callout';
 export { default as Steps } from './components/Steps/Steps';

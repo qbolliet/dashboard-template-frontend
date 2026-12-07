@@ -1,8 +1,8 @@
 // =================================================================
 // FIELDS — lecture des métadonnées de colonne (`fields` de DatasetWithMetadata)
 // =================================================================
-// Promu depuis src/features/chart/utils/fieldTypes.js : le globe (formatage des
-// valeurs `z` de ses points et de ses flux) est le second consommateur. Module pur,
+// Partagé par le chart et le globe (formatage des valeurs `z` de ses points et de ses
+// flux). Module pur,
 // sans React ni configuration du site ; le formatage proprement dit reste dans
 // ./formatValue.js, qui reçoit directement l'entrée renvoyée par `fieldOf`.
 

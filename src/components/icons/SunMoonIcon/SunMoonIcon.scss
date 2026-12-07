@@ -71,7 +71,7 @@ $fast: var(--transition-fast);                       // 0.15s
 }
 
 // ===== ANIMATIONS ET TRANSITIONS =====
-// Mêmes courbes et durées qu'avant le passage au token. L'asymétrie clair → sombre /
+// L'asymétrie clair → sombre /
 // sombre → clair passe par toward() : le masque attend que le disque ait grossi avant de
 // mordre (délai à l'aller), et se retire tout de suite au retour (délai nul).
 @media (prefers-reduced-motion: no-preference) {

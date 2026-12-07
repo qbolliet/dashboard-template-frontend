@@ -16,12 +16,12 @@ import { mdxComponentsFor } from '@/mdx-components';
 // donc pas un dossier de route par page. scripts/build-docs-index.js balaye ces fichiers
 // et émet deux modules — l'index de métadonnées (@docs/__docs__) et la carte des
 // chargeurs (@docs/__docs-pages__) —, que cette route consomme. Les deux sont rangés par
-// langue PUIS par chemin sans langue : les slugs sont les mêmes partout (D2).
+// langue PUIS par chemin sans langue : les slugs sont les mêmes partout.
 //
 // Le catch-all est OPTIONNEL (`[[...slug]]`) pour couvrir aussi /<langue>, qui est la
 // Présentation de la documentation.
 //
-// REPLI (D8) : une page absente dans une langue est servie depuis la langue de référence.
+// REPLI : une page absente dans une langue est servie depuis la langue de référence.
 // L'index le sait déjà (`fallback`, `sourceLocale`) et la carte des chargeurs pointe sur
 // le fichier de référence : cette route n'a qu'à transmettre l'information à <DocsPage>,
 // qui affiche le bandeau.
@@ -85,7 +85,7 @@ export const generateMetadata = async ({ params }) => {
     return {
         title: page.title,
         ...(page.description && { description: page.description }),
-        // Les versions linguistiques d'une même page partagent son slug (D2) : toutes
+        // Les versions linguistiques d'une même page partagent son slug : toutes
         // existent, traduites ou servies en repli.
         alternates: {
             languages: {
@@ -122,7 +122,7 @@ const DocsRoutePage = async ({ params }) => {
             fallback={page.fallback}
             sourceLocale={page.sourceLocale}
             fallbackLabels={labels.fallback}
-            // Pages Composants et Features (§8.1, bloc 1) : la ligne d'installation suit
+            // Pages Composants et Features : la ligne d'installation suit
             // la description dès que le frontmatter déclare l'item du registry.
             install={page.registryItem && installCommand(REGISTRY_BASE_URL, page.registryItem)}
             installLabels={labels.install}

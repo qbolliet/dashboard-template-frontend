@@ -319,7 +319,7 @@ const classify = (file) => {
         };
     }
 
-    // src/components/** : la cascade y saute le niveau feature (cf. §4.1).
+    // src/components/** : la cascade y saute le niveau feature.
     const shared = /^src\/components\/(?:[\w-]+\/)*([\w-]+)\/_(tokens|colors)\.scss$/.exec(file);
     return { level: 4, feature: 'components', component: shared ? shared[1] : null };
 };
@@ -828,8 +828,8 @@ const main = () => {
         + `(niveaux ${JSON.stringify(byLevel)}), ${conflicts.length} conflit(s) → public/tokens.json`,
     );
 
-    // Le conflit est un test de non-régression de l'unification des deux systèmes de
-    // couleurs (P0.2) : il doit rester à zéro. Il ne casse la boucle de dev pour autant.
+    // Le compte de conflits est un test de non-régression de l'unification des deux systèmes
+    // de couleurs : il doit rester à zéro. Il ne casse la boucle de dev pour autant.
     if (STRICT && conflicts.length > 0) process.exit(1);
 };
 

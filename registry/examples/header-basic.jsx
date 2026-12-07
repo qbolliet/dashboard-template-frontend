@@ -16,7 +16,7 @@ import siteConfig from '@config/site.config.json';
 import { resolveLocalizedTree } from '@/utils/i18n/resolveLocalized';
 import { DEFAULT_LOCALE } from '@/i18n/config';
 
-// Le manifeste porte des libellés traduits (`{ fr, en }`) depuis P5.4 :
+// Le manifeste porte des libellés traduits (`{ fr, en }`) :
 // `resolveLocalizedTree` les aplatit en chaînes avant que l'arbre n'atteigne le
 // composant. Le site de documentation étant monolingue, il résout dans la langue
 // par défaut.

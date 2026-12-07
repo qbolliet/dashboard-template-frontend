@@ -472,7 +472,7 @@ export function asFilterNode(input, { dateOrder = DEFAULT_DATE_ORDER } = {}) {
   if (typeof input === 'object' && !Array.isArray(input)) {
     // Sortie d'un MultiCriterionMenu : son filtre complet (filtre latent compris) prime
     if ('structuredFilters' in input) return input.structuredFilters ?? null;
-    // Sortie sans ce champ (ancienne forme, ou construite à la main) : on convertit l'arbre
+    // Sortie sans ce champ (construite à la main) : on convertit l'arbre
     if ('tree' in input) return toFilterNode(input.tree, { balanced: input.balanced ?? true, dateOrder });
     // FilterNode racine : déjà à la bonne forme ; vide, il ne filtre rien. Son connecteur
     // éventuel (lu par connectorOf) n'a pas sa place sur une racine : on le retire

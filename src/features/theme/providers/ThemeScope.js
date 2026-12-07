@@ -60,7 +60,7 @@ const ThemeScope = ({ children }) => {
     //
     // Ajustement PENDANT LE RENDU (motif documenté par React, « storing information from
     // previous renders »), et non dans un effet : un effet rendrait d'abord le cadre avec
-    // l'ancien choix, puis une seconde fois avec le nouveau thème. L'icône soleil/lune
+    // le choix précédent, puis une seconde fois avec le nouveau thème. L'icône soleil/lune
     // démarrerait alors sa transition une image trop tard, et le cadre clignoterait.
     //
     // Pourquoi mémoriser le parent plutôt que d'attacher au choix le thème contre lequel

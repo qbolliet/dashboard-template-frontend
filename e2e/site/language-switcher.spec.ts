@@ -9,11 +9,11 @@ import { locales } from '../helpers/routes';
 // =================================================================
 // Ce que seul un vrai navigateur vérifie, dans le header de la racine d'une langue :
 //
-//   C5  — ordre de résolution des drapeaux : fichier local → flagcdn.com → CODE PAYS.
-//         flagcdn.com injoignable : les drapeaux locaux s'affichent ; fichier local absent :
-//         drapeau du CDN ; les deux hors d'atteinte : le code pays et non l'icône d'image
-//         cassée de Chromium, sans décaler la mise en page (cf. e2e/helpers/flags.ts).
-//   C18 — à 375 px, le menu du header ne sort pas de l'écran.
+//   • ordre de résolution des drapeaux : fichier local → flagcdn.com → CODE PAYS.
+//     flagcdn.com injoignable : les drapeaux locaux s'affichent ; fichier local absent :
+//     drapeau du CDN ; les deux hors d'atteinte : le code pays et non l'icône d'image
+//     cassée de Chromium, sans décaler la mise en page (cf. e2e/helpers/flags.ts) ;
+//   • à 375 px, le menu du header ne sort pas de l'écran.
 //
 // Dans le dépôt template, le playground de la documentation est couvert à part, par
 // e2e/docs/language-switcher.spec.ts.

@@ -43,7 +43,7 @@ export function useFloatingPosition(anchorRef, open) {
       const rect = anchorRef.current?.getBoundingClientRect();
       if (!rect) return;
       // Reproduit le chevauchement de bordure existant (top: calc(100% - 1px);
-      // left/right: -1px), désormais exprimé en coordonnées de viewport fixes.
+      // left/right: -1px), exprimé en coordonnées de viewport fixes.
       // Aucun arrondi : on conserve le sous-pixel pour que la bordure reste jointive.
       const next = { top: rect.bottom - 1, left: rect.left - 1, width: rect.width + 2 };
       const prev = lastRef.current;

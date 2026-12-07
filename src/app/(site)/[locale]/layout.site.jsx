@@ -13,9 +13,8 @@ import Footer from '@/features/footer/components/Footer/Footer';
 // =================================================================
 // LAYOUT [locale] — chrome LOCALISÉ du site piloté par le manifeste
 // =================================================================
-// Le header et le pied de page vivaient dans (site)/layout.site.jsx avant P5.4. Ils sont
-// descendus ICI, sous le segment de langue, pour une raison unique et suffisante : ils
-// affichent du texte. Un layout placé AU-DESSUS de [locale] ne peut pas lire la langue —
+// Le header et le pied de page vivent ICI, sous le segment de langue, et non dans
+// (site)/layout.site.jsx, pour une raison unique et suffisante : ils affichent du texte. Un layout placé AU-DESSUS de [locale] ne peut pas lire la langue —
 // `params` n'y est pas fourni — et rendrait donc un header figé dans une seule langue
 // au-dessus de pages traduites.
 //
@@ -89,9 +88,8 @@ const LocaleLayout = async ({ children, params }) => {
             {/* `homeHref` est une prop et non une valeur en dur dans <Header> : ce
                 composant s'installe seul, y graver /<langue> livrerait un
                 lien cassé à un tiers qui monte son site ailleurs.
-                `siteTitle` remplace le « Mon Site » qui était codé en dur dans
-                NavigationSideBar — le nom du site vient du manifeste, comme partout
-                ailleurs. */}
+                `siteTitle` porte le nom du site, qui vient du manifeste, comme
+                partout ailleurs. */}
             <Header
                 navigationData={navigationTree}
                 navigationType={siteConfig.navigation.type ?? 'auto'}

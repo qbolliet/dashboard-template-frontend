@@ -6,7 +6,7 @@ import './Callout.scss';
 // =================================================================
 // CALLOUT — note, astuce ou mise en garde dans une page MDX
 // =================================================================
-// Primitive MDX du catalogue fermé (§7 de l'architecture de la refonte) : une ou deux
+// Primitive MDX du catalogue fermé : une ou deux
 // phrases mises en exergue, jamais un paragraphe entier. Server Component, aucun état :
 // tout le texte arrive en props ou en enfants, déjà dans la langue de la page.
 //
@@ -14,7 +14,7 @@ import './Callout.scss';
 // n'a pas à être interrompu. Le ton n'est pas porté par la seule couleur : chaque ton a son
 // glyphe, et le titre, quand il y en a un, le nomme en toutes lettres.
 //
-// Sert aussi au chrome : <DocsPage> l'utilise pour le bandeau « pas encore traduit » (D8).
+// Sert aussi au chrome : <DocsPage> l'utilise pour le bandeau « pas encore traduit ».
 
 // Glyphe de chaque ton. InfoIcon dessine un « ! » cerclé : tel quel pour la mise en garde,
 // retourné en « i » pour la note (cf. Callout.scss). L'astuce prend la coche.

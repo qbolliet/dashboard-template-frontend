@@ -14,23 +14,21 @@ import { LanguageSwitcher } from '@/features/i18n/components/LanguageSwitcher';
 // C'est cette frontière qui permet d'installer le sélecteur seul, hors de ce dépôt :
 // la présentation ignore `src/i18n/`, et l'application ignore le motif ARIA.
 //
-// Les quatre invariants du sélecteur précédent sont tous conservés ; ce qui change est
-// ce qui les porte :
+// Le sélecteur garantit quatre invariants :
 //
-//   • le NOM ACCESSIBLE, hier un <label> associé au <select>, aujourd'hui l'aria-label
-//     du bouton, interpolé sur `localeSwitcher.button` avec la langue courante — un
+//   • le NOM ACCESSIBLE, porté par l'aria-label du bouton, interpolé sur `localeSwitcher.button` avec la langue courante — un
 //     drapeau et un code pays ne nomment pas la fonction du contrôle ;
 //   • les NOMS DE LANGUE DANS LEUR PROPRE LANGUE (« English », pas « Anglais »), portés
 //     par `localeSwitcher.names`, identiques dans tous les dictionnaires — c'est voulu,
 //     et c'est la convention universelle ;
-//   • l'ATTRIBUT `lang` PAR OPTION, hier sur chaque <option>, aujourd'hui posé par
+//   • l'ATTRIBUT `lang` PAR OPTION, posé par
 //     <LanguageOption> sur son <li role="option"> : chaque nom est prononcé avec sa
 //     propre phonétique, et non avec celle de la page courante ;
 //   • le PASSAGE PAR `setLocale`, qui préserve le chemin courant. Un sélecteur qui
 //     renvoie à l'accueil perd la page que le lecteur consultait.
 //
-// Le clavier, le tactile et les conventions de plateforme, hier gratuits avec un
-// <select> natif, sont désormais à la charge de `useLanguageMenu` (motif listbox de
+// Le clavier, le tactile et les conventions de plateforme, gratuits avec un
+// <select> natif, sont à la charge de `useLanguageMenu` (motif listbox de
 // l'APG : flèches bornées, Début/Fin, Échap qui rend le focus au bouton).
 
 /**

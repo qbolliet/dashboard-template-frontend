@@ -3,9 +3,7 @@
 // =================================================================
 // Descripteur + rôle TRANSFORM. Rescale chaque série pour que sa valeur à `barPos`
 // vaille 100 (line/bar/bar-h), ou rebase la valeur z sur celle du point le plus
-// proche du réticule (heatmap/density). Porté à l'identique du prototype
-// (features.jsx : normalize, normalizeRefs, normalizeTransform,
-// normalizeReticleTransform).
+// proche du réticule (heatmap/density).
 
 // Importation des modules
 import { seriesKey } from '../utils/encoding';

@@ -3,8 +3,7 @@
 // =================================================================
 //   • VoronoiOverlay     survol par PROXIMITÉ (mark le plus proche du curseur),
 //                        via un diagramme de Voronoï sur des cibles déjà
-//                        projetées en pixels — @visx/voronoi remplace le
-//                        Delaunay.voronoi de d3 du prototype (PointHoverOverlay).
+//                        projetées en pixels (@visx/voronoi).
 //   • DirectHoverOverlay survol DIRECT (mark réellement sous le curseur), zone
 //                        de captation épousant la géométrie du mark (rect/disque).
 //   • ActiveMark         glyphe surligné posé sur le mark actif.

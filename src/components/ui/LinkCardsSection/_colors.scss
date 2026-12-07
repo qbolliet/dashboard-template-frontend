@@ -1,8 +1,7 @@
 // ===== COULEURS DU COMPOSANT LINKCARDSSECTION =====
 // Couleurs spécifiques à la section de cartes de lien.
 //
-// Ce token vivait dans styles/globals/tokens/semantic-colors.scss sous le nom
-// --color-cards-section-bg alors qu'un seul composant le consomme : il est descendu ici,
+// Le token --color-cards-section-bg n'a qu'un seul consommateur : il vit ici,
 // conformément à la règle « un token utilisé par une seule feature vit dans cette feature ».
 
 // Importation des couleurs

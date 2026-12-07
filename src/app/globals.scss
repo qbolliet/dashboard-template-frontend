@@ -9,7 +9,7 @@
 // registry : un composant installé dans un site tiers ne déclare aucune police et prend
 // celle de son site hôte. Pour changer de police dans ce dépôt, c'est ici (et dans
 // layout.tsx) qu'il faut agir, nulle part ailleurs.
-// Déclaré hors couche comme l'était l'ancien token : il l'emporte sur `@layer theme`.
+// Déclaré hors couche : il l'emporte sur `@layer theme`.
 :root {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';

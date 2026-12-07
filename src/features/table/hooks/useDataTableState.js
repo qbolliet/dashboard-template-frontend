@@ -5,11 +5,11 @@
 // colonnes masquées, états transitoires de la toolbar) et toutes les dérivations
 // (valeurs distinctes, lignes filtrées puis triées, chips, indicateur de reset).
 //
-// Deux contraintes structurantes du repo (TABLE_ARCHITECTURE.md) :
-//   • D9 — aucun setState dans un useEffect pour synchroniser le seed du
+// Deux contraintes structurantes :
+//   • aucun setState dans un useEffect pour synchroniser le seed du
 //     defaultFilter : on dérive le seed au rendu (pur) et on ne stocke QUE les
 //     colonnes que l'utilisateur a explicitement modifiées (état « overrides »).
-//   • D10 — aucun useMemo / useCallback par défaut : le React Compiler mémoïse.
+//   • aucun useMemo / useCallback par défaut : le React Compiler mémoïse.
 //     Exception UNIQUE assumée sur le seed du defaultFilter (cf. commentaire
 //     inline plus bas) : la recomputation est lourde (data.filter sur tout
 //     l'arbre + scan de valeurs distinctes) et ses entrées naturelles
@@ -115,12 +115,12 @@ const useDataTableState = ({
     valueCounts[c.key] = counts;
   }
 
-  // ── Seed du defaultFilter sans setState-dans-effet (D9) ──
+  // ── Seed du defaultFilter sans setState-dans-effet ──
   // Le seed est dérivé (pur) ; seules les colonnes explicitement touchées
   // vivent dans l'état `overrides`. La sélection effective d'une colonne =
   // override si présent, sinon seed.
   //
-  // Mémoïsation JUSTIFIÉE (exception D10 ci-dessus) : deriveFiltersFromDefault
+  // Mémoïsation JUSTIFIÉE (exception ci-dessus) : deriveFiltersFromDefault
   // fait un data.filter(evalFilterNode) (O(lignes × arbre)) + un scan de
   // valeurs distinctes par colonne référencée. Sans ce useMemo, cette passe
   // se rejouerait à CHAQUE rendu du hook — y compris les rendus purement

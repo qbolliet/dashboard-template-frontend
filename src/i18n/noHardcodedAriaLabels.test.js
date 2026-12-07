@@ -15,11 +15,11 @@ import path from 'node:path';
 const SRC = path.resolve(__dirname, '..');
 
 // Liste blanche explicite (chemins relatifs à src/, séparateur '/'). Vide : la
-// documentation est désormais bilingue, son chrome lit le namespace `docs` du dictionnaire.
+// documentation est bilingue, son chrome lit le namespace `docs` du dictionnaire.
 const ALLOWED_PREFIXES = [];
 // Fichiers individuels tolérés, avec le motif. Ajouter ici est une décision.
-//   • TokenCascade : schéma de CONTENU de la doc, traduit avec la prose (refonte, prompt 11) ;
-//   • TokenReference : référence générée, supprimée par la refonte (prompt 10).
+//   • TokenCascade : schéma de CONTENU de la doc, traduit avec la prose ;
+//   • TokenReference : référence générée à partir de public/tokens.json.
 const ALLOWED_FILES = [
     'features/docs/components/TokenCascade/TokenCascade.jsx',
     'features/docs/components/TokenReference/TokenReference.jsx',

@@ -1,12 +1,11 @@
 // =================================================================
 // COPY TO CLIPBOARD — copie de texte, avec repli hors contexte sécurisé
 // =================================================================
-// Promue depuis src/features/table/utils/exporters.js, où elle servait aux trois boutons
-// de copie de requête de la table. Second consommateur non lié : le bouton de copie des
-// blocs de code de la documentation du template, qui copie du JSX généré et n'a rien à
+// Partagée par les trois boutons de copie de requête de la table et par le bouton de copie
+// des blocs de code de la documentation du template, qui copie du JSX généré et n'a rien à
 // voir avec l'export d'un tableau de données.
 //
-// Une feature ne peut pas importer une autre feature : sans cette promotion, la
+// Une feature ne peut pas importer une autre feature : sans cette couche transverse, la
 // documentation devrait dépendre de `table` pour trois lignes de presse-papiers.
 //
 // POURQUOI LE REPLI <textarea> : navigator.clipboard n'est exposé qu'en contexte

@@ -8,10 +8,7 @@ Brancher vos données tient en une variable d'environnement. Il n'y a **aucun bl
 décommenter**, aucun composant à modifier, aucun hook à réécrire : le choix du transport se
 fait en un seul point du projet, et tout ce qui est en aval l'ignore.
 
-Cette page décrit le contrat **0.3.0** de l'API (`dashboard-template-api`). Si vous aviez
-copié le template avant qu'il ne l'adopte, la dernière section, [Migrer depuis la version
-précédente](#migrer-depuis-la-version-precedente), liste ce qui change et les fichiers à
-reprendre.
+Cette page décrit le contrat **0.3.0** de l'API (`dashboard-template-api`).
 
 ## La seule variable : `NEXT_PUBLIC_API_URL`
 
@@ -238,8 +235,7 @@ celles passées en `rows`). Chaque mesure est agrégée par sa
 `<Chart>` lui-même ne fait aucune requête : il reste installable seul depuis le registry.
 
 Sur des **lignes brutes**, un tracé qui regroupe (barres, heatmap) réduit lui-même ses
-lignes avec la `defaultAggregation` de la mesure, et la moyenne quand elle n'en déclare pas
-— c'était l'unique comportement avant.
+lignes avec la `defaultAggregation` de la mesure, et la moyenne quand elle n'en déclare pas.
 
 ### Table — `useFactTableWithMetadata`
 
@@ -553,49 +549,3 @@ Cette dernière commande échouera tant que `getLastRefresh` n'existe pas dans
 `scripts/schema.graphql` — c'est précisément son rôle. Cette copie ne s'édite pas : elle
 vient de l'API, et `npm run sync:schema` la rafraîchit. Quand l'API publie la nouvelle
 opération, montez la version épinglée, et la vérification passe.
-
-## Migrer depuis la version précédente
-
-Cette section s'adresse à qui a **copié le template avant le contrat 0.3.0** (ou installé
-des items du registry) et souhaite le rattraper. Le détail, version par version, est dans
-le `CHANGELOG.md` ; voici ce qui compte pour s'y retrouver.
-
-**Ce qui a changé dans les données.**
-
-| Avant | Maintenant |
-|---|---|
-| métadonnées en `snake_case` : `sql_type`, `is_categorical`, `is_primary_key`, `python_type` | `camelCase` : `sqlType`, `isCategorical`, `isPrimaryKey` ; `python_type` disparaît |
-| décisions sur le **type SQL** (`double precision`, `integer`, `character varying`…) | décisions sur la **famille de type** : `typeFamily` (`INTEGER`, `NUMBER`, `DATE`, `TIMESTAMP`, `TEXT`, `BOOLEAN`, `OTHER`) |
-| opérations en minuscules (`gte`, `between`, `in`) | valeurs de l'enum `FilterOperation`, en majuscules (`GTE`, `BETWEEN`, `IN`) |
-| `operations.json` : listes d'opérations **par type SQL**, prop `operationsByType` | `operations.json` : **libellés** seuls, indexés par opération ; prop `operationLabels` ; les opérations offertes viennent de `filterOperations` |
-| en-têtes `X-Catalog-Id` / `X-Schema-Id` | `catalog` / `schema` en arguments de requête, aucun en-tête |
-| `request(document, variables, { catalog, schema })` | `request(document, variables)` |
-| `getGroupedSelectOptions` | `getSelectOptionsTree` ; mode groupé déduit de `parentName` |
-| deux requêtes parallèles (lignes + schéma) | un seul appel : `fields` accompagne les lignes |
-| filtre évalué sur les lignes chargées (`evalFilterNode`) | filtre envoyé à l'API en `structuredFilters` |
-| export des lignes chargées | export du jeu filtré entier par `/api/export` |
-| formatage par type deviné, `format` à la main | `displayFormat` / `unit` des métadonnées, via `fields` |
-| moyenne des lignes pour un graphique qui regroupe | `defaultAggregation` de la mesure, calculée par `getAggregates` |
-
-**Les fichiers à reprendre**, par ordre d'importance :
-
-1. `scripts/schema.graphql` (par `npm run sync:schema`) et `scripts/sync-schema.js`, puis
-   `npm run check:gql` : il énumère précisément les documents qui ne compilent plus.
-2. `src/lib/api/documents/` — tous les documents. Si vous en avez ajouté, adaptez-les à
-   `camelCase` et aux nouveaux arguments.
-3. `src/lib/api/transports/` — le transport GraphQL ne pose plus d'en-têtes ; le mock
-   (`mock.js`, `mockResolvers.js`) et `fixtures/` suivent le nouveau contrat. Si vous avez
-   branché des fixtures à vous, donnez-leur `typeFamily` et `filterOperations`
-   (`fixtures/metadata.js` rejoue la dérivation du serveur).
-4. `src/features/filter/utils/filterTypes.js`, `filterEngine.js` et
-   `config/filter/operations.json` — le catalogue d'opérations par type SQL disparaît.
-5. Les hooks `sources/` de `chart`, `table` et `filter`, puis `Table`, `Chart`, `CriterionMenu`
-   et `MultiCriterionMenu` qui lisent les nouveaux noms.
-
-**Dans votre propre code**, remplacez `operationsByType={…}` par `operationLabels={…}`
-(`resolveOperationLabels(operations, locale, defaultLocale)`), `sql_type` / `is_categorical`
-par `typeFamily` / `isCategorical` dans les variables, les opérations minuscules par leurs
-équivalents majuscules dans les critères initiaux, et supprimez tout filtrage côté client de
-données qui viennent de l'API — il faut désormais passer `structuredFilters` au hook. Un
-critère initial en minuscules n'est plus reconnu : son libellé retombe sur la valeur brute
-et l'opération n'est pas sélectionnée.

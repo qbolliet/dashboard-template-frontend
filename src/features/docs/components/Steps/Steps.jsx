@@ -4,8 +4,8 @@ import './Steps.scss';
 // =================================================================
 // STEPS — procédure numérotée dans une page MDX
 // =================================================================
-// Primitive MDX du catalogue fermé (§7 de l'architecture de la refonte), à utiliser avec
-// <Step> : la charte rédactionnelle (§11.2) réserve une procédure à cette forme, plutôt
+// Primitive MDX du catalogue fermé, à utiliser avec
+// <Step> : la charte rédactionnelle réserve une procédure à cette forme, plutôt
 // qu'à une liste numérotée du Markdown, parce que chaque étape a un titre ET un corps
 // (paragraphes, blocs de code).
 //

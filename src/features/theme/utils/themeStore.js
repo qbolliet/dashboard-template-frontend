@@ -4,7 +4,7 @@
 // Le script d'amorçage de src/app/layout.tsx résout le thème (localStorage, puis
 // préférence système) et le pose sur <html> AVANT le premier paint. Plutôt que de recopier
 // cette valeur dans un `useState` — état dupliqué, et premier rendu client différent du HTML
-// serveur, d'où l'erreur d'hydratation C4 —, le fournisseur lit directement l'attribut via
+// serveur, d'où l'erreur d'hydratation —, le fournisseur lit directement l'attribut via
 // `useSyncExternalStore(subscribeTheme, readTheme, getServerTheme)`.
 //
 // Ce module est du JS pur (aucun React) : il se teste sous jsdom sans monter de composant.

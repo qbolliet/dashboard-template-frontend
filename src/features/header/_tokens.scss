@@ -61,7 +61,7 @@
 
   // padding-y DÉRIVÉ d'une rangée portant un toggle : (taille toggle − hauteur de texte)/2,
   // avec hauteur de texte = line-height × font-size. Recalculé seul à chaque breakpoint
-  // puisque --nav-toggle-size y change. Remplace l'ancien min-height + line-height.
+  // puisque --nav-toggle-size y change.
   --nav-row-padding-y: calc(
     (var(--nav-toggle-size) - var(--line-height-tight) * var(--nav-link-font-size)) / 2
   );

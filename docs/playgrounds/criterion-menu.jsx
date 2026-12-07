@@ -18,19 +18,17 @@ const operationLabels = resolveOperationLabels(operations, DEFAULT_LOCALE, DEFAU
 // =================================================================
 // PLAYGROUND — CriterionMenu
 // =================================================================
-// Porté depuis le panneau de contrôle de /test-criterion-menu.
-//
 // UNE CARTE, PAS LA GRILLE DES CINQ TYPES : la grille (numérique / date / catégoriel /
 // texte / parenthèses) montre cinq combinaisons FIGÉES, ce qui relève de l'exemple de
 // registry (`criterion-menu-basic`) et non du playground. Ici on répond à « que fait
-// cette prop ». Le type de variable est lui-même devenu un contrôle, ce qui couvre la
+// cette prop ». Le type de variable est lui-même un contrôle, ce qui couvre la
 // même matière de façon interactive.
 //
-// `hideOperationWhenSet` n'est PAS une prop du composant : la page d'origine la simulait
-// en calculant `showOperation`. La traduction est faite dans `toProps`, et le contrôle
+// `hideOperationWhenSet` n'est PAS une prop du composant : `toProps` la traduit
+// en `showOperation`, et le contrôle
 // est nommé d'après ce qu'il fait, pas d'après une prop qui n'existe pas.
 
-// Critères initiaux par type, repris de la page d'origine.
+// Critères initiaux par type.
 const SEEDS = {
     numérique: { variable: 'gdp', operation: 'BETWEEN', value: { min: -2, max: 5 }, typeFamily: 'NUMBER', isCategorical: false, bracketLeft: false, bracketRight: false },
     date: { variable: 'date_obs', operation: 'BETWEEN', value: '', typeFamily: 'DATE', isCategorical: false, bracketLeft: false, bracketRight: false },
@@ -92,8 +90,7 @@ export const toProps = ({ kind, hideOperationWhenSet, locked, ...rest }) => ({
     onChange: expr('setCriterion', undefined),
     variables: expr('variables', undefined),
     operationLabels: expr('operations', operationLabels),
-    // La page d'origine dérivait showOperation ainsi : masquer l'opération une fois
-    // qu'elle est renseignée.
+    // `showOperation` masque l'opération une fois qu'elle est renseignée.
     showOperation: !hideOperationWhenSet || !SEEDS[kind].operation,
     // `locked` est le nom du contrôle (parle du scénario) ; `lockedVariable` est le nom
     // réel de la prop du composant (désactive le select Variable).

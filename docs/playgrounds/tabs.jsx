@@ -7,7 +7,7 @@ import { GridIcon, PulseIcon, UsersIcon, CogIcon } from '@/components/icons';
 // =================================================================
 // PLAYGROUND — Tabs
 // =================================================================
-// Porté depuis le panneau de contrôle de /test-tabs. Les contrôles pilotent les props de
+// Les contrôles pilotent les props de
 // <Tabs> directement ; `toProps` n'ajoute que `defaultValue`, constante de démonstration.
 //
 // `showIcons` est une molette de démonstration et non une prop de <Tabs> : les icônes

@@ -34,7 +34,7 @@ export const ARC_VARIANTS = ['arrow', 'line', 'glow'];
 // que sur le globe elle part dans la troisième dimension et se lit en
 // perspective. À hauteur égale, elle se voit donc bien davantage à plat : 0,8
 // ramène la flèche de l'arc à ~11 % de sa longueur à plat, contre ~25 % sur le
-// globe (cf. arcHeight). L'ancien 1,7 dessinait des boucles sur les flux courts.
+// globe (cf. arcHeight). Une valeur plus grande (1,7) dessinerait des boucles sur les flux courts.
 export const PLANE_LIFT = 0.8;
 export const PLANE_DEPTH = 0.6;
 
@@ -45,12 +45,11 @@ export const PLANE_DEPTH = 0.6;
  * @param {number} [value] - Flow intensity in [0, 1], default 0.5.
  * @returns {number} Peak elevation, in globe radii.
  */
-// Proportionnelle à la CORDE (2·sin(ang/2)) et sans plancher : l'ancienne
-// formule (0,14 + 0,30·ang/π + 0,10·value) imposait 0,14 rayon même à
-// Paris–Francfort, d'où une boucle haute comme dix fois la distance parcourue,
-// et des flux voisins issus d'un même hub qui s'enchevêtraient. Ici la flèche
-// de l'arc vaut 20 à 30 % de la corde selon `value` : identique à l'ancienne
-// pour un arc antipodal (0,5), et d'autant plus plate que l'arc est court.
+// Proportionnelle à la CORDE (2·sin(ang/2)) et sans plancher : un plancher (par ex.
+// 0,14 rayon) donnerait à Paris–Francfort une boucle haute comme dix fois la distance
+// parcourue, et des flux voisins issus d'un même hub s'enchevêtreraient. La flèche
+// de l'arc vaut 20 à 30 % de la corde selon `value`, et d'autant plus plate que l'arc
+// est court.
 export const arcHeight = (ang, value) => 2 * Math.sin(ang / 2) * (0.2 + 0.1 * clamp(value ?? 0.5, 0, 1));
 
 /**

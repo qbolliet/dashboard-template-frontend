@@ -39,10 +39,10 @@ import TokenReference from '@/features/docs/components/TokenReference/TokenRefer
 //   • les tableaux, pour réutiliser la feuille partagée des tables d'API ;
 //   • les blocs de code balisés, pour les rendre COLORÉS et COPIABLES.
 //
-// PRIMITIVES MDX — catalogue FERMÉ (§7 de DOCS_REFONTE_ARCHITECTURE.md, qui fait foi).
+// PRIMITIVES MDX — catalogue FERMÉ.
 // Une page MDX n'utilise que du Markdown et les composants ci-dessous : pas de HTML brut,
 // pas d'attribut `style`, pas de classe ad hoc. Un besoin hors catalogue s'ajoute ICI
-// (composant dans src/features/docs/components/, ligne dans ce tableau et dans §7),
+// (composant dans src/features/docs/components/, ligne dans ce tableau),
 // jamais dans une page. Tenir ce tableau à jour à chaque ajout.
 //
 //   | Primitive                                   | Rôle                                         | Rendu   |
@@ -61,12 +61,10 @@ import TokenReference from '@/features/docs/components/TokenReference/TokenRefer
 //   | <IconGallery>                               | Toutes les icônes, import copiable au clic.  | client  |
 //   | <TokenCascade>                              | Schéma de la cascade des tokens.             | serveur |
 //   | <TokenPlayground …>                         | Surcharge de tokens en direct.               | client  |
-//   | <TokenReference>                            | Référence des tokens (supprimée en P10).     | client  |
-//
-// Prévues par §7, pas encore créées : planches du design system (P10), <PagePreview> (P12).
+//   | <TokenReference>                            | Référence des tokens.                        | client  |
 //
 // GABARIT DES PAGES COMPOSANTS ET FEATURES : docs/content/_TEMPLATE.component.mdx montre,
-// commentée, la structure de §8.1 (en-tête, Aperçu, Comportements, Usages, API).
+// commentée, la structure attendue (en-tête, Aperçu, Comportements, Usages, API).
 //
 // LANGUE. `useMDXComponents` ne connaît pas la langue de la page (il est appelé par le
 // module MDX lui-même). La route de la documentation passe donc en plus, par la prop
@@ -240,7 +238,7 @@ export function useMDXComponents(components) {
  */
 export const mdxComponentsFor = (locale, labels) => {
     /**
-     * Link of a documentation page: the content writes paths WITHOUT locale (D2), the
+     * Link of a documentation page: the content writes paths WITHOUT locale, the
      * locale of the page being read is prepended here.
      *
      * @param {Object} props - Props MDX passes to the `a` tag.

@@ -284,7 +284,7 @@ const Table = ({
     onExportParquet(sortedRows, visibleColumns);
     flash('parquet');
   };
-  // Pas d'export Parquet sans API ni callback dédié : le JSON renommé n'en était pas un.
+  // Pas d'export Parquet sans API ni callback dédié : un export JSON renommé n'en serait pas un.
   const canExportParquet = apiBacked || typeof onExportParquet === 'function';
 
   // ── Handler de copie (snippet GraphQL réel) ──

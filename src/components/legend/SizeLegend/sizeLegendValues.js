@@ -1,8 +1,8 @@
 // =================================================================
 // SIZE LEGEND VALUES — valeurs de référence de la légende de taille
 // =================================================================
-// Promu depuis src/features/chart/utils/bubble.js (bubbleLegendValues) avec la
-// légende de taille, partagée par les bulles du chart et les points du globe.
+// Partagé avec la légende de taille, utilisée par les bulles du chart et les points du
+// globe.
 
 // Arrondi « vers le bas » à un chiffre significatif : la valeur de référence reste ≤ max
 // et proche de lui (4,9 → 4 ; 830 → 800).

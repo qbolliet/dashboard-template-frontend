@@ -12,10 +12,10 @@ import { PLANE_DEPTH, PLANE_LIFT } from './arcGeometry';
  */
 
 /* ---- Correction de gain gamma -> linéaire ---- */
-// Le pipeline est désormais géré : les textures de couleur sont décodées en
+// Le pipeline est géré : les textures de couleur sont décodées en
 // linéaire par le matériel et `<colorspace_fragment>` réencode la sortie en
 // sRGB. Toutes les constantes ci-dessous ont pourtant été réglées à l'œil sur
-// le prototype r128, qui multipliait des valeurs GAMMA. Un gain `g` d'alors
+// le prototype r128, qui multipliait des valeurs GAMMA. Un gain `g` du prototype
 // vaut `g^2.4` ici. La démonstration tient en deux lignes : dans la partie
 // puissance de la courbe sRGB, encode(x) = 1.055·x^(1/2.4) − 0.055 et
 // decode(v) = ((v + 0.055)/1.055)^2.4, donc
@@ -260,8 +260,8 @@ export const ARC_VERT = `
 //   - arrow / line : couleur pleine (aucun dégradé, aucun éclaircissement),
 //     comète réduite à une modulation d'opacité, atténuation des autres flux au
 //     survol ;
-//   - glow (define ARC_GLOW, fusion ADDITIVE) : le rendu décoratif d'avant les
-//     flèches — dégradé de luminosité de l'origine vers la destination, comète
+//   - glow (define ARC_GLOW, fusion ADDITIVE) : le rendu décoratif, sans
+//     flèche — dégradé de luminosité de l'origine vers la destination, comète
 //     lumineuse, éclaircissement vers le blanc au survol.
 export const ARC_FRAG = `
   precision highp float;

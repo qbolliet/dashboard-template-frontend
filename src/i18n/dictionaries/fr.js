@@ -46,7 +46,7 @@ const fr = {
     searchBar: {
         form: "Rechercher dans l'application",
         // {shortcut} est résolu selon la plateforme (Ctrl sur Windows/Linux, ⌘ sur
-        // macOS) : le raccourci était écrit « Ctrl+K » en dur, y compris sur Mac.
+        // macOS).
         placeholder: 'Rechercher... ({shortcut})',
         clear: 'Effacer la recherche',
         suggestions: 'Suggestions de recherche',
@@ -99,8 +99,8 @@ const fr = {
     // Thème et pied de page
     // -------------------------------------------------------------
     theme: {
-        // Avant ce lot, ce bouton exposait un aria-label ANGLAIS et un texte sr-only
-        // FRANÇAIS : un lecteur d'écran lisait les deux langues à la suite.
+        // L'aria-label et le texte sr-only parlent la même langue : sinon un lecteur
+        // d'écran lirait les deux langues à la suite.
         light: 'clair',
         dark: 'sombre',
         toggle: 'Basculer entre thème clair et sombre',
@@ -217,8 +217,7 @@ const fr = {
         removeCriterion: 'Supprimer le critère',
         openBracket: 'Crochet ouvrant',
         closeBracket: 'Crochet fermant',
-        // Connecteurs logiques : ils étaient codés en dur en ANGLAIS dans une interface
-        // française (filterTypes.js). Les voici traduisibles comme le reste.
+        // Connecteurs logiques, traduisibles comme le reste.
         and: 'ET',
         or: 'OU',
     },

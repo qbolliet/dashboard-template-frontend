@@ -8,10 +8,10 @@
 // useSearchIndex.js) : navigation et recherche partagent ainsi la même
 // source et ne peuvent plus diverger.
 //
-// UN FICHIER PAR LANGUE depuis P5.4, et non un index unique portant des objets
+// UN FICHIER PAR LANGUE, et non un index unique portant des objets
 // `{ fr, en }` : l'index est chargé tel quel par un composant client qui en rend les
 // champs directement. Y laisser les cartes de traduction ferait rendre un objet comme
-// enfant React — c'est exactement ce qui cassait avant cette correction. Les chemins
+// enfant React — ce qui casserait le rendu. Les chemins
 // aussi diffèrent par langue (/fr/… contre /en/…), donc un index partagé
 // serait de toute façon faux pour toutes les langues sauf une.
 //

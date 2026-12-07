@@ -13,8 +13,6 @@ Ce fichier est ignoré par scripts/build-docs-index.js (préfixe `_`, et hors de
 de langue). Copiez-le dans docs/content/<langue>/{components,features}/<slug>.mdx, puis
 relancez `npm run build:docs-index`. Page de référence : docs/content/fr/components/stat-card.mdx.
 
-Références : DOCS_REFONTE_ARCHITECTURE.md §7 (primitives), §8 (gabarit), §11 (charte).
-
 FRONTMATTER
 - `title` : nom du composant tel qu'on l'écrit en JSX (`StatCard`), ou nom de la feature.
 - `description` : à quoi sert le composant, en une ou deux phrases. Elle commence par un
@@ -28,12 +26,12 @@ Le corps ne contient PAS de `# Titre` : titre et description sont rendus par le 
 
 STRUCTURE : cinq blocs, toujours dans cet ordre. « Comportements » et « Usages » peuvent
 manquer s'ils n'apportent rien. Pas de HTML brut, pas de `style`, pas de classe : du
-Markdown et les primitives de §7 seulement.
+Markdown et les primitives du catalogue (src/mdx-components.jsx) seulement.
 
-CE QUE LA PAGE NE CONTIENT PAS : l'historique de conception, les lots internes (P4.2,
-§5.2…), la justification des choix d'implémentation. Ils vont dans les commentaires du code.
+CE QUE LA PAGE NE CONTIENT PAS : l'historique de conception et la justification des choix
+d'implémentation. Ils vont dans les commentaires du code.
 
-CHARTE (§11), à relire paragraphe par paragraphe avant de finir :
+CHARTE, à relire paragraphe par paragraphe avant de finir :
 - une idée par phrase, au moins un verbe conjugué, 25 mots visés, 35 au plus ;
 - pas de point-virgule, au plus un tiret d'incise par paragraphe ;
 - voix active, présent, vouvoiement (« Passez `data` au composant ») ;

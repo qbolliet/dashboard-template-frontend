@@ -9,7 +9,7 @@
 // React.
 //
 // `fieldOf` et `typeFromField`, purs et sans lien avec la configuration du site, sont
-// promus dans src/utils/format/fields.js (second consommateur : le globe) et
+// vivent dans src/utils/format/fields.js (partagés avec le globe) et sont
 // réexportés ici pour les modules du chart qui les importent depuis ce fichier.
 
 import { valueFormatter } from '@/utils/format/formatValue';

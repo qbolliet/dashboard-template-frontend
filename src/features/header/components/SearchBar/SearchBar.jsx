@@ -39,8 +39,8 @@ const emptySubscribe = () => () => {};
 /**
  * Names the modifier key of the platform the visitor is on.
  *
- * The shortcut used to be written 'Ctrl+K' verbatim, on macOS included, where the
- * listener actually fires on Command instead.
+ * The shortcut is not written 'Ctrl+K' verbatim: on macOS the listener fires on Command
+ * instead.
  *
  * @returns {string} The displayed shortcut, e.g. 'Ctrl+K' or '⌘K'.
  */

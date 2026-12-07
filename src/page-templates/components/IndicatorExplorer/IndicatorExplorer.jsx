@@ -42,7 +42,7 @@ import operations from '@config/filter/operations.json';
 import { deriveEncoding } from '../../utils/deriveEncoding';
 import './IndicatorExplorer.scss';
 
-// Barre d'outils du graphique. Elle était en portée MODULE, ce qui n'est plus possible :
+// Barre d'outils du graphique. Elle ne peut pas être en portée MODULE :
 // ses libellés dépendent de la langue. Or <Chart> exige une RÉFÉRENCE STABLE (cf. sa
 // JSDoc) — sans quoi chaque frappe dans le menu de filtres reconstruirait le tableau,
 // donc le graphique entier.

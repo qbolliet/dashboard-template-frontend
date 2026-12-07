@@ -18,7 +18,7 @@ import { locales, sampleSitePath } from '../helpers/routes';
 //   2. La négociation à la racine du site — elle lit `navigator.languages`, qui
 //      n'existe pas hors navigateur.
 //   3. L'invariant d'accessibilité de bout en bout : AUCUN nom accessible vide, dans
-//      aucune langue. C'est l'exigence non négociable de P5.4.
+//      aucune langue. C'est une exigence non négociable.
 //
 // Les LIBELLÉS attendus sont lus dans les dictionnaires plutôt que recopiés : un test
 // qui répète « Toggle sidebar navigation » en dur devient une seconde source de vérité,

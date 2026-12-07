@@ -11,7 +11,7 @@ const TILE = { diag: 6, 'diag-rev': 6, horizontal: 6, vertical: 6, grid: 6, cros
 // Décomposition d'un type de hachure en orientations @visx/pattern (PatternLines).
 // Un type SIMPLE (diag/diag-rev/horizontal/vertical) → une seule orientation, donc
 // un seul pattern. Un type COMPOSITE (cross/grid) → deux orientations rendues en
-// DEUX patterns superposés (cf. mapping demandé) :
+// DEUX patterns superposés :
 //   • cross → deux diagonales opposées (« × ») ;
 //   • grid  → horizontale + verticale (« # »).
 // Correspondance des sens : diag = « / » (visx 'diagonal'), diag-rev = « \ »

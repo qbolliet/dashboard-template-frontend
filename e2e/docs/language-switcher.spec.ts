@@ -7,12 +7,12 @@ import { expectFlagFallback, openMenu, routeFlags } from '../helpers/flags';
 // =================================================================
 // Ce que seul un vrai navigateur vérifie, sur /fr/features/language-switcher :
 //
-//   C5  — fichiers locaux ET flagcdn.com injoignables : le code pays remplace l'icône
-//         d'image cassée de Chromium, sans décaler la mise en page (cf.
-//         e2e/helpers/flags.ts pour la méthode de mesure).
-//   C18 — `menuAlign="right"` colle le menu au bord droit du BOUTON, et le cadre
-//         d'aperçu contient le menu ouvert (une seule barre de défilement, pas deux).
-//   C17 — « Nombre de langues » se reflète dans le code généré.
+//   • fichiers locaux ET flagcdn.com injoignables : le code pays remplace l'icône
+//     d'image cassée de Chromium, sans décaler la mise en page (cf.
+//     e2e/helpers/flags.ts pour la méthode de mesure) ;
+//   • `menuAlign="right"` colle le menu au bord droit du BOUTON, et le cadre
+//     d'aperçu contient le menu ouvert (une seule barre de défilement, pas deux) ;
+//   • « Nombre de langues » se reflète dans le code généré.
 //
 // Le même composant monté dans le header du site est couvert par
 // e2e/site/language-switcher.spec.ts.

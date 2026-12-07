@@ -3,13 +3,13 @@ import { expect } from '@playwright/test';
 import { clickUntil } from './interaction';
 
 // =================================================================
-// DRAPEAUX DU SÉLECTEUR DE LANGUE — routage, mesure, repli (C5)
+// DRAPEAUX DU SÉLECTEUR DE LANGUE — routage, mesure, repli
 // =================================================================
 // Partagé par les specs du sélecteur de langue de chaque projet
 // (e2e/<projet>/language-switcher.spec.ts) : le même composant est monté dans le header
 // du site et, dans le dépôt template, dans le playground de la documentation.
 //
-// ⚠️ Pourquoi l'hypothèse « <img alt=""> en échec n'est pas peinte » était FAUSSE : ce
+// ⚠️ Pourquoi on ne suppose pas qu'une « <img alt=""> en échec n'est pas peinte » : ce
 // n'est vrai que d'une image sans dimensions imposées. Dès que le CSS fixe `width`/
 // `height` (ici 100 % de la pastille), Chromium réserve la boîte et y peint l'icône
 // d'image cassée, alt vide ou non. Et `naturalWidth === 0` ne prouve rien dans l'autre
@@ -124,7 +124,7 @@ export async function boxes(locator: Locator): Promise<number[][]> {
 }
 
 /**
- * Asserts the C5 fallback: with the local flag files AND flagcdn.com unreachable, every
+ * Asserts the country-code fallback: with the local flag files AND flagcdn.com unreachable, every
  * chip shows its country code instead of Chromium's broken-image icon, without moving
  * the button, the options or the chips.
  *

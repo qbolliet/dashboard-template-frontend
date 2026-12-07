@@ -8,9 +8,7 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // =================================================================
 // PLAYGROUND — StatCard
 // =================================================================
-// Porté depuis la « grille pilotable » de /test-stat-card.
-//
-// UNE DIFFÉRENCE ASSUMÉE AVEC LA PAGE D'ORIGINE : le playground pilote UNE carte, pas la
+// UNE CARTE, PAS LA GRILLE : le playground pilote UNE carte, pas la
 // grille. `perRow` est une prop de <CardGrid>, pas de <StatCard> — la faire figurer ici
 // produirait un code généré qui ne compile pas. La disposition en grille est un cas
 // d'usage figé, et elle a déjà ses exemples de registry (`stat-card-grid`,

@@ -5,7 +5,7 @@
 //             + .doc-copy-btn + pre.doc-code__pre > code
 //
 // Rôle : afficher du code — généré par le playground, lu dans registry/examples/ ou
-// écrit dans une page MDX — sur la surface sombre du `.snippet` du prototype (§6.4).
+// écrit dans une page MDX — sur la surface sombre du `.snippet` du prototype.
 //
 // La coloration syntaxique elle-même est portée par les classes hl-* émises par
 // src/utils/highlight/ ; ce fichier ne fait que leur donner une couleur.

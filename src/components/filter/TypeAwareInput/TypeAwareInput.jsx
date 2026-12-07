@@ -203,8 +203,7 @@ const TypeAwareInput = ({
   };
 
   // Au blur : normalisation de l'affichage (nombres) et signalement d'un format
-  // de date resté incomplet. Repris de l'ancienne implémentation (formatValue) :
-  // l'entier est arrondi, le flottant fixé à `precision` décimales.
+  // de date resté incomplet : l'entier est arrondi, le flottant fixé à `precision` décimales.
   const handleBlur = () => {
     if (disabled) return;
 

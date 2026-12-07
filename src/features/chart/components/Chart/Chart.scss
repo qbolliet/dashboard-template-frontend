@@ -29,7 +29,7 @@
 .chart-frame:hover { box-shadow: var(--shadow-md); }
 
 // ── Mode agrandi : pleine largeur, légende basculée en haut ──────────────────
-// Transposé de .ca-chart--expanded : le tracé occupe toute la largeur du cadre
+// Équivalent de .ca-chart--expanded du prototype : le tracé occupe toute la largeur du cadre
 // (la colonne de légende de droite disparaît) et la légende passe au-dessus.
 .chart-frame--expanded {
   grid-template-columns: minmax(0, 1fr);

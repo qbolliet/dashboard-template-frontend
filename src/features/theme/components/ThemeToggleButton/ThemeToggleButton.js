@@ -13,11 +13,9 @@ const emptySubscribe = () => () => {};
 // =================================================================
 // LIBELLÉS — défauts français, surchargeables par la prop `labels`
 // =================================================================
-// Ce bouton exposait AVANT P5.4 un `title` et un `aria-label` en ANGLAIS et un texte
-// `sr-only` en FRANÇAIS : un lecteur d'écran annonçait les deux langues à la suite, avec
-// en prime la ponctuation française (« Current theme : ») dans la phrase anglaise. Les
-// trois libellés parlent désormais la même langue, et c'est le dictionnaire qui la
-// choisit.
+// Le `title`, l'`aria-label` et le texte `sr-only` parlent la même langue, choisie par le
+// dictionnaire : mélanger les langues ferait annoncer les deux à la suite par un lecteur
+// d'écran, avec la ponctuation française (« Current theme : ») dans la phrase anglaise.
 const DEFAULT_LABELS = {
     light: 'clair',
     dark: 'sombre',
@@ -41,7 +39,7 @@ const ThemeToggleButton = ({ labels: labelOverrides }) => {
     // Récupération des fonctions et état du thème
     const { theme, toggleTheme } = useTheme();
 
-    // Indicateur visuel de transition local au bouton (n'est plus dans le contexte partagé :
+    // Indicateur visuel de transition local au bouton (hors du contexte partagé :
     // seul ce bouton l'affiche, donc pas de re-render de tous les consommateurs de
     // ThemeContext à chaque changement). Le minuteur est en ref pour pouvoir annuler un
     // geste précédent si l'utilisateur re-clique vite (sinon la classe pourrait être retirée
@@ -55,9 +53,9 @@ const ThemeToggleButton = ({ labels: labelOverrides }) => {
     //     documentation en compte plusieurs (header de la doc, headers rendus dans des
     //     cadres d'aperçu), et l'état est local à chaque instance ;
     //   - le même clic change `isTransitioning`, donc `className` : React réécrit alors
-    //     l'attribut entier, et une classe posée par `classList.add` disparaissait dès le
-    //     rendu suivant. L'animation n'était visible qu'au clic souris, grâce à `:active` ;
-    //     au clavier (Entrée, Espace), elle ne se jouait jamais.
+    //     l'attribut entier, et une classe posée par `classList.add` disparaîtrait dès le
+    //     rendu suivant. L'animation ne serait visible qu'au clic souris, grâce à `:active`,
+    //     et jamais au clavier (Entrée, Espace).
     const [isClicked, setIsClicked] = useState(false);
     const clickTimeoutRef = useRef(null);
 

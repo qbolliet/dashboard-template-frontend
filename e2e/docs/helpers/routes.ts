@@ -11,7 +11,7 @@ import path from 'node:path';
 // régénéré uniquement par `npm run generate` — dépendre de lui ferait courir le risque
 // d'un fichier absent ou périmé au moment où Playwright charge ses specs.
 //
-// LANGUES (D1, D8) : la doc est servie sous /<langue>/…, et CHAQUE langue sert TOUTES les
+// LANGUES : la doc est servie sous /<langue>/…, et CHAQUE langue sert TOUTES les
 // pages de la langue de référence — traduites, ou en repli avec un bandeau. Les routes
 // sont donc le produit « langues × pages », pas la liste des fichiers.
 //

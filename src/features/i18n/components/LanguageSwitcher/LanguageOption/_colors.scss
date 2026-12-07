@@ -14,5 +14,5 @@
 // --lang-switch-surface (= --color-surface = --color-gray-50 en sombre) sous
 // elle — le survol reste visible sans surcharge. Ne pas en ajouter « par
 // symétrie » avec LanguageButton/_colors.scss : ce dernier corrige un cas où
-// hover et repos coïncidaient EXACTEMENT (§5.2 de l'architecture), ce qui
+// hover et repos coïncidaient EXACTEMENT, ce qui
 // n'est pas le cas ici.

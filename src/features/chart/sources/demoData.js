@@ -1,9 +1,9 @@
 // =================================================================
 // DEMO DATA — jeux synthétiques (un par type de graphique)
 // =================================================================
-// Portés À L'IDENTIQUE de design-system/project/scripts/charts/data.jsx
-// (même RNG mulberry32, mêmes graines, mêmes formules) afin que la page de
-// fumée /test-chart soit directement comparable au prototype. Fonctions pures.
+// Même RNG mulberry32, mêmes graines et mêmes formules que
+// design-system/project/scripts/charts/data.jsx, afin que les jeux restent
+// directement comparables au prototype. Fonctions pures.
 //
 // SURFACE DE DÉMONSTRATION, PAS DE PRODUIT : ce module n'est importé que par les
 // playgrounds (docs/playgrounds/chart.jsx) et les exemples de registry

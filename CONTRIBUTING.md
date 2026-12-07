@@ -123,7 +123,7 @@ distributable component:
 6. Write the documentation page: a `.mdx` file under `docs/content/fr/components/`
    (or the relevant section) with a `<ComponentPlayground>` and one
    `<ComponentPreview>` per example — the page doubles as the component's
-   test bench (dogfooding; see `docs-internal/TEMPLATIZATION_ARCHITECTURE.md`).
+   test bench (dogfooding).
 7. Run `npm run verify` — `build:props --strict` fails the build if the
    component's JSDoc is incomplete, and `build:registry` (non-`--sync` mode)
    fails if `registry.json` is stale relative to the inventory.

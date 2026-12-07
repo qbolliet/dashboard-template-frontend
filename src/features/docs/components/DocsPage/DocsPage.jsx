@@ -8,10 +8,10 @@ import './DocsPage.scss';
 // =================================================================
 // Server Component. Toutes les pages de la doc commencent de la même façon : le titre et
 // la description viennent du FRONTMATTER (via l'index généré), jamais d'un `# Titre`
-// écrit dans le MDX (§3.1 de l'architecture de la refonte). C'est ce composant qui les
+// écrit dans le MDX. C'est ce composant qui les
 // rend, dans un <header> placé au-dessus de l'<article>.
 //
-// REPLI DE TRADUCTION (D8). Une page absente dans la langue demandée est servie depuis la
+// REPLI DE TRADUCTION. Une page absente dans la langue demandée est servie depuis la
 // langue de référence : un <Callout> l'annonce DANS la langue demandée (il fait partie du
 // chrome), et le titre, la description et l'<article> portent la langue du texte
 // réellement servi (`lang="fr"` sur /en/…) pour que la synthèse vocale les lise avec la
@@ -22,13 +22,13 @@ import './DocsPage.scss';
 // la feuille de DocsShell vise les balises NUES à l'intérieur, ce qui évite d'avoir à
 // surcharger chaque balise dans src/mdx-components.jsx (qui ne s'occupe que du comportement).
 //
-// LIGNE D'INSTALLATION (§8.1, bloc 1). Une page de composant ou de feature déclare son
+// LIGNE D'INSTALLATION. Une page de composant ou de feature déclare son
 // item de registry dans le frontmatter (`registryItem`) ; la route en dérive la commande
 // `npx shadcn@latest add …` et la passe ici. Elle suit la description, dans le même bloc
 // de code copiable que le reste de la doc : c'est la première chose qu'un lecteur convaincu
 // par la description veut faire. Elle ne porte pas `lang` : une commande n'a pas de langue.
 //
-// Mise en forme de l'en-tête : §6.1 de l'architecture de la refonte (DocsPage.scss).
+// Mise en forme de l'en-tête : voir DocsPage.scss.
 
 /**
  * Header, translation notice and body of one documentation page.

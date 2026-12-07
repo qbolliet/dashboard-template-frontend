@@ -27,17 +27,17 @@ export const PreviewThemeContext = createContext(null);
 // PREVIEW FRAME — cadre d'aperçu, avec bascule clair/sombre LOCALE
 // =================================================================
 // Le cadre pose `data-theme` sur LUI-MÊME, et non sur <html>. C'est la démonstration la
-// plus parlante du §4.4 niveau C de docs-internal/TEMPLATIZATION_ARCHITECTURE.md : les tokens étant des
+// plus parlante du système de tokens : les tokens étant des
 // propriétés personnalisées CSS, une surcharge est scopable à un sous-arbre, et deux
 // apparences du même composant peuvent coexister sur une même page — sans variante de
 // code, sans prop supplémentaire, sans rebuild.
 //
 // ⚠️ CE QUI REND CETTE BASCULE POSSIBLE — À NE PAS DÉFAIRE
 // Une propriété personnalisée est substituée à l'élément où elle est DÉCLARÉE, puis
-// héritée figée. Tant que les tokens n'étaient déclarés que sur `:root`, une indirection
+// héritée figée. Si les tokens n'étaient déclarés que sur `:root`, une indirection
 // comme `--tab-pill-bg: var(--color-surface)` se résolvait sur <html> et un descendant
-// portant `data-theme` ne pouvait PLUS la changer : seules les règles lisant une
-// primitive en direct basculaient, et l'aperçu ressortait à moitié thémé. C'est
+// portant `data-theme` ne pourrait PLUS la changer : seules les règles lisant une
+// primitive en direct basculaient, et l'aperçu ressortirait à moitié thémé. C'est
 // exactement le piège documenté dans ThemeProvider.js (le bug de palette du globe).
 // Les blocs de base sont donc déclarés `:root, [data-theme] { … }` dans les
 // _colors.scss et les deux fichiers globaux. Revenir à `:root` seul casse ce cadre en
@@ -46,7 +46,7 @@ export const PreviewThemeContext = createContext(null);
 // Le même piège existe à l'envers : une règle `[data-theme="dark"] .x { propriété }`
 // reste vraie dans un cadre CLAIR posé sur une page sombre (un ancêtre lointain est
 // sombre). Les composants redéclarent donc des tokens sur l'élément `[data-theme]` au lieu
-// d'écrire de telles règles (cf. SunMoonIcon et DOCS_REFONTE_ARCHITECTURE.md §5.3).
+// d'écrire de telles règles (cf. SunMoonIcon).
 //
 // LE THÈME DU CADRE VIT DANS UN <ThemeScope>
 // Le cadre enveloppe son contenu dans ThemeScope (src/features/theme/providers/), qui

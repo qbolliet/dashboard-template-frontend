@@ -42,7 +42,7 @@
   }
 }
 
-// La section est un libellé (D3), pas un lien : même teinte que la racine, sans survol.
+// La section est un libellé, pas un lien : même teinte que la racine, sans survol.
 .docs-breadcrumb__section {
   color: hsl(var(--docs-breadcrumb-color));
 }

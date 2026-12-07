@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// Construction du registry au format shadcn (P4.1 de docs-internal/TEMPLATIZATION_PROMPTS.md).
+// Construction du registry au format shadcn.
 //
 // Deux modes :
 //
@@ -20,7 +20,7 @@
 //       - public/r/registry.json: index sans contenu ;
 //       - registry/__registry__.js : module associant chaque exemple à son
 //                                 composant et à son code source brut. C'est
-//                                 lui qui alimentera <ComponentPreview> (P4.3).
+//                                 lui qui alimente <ComponentPreview>.
 //
 // Invariant central : TOUT fichier porte un `target` explicite, et les items
 // sont publiés en `registry:item`. C'est ce couple qui les rend « universels »
@@ -335,7 +335,7 @@ const syncRegistry = () => {
 
     // Réapplication des champs rédigés à la main. Un titre dérivé du fichier
     // (cas des exemples : il vient de leur commentaire de tête) l'emporte ; les
-    // champs que la dérivation laisse vides retombent sur l'ancienne valeur.
+    // champs que la dérivation laisse vides retombent sur la valeur déjà présente dans registry.json.
     for (const field of EDITORIAL_FIELDS) {
       const derived = merged[field];
       if (derived === undefined || derived === '') {
@@ -519,7 +519,7 @@ const resolveItem = (item) => ({
  * Émet registry/__registry__.js : le pont entre les exemples et la
  * documentation. Chaque entrée porte le composant (chargé paresseusement) ET
  * son code source brut, lu au build — c'est ce que <ComponentPreview>
- * consommera en P4.3 pour ses onglets rendu / code.
+ * consomme pour ses onglets rendu / code.
  *
  * @param {Object[]} examples - Les items d'exemple.
  */

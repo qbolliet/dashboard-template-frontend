@@ -24,7 +24,7 @@ import { localizeText } from '../../utils/localizeText';
 // déclaration décrit à la fois ce que l'utilisateur manipule et ce qui est écrit dans le
 // code généré. C'est ce qui garantit qu'ils ne divergent pas.
 //
-// CORRESPONDANCE TYPE → CONTRÔLE (§8.2 de DOCS_REFONTE_ARCHITECTURE.md) :
+// CORRESPONDANCE TYPE → CONTRÔLE :
 //   boolean            → interrupteur ;
 //   radio              → contrôle segmenté ;
 //   select ≤ 4 options → contrôle segmenté (toutes les options visibles d'un coup d'œil) ;

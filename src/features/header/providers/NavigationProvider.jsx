@@ -11,7 +11,7 @@ import useAriaAnnounce from '@/hooks/accessibility/useAriaAnnounce';
 // navigation, abonnés au seul contexte de route, ignorent donc les toggles du menu mobile.
 const NavigationRouteContext = createContext(null);
 const NavigationUIContext = createContext(null);
-// Troisième contexte, ajouté par P5.4 : les LIBELLÉS du header.
+// Troisième contexte : les LIBELLÉS du header.
 //
 // Pourquoi un contexte plutôt que des props : la sidebar et la topbar comptent une
 // quinzaine de composants imbriqués sur quatre niveaux (SidebarMenu > SidebarGroup >

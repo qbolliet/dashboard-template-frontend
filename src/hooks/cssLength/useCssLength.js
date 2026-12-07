@@ -6,8 +6,7 @@
 // chart, le diamètre maximal des points du globe (aire des marques, rayon des cercles
 // de la légende de taille). On les lit sur l'élément, une fois monté, pour qu'ils
 // restent pilotés par le design system et jamais écrits en px dans le code.
-// Promu depuis src/features/chart/hooks/ quand le globe en est devenu le second
-// consommateur.
+// Partagé par le chart et le globe.
 
 // Importation des modules
 import { useState } from 'react';

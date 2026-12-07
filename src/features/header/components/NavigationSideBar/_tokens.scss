@@ -40,7 +40,7 @@
   --sidebar-group-padding-x: var(--nav-group-padding-x, var(--spacing-md));
 
   // ===== ESPACEMENT ENTRE ENTRÉES (gap des listes) =====
-  // Remplace les anciens margin-bottom des items/groupes par un gap porté par le <ul>.
+  // Le gap est porté par le <ul>, sans margin-bottom sur les items/groupes.
   // 1er niveau = gap PARTAGÉ avec la topbar (--nav-list-gap) ; imbriqué = xs.
   --sidebar-list-gap: var(--nav-list-gap);   // 8px entre entrées de 1er niveau
   --sidebar-content-gap: var(--spacing-xs);  // 4px entre entrées imbriquées

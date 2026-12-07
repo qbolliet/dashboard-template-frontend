@@ -66,7 +66,7 @@ describe('formatCell', () => {
   });
 
   it('keeps the localized default when the column has no displayFormat', () => {
-    // La `unit` seule ne change rien : sans spécificateur, le rendu historique s'applique.
+    // La `unit` seule ne change rien : sans spécificateur, le rendu par défaut s'applique.
     const col = { type: 'number', unit: '€' };
     expect(formatCell(1234.5, col, {})).toBe((1234.5).toLocaleString('fr-FR'));
   });

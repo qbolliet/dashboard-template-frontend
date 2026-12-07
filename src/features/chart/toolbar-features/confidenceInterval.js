@@ -4,8 +4,7 @@
 // Descripteur (rôles encoder + overlay) + légende. La légende d'IC est de type
 // 'ciband' : un item par NIVEAU, l'opacité décroissant vers l'extérieur, chaque
 // glyphe reprenant l'apparence de la série (trait/hachure/marqueur). Survoler un
-// item isole ce niveau. Porté du prototype (features.jsx : confidenceInterval,
-// confidenceLegend), adapté au contrat de <ChannelLegend> du repo
+// item isole ce niveau. La légende suit le contrat de <ChannelLegend>
 // (`{ channel, label, items:[{ key, … }] }`).
 
 // Importation des modules

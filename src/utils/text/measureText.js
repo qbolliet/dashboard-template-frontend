@@ -1,9 +1,8 @@
 // =================================================================
 // MEASURE TEXT — mesure de largeur de texte
 // =================================================================
-// Promu depuis src/features/chart/utils/measureText.js avec la légende de taille
-// (src/components/legend/SizeLegend), désormais partagée par le chart et le globe.
-// Le chart garde ses helpers d'axe (tickCountFor) et réexporte cette fonction.
+// Partagé avec la légende de taille (src/components/legend/SizeLegend), utilisée par le
+// chart et le globe. Le chart garde ses helpers d'axe (tickCountFor) et réexporte cette fonction.
 //
 // Mesure via un canvas caché, réutilisé entre appels. On y ajoute un cache des
 // largeurs déjà mesurées (clé = police + texte) : les composants d'axe rappellent

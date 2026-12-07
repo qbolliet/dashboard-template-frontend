@@ -89,7 +89,7 @@ export const useNavigation = () => {
 
     // Listener resize UNIQUE partagé par toute la navigation (monté une seule fois via
     // le NavigationProvider). Il recalcule le breakpoint et referme le menu mobile dès
-    // qu'on repasse en desktop, comportement historique conservé.
+    // qu'on repasse en desktop.
     useEffect(() => {
         // Lecture des seuils depuis les custom properties CSS (définies dans
         // typography.scss à partir de breakpoints.scss) plutôt que des nombres en dur,

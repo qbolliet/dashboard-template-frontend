@@ -18,7 +18,7 @@
 //                           ne serait pas analysable par Turbopack et forcerait le bundle
 //                           du dossier entier.
 //
-// ARBORESCENCE ATTENDUE (cf. DOCS_REFONTE_ARCHITECTURE.md §3.1) :
+// ARBORESCENCE ATTENDUE :
 //
 //   docs/content/<langue>/index.mdx               la Présentation, hors section
 //   docs/content/<langue>/<section>/_meta.json    { "title", "order" } de la section
@@ -28,7 +28,7 @@
 // config/site.config.json, comme pour le site. La référence fixe la structure : sections,
 // pages et ordre. Une autre langue ne fournit que le texte ; une page qui lui manque est
 // servie depuis le fichier de référence avec `fallback: true`, et la page affiche alors un
-// bandeau « pas encore traduit » (D8). Les chemins sont donc identiques dans toutes les
+// bandeau « pas encore traduit ». Les chemins sont donc identiques dans toutes les
 // langues, et le sélecteur de langue n'a qu'à changer le préfixe.
 //
 // CONTRÔLES :

@@ -6,9 +6,6 @@ import Tooltip from '@/components/filter/Tooltip/Tooltip';
 // =================================================================
 // PLAYGROUND — Tooltip
 // =================================================================
-// Porté depuis la section « Tooltip » de /filter-primitives, qui n'exposait aucun
-// contrôle (quatre cellules figées, une par position).
-//
 // `content` et `trigger` sont des contrôles `text` pour que leurs défauts suivent la
 // langue de la page. `content` est une prop du composant. `trigger` est le texte du bouton
 // enveloppé : listé dans `scaffold.omit`, il n'écrit aucun attribut et ne sert qu'aux

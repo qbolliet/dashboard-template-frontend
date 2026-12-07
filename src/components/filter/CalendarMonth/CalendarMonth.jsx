@@ -43,8 +43,7 @@ const namesFor = (intlLocale) => {
  * @param {number} year
  * @param {number} month - 0-indexed (January = 0).
  * @param {number} [firstDayOfWeek=0] - 0 for Sunday, 1 for Monday. Drives which column
- *   the week starts in: the grid used to be hardcoded Sunday-first, an American
- *   convention that sat oddly under French day names.
+ *   the week starts in, following the locale's convention.
  * @returns {Array<Array<{d: number, other: boolean, prev?: boolean, next?: boolean}>>}
  */
 function buildWeeks(year, month, firstDayOfWeek = 0) {
@@ -147,7 +146,7 @@ const CalendarMonth = ({
   );
 
   // Date complète lisible à haute voix, dans les conventions de la locale : l'ordre
-  // jour-mois-année était écrit en dur, or il s'inverse en anglais.
+  // jour-mois-année s'inverse en anglais.
   const cellDateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'long' });
   // Initialisation de la date du jour
   const today = new Date();

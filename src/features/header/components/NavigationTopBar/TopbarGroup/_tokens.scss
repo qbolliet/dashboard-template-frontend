@@ -13,7 +13,7 @@
 
 :root {
   // =================================================================
-  // PANNEAU DROPDOWN (le <ul> qui remplace l'ancien wrapper .nav-dropdown)
+  // PANNEAU DROPDOWN (le <ul> du sous-menu)
   // =================================================================
   --topbar-dropdown-min-width: 220px;                          // largeur min desktop
   --topbar-dropdown-translate-y: calc(var(--spacing-sm) * -1); // -8px : animation desktop

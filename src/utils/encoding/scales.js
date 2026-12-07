@@ -2,9 +2,8 @@
 // SCALES — palette catégorielle, rampe séquentielle, styles de trait et
 // échelles ordinales associées
 // =================================================================
-// Promu depuis src/features/chart/utils/encoding.js : le globe (flux et bulles
-// encodés par `hue`) est le second consommateur, sans lien avec le chart.
-// Seules vivent ici les primitives qu'ils partagent (palette, styles de trait,
+// Le chart et le globe (flux et bulles encodés par `hue`) partagent ces échelles, sans
+// dépendre l'un de l'autre. Seules vivent ici les primitives qu'ils partagent (palette, styles de trait,
 // hachures et marqueurs — encodés aussi par les bulles du globe) ; les helpers
 // propres au chart (séries multi-canaux, rampe séquentielle) restent dans la
 // feature.

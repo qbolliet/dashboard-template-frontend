@@ -7,8 +7,7 @@ import * as icons from '@/components/icons';
 // Server Component. Rendu : un titre court précédé d'une pastille d'icône, puis une ou deux
 // phrases (`.feat` de design-system/project/ds/tables.html). Styles : Behaviors.scss.
 //
-// L'ICÔNE EST NOMMÉE, pas passée en élément : une page MDX n'importe rien (§7 de
-// DOCS_REFONTE_ARCHITECTURE.md), elle écrit `icon="TrendArrowIcon"`, le nom d'export de
+// L'ICÔNE EST NOMMÉE, pas passée en élément : une page MDX n'importe rien, elle écrit `icon="TrendArrowIcon"`, le nom d'export de
 // src/components/icons. Un nom inconnu n'est pas une erreur : la carte s'affiche sans
 // pastille, ce qui se voit à la relecture sans casser le build d'une page entière.
 //

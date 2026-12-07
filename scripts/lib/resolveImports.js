@@ -1,5 +1,5 @@
-// Résolveur d'imports statique, partagé par scripts/build-inventory.js et — à
-// terme — scripts/build-registry.js (P4.1). Il répond à une seule question :
+// Résolveur d'imports statique, partagé par scripts/build-inventory.js et
+// scripts/build-registry.js. Il répond à une seule question :
 // « ce fichier, de quels autres fichiers a-t-il besoin ? », en JavaScript comme
 // en SCSS, avec les mêmes règles de résolution que Next et Sass.
 //

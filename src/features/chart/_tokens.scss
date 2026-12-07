@@ -9,8 +9,7 @@
 // styles/charts.css) sont converties en rem ; quand un token de typography.scss
 // correspond exactement, on le référence plutôt que de dupliquer la valeur.
 //
-// ℹ️ Aucune dimension mutualisée à ce jour : les tokens de la barre d'outils
-// (anciens --chart-toolbar-*) ont rejoint la toolbar mutualisée chart/table,
-// dans src/components/toolbar/_tokens.scss. Ce fichier reste le point d'entrée
-// `@use '…/tokens'` des scss de la feature et accueillera les prochaines
+// ℹ️ Aucune dimension mutualisée à ce jour : les tokens de la barre d'outils vivent dans
+// la toolbar mutualisée chart/table, dans src/components/toolbar/_tokens.scss. Ce fichier
+// est le point d'entrée `@use '…/tokens'` des scss de la feature et accueille ses
 // dimensions partagées.

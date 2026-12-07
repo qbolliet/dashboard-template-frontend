@@ -6,8 +6,7 @@ import './UseCase.scss';
 // =================================================================
 // USE CASE — un paramétrage saillant, relié à un usage concret
 // =================================================================
-// Server Component. Section « Usages » des pages Composants et Features (§8.1, bloc 4, de
-// DOCS_REFONTE_ARCHITECTURE.md) : un titre qui nomme l'usage (« Afficher une évolution sur
+// Server Component. Section « Usages » des pages Composants et Features : un titre qui nomme l'usage (« Afficher une évolution sur
 // un an »), une ou deux phrases qui disent quel réglage le sert, puis l'exemple du registry
 // qui le montre (<ComponentPreview> : aperçu figé + code réel de registry/examples/).
 //

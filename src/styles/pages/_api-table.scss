@@ -1,22 +1,15 @@
 // =================================================================
-// TABLEAU D'API — habillage partagé des pages de démonstration test-*
+// TABLEAU D'API — habillage partagé des tableaux de la documentation
 // =================================================================
-// Bloc `.api-card-scroll` + `.api-table` utilisé par /test-chart, /test-tabs et
-// /test-globe pour documenter les props d'une feature. Il vivait recopié dans
-// les trois page.scss, et les trois copies avaient DÉJÀ divergé : px en dur côté
-// test-chart, rem calculés côté test-tabs, tokens côté test-globe, et une règle
-// `color` présente dans une seule des trois. C'est exactement le défaut que la
-// duplication promettait — d'où l'extraction.
+// Bloc `.api-card-scroll` + `.api-table` utilisé par <PropsTable> et par les tableaux
+// du Markdown pour documenter les props d'une feature. Il est défini UNE seule fois :
+// aucune collision « dernier chargé gagne » entre des copies aux valeurs différentes.
 //
-// Version retenue : celle par tokens (la seule conforme à la règle « jamais de
-// px ni de rem en dur » de CLAUDE.md), augmentée du `color` explicite que
-// test-tabs avait ajouté pour le thème sombre. Les pages qui portaient les deux
-// autres variantes voient donc leurs espacements et tailles de police alignés
-// sur le cran de token le plus proche : écart volontaire, et invisible à l'œil.
+// Tout passe par les tokens (règle « jamais de px ni de rem en dur » de CLAUDE.md), et
+// `color` est explicite pour que le tableau suive le thème sombre.
 //
-// Sélecteurs GLOBAUX (pas de module CSS) : les trois pages consommatrices sont
-// déjà écrites ainsi. Une seule définition existe désormais, donc plus de
-// collision « dernier chargé gagne » entre des copies aux valeurs différentes.
+// Sélecteurs GLOBAUX (pas de module CSS) : les consommateurs posent directement ces
+// classes.
 
 // Conteneur défilant : c'est LUI qui porte le débordement horizontal, pour que
 // le tableau puisse être plus large que la page sans jamais la faire défiler.
@@ -37,9 +30,8 @@
 
   th, td {
     text-align: left;
-    // Asymétrie d'origine (7px vertical / 10px horizontal) préservée en
-    // arrondissant chaque axe vers son cran de token le plus proche, plutôt
-    // qu'en uniformisant les deux à la même valeur.
+    // Asymétrie volontaire : l'espacement vertical est plus serré que l'horizontal,
+    // plutôt qu'uniformisé à la même valeur.
     padding: var(--spacing-sm) var(--spacing-md);
     border-bottom: 1px solid hsl(var(--color-border));
     vertical-align: top;

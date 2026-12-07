@@ -16,7 +16,7 @@ import './DocsSidebar.scss';
 // Composant client pour une seule raison : il doit connaître le chemin courant afin de
 // marquer l'entrée active. Tout le reste est statique.
 //
-// LES SECTIONS NE SONT PAS DES PAGES (D3) : leur titre est un simple libellé, qui nomme
+// LES SECTIONS NE SONT PAS DES PAGES : leur titre est un simple libellé, qui nomme
 // la liste de ses pages (`aria-labelledby`). La Présentation, seule page hors section,
 // est listée en tête.
 //

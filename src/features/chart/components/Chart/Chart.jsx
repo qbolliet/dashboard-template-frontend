@@ -102,7 +102,7 @@ const MultiChart = dynamic(() => import('../MultiChart/MultiChart'));
    Pour line / density, les centroïdes sont calculés UNE fois sur les données
    complètes en coordonnées de base : le diagramme de survol (voronoï) et les
    contours KDE ne sont PAS recalculés au zoom, seulement transformés (cf. la
-   couche .chart-zoom-content). Porté de `baseHoverTargets` de chart.jsx. ───── */
+   couche .chart-zoom-content). ───────────────────────────────────────── */
 function computeBaseHoverTargets({
   chartKind, data, channels, baseXScale, baseYScale, x, y, stackMini,
 }) {
@@ -121,8 +121,8 @@ function computeBaseHoverTargets({
 /* ────────────────────────── Cibles de survol ─────────────────────────────
    Centroïdes (déjà projetés en pixels) de chaque mark survolable, calculés par
    type de graphique afin que la tooltip et le surlignage fonctionnent partout.
-   Porté de chart.jsx (sans la couche zoom : la v1 traite line/density ici même,
-   en coordonnées directes). ─────────────────────────────────────────────── */
+   Sans la couche zoom : line/density sont traités ici même, en coordonnées
+   directes. ─────────────────────────────────────────────── */
 function computeHoverTargets({
   chartKind, filteredData, channels, xScale, yScale, x, y, z,
   stack, stackMain, innerWidth, innerHeight, fill, groups, reduce, bubble,
@@ -337,7 +337,7 @@ function computeHoverTargets({
 // =================================================================
 // À NE PAS CONFONDRE avec la prop `labels` du composant, qui nomme les AXES et les
 // séries à partir des données. Les deux coexistent délibérément : `labels` est une API
-// publique historique, documentée et exercée par les consommateurs existants du composant.
+// publique documentée du composant.
 //
 // Les libellés des OUTILS de la barre (zoom, mini-vues, intervalles…) ne sont pas ici :
 // chaque fabrique de `toolbar-features/` accepte déjà un `config.label`, qui est leur
@@ -446,7 +446,7 @@ const ChartCanvas = ({
   // ── Extension de l'axe VALEUR (line / bar) ────────────────────────────────
   // Quand l'IC et/ou la projection sont actifs, on étend le domaine pour englober
   // aussi leurs bornes et points. En empilage, les bornes d'IC sont reportées sur
-  // le cumul de la série (mêmes offsets). Porté de chart.jsx (augValExtent).
+  // le cumul de la série (mêmes offsets).
   // `keep(row)` restreint les lignes d'IC / de projection retenues : toutes pour
   // l'échelle de BASE, celles de la fenêtre visible pour le recadrage au zoom (sinon
   // un IC hors champ maintiendrait l'axe à l'amplitude de toute la série).
@@ -649,7 +649,7 @@ const ChartCanvas = ({
   }
 
   // Rejoue les overlays « miniOverlay » (IC) dans les mini-vues, avec des échelles
-  // miniatures. Porté de chart.jsx (renderMiniCI).
+  // miniatures.
   const miniCIFeatures = activeTools.filter((t) => t.miniOverlay);
   const renderMiniCI = (miniXScale, miniYScale) => miniCIFeatures.map((f) => (
     <f.miniOverlay
@@ -1162,7 +1162,7 @@ const Chart = ({
 }) => {
   // Deux dictionnaires distincts, et le nom `labels` est déjà pris :
   //   `labels`   — intitulés des AXES et des séries, dérivés des données (API publique
-  //                historique du composant, cf. les consommateurs existants) ;
+  //                du composant) ;
   //   `uiLabels` — vocabulaire de l'INTERFACE (barre d'outils, tooltip, titre a11y).
   // Les fondre casserait la signature publique et mélangerait deux natures de texte.
   const uiLabels = mergeLabels(DEFAULT_UI_LABELS, uiLabelOverrides);

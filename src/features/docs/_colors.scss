@@ -9,7 +9,7 @@
   // ===== SCHÉMA DE COULEURS NATIF =====
   // Lu par `color-scheme` sur .docs-shell (DocsShell.scss) : barres de défilement et
   // contrôles natifs suivent le thème. Un token plutôt qu'un sélecteur
-  // `[data-theme="dark"] .docs-shell` (§5.3 de l'architecture de la refonte).
+  // `[data-theme="dark"] .docs-shell`.
   --docs-color-scheme: light;
 
   // ===== BARRE SUPÉRIEURE =====
@@ -22,7 +22,7 @@
   // Surface et non fond ambiant, comme la sidebar du prototype : la colonne de navigation
   // se détache de la page, au même titre que le bandeau.
   --docs-sidebar-bg: var(--color-surface);
-  // Bordure de la colonne ET rail vertical des listes (D5) : un seul gris neutre.
+  // Bordure de la colonne ET rail vertical des listes : un seul gris neutre.
   --docs-sidebar-border: var(--color-border);
   --docs-sidebar-section-color: var(--color-text-tertiary);
   --docs-sidebar-link-color: var(--color-text-secondary);
@@ -66,7 +66,7 @@
   --docs-demo-bar-bg: var(--color-background);
   --docs-demo-label-color: var(--color-text-tertiary);
 
-  // ===== BLOCS DE CODE (§6.4) =====
+  // ===== BLOCS DE CODE =====
   // Modèle : `.snippet` de design-system/project/ds/tables.html. Une surface SOMBRE dans
   // les deux thèmes (gray-900 en clair ; gray-200, redéclaré plus bas, en sombre — la
   // rampe de gris s'inverse avec le thème), texte inversé, et une coloration aux teintes

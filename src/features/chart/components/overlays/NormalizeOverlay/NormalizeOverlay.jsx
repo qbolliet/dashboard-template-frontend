@@ -25,7 +25,7 @@ const NormalizeOverlay = ({ ctx, config, value, onValue }) => {
   const { chartKind, xScale, yScale, innerWidth, innerHeight } = ctx;
   const draggable = !!config.draggable;
   // Paramétrage (même grammaire que la projection) : couleur, trait, nom.
-  // Défauts = comportement historique (violet, pointillé, « 100 »).
+  // Défauts : violet, pointillé, « 100 ».
   const color = config.color || 'hsl(var(--chart-bar-normalize))';
   const label = config.label != null ? config.label : '100';
   const dash = config.dash || undefined;

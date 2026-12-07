@@ -153,7 +153,7 @@ const buildTool = (key, state, onAction, labels) => {
     // `hasPoints`/`hasArcs` disent si la donnée existe. Un globe instancié sans
     // `arcs` a bien `showArcs` à true par défaut, ce qui suffisait à garder le
     // bouton actif alors qu'il n'y avait littéralement plus rien sous le curseur
-    // une fois les points masqués (cas de la démo 3 de /test-globe).
+    // une fois les points masqués.
     case 'tooltips': {
       const hoverablePoints = state.showPoints && state.hasPoints;
       const hoverableArcs = state.showArcs && state.hasArcs;
@@ -188,8 +188,8 @@ const buildTool = (key, state, onAction, labels) => {
       });
     // Filet de sécurité : TOOL_KEYS et GROUPS sont maintenus à la main à côté de
     // ce switch. Une clé ajoutée aux deux sans son `case` dédié tomberait ici — on
-    // renvoie `null` plutôt que d'aliaser un outil existant (le duplicata produit
-    // par un ancien `default` partagé avec 'tooltips' cassait React : deux enfants
+    // renvoie `null` plutôt que d'aliaser un outil existant (un `default`
+    // partagé avec 'tooltips' produirait un duplicata et casserait React : deux enfants
     // de même clé). GlobeToolbar filtre les `null` avant de les passer à HoverToolbar.
     default:
       return null;
@@ -199,7 +199,7 @@ const buildTool = (key, state, onAction, labels) => {
 /**
  * Thin assembly over the shared HoverToolbar: maps globe tool keys to ToolSpecs
  * (icons, French labels, dependency-based disabling) and renders the invisible
- * top-right hover zone that reveals the bar (D5).
+ * top-right hover zone that reveals the bar.
  *
  * @param {object} props
  * @param {string[]} props.tools - Visible tool keys (already filtered/validated).

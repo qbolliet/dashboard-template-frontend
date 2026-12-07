@@ -54,7 +54,7 @@ describe('<Chart> : réduction des barres', () => {
 
   it("agrégats de l'API : la valeur du serveur est rendue telle quelle, sans ré-agrégation", () => {
     // Une ligne par barre, valeur déjà sommée par l'API (40) : la ré-agréger en moyenne
-    // (ancien comportement) ou la sommer à nouveau ne changerait rien ici — d'où le
+    // ou la sommer à nouveau ne changerait rien ici — d'où le
     // second cas, où un doublon accidentel ne doit PAS gonfler la barre.
     const aggregated = [{ region: 'Nord', population_sum: 40 }, { region: 'Sud', population_sum: 4 }];
     const fields = [

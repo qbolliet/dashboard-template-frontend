@@ -13,8 +13,7 @@ import './DocsCodeBlock.scss';
 // trois se ressemblent à l'écran parce qu'ils se ressemblent dans l'intention — c'est du
 // code à copier.
 //
-// Modèle : `.snippet` de design-system/project/ds/tables.html (§6.4 de l'architecture de
-// la refonte) — surface sombre dans les deux thèmes, bouton de copie en haut à droite,
+// Modèle : `.snippet` de design-system/project/ds/tables.html — surface sombre dans les deux thèmes, bouton de copie en haut à droite,
 // légende (nom de fichier) seulement quand l'appelant en donne une. Un bloc ``` du MDX
 // n'en a pas : la langue reste un attribut `data-lang`, utile au débogage, pas un libellé.
 //

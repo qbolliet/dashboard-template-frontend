@@ -8,15 +8,14 @@ import path from 'node:path';
 const STICKY_HEADER_CSS = path.join(__dirname, 'helpers', 'screenshot.css');
 
 // =================================================================
-// CAS LIMITES HÉRITÉS DES PAGES /test-* (P4.6 de docs-internal/TEMPLATIZATION_PROMPTS.md)
+// CAS LIMITES DES COMPOSANTS
 // =================================================================
-// Reprend la colonne « destination : test » du tableau de correspondance produit en
-// P4.6 (« Constat d'exécution », docs-internal/TEMPLATIZATION_PROMPTS.md) : chaque bloc ci-dessous
-// pointe vers le commentaire qui l'a explicitement laissé en attente de cette suite.
+// Chaque bloc ci-dessous vérifie, sur la page de documentation du composant, un cas limite
+// que ni le crawl de smoke.spec.ts ni les tests visuels ne couvrent.
 
 test.describe('Chart — coercition ISO et branchement loading/error/success', () => {
-  // chart-api.jsx (registry/examples), câblé dans docs/content/fr/features/chart.mdx par
-  // ce lot : useFactTable() alimente <Chart x="date_obs"> avec une colonne ISO brute,
+  // chart-api.jsx (registry/examples), câblé dans docs/content/fr/features/chart.mdx :
+  // useFactTable() alimente <Chart x="date_obs"> avec une colonne ISO brute,
   // convertie en interne par `coerce()`. Le crawl de e2e/smoke.spec.ts vérifie déjà
   // l'absence d'erreur console sur cette page ; ce test vérifie en plus que la branche
   // SUCCESS est bien celle qui s'affiche (pas de blocage sur "Chargement…").
@@ -34,8 +33,7 @@ test.describe('Chart — heatmap, deux layouts de légende', () => {
   test.skip(!!process.env.E2E_SKIP_VISUAL, 'régression visuelle désactivée sur cet OS');
   // chart-heatmap.jsx : la légende séquentielle (z) bascule entre une disposition
   // verticale repliée et une disposition horizontale pleine largeur selon l'espace
-  // disponible — signalé comme « régression visuelle candidate » dans le constat
-  // d'exécution de P4.6.
+  // disponible.
   for (const [label, width] of [['etroit', 480], ['large', 1280]] as const) {
     test(label, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
@@ -71,9 +69,8 @@ test.describe('Chart — heatmap, deux layouts de légende', () => {
 });
 
 test.describe('Table — lignes vides / branchement API', () => {
-  // Aucune couverture loading/error/lignes-vides n'existait nulle part avant ce lot
-  // (« à créer en P5.2 », constat d'exécution de P4.6) : table-empty.jsx et
-  // table-api.jsx (registry/examples) sont créés par ce même lot pour porter ces cas.
+  // table-empty.jsx et table-api.jsx (registry/examples) portent les cas
+  // loading/error/lignes-vides.
   test('data=[] affiche le message de remplacement', async ({ page }) => {
     await page.goto('/fr/features/table');
     const frame = previewFrame(page, 'Aucune ligne');
@@ -98,12 +95,9 @@ test.describe('Table — lignes vides / branchement API', () => {
 test.describe.serial('Globe', () => {
   test.describe('prefers-reduced-motion', () => {
     // GlobeEngine force autoRotate/arcsDynamic à false au montage quand la préférence
-    // système est active (Globe.jsx, effet ~L220) — jamais démontré nulle part avant ce
-    // lot (commentaire de tête de docs/playgrounds/globe.jsx : « couverture laissée à
-    // une future suite Playwright (page.emulateMedia) »).
+    // système est active (Globe.jsx, effet ~L220).
     //
-    // PAS DE VÉRIFICATION PAR LE CONTENU DU CANVAS — abandonnée après investigation, pas
-    // par choix de départ. Trois techniques essayées, toutes sans issue sous le rendu
+    // PAS DE VÉRIFICATION PAR LE CONTENU DU CANVAS. Trois techniques sont sans issue sous le rendu
     // WebGL LOGICIEL (headless, sans GPU) de cet environnement :
     //   1. `canvas.toDataURL()` — renvoie la MÊME image qu'il y ait rotation ou non
     //      (buffer non préservé entre deux lectures, cf. `preserveDrawingBuffer`) ;
@@ -114,10 +108,8 @@ test.describe.serial('Globe', () => {
     //      « stable » que Playwright attend avant de déclencher, y compris avec
     //      reduced-motion actif : expire systématiquement.
     // Modifier le moteur pour exposer un état de rotation testable (ex. render à la
-    // demande) déborderait largement le périmètre de ce lot. C'est exactement le cas que
-    // la consigne anticipe : « exclus [le globe] ou tolère un seuil de différence élevé » —
-    // ici, exclu du contenu visuel, gardé pour ce qui reste observable de façon fiable :
-    // absence d'erreur console et présence du canvas, ci-dessous et dans
+    // demande) serait disproportionné. Le contenu visuel du globe est donc exclu, et le test garde
+    // ce qui reste observable de façon fiable : absence d'erreur console et présence du canvas, ci-dessous et dans
     // e2e/smoke.spec.ts (qui charge déjà /fr/features/globe sous reducedMotion: 'reduce',
     // le défaut du projet — cf. playwright.config.ts).
     test('se monte sans erreur sous reduced-motion', async ({ page }) => {
@@ -213,10 +205,9 @@ test.describe.serial('Globe', () => {
   });
 });
 
-test.describe('Tabs — cas limites de /test-tabs (docs/content/fr/components/tabs.mdx)', () => {
-  // Les cinq exemples ci-dessous (registry/examples/tabs-*.jsx) sont, au mot près, le
-  // « futur fixture direct d'un test P5.2 ciblé » annoncé par le constat d'exécution
-  // de P4.6 pour chacun de ces cas.
+test.describe('Tabs — cas limites (docs/content/fr/components/tabs.mdx)', () => {
+  // Les cinq exemples ci-dessous (registry/examples/tabs-*.jsx) servent de fixtures
+  // directes à ces tests.
 
   test('tabs-disabled — onglet désactivé non sélectionnable, sauté au clavier', async ({ page }) => {
     await page.goto('/fr/components/tabs');

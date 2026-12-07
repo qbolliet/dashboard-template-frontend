@@ -19,10 +19,10 @@ import './ComponentPlayground.scss';
 // Répond à « que fait ce composant si je change ce paramètre ? » — à ne pas confondre
 // avec <ComponentPreview>, qui montre un cas d'usage figé.
 //
-// DISPOSITION (§8.1 bloc 2 et §8.2 de DOCS_REFONTE_ARCHITECTURE.md) : une pile verticale —
+// DISPOSITION : une pile verticale —
 // la barre de contrôles en haut, puis le rendu dans un <PreviewFrame> pleine largeur, puis
 // le code généré. Le rendu garde toute la largeur de la colonne : un graphique ou un
-// tableau s'y lit comme dans une vraie page, et le code, en dessous, n'a plus à se
+// tableau s'y lit comme dans une vraie page, et le code, en dessous, n'a pas à se
 // replier dans une demi-colonne.
 //
 // Un schéma de docs/playgrounds/*.jsx alimente À LA FOIS le rendu des contrôles et le
@@ -30,7 +30,7 @@ import './ComponentPlayground.scss';
 // les contrôles affichés et le code affiché divergent.
 //
 // INVARIANT — ON SÉRIALISE EXACTEMENT CE QU'ON REND. Les contrôles ne pilotent pas
-// toujours des props directement (ceux de /test-chart construisaient des descripteurs de
+// toujours des props directement (ceux du chart construisent des descripteurs de
 // marques), d'où le `toProps` du schéma : c'est SON résultat qui part au rendu et au
 // sérialiseur. La règle « les props à leur défaut sont omises » s'applique donc dans
 // l'espace des props, en comparant à `toProps(défauts)`.
@@ -134,7 +134,7 @@ const ComponentPlayground = ({ name }) => {
     return (
         <Suspense fallback={<p className="doc-playground__loading">{labels.playground.loading}</p>}>
             {/* key : changer de `name` doit repartir des défauts du NOUVEAU schéma, pas
-                réutiliser l'état des contrôles de l'ancien. */}
+                réutiliser l'état des contrôles du précédent. */}
             <PlaygroundBody key={name} name={name} />
         </Suspense>
     );

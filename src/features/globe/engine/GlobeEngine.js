@@ -243,11 +243,10 @@ class GlobeEngine {
     this._disposables = [];
     this._disposed = false;
     this._initScene();
-    // Palette lue UNE fois pour toute la construction. _buildEarth, _buildArcs et
-    // _buildMarkers la réclamaient chacun de leur côté : trois getComputedStyle
-    // et douze normalisations canvas pour un résultat identique — par globe, et
-    // /test-globe en monte six. setTheme montrait déjà le bon modèle (une lecture
-    // distribuée à ses trois cibles), on s'aligne dessus.
+    // Palette lue UNE fois pour toute la construction, puis distribuée à
+    // _buildEarth, _buildArcs et _buildMarkers (comme le fait setTheme) : une lecture par
+    // cible coûterait trois getComputedStyle et douze normalisations canvas pour un
+    // résultat identique — par globe, et une page peut en monter plusieurs.
     const pal = readGlobePalette(this.c);
     // Tokens dimensionnels (flux et pastilles), lus UNE fois eux aussi : ils ne
     // dependent pas du theme, setTheme n'a donc pas a les relire.
@@ -374,10 +373,9 @@ class GlobeEngine {
   // ne déclare d'uniform d'éclairage ni n'inclut de chunk `lights_*`) ; starMat
   // est un PointsMaterial, qui ignore les lumières par construction. Le
   // terminateur jour/nuit est entièrement piloté par l'uniform `uSun`.
-  // Une AmbientLight et deux DirectionalLight vivaient ici : inertes au rendu,
-  // elles coûtaient une traversée du graphe et une passe WebGLLights par frame
-  // et par globe (six sur /test-globe), et laissaient croire à la lecture que la
-  // Terre était éclairée pour de vrai.
+  // Aucune AmbientLight ni DirectionalLight : inertes au rendu, elles
+  // coûteraient une traversée du graphe et une passe WebGLLights par frame et par
+  // globe, et laisseraient croire à la lecture que la Terre est éclairée pour de vrai.
 
   _buildEarth(pal) {
     // Terre tuilee horizontalement (5 copies) -> defilement est/ouest infini en mode plan.
@@ -414,8 +412,8 @@ class GlobeEngine {
     // ShaderMaterial non-raw, mais le compilateur GLSL l'elimine puisqu'elle est
     // inutilisee : elle n'apparait donc pas dans les attributs ACTIFS du
     // programme, et WebGLBindingStates ne la reclame jamais a la geometrie.
-    // Le fournir quand meme coutait ~1 Mo de VRAM par globe (82 355 x 3 floats,
-    // six globes sur /test-globe) sans qu'aucun shader ne l'echantillonne, car
+    // Le fournir quand meme couterait ~1 Mo de VRAM par globe (82 355 x 3 floats)
+    // sans qu'aucun shader ne l'echantillonne, car
     // WebGLObjects.update() televerse TOUS les attributs, utilises ou non.
     // Rendu indexe + frustumCulled = false : le renderer ne lit `position` sur
     // aucun autre chemin (ni compte de sommets, ni sphere englobante).
@@ -933,8 +931,8 @@ class GlobeEngine {
     this._ro = new ResizeObserver(() => this.resize());
     this._ro.observe(this.c);
 
-    // Mise en pause hors ecran : une page peut monter plusieurs globes (six sur
-    // /test-globe), et chacun rendait en continu une Terre tuilee 180x90 meme
+    // Mise en pause hors ecran : une page peut monter plusieurs globes, et chacun
+    // rendrait en continu une Terre tuilee 180x90 meme
     // completement hors du viewport. `rootMargin` redemarre la boucle un peu
     // avant l'entree en vue, pour que la premiere frame visible soit deja a jour.
     // Onglet cache : inutile d'ecouter `visibilitychange`, le navigateur suspend
@@ -1329,7 +1327,7 @@ class GlobeEngine {
     // Densite de pixels REAPPLIQUEE, pas seulement la taille : `devicePixelRatio`
     // change quand la fenetre passe d'un ecran 1x a un ecran 2x, ou quand
     // l'utilisateur zoome dans le navigateur — deux gestes qui declenchent
-    // justement ce ResizeObserver. Figee a la construction, elle laissait le
+    // justement ce ResizeObserver. Figee a la construction, elle laisserait le
     // tampon de dessin a l'ancienne densite : globe flou sur l'ecran le plus
     // fin, ou quatre fois trop de fragments sur le plus grossier.
     this.renderer.setPixelRatio(this._pixelRatio());

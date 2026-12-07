@@ -12,8 +12,6 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // =================================================================
 // PLAYGROUND — Header
 // =================================================================
-// Porté depuis /test-header.
-//
 // SURFACE DÉLIBÉRÉMENT ÉTROITE. Aucun contrôle pour `navigationType` (barre horizontale par
 // défaut ; `auto` la déduit de la PROFONDEUR de l'arbre) ni pour `linkedNodes` : l'aperçu
 // est un cadre étroit où la sidebar ne tient pas, et un contrôle qui la simulerait
@@ -49,7 +47,7 @@ export const scaffold = {
     // autonome) interdit d'y référencer un identifiant qui n'existerait que dans ce
     // fichier de playground. Même raisonnement que `useState(initialCriterion)` dans
     // criterion-menu.jsx.
-    dataCode: `// Le manifeste porte des libellés traduits par langue depuis P5.4 :
+    dataCode: `// Le manifeste porte des libellés traduits par langue :
 // resolveLocalizedTree les aplatit en chaînes avant que l'arbre n'atteigne le composant.
 const navigationData = resolveNavigationTree(
     resolveLocalizedTree(siteConfig.navigation.tree, DEFAULT_LOCALE, DEFAULT_LOCALE),
@@ -102,8 +100,8 @@ export const toProps = ({ logClicks }) => ({
  *
  * Ignore la valeur réelle de `onNavigationItemClick` fournie par `toProps` (elle sert
  * uniquement à produire le code affiché) et construit son propre callback relié à un
- * état local, pour que l'effet du clic reste VISIBLE dans l'aperçu — un `console.log`,
- * comme le faisait l'ancienne page /test-header, serait invisible sur un site de docs.
+ * état local, pour que l'effet du clic reste VISIBLE dans l'aperçu — un `console.log`
+ * serait invisible sur un site de docs.
  *
  * @param {Object} props - Props derived from the controls.
  * @param {boolean} props.logClicks - Demo-only knob toggling the click callback.
@@ -111,7 +109,7 @@ export const toProps = ({ logClicks }) => ({
  */
 const HeaderPlayground = ({ logClicks }) => {
     const [lastClicked, setLastClicked] = useState(null);
-    // Le manifeste porte des libellés traduits (`{ fr, en }`) depuis P5.4 :
+    // Le manifeste porte des libellés traduits (`{ fr, en }`) :
 // `resolveLocalizedTree` les aplatit en chaînes avant que l'arbre n'atteigne le
 // composant. Le site de documentation étant monolingue, il résout dans la langue
 // par défaut.

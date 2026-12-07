@@ -8,9 +8,9 @@ import { setSiteTheme } from './theme';
 // Mesure partagée par les projets de playwright.config.ts : chacun déclare ses pages dans
 // sa propre spec (e2e/<projet>/a11y-contrast.spec.ts).
 //
-// Filet contre les régressions de C2 (fond de page / couleur de texte absents en
-// sombre, titres d'axe noirs sur carte sombre), C10 (`--color-text-tertiary` sombre
-// sous 4,5:1) et C11 (quatre couleurs claires sous AA) de la recette d'origine du template.
+// Filet contre les régressions de contraste : fond de page / couleur de texte absents en
+// sombre, titres d'axe noirs sur carte sombre, `--color-text-tertiary` sombre sous
+// 4,5:1, couleurs claires sous AA.
 //
 // MÉTHODE. Pour chaque nœud texte visible : la couleur d'avant-plan CALCULÉE (`color`
 // en HTML, `fill` en SVG, alpha et opacités d'ancêtres compris) est composée sur le

@@ -43,15 +43,10 @@ export default defineConfig({
   // — les captures de régression visuelle (une transition CSS pas tout à fait terminée
   // donne ~3 % de pixels différents) et les tests WebGL du globe. Chacune passe
   // systématiquement lancée seule ; dans la suite complète, une exécution sur deux voit
-  // UNE cible échouer, jamais la même. La suite ayant grossi avec l'internationalisation
-  // (le test de fumée couvre désormais chaque route dans chaque langue), le phénomène est
-  // devenu régulier.
+  // UNE cible échouer, jamais la même. Le test de fumée couvre chaque route dans chaque langue,
+  // ce qui rend le phénomène régulier.
   //
-  // ÉTAT MESURÉ (17/10/2026, win32, 2 workers) : après stabilisation des tests — capture du
-  // bandeau collant masquée, attente du CSS paresseux de `Table`, navigation du globe non
-  // annulée par ses propres reclics, pastille de dev Next masquée — deux exécutions complètes
-  // consécutives avec `--retries=0` donnent 250/250, soit 0 reprise nécessaire. La reprise
-  // reste donc un filet d'ENVIRONNEMENT, pas une dépendance : une reprise observée dans un
+  // La reprise est un filet d'ENVIRONNEMENT, pas une dépendance : une reprise observée dans un
   // rapport (« flaky ») est un test à corriger, pas à tolérer.
   //
   // Playwright distingue « flaky » de « passed » dans son rapport : une vraie régression

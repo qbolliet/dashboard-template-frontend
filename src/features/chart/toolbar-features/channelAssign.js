@@ -7,7 +7,7 @@
 //   • la COULEUR n'est jamais réutilisée par une feature (porterait à confusion) ;
 //   • on prend donc le 1er canal libre parmi [style, marker] après les canaux
 //     déjà consommés par les hue de la série principale ET par les autres
-//     features encoder (`usedExtra`). Porté du prototype (features.jsx).
+//     features encoder (`usedExtra`).
 
 // Importation des modules
 import { LINE_STYLES } from '@/utils/encoding/scales';

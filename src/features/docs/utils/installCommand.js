@@ -2,7 +2,7 @@
 // INSTALL COMMAND — ligne d'installation d'un item du registry
 // =================================================================
 // Rendue par <DocsPage> sous la description de toute page dont le frontmatter déclare
-// `registryItem` (§8.1 de DOCS_REFONTE_ARCHITECTURE.md). L'URL de base n'est PAS écrite
+// `registryItem`. L'URL de base n'est PAS écrite
 // ici : elle vient de docs/__docs__.js, émis par scripts/build-docs-index.js depuis la même
 // source que scripts/build-registry.js (scripts/lib/registryBaseUrl.js). La commande
 // désigne donc toujours le registry que ce même `npm run generate` a publié.

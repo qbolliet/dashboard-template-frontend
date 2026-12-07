@@ -6,12 +6,10 @@
 // pourcent. Ces conventions ne sont pas des libellés — elles ne vivent donc pas dans les
 // dictionnaires mais ici, et elles pilotent Intl comme d3.
 //
-// CE QUE CETTE TABLE CORRIGE, et qui était cassé avant ce lot : le dépôt affichait
-// simultanément `1 234,5` (Intl, via formatNumber, dans les StatCard et les tableaux) et
-// `1,234.5` (d3-format, sur les axes de graphique), sur le même écran. Aucun
-// `formatDefaultLocale` n'était installé, donc d3 restait à son défaut en-US, et
-// `utcFormat('%b %Y')` imprimait des mois ANGLAIS sous une interface française. La
-// correction tient à ce qu'un seul point décide désormais pour les deux moteurs.
+// POURQUOI UNE TABLE UNIQUE : sans elle, le même écran afficherait `1 234,5` (Intl, via
+// formatNumber, dans les StatCard et les tableaux) et `1,234.5` (d3-format, sur les axes
+// de graphique), et `utcFormat('%b %Y')` imprimerait des mois ANGLAIS sous une interface
+// française, d3 restant à son défaut en-US. Un seul point décide pour les deux moteurs.
 //
 // AJOUTER UNE LANGUE : une entrée ici, plus les deux fichiers de locale d3 (voir
 // ./d3Locale.js). Une langue absente de cette table retombe sur `defaultLocale` avec un

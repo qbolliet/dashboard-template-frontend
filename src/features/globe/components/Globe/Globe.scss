@@ -103,7 +103,7 @@
 // la toolbar (z-index 5) et sa zone de survol (4), qu'elle rendait alors
 // inatteignables. Le stage devient ici un contexte d'empilement : le tri en
 // profondeur des pastilles est préservé À L'INTÉRIEUR, mais tout le sous-arbre
-// du moteur passe désormais sous les frères positifs du cadre.
+// du moteur passe sous les frères positifs du cadre.
 //
 .globe-stage { position: absolute; inset: 0; isolation: isolate; }
 

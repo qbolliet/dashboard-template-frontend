@@ -1324,12 +1324,12 @@ function rewriteWorkflows() {
 
 // Fichiers de prose du dépôt template qui traînent à la racine : notes d'architecture et
 // prompts des chantiers, recette. Ils décrivent le travail SUR le template, jamais le
-// dashboard du consommateur. Selon l'époque ils sont suivis par git ou seulement présents
+// dashboard du consommateur. Ils sont suivis par git ou seulement présents
 // dans la copie locale de l'auteur (ignorés) — d'où un motif plutôt qu'une liste figée.
 const TEMPLATE_PROSE =
     /^(RECETTE_\w+|(POST_)?TEMPLATIZATION_\w+|LANGUAGE_SWITCHER_\w+|DOCS_REFONTE_\w+|PROMPTS_\w+)\.md$/;
 
-// Dossier versionné qui accueille désormais ces notes (TEMPLATIZATION_*, LANGUAGE_SWITCHER_*,
+// Dossier versionné qui accueille ces notes (TEMPLATIZATION_*, LANGUAGE_SWITCHER_*,
 // POST_TEMPLATIZATION_*). Son absence n'est pas une erreur : l'auteur du template prévoit de
 // le supprimer avant de fusionner dans main, et l'eject doit rester possible après.
 const TEMPLATE_PROSE_DIR = 'docs-internal';

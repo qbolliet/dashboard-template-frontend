@@ -1,9 +1,7 @@
 // ===== TOKENS DE COULEURS — TABLE SNIPPET REVEAL =====
 // Panneau à surface INVERSÉE : une pastille contrastée qui ne suit pas l'inversion de
 // l'échelle de gris, comme les bulles d'aide (components/filter/Tooltip,
-// components/toolbar). Le rôle est global depuis semantic-colors.scss — les trois
-// consommateurs l'écrivaient auparavant chacun à sa manière (gray-800 sans branche
-// sombre, gray-900→gray-200, gray-100→gray-800), avec trois rendus différents.
+// components/toolbar). Le rôle est global, défini dans semantic-colors.scss.
 //
 // Les teintes de coloration syntaxique (.k .s .n .p) valent pour les DEUX thèmes : la
 // surface inversée reste sombre dans les deux (gray-900 en clair, gray-200 en sombre),
@@ -23,9 +21,8 @@
 }
 
 // Le fond et le texte basculent seuls via --color-surface-inverted / --color-text-inverted.
-// Les anciennes surcharges sombres de .k et .s (bleu et vert foncés) datent d'un panneau
-// clair en thème sombre : sur le panneau actuel (gray-200) elles mesuraient 2,0:1 et
-// 2,7:1, et ont été retirées.
+// .k et .s ne sont pas surchargées en sombre : des teintes foncées (bleu, vert) ne
+// mesureraient que 2,0:1 et 2,7:1 sur le panneau (gray-200).
 [data-theme='dark'] {
   --table-snippet-c: 218 11% 65%;
 }

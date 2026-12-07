@@ -5,7 +5,7 @@
 // (projection des dates sur l'axe numérique du slider). Le séparateur de plage
 // « → » est commun à tous les composants de filtre.
 //
-// L'ORDRE DES COMPOSANTES est paramétrable depuis P5.4 : le français écrit JJ/MM/AAAA,
+// L'ORDRE DES COMPOSANTES est paramétrable : le français écrit JJ/MM/AAAA,
 // l'anglais américain MM/DD/YYYY. Il est passé sous forme de permutation de 'D', 'M' et
 // 'Y' (voir `dateOrder` dans src/i18n/formats.js).
 //

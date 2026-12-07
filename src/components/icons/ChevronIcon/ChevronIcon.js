@@ -3,8 +3,6 @@
 import React from 'react';
 
 // Tracés par direction (viewBox 24, chevron centré sur le viewBox).
-// Le tracé `right` est géométriquement identique à l'ancien chevron inline de
-// SidebarGroup (`m9 18 6-6-6-6`) : mêmes trois points, ordre inversé.
 const PATHS = {
   up: 'm18 15-6-6-6 6',
   down: 'm6 9 6 6 6-6',

@@ -4,7 +4,7 @@ import { playgroundFrame, clickUntil } from './helpers/previewFrame';
 // =================================================================
 // GABARIT DES PAGES COMPOSANTS — /fr/components/stat-card en référence
 // =================================================================
-// Ce que le gabarit de §8.1 promet, vérifié dans un vrai navigateur :
+// Ce que le gabarit des pages Composants et Features promet, vérifié dans un vrai navigateur :
 //
 //   - la ligne d'installation, tirée du frontmatter `registryItem`, est visible et
 //     copiable (le presse-papiers reçoit la commande exacte) ;

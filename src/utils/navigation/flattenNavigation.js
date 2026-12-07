@@ -3,7 +3,7 @@
 // =================================================================
 // Aplatit l'arbre en une liste de pages, dans l'ordre d'affichage (parcours en
 // profondeur, parent avant ses enfants). Deux consommateurs : generateStaticParams
-// de la route attrape-tout, et l'index de recherche (P3.3) — c'est précisément
+// de la route attrape-tout, et l'index de recherche — c'est précisément
 // parce que ces deux-là partagent cette fonction que navigation et recherche ne
 // peuvent plus diverger.
 //

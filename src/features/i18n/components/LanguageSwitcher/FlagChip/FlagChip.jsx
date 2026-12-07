@@ -51,9 +51,8 @@ const FlagChip = ({ country, flagSrc = defaultFlagSrc, className = '' }) => {
                 soit chargée, en attente ou échouée — aucun décalage de mise en page. */}
             <span className="lang-switch-flag-fallback">{country}</span>
 
-            {/* POURQUOI UN ÉTAT, ALORS QUE LE CSS SEUL AVAIT ÉTÉ TENTÉ : l'hypothèse
-                « <img alt=""> en échec n'est pas peinte » était fausse. Elle ne tient
-                que pour une image sans dimensions imposées. Ici le CSS impose
+            {/* POURQUOI UN ÉTAT ET NON LE CSS SEUL : une <img alt=""> en échec n'est
+                invisible que si ses dimensions ne sont pas imposées. Ici le CSS impose
                 width/height: 100 % ; Chromium réserve alors la boîte et y peint l'icône
                 d'image cassée, alt vide ou non, PAR-DESSUS le repli. Il faut donc que
                 l'image ne soit visible qu'une fois chargée (`data-status`, voir le

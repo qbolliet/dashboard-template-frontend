@@ -100,7 +100,7 @@ describe('arcHeight', () => {
   });
 
   it('flattens short flows instead of looping them', () => {
-    // Paris -> Berlin : ~0,14 rad. L'ancienne formule imposait 0,14 rayon au moins.
+    // Paris -> Berlin : ~0,14 rad. Un plancher de 0,14 rayon donnerait une boucle.
     const buf = buildArcBuffers(PARIS, BERLIN, 0.5);
     const peak = buf.samples[(S >> 1) * 3 + 2];
     expect(peak).toBeLessThan(0.05);

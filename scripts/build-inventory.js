@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 
-// Inventaire des unités distribuables du dépôt (P1.3 de docs-internal/TEMPLATIZATION_PROMPTS.md).
+// Inventaire des unités distribuables du dépôt.
 //
 // Émet registry/inventory.json : pour chaque unité — composant de
 // src/components/, feature de src/features/, socle de tokens ou brique de
 // src/hooks|utils — la liste de ses fichiers, ses dépendances npm réelles, ses
 // dépendances internes et les globaux de style dont elle ne peut pas se passer.
 //
-// C'est la forme intermédiaire qui alimentera scripts/build-registry.js (P4.1) :
+// C'est la forme intermédiaire qui alimentera scripts/build-registry.js :
 // les `dependencies` / `registryDependencies` du format shadcn s'en déduisent
-// mécaniquement, jamais à la main (cf. §2.3 de docs-internal/TEMPLATIZATION_ARCHITECTURE.md).
+// mécaniquement, jamais à la main.
 //
 // Ce script ne modifie aucun fichier de src/ : il observe et rapporte.
 
@@ -141,9 +141,7 @@ const UNIT_DEFINITIONS = [
   { name: 'tabs', type: 'component', roots: ['src/components/ui/Tabs'] },
 
   // Pas de baril racine pour src/components/ : chaque sous-dossier expose le sien
-  // (common/, icons/, ui/…). L'ancien src/components/index.js réexportait un dossier
-  // ./navigation supprimé depuis, n'avait aucun importateur, et n'existait plus que
-  // pour alimenter diagnostics.brokenBarrels — il a été retiré.
+  // (common/, icons/, ui/…).
 
   // ---- src/features --------------------------------------------------------
   {
@@ -192,7 +190,7 @@ const UNIT_DEFINITIONS = [
   // Racines explicites, PAS 'src/features/i18n' entier : LocaleSwitcher,
   // LocaleRedirect et LocaleProvider dépendent de src/i18n/ (dictionnaire +
   // config du site), donc ne sont pas autonomes — seul le groupe de présentation
-  // pure <LanguageSwitcher> l'est (cf. §1 de docs-internal/LANGUAGE_SWITCHER_ARCHITECTURE.md).
+  // pure <LanguageSwitcher> l'est.
   // Le hook vit à la racine de la feature (hooks/), pas sous components/, d'où
   // la seconde racine explicite.
   {
@@ -209,7 +207,7 @@ const UNIT_DEFINITIONS = [
   { name: 'docs', type: 'feature', roots: ['src/features/docs'] },
 
   // ---- src/page-templates ---------------------------------------------------
-  // Gabarits de page rendus par la route générée depuis le manifeste (P3.2). Ce
+  // Gabarits de page rendus par la route générée depuis le manifeste. Ce
   // n'est pas une feature au sens de src/features/ (pas d'état, pas de logique
   // propre au-delà de l'assemblage) : elle vit au même niveau que features/ et
   // components/, cf. CLAUDE.md. Le registre type -> composant vit dans
@@ -243,7 +241,7 @@ const UNIT_DEFINITIONS = [
   // Préfixe de déploiement. Unité minuscule mais OBLIGATOIRE : globe, header et home
   // l'importent, et sans elle la CLI installerait chez un tiers un import cassé — que
   // `npm run verify` ne détecterait pas (inventaire et registry resteraient cohérents
-  // entre eux). Cf. §7 du plan P4.2.
+  // entre eux).
   { name: 'utils-url', type: 'lib', roots: ['src/utils/url'] },
 
   // Client API : transport unique de toutes les sources de données (documents
@@ -338,8 +336,7 @@ function ownerOf(repoPath) {
 
 /**
  * Classifies a file by its role inside its unit. The `kind` drives the
- * `registry:*` type each file will get in P4.1, and makes fixtures locatable
- * (P2.1 moves them into the mock transport).
+ * `registry:*` type each file gets, and makes fixtures locatable.
  *
  * @param {string} repoPath - Repo-relative file path.
  * @returns {string} One of tokens, style, barrel, fixture, hook, provider,
@@ -707,9 +704,8 @@ function build() {
     diagnostics,
   };
 
-  // Seul l'invariant de couche est bloquant : c'est celui que P1.2 vient
-  // d'établir et qu'aucun refactor ultérieur ne doit rompre en silence. Les
-  // autres diagnostics sont des constats à traiter dans les lots suivants.
+  // Seul l'invariant de couche est bloquant : aucun refactor ne doit le rompre en
+  // silence. Les autres diagnostics sont de simples constats, non bloquants.
   const fatal = diagnostics.layerViolations.map(
     (violation) => `src/components/ importe src/features/ : ${violation.from} → ${violation.specifier}`,
   );

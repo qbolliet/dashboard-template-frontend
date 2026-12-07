@@ -17,8 +17,8 @@ export { useAggregatedChart } from './hooks/useAggregatedChart';
 
 export * from './utils/typeDetection';
 export * from './utils/encoding';
-// Palette et échelles promues dans src/utils/encoding/ (second consommateur : le
-// globe) : réexportées ici pour que l'API publique du chart reste inchangée.
+// Palette et échelles partagées avec le globe (src/utils/encoding/) : réexportées ici
+// pour compléter l'API publique du chart.
 export * from '@/utils/encoding/scales';
 export * from '@/utils/encoding/markers';
 export * from './utils/stacking';

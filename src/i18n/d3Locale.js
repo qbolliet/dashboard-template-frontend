@@ -3,7 +3,7 @@
 // =================================================================
 // d3-format et d3-time-format ont leur PROPRE notion de locale, indépendante d'Intl. Par
 // défaut, elle vaut en-US : `format(',')` produit `1,234.5` et `utcFormat('%b')` produit
-// `Jan`. C'est ce qui donnait, avant ce lot, des axes de graphique en anglais sous une
+// `Jan`. Sans correction, les axes de graphique seraient en anglais sous une
 // interface française, à côté d'un tableau formaté en `fr-FR` par Intl.
 //
 // DEUX MANIÈRES d'y remédier, et le choix ici n'est pas indifférent :
@@ -22,7 +22,7 @@
 //
 // Les définitions de locale sont livrées PAR d3 lui-même (`d3-format/locale/fr-FR`,
 // `d3-time-format/locale/fr-FR`) et exposées par le champ `exports` des deux paquets —
-// aucune dépendance nouvelle, aucune table à maintenir à la main. Noter l'absence
+// aucune dépendance supplémentaire, aucune table à maintenir à la main. Noter l'absence
 // d'extension dans le spécificateur : la carte d'export est `"./locale/*": "./locale/*.json"`,
 // écrire `.json` produirait `fr-FR.json.json` et un échec de résolution.
 

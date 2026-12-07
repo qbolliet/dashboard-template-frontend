@@ -8,10 +8,9 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // =================================================================
 // PLAYGROUND — TypeAwareInput
 // =================================================================
-// Porté depuis la section « Type-Aware Input » de /filter-primitives (cinq cellules
-// figées : texte, entier, décimal, date, plage de dates). `inputType` + `dateMode`
-// couvrent ici la même matière de façon interactive — les deux derniers cas de la
-// grille d'origine ne sont que `inputType="date"` croisé avec `dateMode`.
+// `inputType` + `dateMode` couvrent de façon interactive les cinq cas usuels (texte,
+// entier, décimal, date, plage de dates) : les deux derniers ne sont que
+// `inputType="date"` croisé avec `dateMode`.
 //
 // `dateMode` n'a d'effet qu'avec `inputType="date"` (le composant l'ignore sinon) ; le
 // contrôle reste affiché en permanence plutôt que masqué conditionnellement — un

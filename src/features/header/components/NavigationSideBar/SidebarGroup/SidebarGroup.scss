@@ -21,7 +21,7 @@
 .sidebar-group {
   // trigger | chevron. `minmax(0, 1fr)` et non `1fr` : une piste `1fr` garde un minimum
   // automatique égal à la largeur min-content du libellé (nowrap) — à faible largeur de
-  // sidebar, le chevron était repoussé hors de la sidebar au lieu de laisser le libellé
+  // sidebar, le chevron serait repoussé hors de la sidebar au lieu de laisser le libellé
   // se tronquer (.nav-text, points de suspension).
   grid-template-columns: minmax(0, 1fr) auto;
   // En-tête (auto) + contenu animé de 0fr à 1fr (hauteur RÉELLE du contenu, robuste à

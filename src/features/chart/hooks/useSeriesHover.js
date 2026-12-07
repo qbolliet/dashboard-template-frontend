@@ -12,8 +12,7 @@ import { useState } from 'react';
  * - `voronoiRow` — the data row currently under the cursor (drives the active
  *   mark + tooltip);
  * - `ciHover` — the hovered confidence-band level (isolates one CI level without
- *   fading the series). Exposé dès la v1 pour la future légende d'IC ; inutilisé
- *   tant que les features (toolbar-features/) ne sont pas branchées.
+ *   fading the series). Pilote la légende d'IC des features (toolbar-features/).
  *
  * @returns {{
  *   hovered: *, setHovered: Function,

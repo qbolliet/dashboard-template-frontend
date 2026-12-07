@@ -13,7 +13,7 @@ import './IconGallery.scss';
 // =================================================================
 // ICON GALLERY — toutes les icônes du dépôt, copiables au clic
 // =================================================================
-// Primitive MDX de la page Composants « Icônes » (§7 de DOCS_REFONTE_ARCHITECTURE.md).
+// Primitive MDX de la page Composants « Icônes ».
 // La liste n'est pas écrite : elle vient du baril src/components/icons, une icône ajoutée
 // y apparaît donc sans que personne y pense.
 //

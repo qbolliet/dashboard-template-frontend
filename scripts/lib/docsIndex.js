@@ -181,7 +181,7 @@ function parsePage({ relative, source }, { slugify, isDocsLink }) {
  * The REFERENCE locale (the site's default) decides the structure: which sections exist,
  * which pages they hold and in which order. Another locale only supplies wording — section
  * labels from its `_meta.json`, page titles, descriptions and bodies from its own files.
- * A page it lacks is served from the reference file and flagged `fallback: true` (D8), so
+ * A page it lacks is served from the reference file and flagged `fallback: true`, so
  * that every locale exposes exactly the same paths and the language switcher never lands
  * on a 404.
  *

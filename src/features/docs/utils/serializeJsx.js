@@ -18,8 +18,8 @@
 //      fragment `<Chart x="age" />` non collable dans un fichier vierge rate sa cible.
 //
 // INVARIANT DE CONCEPTION — on sérialise exactement ce qu'on rend. Les contrôles d'un
-// playground ne pilotent pas toujours des props directement (ceux de /test-chart
-// construisaient des descripteurs de marques) : le schéma passe donc par un `toProps`,
+// playground ne pilotent pas toujours des props directement (ceux du chart
+// construisent des descripteurs de marques) : le schéma passe donc par un `toProps`,
 // et c'est SON résultat qui est à la fois rendu et sérialisé. La règle 1 s'applique
 // alors dans l'espace des props, en comparant à `toProps(défauts)`.
 

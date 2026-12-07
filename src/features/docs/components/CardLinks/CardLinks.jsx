@@ -4,7 +4,7 @@ import './CardLinks.scss';
 // =================================================================
 // CARD LINKS — grille de liens vers d'autres pages
 // =================================================================
-// Primitive MDX du catalogue fermé (§7 de l'architecture de la refonte), à utiliser avec
+// Primitive MDX du catalogue fermé, à utiliser avec
 // <CardLink> : la page d'accueil et les vues d'ensemble orientent le lecteur vers les pages
 // qui détaillent. Modèle : `.ds-index-grid` / `.ds-index-card` de
 // design-system/project/styles/ds.css.

@@ -9,7 +9,7 @@ import './ValueField.scss';
  * Adaptive value field: renders the right control for a (typeFamily, isCategorical,
  * operation) triple. Options (categorical) and bounds (numeric/date) are loaded by the
  * primitives themselves via `fieldName` (their internal mock/GraphQL hooks) — this
- * component no longer receives them. `valuesScope` narrows both to the values the other
+ * component does not receive them. `valuesScope` narrows both to the values the other
  * criteria still reach: menu options (SelectMenu `scopeFilters`) and slider track
  * (ConstraintField `trackScope`).
  *

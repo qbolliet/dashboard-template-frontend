@@ -18,7 +18,7 @@
 }
 
 // Le titre de section est un simple LIBELLÉ, pas un lien : une section n'a pas de page
-// propre (D3). Il nomme la liste qui le suit (aria-labelledby). Style `sidebar-section-title`
+// propre. Il nomme la liste qui le suit (aria-labelledby). Style `sidebar-section-title`
 // du prototype : petites capitales espacées, couleur tertiaire — il range, il ne se lit pas.
 .docs-sidebar__section-title {
   padding: var(--docs-sidebar-item-padding-y) var(--docs-sidebar-item-padding-x);
@@ -29,7 +29,7 @@
   text-transform: uppercase;
 }
 
-// ===== RAIL (D5) =====
+// ===== RAIL =====
 // Chaque liste porte un rail vertical fin et neutre ; la page active colore SON segment en
 // primaire. Le segment est la bordure gauche du lien, posée exactement sur le rail par une
 // marge négative de même épaisseur : un seul trait à l'écran, jamais deux côte à côte.

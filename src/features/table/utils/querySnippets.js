@@ -215,7 +215,5 @@ export function snippetExport(vars, queryHint = {}) {
   ].join('\n');
 }
 
-// NOTE : `highlight()` vivait ici. Elle est promue dans src/utils/highlight/highlight.js
-// depuis qu'un second consommateur non lié existe (les blocs de code de la
-// documentation du template), et y a été corrigée : coloration en une seule passe, au lieu de
-// `replace` enchaînés dont la regex de chaînes rematchait le balisage déjà injecté.
+// NOTE : la coloration syntaxique (`highlight()`) vit dans src/utils/highlight/highlight.js,
+// partagée avec les blocs de code de la documentation du template.

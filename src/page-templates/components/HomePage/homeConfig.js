@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE } from '@/i18n/config';
 // =================================================================
 // HOME CONFIG — lecture du contenu rédigé de la page d'accueil
 // =================================================================
-// Depuis P5.4, tout champ de texte de config/content/home.json accepte soit une chaîne
+// Tout champ de texte de config/content/home.json accepte soit une chaîne
 // (identique dans toutes les langues), soit un objet `{ fr, en }`. C'est ce loader qui
 // aplatit la forme, et lui seul : `HomePage` et les composants qu'il assemble
 // (`Hero`, `LinkCardsSection`) continuent de recevoir des chaînes et n'ont rien appris

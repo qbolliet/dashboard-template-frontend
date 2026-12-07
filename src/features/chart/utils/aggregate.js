@@ -15,8 +15,8 @@
 import { sum, mean, median, min, max, mode as mostFrequent } from 'd3-array';
 import { fieldOf } from './fieldTypes';
 
-// Réducteurs par valeur de l'enum `Aggregation` de l'API. Les anciens noms 'sum' / 'mean'
-// ne sont plus acceptés : seules ces valeurs (et 'none') désignent une réduction.
+// Réducteurs par valeur de l'enum `Aggregation` de l'API. Seules ces valeurs (et 'none')
+// désignent une réduction.
 const REDUCERS = {
   SUM: sum,
   AVG: mean,

@@ -5,7 +5,7 @@
 // clé `hue[0]` pilote la COULEUR (GLOBE_PALETTE, la palette catégorielle sans ses
 // bleus), `hue[1]` le STYLE (pointillé LINE_STYLES d'un flux ou d'un contour de bulle,
 // hachure HATCH_TYPES d'une bulle pleine), `hue[2]` la FORME d'une bulle
-// (MARKER_TYPES). Mêmes échelles ordinales que <Chart>, promues dans
+// (MARKER_TYPES). Mêmes échelles ordinales que <Chart>, définies dans
 // src/utils/encoding/scales.js, et légende au format de ChannelLegend
 // (src/components/legend/).
 //
@@ -24,7 +24,7 @@ import {
  */
 // Flux et points se dessinent sur l'océan, bleu de jour comme de nuit : les teintes de
 // PALETTE dont l'angle tombe dans la bande de l'océan (navy, steel-blue, slate) s'y
-// confondent, et le navy, en tête de PALETTE, était le premier servi. On les retire
+// confondent, et le navy, en tête de PALETTE, est le premier servi. On les retire
 // plutôt que de réordonner la palette commune : le chart garde ses couleurs.
 // Contrepartie assumée : une même modalité ne reçoit plus forcément la même teinte sur
 // un chart et sur le globe — mais elle reçoit la même sur les deux calques du globe.

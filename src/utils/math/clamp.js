@@ -1,13 +1,12 @@
 // =================================================================
 // CLAMP — bornage d'une valeur numérique dans un intervalle
 // =================================================================
-// Promu dans la couche transverse src/utils/ parce que trois consommateurs sans
-// lien entre eux le redéfinissaient chacun de leur côté : le moteur du globe
+// Vit dans la couche transverse src/utils/ parce que trois consommateurs sans
+// lien entre eux en ont besoin : le moteur du globe
 // (bornes de zoom, de latitude, facteurs de fondu), le champ de contrainte du
 // filtre (position des thumbs en %) et le redimensionnement du header (largeur
-// entre min et max). Trois copies, trois compositions différentes de
-// Math.min/Math.max pour un même contrat — exactement le genre d'écart où se
-// glisse une inversion de borne.
+// entre min et max). Une seule définition évite les compositions
+// divergentes de Math.min/Math.max, où se glisse une inversion de borne.
 
 /**
  * Clamps a value into the `[lo, hi]` interval.

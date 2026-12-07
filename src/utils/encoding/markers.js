@@ -1,9 +1,8 @@
 // =================================================================
 // MARKERS — formes de marqueurs d3-symbol
 // =================================================================
-// Promu depuis src/features/chart/utils/encoding.js avec la légende par canaux
-// (src/components/legend/) : son glyphe de canal « marqueur » dessine ces formes,
-// et la légende sert désormais aussi au globe. L'échelle ordinale des marqueurs
+// Partagé avec la légende par canaux (src/components/legend/) : son glyphe de canal
+// « marqueur » dessine ces formes, et la légende sert au chart comme au globe. L'échelle ordinale des marqueurs
 // (markerScale, MARKER_TYPES) vit dans ./scales.js, partagée par le chart et les
 // bulles du globe.
 

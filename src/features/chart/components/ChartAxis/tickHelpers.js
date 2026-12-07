@@ -1,6 +1,6 @@
 // =================================================================
 // TICK HELPERS — dérivation des graduations + anti-chevauchement, partagées
-// entre ChartAxisBottom et ChartAxisLeft (portées à l'identique de
+// entre ChartAxisBottom et ChartAxisLeft (identiques à
 // design-system/project/scripts/charts/axis.jsx).
 // =================================================================
 

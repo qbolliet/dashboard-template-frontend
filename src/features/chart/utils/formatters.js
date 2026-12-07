@@ -1,13 +1,12 @@
 // =================================================================
 // FORMATTERS — mise en forme des valeurs d'axe (dates, nombres, texte)
 // =================================================================
-// CE QUE CE FICHIER CORRIGEAIT MAL AVANT P5.4, et qui était le défaut de cohérence le
-// plus visible du dépôt : il importait `format` et `utcFormat` DIRECTEMENT de d3, donc
-// dans la locale par défaut de d3, qui est en-US. Sur un même écran français, les axes
-// affichaient `1,234.5` et des mois `Jan`/`Feb`, pendant que le tableau et les StatCard
-// affichaient `1 234,5` via Intl. Aucun `formatDefaultLocale` n'était installé nulle part.
+// POURQUOI PASSER PAR `d3LocaleFor` : importer `format` et `utcFormat` DIRECTEMENT de d3
+// donnerait la locale par défaut de d3, qui est en-US. Sur un même écran français, les axes
+// afficheraient `1,234.5` et des mois `Jan`/`Feb`, pendant que le tableau et les StatCard
+// afficheraient `1 234,5` via Intl.
 //
-// Les formateurs sont désormais construits à partir de `d3LocaleFor(locale)`, qui renvoie
+// Les formateurs sont construits à partir de `d3LocaleFor(locale)`, qui renvoie
 // des fonctions LIÉES à une langue sans toucher à l'état global de d3 — indispensable au
 // build, où les pages françaises et anglaises sont rendues dans le même processus.
 // Voir src/i18n/d3Locale.js.

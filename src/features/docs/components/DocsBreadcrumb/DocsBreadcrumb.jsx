@@ -14,7 +14,7 @@ import './DocsBreadcrumb.scss';
 // DOCS BREADCRUMB — fil d'Ariane de la page courante
 // =================================================================
 // « Documentation / Section / Page ». La section est un LIBELLÉ, pas un lien : elle n'a
-// pas de page propre (D3). Seule la racine de la doc dans la langue courante est cliquable.
+// pas de page propre. Seule la racine de la doc dans la langue courante est cliquable.
 //
 // Importe DOCS_PAGES directement plutôt que de le recevoir en prop : le faire
 // descendre depuis le layout serveur le sérialiserait dans la charge RSC de CHAQUE

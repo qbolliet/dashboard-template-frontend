@@ -257,7 +257,7 @@ const HeaderContent = ({
  * @param {boolean} [props.useSwitcher=false] - Whether to use switcher in sidebar mode
  * @param {string} [props.currentPageTitle] - Title of current page (for sidebar breadcrumb)
  * @param {string} [props.siteTitle] - Site name shown in the sidebar brand. Comes from the
- *   manifest; the sidebar used to hardcode it.
+ *   manifest.
  * @param {string} [props.locale] - Site locale code, forwarded to the search bar so it
  *   fetches the index of the right language.
  * @param {React.ReactNode} [props.actions] - Extra controls rendered next to the theme

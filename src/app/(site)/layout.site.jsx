@@ -6,9 +6,9 @@
 // ensemble : le suffixe `.site.jsx` de ce fichier n'en fait un layout que lorsque
 // `SURFACE=site` (cf. SURFACES dans next.config.ts).
 //
-// CE LAYOUT EST VOLONTAIREMENT VIDE depuis P5.4. Le <Header> et le <Footer> qu'il rendait
-// sont descendus dans [locale]/layout.site.jsx, parce qu'ils affichent du texte et
-// doivent donc connaître la langue — ce qu'un layout situé AU-DESSUS du segment [locale]
+// CE LAYOUT EST VOLONTAIREMENT VIDE. Le <Header> et le <Footer> vivent dans
+// [locale]/layout.site.jsx, parce qu'ils affichent du texte et doivent donc connaître la
+// langue — ce qu'un layout situé AU-DESSUS du segment [locale]
 // ne peut pas savoir : `params` n'y est pas fourni.
 //
 // Il subsiste parce que le groupe a deux enfants aux besoins différents :

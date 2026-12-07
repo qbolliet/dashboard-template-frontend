@@ -8,15 +8,10 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // =================================================================
 // PLAYGROUND — ConstraintField
 // =================================================================
-// Porté depuis la section « Constraint Field » de /filter-primitives (six cellules
-// figées), mais avec un panneau de contrôle qui n'existait sur AUCUNE de ces pages.
-//
-// `onChange`/`onValidityChange` n'étaient wirés nulle part dans le dépôt avant ce
-// fichier : ni /filter-primitives, ni aucun exemple de registry. `onValidityChange`
-// transmet un BOOLÉEN nu (rempli ET cohérent : type valide, low ≤ high, dans les
+// `onValidityChange` transmet un BOOLÉEN nu (rempli ET cohérent : type valide, low ≤ high, dans les
 // bornes) — pas un objet {low, high, valid} — cf. le JSDoc de ConstraintField et son
-// implémentation (`onValidityChange?.(validFor(...))`). Ce playground est le premier
-// endroit qui rend ce contrat visible.
+// implémentation (`onValidityChange?.(validFor(...))`). Ce playground rend ce
+// contrat visible.
 //
 // `min`/`max`/`step` sont fixés par type plutôt qu'exposés en contrôle : ce ne sont pas
 // les props qu'on vient explorer ici (elles ont leur propre exemple de registry,
