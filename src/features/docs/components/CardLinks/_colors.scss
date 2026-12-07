@@ -1,0 +1,13 @@
+// ===== TOKENS DE COULEURS DE CARD LINKS =====
+// Rôles sémantiques uniquement : tout bascule seul en thème sombre. `:root, [data-theme]`
+// pour suivre un thème local.
+
+:root, [data-theme] {
+  --docs-card-link-bg: var(--color-surface);
+  --docs-card-link-border: var(--color-border);
+  // Au survol, la bordure fonce et la flèche prend l'accent : la carte réagit sans bouger
+  // (aucun déplacement, qui gênerait avec `prefers-reduced-motion`).
+  --docs-card-link-hover-border: var(--color-border-hover);
+  --docs-card-link-arrow: var(--color-text-tertiary);
+  --docs-card-link-arrow-hover: var(--color-primary-500);
+}

@@ -3,8 +3,10 @@
 // =================================================================
 // Structure : <button.doc-copy-btn> > svg + span.doc-copy-btn__text
 //
-// Rôle : action discrète dans la barre d'un bloc de code, qui se signale au repos
+// Rôle : action discrète dans le coin d'un bloc de code, qui se signale au repos
 // (contrairement à ToolbarButton, révélé au survol) et confirme visuellement la copie.
+// Il vit sur la surface SOMBRE de DocsCodeBlock, dans les deux thèmes : ses couleurs sont
+// donc celles du bloc de code (--docs-code-*), pas celles du chrome.
 //
 // L'état « copié » n'est PAS porté par la seule couleur : l'icône passe de la copie au
 // ✓, le libellé change, et le nom accessible aussi (cf. CopyButton.jsx).
@@ -25,7 +27,7 @@
   border: 1px solid transparent;
   border-radius: var(--border-radius-sm);
   background: none;
-  color: hsl(var(--docs-demo-label-color));
+  color: hsl(var(--docs-code-muted));
   font-family: inherit;
   font-size: var(--docs-demo-font-size);
   cursor: pointer;
@@ -37,8 +39,8 @@
   }
 
   &:hover {
-    color: hsl(var(--color-text-primary));
-    border-color: hsl(var(--docs-demo-border));
+    color: hsl(var(--docs-code-color));
+    border-color: hsl(var(--docs-code-muted) / 0.4);
   }
 
   &:focus-visible {

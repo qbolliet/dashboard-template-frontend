@@ -7,7 +7,8 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--docs-pagination-gap);
-  margin-top: calc(2 * var(--docs-prose-rhythm));
+  // Même écart qu'avant une section : la pagination clôt la page comme un bloc à part.
+  margin-top: var(--docs-prose-section-gap);
 }
 
 .docs-pagination__link {

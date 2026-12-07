@@ -3,6 +3,11 @@ import Link from 'next/link';
 import { slugify } from '@/utils/format/slugify';
 import { localizePath } from '@/utils/i18n/localePath';
 import { isDocsLink } from '@/features/docs/utils/docsLinks';
+import Callout from '@/features/docs/components/Callout/Callout';
+import Steps from '@/features/docs/components/Steps/Steps';
+import Step from '@/features/docs/components/Steps/Step';
+import CardLinks from '@/features/docs/components/CardLinks/CardLinks';
+import CardLink from '@/features/docs/components/CardLinks/CardLink';
 import ComponentPlayground from '@/features/docs/components/ComponentPlayground/ComponentPlayground';
 import ComponentPreview from '@/features/docs/components/ComponentPreview/ComponentPreview';
 import ComponentPreviewSource from '@/features/docs/components/ComponentPreview/ComponentPreviewSource';
@@ -29,6 +34,29 @@ import TokenReference from '@/features/docs/components/TokenReference/TokenRefer
 //   • les liens internes, pour passer par <Link> (préchargement + basePath) ;
 //   • les tableaux, pour réutiliser la feuille partagée des tables d'API ;
 //   • les blocs de code balisés, pour les rendre COLORÉS et COPIABLES.
+//
+// PRIMITIVES MDX — catalogue FERMÉ (§7 de DOCS_REFONTE_ARCHITECTURE.md, qui fait foi).
+// Une page MDX n'utilise que du Markdown et les composants ci-dessous : pas de HTML brut,
+// pas d'attribut `style`, pas de classe ad hoc. Un besoin hors catalogue s'ajoute ICI
+// (composant dans src/features/docs/components/, ligne dans ce tableau et dans §7),
+// jamais dans une page. Tenir ce tableau à jour à chaque ajout.
+//
+//   | Primitive                                   | Rôle                                         | Rendu   |
+//   |---------------------------------------------|----------------------------------------------|---------|
+//   | <Callout tone="…" title?>                   | Note, astuce, mise en garde (1-2 phrases).   | serveur |
+//   |   tone : info (défaut), tip, warning        |                                              |         |
+//   | <Steps> + <Step title="…">                  | Procédure numérotée.                         | serveur |
+//   | <CardLinks> + <CardLink href title>         | Grille de liens vers d'autres pages.         | serveur |
+//   | <ComponentPlayground name="…">              | Contrôles, rendu en direct, code généré.     | client  |
+//   | <ComponentPreview name="…">                 | Exemple figé, onglets Aperçu / Code.         | client  |
+//   | <ComponentPreviewSource name="…">           | Code seul d'un exemple du registry.          | client  |
+//   | <PropsTable name="…">                       | Table des props, générée.                    | serveur |
+//   | <TokenCascade>                              | Schéma de la cascade des tokens.             | serveur |
+//   | <TokenPlayground …>                         | Surcharge de tokens en direct.               | client  |
+//   | <TokenReference>                            | Référence des tokens (supprimée en P10).     | client  |
+//
+// Prévues par §7, pas encore créées : <Behaviors>/<Behavior> et <UseCase> (P5), planches
+// du design system (P10), <PagePreview> (P12).
 //
 // LANGUE. `useMDXComponents` ne connaît pas la langue de la page (il est appelé par le
 // module MDX lui-même). La route de la documentation passe donc en plus, par la prop
@@ -136,10 +164,25 @@ export function useMDXComponents(components) {
         a: MdxLink,
 
         // Réutilise la feuille partagée des tables d'API (src/styles/pages/_api-table.scss),
-        // importée par DocsShell.scss.
-        table: (props) => <table className="api-table" {...props} />,
+        // importée par DocsShell.scss : `.api-card-scroll` porte la bordure et le
+        // défilement horizontal (une table large défile dans son cadre, jamais la page),
+        // `.docs-prose-table` règle le corps des cellules pour la lecture (DocsShell.scss).
+        table: (props) => (
+            <div className="api-card-scroll">
+                <table className="api-table docs-prose-table" {...props} />
+            </div>
+        ),
 
         pre: MdxPre,
+
+        // ===== PRIMITIVES DE RÉDACTION =====
+        // Server Components. <CardLink> reçoit ici son `href` tel qu'écrit ; la carte liée à
+        // la langue de la page vient de `mdxComponentsFor` (ci-dessous).
+        Callout,
+        Steps,
+        Step,
+        CardLinks,
+        CardLink,
 
         // ===== SURFACES DE DÉMONSTRATION =====
         // Disponibles dans toutes les pages rédigées sans import : le MDX ne sait pas
@@ -200,5 +243,16 @@ export const mdxComponentsFor = (locale, labels) => {
      */
     const LocalizedPropsTable = (props) => <PropsTable labels={labels} {...props} />;
 
-    return { a: LocalizedLink, PropsTable: LocalizedPropsTable };
+    /**
+     * CardLink whose internal target gets the page's locale, like a Markdown link.
+     *
+     * @param {Object} props - Props written in the MDX.
+     * @param {string} [props.href] - Target, written without locale.
+     * @returns {JSX.Element} The rendered card.
+     */
+    const LocalizedCardLink = ({ href = '', ...props }) => (
+        <CardLink href={isDocsLink(href) ? localizePath(href, locale) : href} {...props} />
+    );
+
+    return { a: LocalizedLink, PropsTable: LocalizedPropsTable, CardLink: LocalizedCardLink };
 };

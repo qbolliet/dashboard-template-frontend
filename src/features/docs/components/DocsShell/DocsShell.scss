@@ -10,6 +10,8 @@
 // =================================================================
 .docs-shell {
   min-height: 100vh;
+  // Barres de défilement de la sidebar et des blocs défilants accordées au thème.
+  color-scheme: var(--docs-color-scheme);
 }
 
 .docs-shell__body {
@@ -34,7 +36,9 @@
 .docs-shell__main {
   width: 100%;
   max-width: var(--docs-content-max-width);
-  padding: var(--docs-content-padding-y) var(--docs-content-padding-x);
+  // Haut serré (le fil d'Ariane suit le bandeau), bas généreux : la pagination ne doit
+  // pas coller au bord de la fenêtre en fin de lecture.
+  padding: var(--docs-content-padding-top) var(--docs-content-padding-x) var(--spacing-7xl);
   // Centre la colonne de lecture dans l'espace élastique qui lui est alloué : sans
   // cela, une fenêtre large collerait le texte contre la sidebar.
   margin-inline: auto;
@@ -45,7 +49,7 @@
   top: var(--docs-header-height);
   max-height: calc(100vh - var(--docs-header-height));
   overflow-y: auto;
-  padding: var(--docs-content-padding-y) var(--docs-content-padding-x) 0 0;
+  padding: var(--docs-content-padding-top) var(--docs-content-padding-x) 0 0;
 }
 
 // =================================================================
@@ -64,70 +68,84 @@
     margin-top: var(--docs-prose-rhythm);
   }
 
-  h1,
+  // Paragraphes, listes et citations du Markdown sont bornés à la mesure de lecture ; les
+  // blocs (tableaux, cadres, code) gardent toute la largeur de la colonne. `:not([class])`
+  // écarte les primitives qui sont des listes (<CardLinks>, <Steps>) : elles règlent leur
+  // largeur elles-mêmes.
+  > :is(p, ul, ol, blockquote):not([class]) {
+    max-width: var(--docs-prose-measure);
+  }
+
+  // Pas de h1 ici : le titre de la page est rendu par le chrome (<DocsPage>), depuis le
+  // frontmatter. Pas de h4 non plus : la charte rédactionnelle (§11.2) l'exclut.
   h2,
-  h3,
-  h4 {
+  h3 {
     color: hsl(var(--docs-prose-heading-color));
-    line-height: var(--line-height-tight);
-    // Les titres respirent plus au-dessus qu'en dessous : c'est ce qui les rattache
-    // visuellement au texte qu'ils introduisent.
-    margin-top: calc(2 * var(--docs-prose-rhythm));
-  }
-
-  h1 {
-    font-size: var(--font-size-4xl);
-    font-weight: 700;
-    // Pas de marge haute sur le titre de page : le fil d'Ariane est juste au-dessus.
-    margin-top: 0;
-  }
-
-  h2 {
-    font-size: var(--font-size-2xl);
     font-weight: 600;
-    padding-bottom: var(--spacing-sm);
-    border-bottom: 1px solid hsl(var(--docs-prose-border));
+    line-height: var(--line-height-tight);
+  }
+
+  // Une nouvelle section se détache franchement de la précédente : c'est l'écart, et non
+  // un filet, qui découpe la page (modèle `.f-block` du prototype).
+  h2 {
+    margin-top: var(--docs-prose-section-gap);
+    font-size: var(--font-size-xl);
+    letter-spacing: -0.01em;
   }
 
   h3 {
-    font-size: var(--font-size-xl);
-    font-weight: 600;
-  }
-
-  h4 {
+    // Les titres respirent plus au-dessus qu'en dessous : c'est ce qui les rattache
+    // visuellement au texte qu'ils introduisent.
+    margin-top: calc(2 * var(--docs-prose-rhythm));
     font-size: var(--font-size-lg);
-    font-weight: 600;
   }
 
-  a {
+  // Le premier bloc de l'article ne porte pas l'écart de section : l'en-tête de page
+  // (marge basse) le sépare déjà.
+  > :first-child {
+    margin-top: 0;
+  }
+
+  // Liens du Markdown seulement : un lien porteur d'une classe appartient à une primitive
+  // (<CardLink>…) qui a son propre habillage, et `.docs-prose a` (0,1,1) l'écraserait.
+  a:not([class]) {
     color: hsl(var(--docs-prose-link-color));
     text-decoration: underline;
     text-underline-offset: var(--spacing-2px);
   }
 
-  // Listes du Markdown seulement : `:not(.doc-preview *)` écarte celles des aperçus
-  // (<ComponentPreview>), qui appartiennent au composant montré. Sans cette exclusion,
-  // `.docs-prose ul` (0,1,1) l'emporte sur la remise à zéro d'une classe (`.legend`, 0,1,0)
-  // et décale les légendes en <ul> d'un aperçu, pas celles en <dl> (légende de taille).
-  ul:not(.doc-preview *),
-  ol:not(.doc-preview *) {
+  // Listes du Markdown seulement, qui n'ont jamais de classe. `:not([class])` écarte
+  // celles des primitives (<Steps>, <CardLinks>) et `:not(.doc-preview *)` celles des
+  // aperçus (<ComponentPreview>), qui appartiennent au composant montré. Sans ces
+  // exclusions, `.docs-prose ul` (0,1,1) l'emporte sur la remise à zéro d'une classe
+  // (`.legend`, 0,1,0) et décale les légendes en <ul> d'un aperçu.
+  :is(ul, ol):not([class], .doc-preview *) {
     padding-left: var(--spacing-2xl);
   }
 
-  li:not(.doc-preview *) + li {
+  :is(ul, ol):not([class], .doc-preview *) > li + li {
     margin-top: var(--spacing-xs);
   }
 
+  // Tout code de la page est en JetBrains Mono (§4.1), y compris dans les tableaux.
   code {
+    font-family: var(--docs-font-mono);
+    // Un chemin ou une expression longue sans espace (var(--…), a/b/c) peut dépasser la
+    // colonne : on autorise la coupe en n'importe quel point, uniquement pour le code inline.
+    overflow-wrap: anywhere;
+  }
+
+  // Pastille du code EN LIGNE. Ni dans un <pre> (bloc), ni dans un tableau : la feuille
+  // partagée des tableaux (`.api-table code`) pose sa propre pastille teintée, celle du
+  // prototype, et ce sélecteur plus lourd l'écraserait.
+  code:not(pre *, .api-table *) {
     padding: var(--docs-prose-code-padding);
     border-radius: var(--docs-prose-code-radius);
     background-color: hsl(var(--docs-prose-code-bg));
     color: hsl(var(--docs-prose-code-color));
-    font-family: var(--docs-font-mono);
-    font-size: var(--font-size-sm);
-    // Un chemin ou une expression longue sans espace (var(--…), a/b/c) peut dépasser la
-    // colonne : on autorise la coupe en n'importe quel point, uniquement pour le code inline.
-    overflow-wrap: anywhere;
+    // Relatif au texte qui l'entoure, comme dans le prototype : le code en ligne d'un
+    // titre suit son corps au lieu d'imposer le sien.
+    font-size: 0.875em;
   }
 
   pre {
@@ -138,10 +156,8 @@
     // entière et casse la grille sur petit écran.
     overflow-x: auto;
 
+    // Le bloc défile : on ne casse pas les lignes de code.
     code {
-      padding: 0;
-      background-color: transparent;
-      // Le bloc défile : on ne casse pas les lignes de code.
       overflow-wrap: normal;
     }
   }
@@ -152,11 +168,20 @@
     color: hsl(var(--docs-prose-muted-color));
   }
 
-  // Idem que pour <pre> : une table large défile dans son propre cadre.
-  table {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
+  // Tableaux du Markdown : habillage de la feuille partagée (`.api-card-scroll`, qui porte
+  // le débordement, et `.api-table`), posé par src/mdx-components.jsx. Seul le corps des
+  // cellules change : un tableau de prose se LIT, il garde la taille du texte courant
+  // abaissée d'un cran plutôt que le petit corps des tables d'API. Les en-têtes de
+  // colonne gardent leurs petites capitales.
+  .docs-prose-table td {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+  }
+
+  // Dans une cellule, une URL ou une commande ne se coupe pas au milieu d'un mot : la
+  // colonne s'élargit, et `.api-card-scroll` fait défiler le tableau si besoin.
+  .api-table code {
+    overflow-wrap: normal;
   }
 
   hr {

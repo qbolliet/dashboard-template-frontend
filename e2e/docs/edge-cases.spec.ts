@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 import type { Locator } from '@playwright/test';
 import { playgroundFrame, previewFrame, clickTab } from './helpers/previewFrame';
+import path from 'node:path';
+
+// Masque le bandeau collant de la doc dans les captures — cf. le fichier CSS et
+// e2e/docs/visual.spec.ts, qui l'utilise déjà pour les cadres de playground.
+const STICKY_HEADER_CSS = path.join(__dirname, 'helpers', 'screenshot.css');
 
 // =================================================================
 // CAS LIMITES HÉRITÉS DES PAGES /test-* (P4.6 de docs-internal/TEMPLATIZATION_PROMPTS.md)
@@ -55,7 +60,12 @@ test.describe('Chart — heatmap, deux layouts de légende', () => {
       // pratique (jusqu'à ~15 % de pixels différents entre deux exécutions par ailleurs
       // visuellement identiques). Ce que ce test vérifie — PRÉSENCE de la disposition
       // repliée vs pleine largeur de la légende — reste couvert malgré cette tolérance.
-      await expect(frame).toHaveScreenshot(`chart-heatmap-legend-${label}.png`, { maxDiffPixelRatio: 0.2 });
+      // `stylePath` : à 480 px, le cadre est photographié après un défilement qui le glisse
+      // sous le bandeau collant, dont une hauteur variable entrait alors dans la capture.
+      await expect(frame).toHaveScreenshot(`chart-heatmap-legend-${label}.png`, {
+        maxDiffPixelRatio: 0.2,
+        stylePath: STICKY_HEADER_CSS,
+      });
     });
   }
 });

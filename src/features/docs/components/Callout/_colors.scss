@@ -1,0 +1,22 @@
+// ===== TOKENS DE COULEURS DU CALLOUT =====
+// Une couleur d'accent par ton : elle teinte le filet, le glyphe et, très diluée, le fond.
+// Le texte reste --color-text-primary, quel que soit le ton.
+//
+// Paliers 700 en clair : le glyphe est une information non textuelle, qui doit atteindre
+// 3:1 (WCAG 1.4.11) — les paliers 500 du vert et de l'ambre plafonnent à ~2:1 sur fond
+// clair. En sombre, la rampe d'état n'est pas inversée : le palier 500 y reprend sa place.
+// Le bleu primaire, lui, bascule seul (--color-primary-500 est redéclaré en sombre).
+//
+// `:root, [data-theme]` (et non `:root` seul) pour suivre un thème local, comme tous les
+// fichiers de couleurs du dépôt.
+
+:root, [data-theme] {
+  --docs-callout-info: var(--color-primary-500);
+  --docs-callout-tip: var(--color-success-700);
+  --docs-callout-warning: var(--color-warning-700);
+}
+
+[data-theme="dark"] {
+  --docs-callout-tip: var(--color-success-500);
+  --docs-callout-warning: var(--color-warning-500);
+}

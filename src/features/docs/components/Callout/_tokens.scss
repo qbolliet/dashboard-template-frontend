@@ -1,0 +1,9 @@
+// ===== TOKENS DU CALLOUT =====
+// Métriques propres au SEUL Callout. Importées par Callout.scss.
+
+:root {
+  --docs-callout-padding: var(--spacing-md) var(--spacing-lg);
+  // Filet gauche : deux fois le rail de la sidebar, pour rester dans la famille des
+  // marqueurs de la doc tout en se lisant comme un accent.
+  --docs-callout-rule-width: calc(2 * var(--docs-marker-width));
+}

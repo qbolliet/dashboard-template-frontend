@@ -66,8 +66,10 @@ const DocsSidebar = ({ sections = [], home }) => {
             aria-label={labels.sidebar.label}
             data-has-current-section={currentSection ? 'true' : undefined}
         >
+            {/* La Présentation a son rail comme les autres listes : la page active s'y
+                signale de la même façon. */}
             {home && (
-                <ul className="docs-sidebar__list docs-sidebar__list--home">
+                <ul className="docs-sidebar__list">
                     <li>{pageLink(home)}</li>
                 </ul>
             )}

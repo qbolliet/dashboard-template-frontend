@@ -3,6 +3,11 @@
 @use '../../_colors';
 @use '../../_tokens';
 
+// Juste sous le bandeau, juste au-dessus du titre : il situe la page sans s'en détacher.
+.docs-breadcrumb {
+  margin-bottom: var(--spacing-lg);
+}
+
 .docs-breadcrumb__list {
   display: flex;
   flex-wrap: wrap;
@@ -35,6 +40,11 @@
     color: hsl(var(--docs-breadcrumb-current-color));
     text-decoration: underline;
   }
+}
+
+// La section est un libellé (D3), pas un lien : même teinte que la racine, sans survol.
+.docs-breadcrumb__section {
+  color: hsl(var(--docs-breadcrumb-color));
 }
 
 .docs-breadcrumb__current {

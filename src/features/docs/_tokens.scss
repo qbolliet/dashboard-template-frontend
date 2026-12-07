@@ -25,19 +25,23 @@
   // sidebar | contenu | sommaire. Le contenu est la seule colonne élastique.
   --docs-sidebar-width: 17rem;
   --docs-toc-width: 14rem;
-  // Largeur de lecture : ~70 caractères, la mesure au-delà de laquelle l'œil perd sa
-  // ligne. C'est le seul token qu'un tiers a de bonnes raisons de vouloir changer.
-  --docs-content-max-width: 46rem;
+  // Largeur de la colonne de contenu, marges intérieures comprises : celle des pages du
+  // prototype (`.ds-page`, 920 px). Elle laisse aux cadres d'aperçu, aux tableaux et aux
+  // blocs de code la place de respirer ; la PROSE, elle, est bornée plus court par
+  // --docs-prose-measure.
+  --docs-content-max-width: 57.5rem;
   --docs-content-padding-x: var(--spacing-3xl);
-  --docs-content-padding-y: var(--spacing-4xl);
+  // Haut de la colonne : le fil d'Ariane se pose juste sous le bandeau, au lieu de flotter
+  // 86 px plus bas. Partagé avec le sommaire, dont le titre s'aligne sur le fil d'Ariane.
+  --docs-content-padding-top: var(--spacing-xl);
 
   // ===== SIDEBAR =====
   --docs-sidebar-padding: var(--spacing-lg);
   --docs-sidebar-gap: var(--spacing-2xl);
   --docs-sidebar-item-padding-y: var(--spacing-xs);
   --docs-sidebar-item-padding-x: var(--spacing-sm);
-  --docs-sidebar-item-radius: var(--border-radius-md);
-  // Épaisseur du filet marquant l'entrée courante, réutilisé par le sommaire.
+  // Épaisseur des rails (sidebar, sommaire, procédures) et du segment qui y marque l'entrée
+  // courante.
   --docs-marker-width: var(--spacing-2px);
 
   // ===== SOMMAIRE =====
@@ -49,10 +53,21 @@
   // Rythme vertical du contenu rédigé. Une seule valeur pilote l'espacement entre
   // blocs ; les marges de titres en dérivent plutôt que d'être déclarées une à une.
   --docs-prose-rhythm: var(--spacing-lg);
+  // Écart avant une nouvelle section (h2) et avant la pagination : c'est lui qui découpe
+  // la page en blocs lisibles d'un coup d'œil, comme les `.f-block` du prototype.
+  --docs-prose-section-gap: var(--spacing-6xl);
+  // Mesure des paragraphes : ~68 caractères, au-delà desquels l'œil perd sa ligne. Le
+  // chapeau (description de page) en dérive, un peu plus court.
+  --docs-prose-measure: 68ch;
   --docs-prose-line-height: var(--line-height-relaxed);
-  --docs-prose-code-padding: var(--spacing-2px) var(--spacing-xs);
+  --docs-prose-code-padding: var(--spacing-px) var(--spacing-xs);
   --docs-prose-code-radius: var(--border-radius-sm);
   --docs-prose-pre-padding: var(--spacing-lg);
+
+  // ===== BLOC DE CODE =====
+  // Interligne du `.snippet` du prototype : plus aéré que la prose pour du texte à chasse
+  // fixe en petit corps, où les lignes se touchent vite.
+  --docs-code-line-height: 1.65;
 
   // ===== FIL D'ARIANE ET PAGINATION =====
   --docs-breadcrumb-gap: var(--spacing-xs);
@@ -101,7 +116,7 @@
   :root {
     --docs-header-padding-x: var(--spacing-lg);
     --docs-content-padding-x: var(--spacing-lg);
-    --docs-content-padding-y: var(--spacing-2xl);
+    --docs-content-padding-top: var(--spacing-lg);
     --docs-sidebar-width: 100%;
   }
 }

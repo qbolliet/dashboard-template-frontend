@@ -14,53 +14,60 @@
 .docs-sidebar__section {
   display: flex;
   flex-direction: column;
-  gap: var(--docs-sidebar-item-padding-y);
+  gap: var(--spacing-2px);
 }
 
 // Le titre de section est un simple LIBELLÉ, pas un lien : une section n'a pas de page
-// propre (D3). Il nomme la liste qui le suit (aria-labelledby). Style provisoire : la mise
-// en forme définitive (petites capitales, couleur tertiaire) est celle de §6.3.
+// propre (D3). Il nomme la liste qui le suit (aria-labelledby). Style `sidebar-section-title`
+// du prototype : petites capitales espacées, couleur tertiaire — il range, il ne se lit pas.
 .docs-sidebar__section-title {
   padding: var(--docs-sidebar-item-padding-y) var(--docs-sidebar-item-padding-x);
   color: hsl(var(--docs-sidebar-section-color));
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
+// ===== RAIL (D5) =====
+// Chaque liste porte un rail vertical fin et neutre ; la page active colore SON segment en
+// primaire. Le segment est la bordure gauche du lien, posée exactement sur le rail par une
+// marge négative de même épaisseur : un seul trait à l'écran, jamais deux côte à côte.
 .docs-sidebar__list {
   display: flex;
   flex-direction: column;
-  // Filet vertical matérialisant l'imbrication, aligné sur le padding du titre.
+  // Le rail s'aligne sur le texte du titre de section.
   margin-left: var(--docs-sidebar-item-padding-x);
-  padding-left: var(--docs-sidebar-item-padding-x);
   border-left: var(--docs-marker-width) solid hsl(var(--docs-sidebar-border));
   list-style: none;
 }
 
-// La Présentation, hors section : pas de titre au-dessus, donc pas de filet d'imbrication.
-.docs-sidebar__list--home {
-  margin-left: 0;
-  padding-left: 0;
-  border-left: none;
-}
-
 .docs-sidebar__link {
   display: block;
+  margin-left: calc(-1 * var(--docs-marker-width));
   padding: var(--docs-sidebar-item-padding-y) var(--docs-sidebar-item-padding-x);
-  border-radius: var(--docs-sidebar-item-radius);
+  padding-left: calc(var(--docs-sidebar-item-padding-x) + var(--spacing-xs));
+  border-left: var(--docs-marker-width) solid transparent;
   color: hsl(var(--docs-sidebar-link-color));
   font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
   text-decoration: none;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
 
   &:hover {
     color: hsl(var(--docs-sidebar-link-hover-color));
-    background-color: hsl(var(--docs-sidebar-link-hover-bg));
+    border-left-color: hsl(var(--docs-sidebar-link-hover-color) / 0.3);
   }
 
   &[aria-current='page'] {
     color: hsl(var(--docs-sidebar-link-active-color));
-    background-color: hsl(var(--docs-sidebar-link-active-bg));
+    border-left-color: hsl(var(--docs-sidebar-link-active-color));
     font-weight: 500;
+  }
+
+  &:focus-visible {
+    outline: 2px solid hsl(var(--color-focus));
+    outline-offset: -2px;
   }
 }
 
@@ -88,10 +95,28 @@
     align-items: center;
   }
 
+  // Le rail vertical devient un filet sous la rangée, et le segment actif un soulignement.
   .docs-sidebar__list {
     flex-direction: row;
     margin-left: 0;
     border-left: none;
+    border-bottom: var(--docs-marker-width) solid hsl(var(--docs-sidebar-border));
+  }
+
+  .docs-sidebar__link {
+    margin-left: 0;
+    margin-bottom: calc(-1 * var(--docs-marker-width));
+    padding-left: var(--docs-sidebar-item-padding-x);
+    border-left: none;
+    border-bottom: var(--docs-marker-width) solid transparent;
+
+    &:hover {
+      border-bottom-color: hsl(var(--docs-sidebar-link-hover-color) / 0.3);
+    }
+
+    &[aria-current='page'] {
+      border-bottom-color: hsl(var(--docs-sidebar-link-active-color));
+    }
   }
 
   .docs-sidebar__section-title,

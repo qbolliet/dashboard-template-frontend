@@ -1,0 +1,82 @@
+// =================================================================
+// STEPS — procédure numérotée
+// =================================================================
+// Structure : <ol.docs-steps> > li.docs-steps__step
+//             > p.docs-steps__title + .docs-steps__body
+//
+// Rôle : une pastille numérotée par étape, reliée à la suivante par un fil vertical, le
+// titre en face de la pastille et le corps en dessous.
+//
+// Tokens : ./_tokens.scss. Couleurs : ./_colors.scss.
+
+@use '../../tokens' as *;
+@use './tokens' as *;
+@use './colors' as *;
+
+.docs-steps {
+  counter-reset: docs-step;
+  // Bornée comme les paragraphes : une procédure se lit ligne à ligne. Pas de `margin` :
+  // l'espacement vertical est celui de la prose (`.docs-prose > * + *`).
+  max-width: var(--docs-prose-measure);
+  padding: 0;
+  list-style: none;
+}
+
+.docs-steps__step {
+  counter-increment: docs-step;
+  position: relative;
+  // Le texte commence après la pastille.
+  padding-left: calc(var(--docs-steps-marker-size) + var(--docs-steps-gap));
+  // Espace sous chaque étape : il est aussi la longueur visible du fil.
+  padding-bottom: var(--docs-steps-gap);
+
+  // Pastille numérotée.
+  &::before {
+    content: counter(docs-step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: var(--docs-steps-marker-size);
+    height: var(--docs-steps-marker-size);
+    border-radius: var(--border-radius-full);
+    background: hsl(var(--docs-steps-marker-color) / 0.12);
+    color: hsl(var(--docs-steps-marker-color));
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Fil vers l'étape suivante, centré sous la pastille.
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--docs-steps-marker-size) + var(--spacing-xs));
+    bottom: var(--spacing-xs);
+    left: calc((var(--docs-steps-marker-size) - var(--docs-marker-width)) / 2);
+    width: var(--docs-marker-width);
+    background: hsl(var(--docs-steps-rail-color));
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.docs-steps__title {
+  // Centré verticalement sur la pastille : l'interligne vaut sa hauteur.
+  min-height: var(--docs-steps-marker-size);
+  color: hsl(var(--color-text-primary));
+  font-weight: 600;
+  line-height: var(--docs-steps-marker-size);
+}
+
+// Corps de l'étape : même rythme que la prose qui l'entoure.
+.docs-steps__body {
+  margin-top: var(--spacing-xs);
+
+  > * + * {
+    margin-top: var(--docs-prose-rhythm);
+  }
+}

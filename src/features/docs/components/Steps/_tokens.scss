@@ -1,0 +1,10 @@
+// ===== TOKENS DE STEPS =====
+// Métriques propres au SEUL composant Steps. Importées par Steps.scss.
+
+:root {
+  // Diamètre de la pastille numérotée. Le retrait du texte et la position du fil qui relie
+  // les pastilles en dérivent.
+  --docs-steps-marker-size: var(--spacing-2xl);
+  // Espace entre la pastille et le texte, et entre deux étapes.
+  --docs-steps-gap: var(--spacing-lg);
+}

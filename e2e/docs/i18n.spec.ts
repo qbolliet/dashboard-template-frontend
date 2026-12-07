@@ -33,7 +33,7 @@ test('/fr n\'affiche aucun bandeau de repli', async ({ page }) => {
   await page.goto('/fr');
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-  await expect(page.locator('.docs-fallback')).toHaveCount(0);
+  await expect(page.locator('.docs-page-header__fallback')).toHaveCount(0);
 });
 
 test('le sélecteur passe de fr à en en conservant le slug et l\'ancre', async ({ page }) => {

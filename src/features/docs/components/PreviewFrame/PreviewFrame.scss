@@ -26,6 +26,9 @@
   border-radius: var(--docs-demo-radius);
   background: hsl(var(--docs-demo-bg));
   color: hsl(var(--color-text-primary));
+  // Relu sur le <figure> lui-même, porteur de son `data-theme` : un cadre clair dans une
+  // page sombre retrouve des contrôles natifs clairs.
+  color-scheme: var(--docs-color-scheme);
   overflow-x: auto;
 
   // Centre le composant tant qu'il ne prend pas toute la largeur : un bouton seul

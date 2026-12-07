@@ -1,0 +1,73 @@
+// =================================================================
+// CALLOUT — note, astuce ou mise en garde
+// =================================================================
+// Structure : <aside.docs-callout[data-tone]> > svg.docs-callout__icon
+//             + .docs-callout__content > p.docs-callout__title + .docs-callout__body
+//
+// Rôle : mettre une ou deux phrases en exergue dans le fil de la prose, avec un accent de
+// couleur par ton (`data-tone` : info, tip, warning).
+//
+// Tokens : ./_tokens.scss. Couleurs : ./_colors.scss.
+
+@use '../../tokens' as *;
+@use './tokens' as *;
+@use './colors' as *;
+
+.docs-callout {
+  // Accent du ton courant, relu par le filet, le glyphe et le fond. Une propriété locale
+  // plutôt qu'un sélecteur par ton et par élément : chaque ton ne change qu'une ligne.
+  --docs-callout-accent: var(--docs-callout-info);
+
+  display: grid;
+  // Glyphe | texte. Le glyphe a la largeur d'une ligne de texte, ce qui l'aligne sur la
+  // première ligne sans calcul de marge.
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--spacing-md);
+  // Bornée comme les paragraphes qu'elle accompagne (cf. `.docs-prose`).
+  max-width: var(--docs-prose-measure);
+  padding: var(--docs-callout-padding);
+  border-left: var(--docs-callout-rule-width) solid hsl(var(--docs-callout-accent));
+  border-radius: var(--border-radius-md);
+  background: hsl(var(--docs-callout-accent) / 0.07);
+  color: hsl(var(--color-text-primary));
+}
+
+.docs-callout[data-tone='tip'] {
+  --docs-callout-accent: var(--docs-callout-tip);
+}
+
+.docs-callout[data-tone='warning'] {
+  --docs-callout-accent: var(--docs-callout-warning);
+}
+
+.docs-callout__icon {
+  // Hauteur d'une ligne du texte : le glyphe se centre sur la première ligne.
+  width: calc(var(--font-size-sm) * var(--line-height-normal));
+  height: calc(var(--font-size-sm) * var(--line-height-normal));
+  padding: var(--spacing-2px);
+  color: hsl(var(--docs-callout-accent));
+}
+
+// InfoIcon dessine un « ! » : retourné, il devient le « i » de la note.
+.docs-callout[data-tone='info'] .docs-callout__icon {
+  transform: rotate(180deg);
+}
+
+.docs-callout__title,
+.docs-callout__body {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.docs-callout__title {
+  font-weight: 600;
+}
+
+.docs-callout__title + .docs-callout__body {
+  margin-top: var(--spacing-xs);
+}
+
+// Le corps peut contenir plusieurs paragraphes MDX : même rythme que la prose, resserré.
+.docs-callout__body > * + * {
+  margin-top: var(--spacing-sm);
+}

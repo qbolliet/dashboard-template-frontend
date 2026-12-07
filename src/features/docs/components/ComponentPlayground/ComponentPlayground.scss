@@ -80,7 +80,7 @@
     overflow: auto;
     font-family: var(--docs-font-mono);
     font-size: var(--docs-demo-font-size);
-    line-height: 1.6;
+    line-height: var(--docs-code-line-height);
     color: hsl(var(--color-text-secondary));
   }
 }

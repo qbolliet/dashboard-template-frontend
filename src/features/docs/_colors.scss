@@ -2,9 +2,16 @@
 // Couleurs du chrome de documentation. Toutes dérivent des rôles sémantiques globaux
 // (src/styles/globals/tokens/) : la documentation est aussi une DÉMONSTRATION du
 // système de tokens, elle ne doit donc introduire aucune valeur brute — un tiers qui
-// change la palette doit voir le site de doc changer avec.
+// change la palette doit voir le site de doc changer avec. Seule exception : les teintes
+// de coloration syntaxique des blocs de code (voir plus bas).
 
 :root, [data-theme] {
+  // ===== SCHÉMA DE COULEURS NATIF =====
+  // Lu par `color-scheme` sur .docs-shell (DocsShell.scss) : barres de défilement et
+  // contrôles natifs suivent le thème. Un token plutôt qu'un sélecteur
+  // `[data-theme="dark"] .docs-shell` (§5.3 de l'architecture de la refonte).
+  --docs-color-scheme: light;
+
   // ===== BARRE SUPÉRIEURE =====
   --docs-header-bg: var(--color-surface);
   --docs-header-border: var(--color-border);
@@ -12,14 +19,16 @@
   --docs-header-badge-color: var(--color-primary-500);
 
   // ===== SIDEBAR =====
-  --docs-sidebar-bg: var(--color-background);
+  // Surface et non fond ambiant, comme la sidebar du prototype : la colonne de navigation
+  // se détache de la page, au même titre que le bandeau.
+  --docs-sidebar-bg: var(--color-surface);
+  // Bordure de la colonne ET rail vertical des listes (D5) : un seul gris neutre.
   --docs-sidebar-border: var(--color-border);
-  --docs-sidebar-section-color: var(--color-text-primary);
-  --docs-sidebar-link-color: var(--color-text-tertiary);
+  --docs-sidebar-section-color: var(--color-text-tertiary);
+  --docs-sidebar-link-color: var(--color-text-secondary);
   --docs-sidebar-link-hover-color: var(--color-text-primary);
-  --docs-sidebar-link-hover-bg: var(--color-surface-muted);
+  // Texte ET segment de rail de la page active.
   --docs-sidebar-link-active-color: var(--color-primary-500);
-  --docs-sidebar-link-active-bg: var(--color-primary-subtle);
 
   // ===== SOMMAIRE =====
   --docs-toc-title-color: var(--color-text-secondary);
@@ -57,9 +66,35 @@
   --docs-demo-bar-bg: var(--color-background);
   --docs-demo-label-color: var(--color-text-tertiary);
 
+  // ===== BLOCS DE CODE (§6.4) =====
+  // Modèle : `.snippet` de design-system/project/ds/tables.html. Une surface SOMBRE dans
+  // les deux thèmes (gray-900 en clair ; gray-200, redéclaré plus bas, en sombre — la
+  // rampe de gris s'inverse avec le thème), texte inversé, et une coloration aux teintes
+  // vives que seul un fond sombre porte.
+  //
+  // SEULE EXCEPTION à « aucune valeur brute » : les teintes de coloration syntaxique. Elles
+  // n'ont aucun rôle sémantique global auquel se rattacher, et ne doivent pas en avoir —
+  // un tiers qui change sa palette primaire ne veut pas voir ses mots-clés changer avec.
+  --docs-code-bg: var(--color-gray-900);
+  --docs-code-color: var(--color-gray-100);
+  --docs-code-keyword: 212 100% 73%;   // mot-clé, et balise de composant JSX
+  --docs-code-string: 138 76% 65%;     // chaîne
+  --docs-code-comment: 218 11% 55%;    // commentaire
+  --docs-code-number: 38 92% 65%;      // nombre, option de CLI, nom d'attribut
+  // Teinte de la ponctuation dans le prototype. src/utils/highlight/ n'émet pas de classe
+  // pour la ponctuation : la valeur sert aux mentions annexes du bloc (légende, bouton de
+  // copie, filet de la légende), qui doivent rester en retrait du code.
+  --docs-code-muted: 218 11% 70%;
 }
 
 // ===== THÈME SOMBRE =====
-// Aucun rôle à redéclarer : les fonds (survol de la sidebar, bloc de code, pastille de
-// version, lien courant) passent par --color-surface-muted et --color-primary-subtle, qui
-// basculent seuls. C'est le contrat annoncé en tête de fichier, « aucune valeur brute ».
+// Les autres rôles n'ont rien à redéclarer : ils passent par --color-surface-muted et
+// --color-primary-subtle, qui basculent seuls. Le bloc de code, lui, doit RESTER sombre
+// alors que la rampe de gris s'inverse : il change donc de palier. Le commentaire s'éclaircit
+// d'un cran pour garder 4,5:1 sur ce fond un peu plus clair (55 % y mesurait 4,2:1).
+[data-theme="dark"] {
+  --docs-color-scheme: dark;
+  --docs-code-bg: var(--color-gray-200);
+  --docs-code-color: var(--color-gray-800);
+  --docs-code-comment: 218 11% 62%;
+}

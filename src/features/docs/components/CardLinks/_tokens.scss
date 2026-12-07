@@ -1,0 +1,8 @@
+// ===== TOKENS DE CARD LINKS =====
+// Métriques propres au SEUL composant CardLinks. Importées par CardLinks.scss.
+
+:root {
+  // Largeur en dessous de laquelle une carte passe à la ligne : la grille compte autant de
+  // colonnes que la colonne de contenu en loge (trois en grand écran, une sur mobile).
+  --docs-card-links-min-width: 15rem;
+}

@@ -1,0 +1,83 @@
+// =================================================================
+// CARD LINKS — grille de cartes de lien
+// =================================================================
+// Structure : <ul.docs-card-links> > li.docs-card-links__item > a.docs-card-link
+//             > span.docs-card-link__title (+ svg.docs-card-link__arrow)
+//             + span.docs-card-link__description
+//
+// Rôle : orienter vers d'autres pages, une carte par destination. Modèle : `.ds-index-card`
+// du prototype (design-system/project/styles/ds.css).
+//
+// Tokens : ./_tokens.scss. Couleurs : ./_colors.scss.
+
+@use './tokens' as *;
+@use './colors' as *;
+
+.docs-card-links {
+  display: grid;
+  // `min(100%, …)` : sur un écran plus étroit que la largeur minimale, la carte prend la
+  // colonne entière au lieu de déborder.
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--docs-card-links-min-width)), 1fr));
+  gap: var(--spacing-md);
+  // Pas de `margin` ici : l'espacement vertical est celui de la prose (`.docs-prose > * + *`),
+  // qu'une remise à zéro écraserait selon l'ordre de chargement des feuilles.
+  padding: 0;
+  list-style: none;
+}
+
+// L'élément de liste s'étire sur la hauteur de sa rangée, la carte aussi : toutes les
+// cartes d'une rangée ont la même hauteur.
+.docs-card-links__item {
+  display: flex;
+}
+
+.docs-card-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-lg);
+  border: 1px solid hsl(var(--docs-card-link-border));
+  border-radius: var(--border-radius-lg);
+  background: hsl(var(--docs-card-link-bg));
+  text-decoration: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+  &:hover {
+    border-color: hsl(var(--docs-card-link-hover-border));
+    box-shadow: var(--shadow-sm);
+  }
+
+  &:focus-visible {
+    outline: 2px solid hsl(var(--color-focus));
+    outline-offset: 2px;
+  }
+}
+
+.docs-card-link__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  color: hsl(var(--color-text-primary));
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.docs-card-link__arrow {
+  flex-shrink: 0;
+  width: var(--font-size-sm);
+  height: var(--font-size-sm);
+  color: hsl(var(--docs-card-link-arrow));
+  transition: color var(--transition-fast);
+
+  .docs-card-link:hover & {
+    color: hsl(var(--docs-card-link-arrow-hover));
+  }
+}
+
+.docs-card-link__description {
+  color: hsl(var(--color-text-secondary));
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
