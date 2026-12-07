@@ -89,7 +89,7 @@
   }
 
   // Une nouvelle section se détache franchement de la précédente : c'est l'écart, et non
-  // un filet, qui découpe la page (modèle `.f-block` du prototype).
+  // un filet, qui découpe la page.
   h2:not(:where(.doc-preview-frame *)) {
     margin-top: var(--docs-prose-section-gap);
     font-size: var(--font-size-xl);
@@ -139,14 +139,13 @@
   }
 
   // Pastille du code EN LIGNE. Ni dans un <pre> (bloc), ni dans un tableau : la feuille
-  // partagée des tableaux (`.api-table code`) pose sa propre pastille teintée, celle du
-  // prototype, et ce sélecteur plus lourd l'écraserait.
+  // partagée des tableaux (`.api-table code`) pose sa propre pastille teintée, et ce sélecteur plus lourd l'écraserait.
   code:not(pre *, .api-table *) {
     padding: var(--docs-prose-code-padding);
     border-radius: var(--docs-prose-code-radius);
     background-color: hsl(var(--docs-prose-code-bg));
     color: hsl(var(--docs-prose-code-color));
-    // Relatif au texte qui l'entoure, comme dans le prototype : le code en ligne d'un
+    // Relatif au texte qui l'entoure, : le code en ligne d'un
     // titre suit son corps au lieu d'imposer le sien.
     font-size: 0.875em;
   }

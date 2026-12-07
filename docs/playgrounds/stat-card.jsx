@@ -30,7 +30,7 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 const BADGE = { value: '+12,5 %', direction: 'up' };
 
 // Une carte étirée sur toute la colonne ne se lit plus comme une carte : le rendu garde la
-// largeur d'une cellule de grille (≈ 380 px dans le prototype), centrée dans le cadre.
+// largeur d'une cellule de grille (≈ 380 px), centrée dans le cadre.
 export const frame = {
     '--docs-demo-content-width': 'min(100%, 24rem)',
     '--docs-demo-content-align': 'center',

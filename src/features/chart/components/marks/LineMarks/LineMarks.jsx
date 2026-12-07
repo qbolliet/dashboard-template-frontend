@@ -8,7 +8,7 @@ import HatchPatterns from '../shared/HatchPatterns';
 import SeriesMarker from '../shared/SeriesMarker';
 import './LineMarks.scss';
 
-// Courbe partagée (Catmull-Rom, tension 0.5) — identique au prototype.
+// Courbe partagée (Catmull-Rom, tension 0.5).
 const CURVE = curveCatmullRom.alpha(0.5);
 
 /**

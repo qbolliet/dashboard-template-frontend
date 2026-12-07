@@ -1,7 +1,6 @@
 // =================================================================
 // TICK HELPERS — dérivation des graduations + anti-chevauchement, partagées
-// entre ChartAxisBottom et ChartAxisLeft (identiques à
-// design-system/project/scripts/charts/axis.jsx).
+// entre ChartAxisBottom et ChartAxisLeft.
 // =================================================================
 
 // Taille de police (px) des libellés de graduation. Dupliquée du token CSS

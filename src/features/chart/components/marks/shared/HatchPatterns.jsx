@@ -3,8 +3,7 @@ import { Fragment } from 'react';
 import { PatternLines } from '@visx/pattern';
 import { color as d3color } from 'd3-color';
 
-// Taille de tuile (px) par type de hachure — reprises À L'IDENTIQUE du prototype
-// (design-system/project/scripts/charts/marks.jsx, HatchPattern) : 6px pour les
+// Taille de tuile (px) par type de hachure — : 6px pour les
 // lignes simples et la grille, 7px pour la croix.
 const TILE = { diag: 6, 'diag-rev': 6, horizontal: 6, vertical: 6, grid: 6, cross: 7 };
 
@@ -15,7 +14,7 @@ const TILE = { diag: 6, 'diag-rev': 6, horizontal: 6, vertical: 6, grid: 6, cros
 //   • cross → deux diagonales opposées (« × ») ;
 //   • grid  → horizontale + verticale (« # »).
 // Correspondance des sens : diag = « / » (visx 'diagonal'), diag-rev = « \ »
-// (visx 'diagonalRightToLeft'), identiques aux rotations ±45° du prototype.
+// (visx 'diagonalRightToLeft'), soit des rotations de ±45°.
 const ORIENTATIONS = {
   diag: ['diagonal'],
   'diag-rev': ['diagonalRightToLeft'],
@@ -29,7 +28,7 @@ const ORIENTATIONS = {
  * Bakes a stroke opacity directly into a color.
  *
  * `@visx/pattern` `PatternLines` does not forward `strokeOpacity` to its lines,
- * so the prototype's per-pattern opacity is folded into the stroke color instead
+ * so the per-pattern opacity is folded into the stroke color instead
  * — an alpha-carrying color composites identically to `strokeOpacity` over an
  * opaque background, keeping the rendering strictly identical.
  *
@@ -51,7 +50,7 @@ function withOpacity(c, opacity) {
  * `PatternLines`.
  *
  * Each combo exposes a stable `id`; marks reference it via `url(#id)` — the id
- * scheme is left untouched (identical to the prototype). Composite types
+ * scheme is left untouched. Composite types
  * (cross/grid) render two superposed `PatternLines` recombined under a single
  * wrapping `<pattern>` so they stay addressable by that same single `url(#id)`.
  *

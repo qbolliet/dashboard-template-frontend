@@ -2,7 +2,7 @@
 // Fond et point (::before) reprennent la couleur sémantique brute (success/
 // warning) ou le gris neutre ; le texte utilise une teinte propre au badge
 // (--badge-*-color), choisie pour son contraste sur le fond teinté plutôt que
-// la couleur sémantique elle-même — cf. .tbl-badge--actif/wip du prototype.
+// la couleur sémantique elle-même.
 
 :root, [data-theme] {
   --badge-success-bg: var(--color-success-500);

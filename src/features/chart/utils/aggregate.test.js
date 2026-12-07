@@ -25,7 +25,7 @@ describe('reduceValues', () => {
     expect(reduceValues(vals, 'MODE')).toBe(2);
   });
 
-  it("retombe sur la moyenne par défaut et pour un nom inconnu (dont les anciens 'sum' / 'mean')", () => {
+  it("retombe sur la moyenne par défaut et pour un nom inconnu (dont 'sum' / 'mean', non reconnus)", () => {
     expect(reduceValues([1, 3])).toBe(2);
     expect(reduceValues([1, 3], 'sum')).toBe(2);
     expect(reduceValues([1, 3], 'mean')).toBe(2);
@@ -44,7 +44,7 @@ describe('clientAggregation', () => {
     expect(clientAggregation(fields, 'density')).toBe('AVG');
   });
 
-  it('retombe sur la moyenne historique sans métadonnée', () => {
+  it('retombe sur la moyenne par défaut sans métadonnée', () => {
     expect(clientAggregation(fields, 'score')).toBe('AVG');
     expect(clientAggregation(fields, 'nope')).toBe('AVG');
     expect(clientAggregation(undefined, 'population')).toBe('AVG');

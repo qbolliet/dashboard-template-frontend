@@ -6,8 +6,7 @@
 //
 // ⚠️ RÈGLE : dérivation en calc() plutôt que multiplication des tokens. La
 // variante « caption » ne réintroduit donc que ce qui ne se déduit pas du carré.
-// Les valeurs px des prototypes (design-system/project/styles/charts.css et
-// tables.css) sont converties en rem ; quand un token de typography.scss
+// Les valeurs sont exprimées en rem ; quand un token de typography.scss
 // correspond exactement, on le référence plutôt que de dupliquer la valeur.
 
 :root {

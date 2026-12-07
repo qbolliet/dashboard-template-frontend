@@ -4,7 +4,7 @@
 // JS (colorScale/sequentialScale de utils/encoding.js), consommées directement
 // par d3/visx pour rester stables hors DOM (export, SSR). Seules les opacités
 // réellement constantes — estompage au survol, remplissage d'aire — sont
-// exposées en tokens, reprises à l'identique des valeurs inline du prototype.
+// exposées en tokens.
 
 :root, [data-theme] {
   // Opacité des séries ESTOMPÉES au survol (série non concernée par le hover).

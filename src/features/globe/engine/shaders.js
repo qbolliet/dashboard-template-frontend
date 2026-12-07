@@ -15,7 +15,7 @@ import { PLANE_DEPTH, PLANE_LIFT } from './arcGeometry';
 // Le pipeline est géré : les textures de couleur sont décodées en
 // linéaire par le matériel et `<colorspace_fragment>` réencode la sortie en
 // sRGB. Toutes les constantes ci-dessous ont pourtant été réglées à l'œil sur
-// le prototype r128, qui multipliait des valeurs GAMMA. Un gain `g` du prototype
+// des valeurs GAMMA (rendu three r128). Un gain `g` ainsi réglé
 // vaut `g^2.4` ici. La démonstration tient en deux lignes : dans la partie
 // puissance de la courbe sRGB, encode(x) = 1.055·x^(1/2.4) − 0.055 et
 // decode(v) = ((v + 0.055)/1.055)^2.4, donc
@@ -33,8 +33,8 @@ import { PLANE_DEPTH, PLANE_LIFT } from './arcGeometry';
 // être appliqué. Aucun exposant unique ne couvre les deux régimes : G() est
 // donc réservé aux termes de la face JOUR, cf. la face nuit plus bas.
 //
-// Écrire les constantes sous G() plutôt que pré-calculées garde la valeur du
-// prototype lisible dans le source.
+// Écrire les constantes sous G() plutôt que pré-calculées garde la valeur d'origine
+// lisible dans le source.
 const GAMMA_PARS = `
   float G(float g){ return pow(g, 2.4); }
   vec3 G3(vec3 g){ return pow(g, vec3(2.4)); }
@@ -97,8 +97,8 @@ export const EARTH_FRAG = `
     if (uHasTex > 0.5) {
       // uDay / uNight sont decodees sRGB -> LINEAIRE par le materiel (colorSpace
       // pose a l'attachement), et la sortie est reencodee en fin de shader. Les
-      // gains ci-dessous s'appliquent donc en espace LINEAIRE, alors que le
-      // prototype r128 les appliquait sur des valeurs gamma. G() retablit
+      // gains ci-dessous s'appliquent donc en espace LINEAIRE, alors qu'ils ont été réglés
+      // sur des valeurs gamma. G() retablit
       // l'equivalence : pour un gain g applique a une valeur v, on veut
       // encode(lin(v) * G(g)) == g * v (cf. la demonstration en tete de fichier,
       // ainsi que la limite qui exclut la face nuit juste en dessous).
@@ -160,7 +160,7 @@ export const ATMO_FRAG = `
     // étage matériel, en aval du shader) : l'apport vaut rgb_sRGB * alpha, et
     // l'alpha ne traverse pas colorspace_fragment. Seul le rgb doit donc être
     // pré-corrigé — G(k) sur la couleur, k nu sur l'alpha — pour retrouver
-    // exactement l'apport uColor * k² du prototype. Appliquer G aux deux (ou
+    // exactement l'apport uColor * k² attendu. Appliquer G aux deux (ou
     // laisser k nu sur les deux) épaissit visiblement le halo.
     gl_FragColor = vec4(uColor * G(k), k);
     #include <colorspace_fragment>

@@ -5,7 +5,6 @@
 // restent en JSX, comme les tracés `path d` de src/components/icons/ et du
 // ToolIcon du graphique. `currentColor` laisse le SCSS piloter la couleur.
 //
-// Portage littéral de `GBIcon` (design-system/project/scripts/globe/globe.jsx) :
 // viewBox 24×24, `strokeWidth` 2, tracés au caractère près.
 //
 // ℹ️ Pas de pictogramme « réinitialiser le zoom » ici : cet outil vient de la

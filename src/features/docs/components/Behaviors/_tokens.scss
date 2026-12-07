@@ -4,6 +4,6 @@
 :root {
   --docs-behavior-gap: var(--spacing-md);
   --docs-behavior-padding: var(--spacing-md) var(--spacing-lg);
-  // Côté de la pastille d'icône (22 px du prototype) ; le glyphe en occupe ~60 %.
+  // Côté de la pastille d'icône (22 px) ; le glyphe en occupe ~60 %.
   --docs-behavior-icon-size: calc(var(--spacing-xl) + var(--spacing-2px));
 }

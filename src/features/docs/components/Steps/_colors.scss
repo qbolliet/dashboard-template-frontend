@@ -4,7 +4,7 @@
 // `:root, [data-theme]` pour suivre un thème local.
 //
 // Un seul token pour la pastille : le chiffre prend l'accent plein, le fond le même accent
-// dilué (Steps.scss), comme les icônes de `.feat-title` du prototype. --color-primary-subtle
+// dilué (Steps.scss). --color-primary-subtle
 // se confondait avec le fond de page en thème clair.
 
 :root, [data-theme] {

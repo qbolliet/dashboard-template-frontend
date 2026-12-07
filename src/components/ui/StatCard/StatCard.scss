@@ -89,7 +89,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--spacing-md);
-  // Hauteur plancher du prototype : borne basse quand le header ne porte qu'une pilule
+  // Hauteur plancher : borne basse quand le header ne porte qu'une pilule
   min-height: var(--stat-card-header-min-height);
 }
 
@@ -161,7 +161,7 @@
   // <strong> passé en flex pour accueillir une icône de tendance inline
   display: flex;
   align-items: center;
-  // Écart icône ↔ texte du prototype (6px)
+  // Écart icône ↔ texte (6px)
   gap: var(--stat-card-footer-icon-gap);
 
   font-size: var(--font-size-sm);
@@ -170,7 +170,7 @@
   line-height: var(--line-height-tight);
 
   svg {
-    // Taille d'icône du prototype (14px)
+    // Taille d'icône (14px)
     width: var(--stat-card-footer-icon-size);
     height: var(--stat-card-footer-icon-size);
     flex-shrink: 0;

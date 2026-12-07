@@ -1,14 +1,12 @@
 // ===== TOKENS DIMENSIONNELS — marks/ (LineMarks, BarMarks, …) =====
 // Épaisseurs de trait et durée d'animation MUTUALISÉES entre les renderers de
-// marks. Valeurs reprises À L'IDENTIQUE des constantes inline du prototype
-// (design-system/project/scripts/charts/marks.jsx) — l'apparence rendue doit
-// rester strictement identique. Seules les valeurs réellement pilotables en CSS
+// marks. Seules les valeurs réellement pilotables en CSS
 // (largeur de trait constante par mode, durée de transition) sont exposées ici ;
 // les tailles de marqueur et les épaisseurs couplées à la donnée restent en
 // constantes JS dans les composants (cf. convention ChartAxis).
 
 :root {
-  // Durée de l'estompage au survol (transition d'opacité) — prototype : 0.18s.
+  // Durée de l'estompage au survol (transition d'opacité).
   --chart-marks-fade-duration: 0.18s;
 
   // ===== Épaisseurs de trait (unité px, appliquées en `stroke-width`) =====

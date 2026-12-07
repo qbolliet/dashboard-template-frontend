@@ -5,7 +5,7 @@ import { scaleBand, scaleLinear } from '@visx/scale';
 import BarMarks from './BarMarks';
 
 // =================================================================
-// TEST — RÉDUCTION D'UNE BARRE : AGRÉGATION DÉCLARÉE, MOYENNE HISTORIQUE, AGRÉGATS
+// TEST — RÉDUCTION D'UNE BARRE : AGRÉGATION DÉCLARÉE, MOYENNE PAR DÉFAUT, AGRÉGATS
 // =================================================================
 
 afterEach(cleanup);
@@ -33,7 +33,7 @@ describe('<BarMarks aggregate>', () => {
     expect(barHeight('SUM')).toBeCloseTo(40);
   });
 
-  it('sans précision : la moyenne historique', () => {
+  it('sans précision : moyenne par défaut', () => {
     expect(barHeight(undefined)).toBeCloseTo(20);
   });
 

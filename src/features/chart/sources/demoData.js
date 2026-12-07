@@ -1,9 +1,7 @@
 // =================================================================
 // DEMO DATA — jeux synthétiques (un par type de graphique)
 // =================================================================
-// Même RNG mulberry32, mêmes graines et mêmes formules que
-// design-system/project/scripts/charts/data.jsx, afin que les jeux restent
-// directement comparables au prototype. Fonctions pures.
+// RNG mulberry32 à graines fixes : les jeux sont déterministes. Fonctions pures.
 //
 // SURFACE DE DÉMONSTRATION, PAS DE PRODUIT : ce module n'est importé que par les
 // playgrounds (docs/playgrounds/chart.jsx) et les exemples de registry

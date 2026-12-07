@@ -1,6 +1,5 @@
 // ===== TOKENS DIMENSIONNELS — CHART (frame pivot) =====
-// Grille du cadre + colonnes de légende. Valeurs px du prototype
-// (design-system/project/styles/charts.css, .ca-chart*) converties en rem.
+// Grille du cadre + colonnes de légende. Valeurs en rem.
 
 :root {
   --chart-frame-padding: var(--spacing-lg);

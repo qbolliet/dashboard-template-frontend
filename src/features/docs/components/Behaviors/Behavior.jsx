@@ -5,7 +5,7 @@ import * as icons from '@/components/icons';
 // BEHAVIOR — une carte de la grille des comportements
 // =================================================================
 // Server Component. Rendu : un titre court précédé d'une pastille d'icône, puis une ou deux
-// phrases (`.feat` de design-system/project/ds/tables.html). Styles : Behaviors.scss.
+// phrases. Styles : Behaviors.scss.
 //
 // L'ICÔNE EST NOMMÉE, pas passée en élément : une page MDX n'importe rien, elle écrit `icon="TrendArrowIcon"`, le nom d'export de
 // src/components/icons. Un nom inconnu n'est pas une erreur : la carte s'affiche sans

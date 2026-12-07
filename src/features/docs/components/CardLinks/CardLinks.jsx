@@ -6,8 +6,7 @@ import './CardLinks.scss';
 // =================================================================
 // Primitive MDX du catalogue fermé, à utiliser avec
 // <CardLink> : la page d'accueil et les vues d'ensemble orientent le lecteur vers les pages
-// qui détaillent. Modèle : `.ds-index-grid` / `.ds-index-card` de
-// design-system/project/styles/ds.css.
+// qui détaillent.
 //
 // Server Component. Une liste (<ul>) et non une suite de <div> : un lecteur d'écran annonce
 // combien de destinations la grille propose.

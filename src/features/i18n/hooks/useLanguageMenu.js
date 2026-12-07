@@ -10,7 +10,7 @@
 //
 // ⚠️ POURQUOI AUCUNE DÉTECTION DE LA LANGUE SYSTÈME ICI
 // Amorcer la valeur non contrôlée avec la langue système (lecture de
-// `navigator.languages`, comme le fait le prototype) est volontairement évité, pour deux
+// `navigator.languages`) est volontairement évité, pour deux
 // raisons cumulées :
 //   1. Divergence d'hydratation — `navigator` n'existe pas au rendu serveur, qui
 //      produirait donc `languages[0]` là où le client produirait la langue
@@ -159,7 +159,7 @@ const useLanguageMenu = ({ languages = [], value: controlledValue, defaultValue,
     // ⚠️ DÉPLACEMENT BORNÉ, SANS BOUCLE (Math.min / Math.max)
     // Divergence assumée avec src/hooks/accessibility/useKeyboardNavigation.js,
     // qui boucle par défaut (`loop: true`) et n'est donc volontairement PAS
-    // réutilisé ici. C'est le comportement du prototype, et la recommandation APG
+    // réutilisé ici. C'est la recommandation APG
     // pour un listbox court : sur huit langues, repartir du haut en fin de liste
     // se ressent comme une perte de position plutôt que comme une commodité. Ne
     // pas « harmoniser » sur le hook générique sans redécider ce point.

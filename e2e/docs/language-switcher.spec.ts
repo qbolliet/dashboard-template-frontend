@@ -19,7 +19,7 @@ import { expectFlagFallback, openMenu, routeFlags } from '../helpers/flags';
 
 const PLAYGROUND = '/fr/features/language-switcher';
 
-test.describe('LanguageSwitcher — drapeaux injoignables, repli sur le code pays (C5)', () => {
+test.describe('LanguageSwitcher — drapeaux injoignables, repli sur le code pays', () => {
   test("playground : fichier local et CDN injoignables, le code pays remplace l'image cassée, sans décalage", async ({ browser, baseURL }) => {
     await expectFlagFallback(browser, baseURL, PLAYGROUND, (page) =>
       playgroundFrame(page, 'LanguageSwitcher').locator('.lang-switch'),
@@ -27,7 +27,7 @@ test.describe('LanguageSwitcher — drapeaux injoignables, repli sur le code pay
   });
 });
 
-test.describe('LanguageSwitcher — menu aligné à droite (C18)', () => {
+test.describe('LanguageSwitcher — menu aligné à droite', () => {
   test('playground : le bord droit du menu colle à celui du bouton, sans double défilement', async ({ page }) => {
     await routeFlags(page, 'served');
     await page.goto(PLAYGROUND, { waitUntil: 'networkidle' });
@@ -68,7 +68,7 @@ test.describe('LanguageSwitcher — menu aligné à droite (C18)', () => {
   });
 });
 
-test.describe('LanguageSwitcher — code généré (C17)', () => {
+test.describe('LanguageSwitcher — code généré', () => {
   test('« Nombre de langues » se reflète dans le code', async ({ page }) => {
     await routeFlags(page, 'served');
     await page.goto(PLAYGROUND, { waitUntil: 'networkidle' });

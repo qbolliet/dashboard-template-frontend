@@ -15,7 +15,7 @@ import { zoom } from './zoom';
 import { minimaps } from './minimaps';
 import { nextFreeChannel, REAL_DIST_MARKER, PROJ_DIST_MARKER } from './channelAssign';
 
-// Namespace des factories, façon `window.ChartsFeatures` du prototype.
+// Namespace des factories.
 export const ChartsFeatures = {
   confidenceInterval, beforeAfter, normalize, zoom, minimaps,
   // exposés pour <Chart>

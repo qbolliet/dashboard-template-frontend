@@ -113,7 +113,7 @@ const TableHeaderCell = ({
       ref={thRef}
       scope="col"
       className={thClasses}
-      // Posé sur le <th> (et non sur le bouton, comme le prototype) : c'est
+      // Posé sur le <th> (et non sur le bouton) : c'est
       // l'en-tête de colonne dans son ensemble qui porte l'état de tri en ARIA.
       aria-sort={enableSort
         ? (sortDir === 'asc' ? 'ascending' : sortDir === 'desc' ? 'descending' : 'none')

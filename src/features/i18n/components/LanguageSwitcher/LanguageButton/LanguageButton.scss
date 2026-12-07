@@ -56,8 +56,8 @@
   }
 
   // ⚠️ Règle volontairement absente : `.lang-switch[aria-expanded="true"] &`
-  // (changement de bordure à l'ouverture) existe dans le prototype mais ne
-  // s'applique JAMAIS — `aria-expanded` est porté par CE bouton, pas par la
+  // (changement de bordure à l'ouverture) ne s'appliquerait
+  // JAMAIS — `aria-expanded` est porté par CE bouton, pas par la
   // racine `.lang-switch`. Ne pas « corriger » cet oubli : l'apparence à
   // reproduire est celle réellement rendue.
 }

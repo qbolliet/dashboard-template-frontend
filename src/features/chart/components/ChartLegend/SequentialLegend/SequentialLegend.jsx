@@ -3,7 +3,7 @@ import { range } from 'd3-array';
 import { d3LocaleFor } from '@/i18n/d3Locale';
 import './SequentialLegend.scss';
 
-// Nombre de paliers du dégradé — identique au prototype (barre lisse par
+// Nombre de paliers du dégradé (barre lisse par
 // interpolation CSS entre 12 couleurs échantillonnées sur le domaine).
 const GRADIENT_STOPS = 12;
 
@@ -38,7 +38,7 @@ const SequentialLegend = ({ scale, label, format = '.2~s', orientation = 'horizo
 
   if (orientation === 'vertical') {
     // Barre verticale (haut = max) avec graduations à droite — mode par défaut
-    // de la légende séquentielle en colonne (cf. .ca-legend-right du prototype).
+    // de la légende séquentielle en colonne.
     return (
       <dl className="legend chart-seq-legend chart-seq-legend--v">
         {label && <dt className="legend-label">{label}</dt>}

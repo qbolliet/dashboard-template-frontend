@@ -17,8 +17,7 @@ const SEP = String.fromCharCode(31);
 
 /**
  * Left (y) axis: wraps `@visx/axis` `AxisLeft` and `@visx/grid` `GridRows`,
- * reproducing the tick derivation and overlap-avoidance strategies of the design
- * prototype (design-system/project/scripts/charts/axis.jsx). Unlike the bottom
+ * with tick derivation and overlap-avoidance strategies. Unlike the bottom
  * axis, categorical overlap only chooses between ellipsis and multiline wrap (no
  * rotation), plus an independent density-based skip when the tick pitch is tight.
  * The tick stub and label are rendered entirely by hand (visx's own tick line is

@@ -9,9 +9,8 @@
 // SURFACE DE DÉMONSTRATION, PAS DE PRODUIT : aucune page de l'application ne l'importe.
 // `npm run eject` le supprime avec le reste de la surface de documentation.
 //
-// Mêmes capitales/sources statistiques et mêmes flux que le prototype
-// (design-system/project/scripts/globe/globe-data.jsx). Les seuils de couleur du prototype sont devenus une colonne catégorielle
-// (`niveau`), encodée par `hue` comme sur <Chart>, et l'intensité des flux un volume
+// Capitales/sources statistiques et flux de démonstration. Les seuils de couleur sont
+// une colonne catégorielle (`niveau`), encodée par `hue` comme sur <Chart>, et l'intensité des flux un volume
 // brut (`volume`), normalisé par le globe lui-même. Données + une fonction pure
 // (accesseur d'icône, donc non sérialisable depuis un Server Component — tout
 // consommateur qui l'importe doit être ou descendre d'une frontière 'use client').
@@ -30,7 +29,7 @@ export const GLOBE_ICONS = {
 // Points de démo — capitales & sources de données statistiques. Colonnes encodables
 // par `points.hue` / `points.z` :
 //   • `region`  — continent (couleur) ;
-//   • `niveau`  — palier d'activité, ex-seuils de couleur du prototype (≥ 80 fort,
+//   • `niveau`  — palier d'activité, seuils de couleur (≥ 80 fort,
 //                 < 45 faible) ;
 //   • `type`    — nature de la source (forme d'une bulle) ;
 //   • `value`   — score d'activité (taille).

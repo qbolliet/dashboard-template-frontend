@@ -10,10 +10,9 @@ const eslintConfig = [
   ...nextCoreWebVitals,
   ...nextTypescript,
   {
-    // Dossiers générés / dépendances / archives exclus du lint.
-    // design-system/ est le prototype de référence (D3 en IIFE navigateur, non
-    // suivi par git) — c'est la SOURCE visuelle, pas du code applicatif :
-    // exclu du lint au même titre que les archives.
+    // Dossiers générés / dépendances / archives exclus du lint, ainsi que les
+    // maquettes de référence (D3 en IIFE navigateur, non suivies par git), qui ne
+    // sont pas du code applicatif.
     ignores: [
       ".next/**",
       ".next-docs/**",

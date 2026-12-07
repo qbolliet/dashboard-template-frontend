@@ -6,8 +6,7 @@ import { scaleUtc, scaleLinear, scaleBand } from '@visx/scale';
 import { extent } from 'd3-array';
 
 /**
- * Padding applied to a categorical (band) axis, per chart kind — reproduit à
- * l'identique la matrice du prototype : barres serrées, violons espacés, reste
+ * Padding applied to a categorical (band) axis, per chart kind : barres serrées, violons espacés, reste
  * quasi jointif.
  *
  * @param {string} chartKind - Detected chart kind.
@@ -112,7 +111,7 @@ export function baselineValue([a, b]) {
  *
  * Date → scaleUtc (nice), number → scaleLinear (nice; the value axis of bar/bar-h
  * follows {@link valueDomain}), categorical → scaleBand with the per-kind padding.
- * The pixel range is oriented like the prototype: x grows left→right, continuous y
+ * The pixel range is oriented as follows: x grows left→right, continuous y
  * grows bottom→top (inverted), categorical y grows top→bottom.
  *
  * @param {'date'|'number'|'categorical'} type - Column type.

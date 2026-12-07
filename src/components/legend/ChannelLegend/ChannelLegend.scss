@@ -48,7 +48,7 @@
 
 // ── Liste d'items d'un groupe ─────────────────────────────────────
 // Les <li> sont neutralisés en `display: contents` : le <button> qu'ils
-// contiennent participe directement au flex du parent, comme dans le prototype.
+// contiennent participe directement au flex du parent.
 .legend-group-items {
   display: flex;
   flex-direction: column;

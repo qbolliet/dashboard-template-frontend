@@ -3,9 +3,8 @@ import { reduceValues } from '@/features/chart/utils/aggregate';
 import './HeatmapMarks.scss';
 
 // Séparateur de clé de cellule : délimiteur ASCII peu susceptible d'apparaître
-// dans une catégorie — évite toute collision entre (x, y) distincts (le prototype
-// utilise un NUL, ici un caractère visible, cohérent avec les clés composites du
-// repo, cf. stacking.js). Sans effet sur l'apparence rendue.
+// dans une catégorie — évite toute collision entre (x, y) distincts (caractère visible,
+// cohérent avec les clés composites du repo, cf. stacking.js). Sans effet sur l'apparence rendue.
 const CELL_SEP = '|';
 
 /**

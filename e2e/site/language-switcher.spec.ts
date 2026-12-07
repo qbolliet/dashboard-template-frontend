@@ -26,13 +26,13 @@ const HOME = `/${locales[0]}`;
 const headerSwitcher = (page: Page) =>
   page.getByRole('banner').locator('.lang-switch');
 
-test.describe('LanguageSwitcher — drapeaux injoignables, repli sur le code pays (C5)', () => {
+test.describe('LanguageSwitcher — drapeaux injoignables, repli sur le code pays', () => {
   test("header : fichier local et CDN injoignables, le code pays remplace l'image cassée, sans décalage", async ({ browser, baseURL }) => {
     await expectFlagFallback(browser, baseURL, HOME, headerSwitcher);
   });
 });
 
-test.describe('LanguageSwitcher — ordre de résolution des drapeaux (C5)', () => {
+test.describe('LanguageSwitcher — ordre de résolution des drapeaux', () => {
   const cases: Array<{ mode: Mode; expected: RegExp; label: string }> = [
     { mode: 'cdn-blocked', expected: /\/flags\/[a-z]{2}\.svg$/, label: 'flagcdn.com injoignable : drapeaux locaux' },
     { mode: 'local-missing', expected: /^https:\/\/flagcdn\.com\/[a-z]{2}\.svg$/, label: 'fichier local absent : drapeau du CDN' },
@@ -68,7 +68,7 @@ test.describe('LanguageSwitcher — ordre de résolution des drapeaux (C5)', () 
   }
 });
 
-test.describe('LanguageSwitcher — menu aligné à droite (C18)', () => {
+test.describe('LanguageSwitcher — menu aligné à droite', () => {
   test('header du site à 375 px : le menu ne sort pas de l\'écran', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 700 });
     await routeFlags(page, 'served');

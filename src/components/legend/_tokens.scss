@@ -4,7 +4,6 @@
 // des tailles). La légende séquentielle, propre au chart, réutilisent la base
 // `.legend` et ces tokens. Import dans les scss enfants : @use '../tokens' as *.
 // Pour les tokens de couleurs, voir src/components/legend/_colors.scss.
-// Valeurs converties depuis design-system/project/styles/charts.css (.ca-legend*).
 
 :root {
   // ===== Liste et groupes de canaux =====

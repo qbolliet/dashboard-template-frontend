@@ -1,8 +1,7 @@
 // =================================================================
 // LINE MARKS — ligne / aire / nuage (@visx/shape LinePath + Area)
 // =================================================================
-// Classes tokenisées, issues des valeurs inline du prototype
-// (design-system/project/scripts/charts/marks.jsx, LineMarks) : estompage au survol
+// Classes tokenisées : estompage au survol
 // (opacité + transition), épaisseur de trait et opacité d'aire. Les tailles de
 // marqueur et les couleurs (data-driven) restent portées par le JSX.
 @use '@/features/chart/tokens' as *;

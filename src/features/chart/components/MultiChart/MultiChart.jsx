@@ -318,7 +318,7 @@ const MultiChartCanvas = ({
   // n'est réservé — ni bande, ni pied de page, ni pastille).
   const showXMinimap = minimapsVisible && xTypeAxis !== 'categorical';
 
-  // ── Marges / mesure (PROPRES à <MultiChart>, calquées sur le prototype) ────
+  // ── Marges / mesure (PROPRES à <MultiChart>) ────
   // Elles diffèrent de celles du pivot <Chart> (marge droite dépendante de la
   // légende, largeur de ticks fixe, pas de mini-vue y) : c'est pourquoi ce
   // composant n'appelle pas useChartGeometry — seul l'ANCRAGE des mini-vues est

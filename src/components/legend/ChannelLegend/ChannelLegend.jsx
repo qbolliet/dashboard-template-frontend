@@ -14,7 +14,7 @@ import './ChannelLegend.scss';
  * group's item list is a real `<ul>`, its `<li>` wrappers laid out with
  * `display: contents` so they carry no visual footprint of their own (see
  * ChannelLegend.scss) — the interactive `<button>` inside keeps the exact flex/gap
- * layout the prototype achieved with plain `<div>`s.
+ * layout of plain `<div>`s.
  *
  * @param {Array<Object>} groups - Legend groups, one per active channel:
  *   `{channel, label, items}`, `channel` being 'color', 'style', 'marker' or 'ciband',

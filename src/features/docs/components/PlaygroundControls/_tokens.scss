@@ -7,8 +7,8 @@
 :root {
   // Corps de tout le texte de la barre : libellés, options, champs.
   --pg-ctrl-font-size: var(--font-size-xs);
-  // Hauteur commune des champs et du contrôle segmenté (28 px), proche des 26 px des
-  // tweaks du prototype, un peu relevée pour une cible tactile.
+  // Hauteur commune des champs et du contrôle segmenté (28 px), assez haute pour une cible
+  // tactile.
   --pg-ctrl-height: calc(var(--spacing-xl) + var(--spacing-sm));
   // Largeur d'un champ texte (10rem) ; le champ numérique et le curseur en dérivent.
   --pg-ctrl-field-width: calc(5 * var(--spacing-3xl));

@@ -5,7 +5,7 @@
 //             + .doc-copy-btn + pre.doc-code__pre > code
 //
 // Rôle : afficher du code — généré par le playground, lu dans registry/examples/ ou
-// écrit dans une page MDX — sur la surface sombre du `.snippet` du prototype.
+// écrit dans une page MDX — sur une surface sombre.
 //
 // La coloration syntaxique elle-même est portée par les classes hl-* émises par
 // src/utils/highlight/ ; ce fichier ne fait que leur donner une couleur.
@@ -92,9 +92,8 @@
 }
 
 // ===== COLORATION SYNTAXIQUE =====
-// Cinq teintes, celles du prototype. Les balises de composant JSX (hl-t) prennent celle des
-// mots-clés et les noms d'attribut (hl-a) celle des nombres, comme dans le `.snippet` de
-// tables.html : deux teintes de plus rendraient un bloc de JSX bariolé.
+// Cinq teintes. Les balises de composant JSX (hl-t) prennent celle des
+// mots-clés et les noms d'attribut (hl-a) celle des nombres, car deux teintes de plus rendraient un bloc de JSX bariolé.
 .doc-code .hl-k,
 .doc-code .hl-t { color: hsl(var(--docs-code-keyword)); }
 .doc-code .hl-s { color: hsl(var(--docs-code-string)); }

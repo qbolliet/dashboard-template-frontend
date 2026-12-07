@@ -136,9 +136,11 @@ function main() {
     console.error('check-fonts: des fichiers imposent une police au site hôte.\n');
     for (const problem of problems) console.error(`  ${problem}`);
     console.error(
-      '\nSupprimer la déclaration (la police est héritée) ; `font-variant-numeric: tabular-nums` ' +
-        'pour des chiffres alignés ; `font-family: inherit` pour un contrôle de formulaire. ' +
-        'Voir DOCS_REFONTE_ARCHITECTURE.md §4.'
+      '\nInterdit : tout `font-family` ou `font:` nommé, toute référence à un token ou un nom ' +
+        'de police du template, toute classe Tailwind de famille et toute chaîne de police en dur. ' +
+        'À utiliser : supprimer la déclaration (la police du site hôte est héritée) ; ' +
+        '`font-variant-numeric: tabular-nums` pour des chiffres alignés ; `font-family: inherit` ' +
+        'pour un contrôle de formulaire ; getComputedStyle(el).fontFamily pour le texte mesuré en JavaScript.'
     );
     process.exit(1);
   }

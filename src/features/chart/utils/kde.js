@@ -7,9 +7,8 @@
 //   • densityContourGenerator : wrapper de `d3-contour` contourDensity pour la
 //     DENSITÉ 2D.
 // Les valeurs par défaut (48 échantillons, bande passante 8 % de l'étendue,
-// 9 seuils) sont reprises À L'IDENTIQUE du prototype (design-system/project/
-// scripts/charts/marks.jsx) — l'apparence rendue doit rester strictement
-// identique.
+// 9 seuils) sont fixées une fois pour toutes
+// pour que l'apparence rendue reste stable.
 
 // Importation des modules
 import { contourDensity } from 'd3-contour';
@@ -62,7 +61,7 @@ export function epanechnikovKDE(domain, { sampleCount = 48, bandwidthFactor = 0.
 
 /**
  * Builds a configured `d3-contour` density-contour generator (no visx
- * equivalent), matching the prototype's parameters.
+ * equivalent).
  *
  * @param {object} params
  * @param {(d: object) => number} params.x - x accessor (pixels).

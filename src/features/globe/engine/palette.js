@@ -45,10 +45,10 @@ export function cssColor(str) {
   }
 }
 
-/* ---- Repli : valeurs exactes de palette() du prototype (variante claire) ---- */
+/* ---- Repli : valeurs de la variante claire ---- */
 // Utilisé uniquement si un token --globe-* est absent (feuille de styles de la
 // feature pas encore chargée) : le thème par défaut du moteur étant clair, le
-// repli reprend la branche claire du prototype pour un rendu identique.
+// repli reprend la variante claire.
 // Triplets exprimés en sRGB, comme les tokens CSS qu'ils remplacent — ils
 // passent donc par la même conversion (cf. colorOf).
 const FALLBACK_PALETTE = {

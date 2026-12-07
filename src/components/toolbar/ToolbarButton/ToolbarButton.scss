@@ -1,7 +1,5 @@
 // ===== TOOLBAR BUTTON — bouton d'outil + infobulle =====
-// Variante carrée : style de charts.css du prototype (.ca-toolbar-btn*,
-// .ca-toolbar-tooltip). Variante à libellé : style de tables.css
-// (.tbl-toolbar-btn*). L'état actif utilise la couleur primaire à opacité réduite (calcul de
+// Variante carrée et variante à libellé. L'état actif utilise la couleur primaire à opacité réduite (calcul de
 // couleur, pas un token).
 @use '../tokens' as *;
 @use '../colors' as *;

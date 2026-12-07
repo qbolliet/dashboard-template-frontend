@@ -5,8 +5,7 @@
 // localement (cf. header : features/header/_tokens.scss + composants).
 //
 // ⚠️ RÈGLE : une dimension propre à UN seul composant vit dans le _tokens.scss
-// de ce composant, pas ici. Les valeurs px du prototype (design-system/project/
-// styles/charts.css) sont converties en rem ; quand un token de typography.scss
+// de ce composant, pas ici. Les valeurs sont exprimées en rem ; quand un token de typography.scss
 // correspond exactement, on le référence plutôt que de dupliquer la valeur.
 //
 // ℹ️ Aucune dimension mutualisée à ce jour : les tokens de la barre d'outils vivent dans

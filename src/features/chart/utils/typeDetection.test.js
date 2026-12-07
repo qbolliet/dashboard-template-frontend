@@ -17,7 +17,7 @@ describe('detectChart', () => {
     ['date', 'categorical', 'violin-h'],
     ['number', 'number', 'density'],
     ['date', 'number', 'density'],
-  ])("z sans zMark : %s × %s → %s (comportement historique)", (xType, yType, expected) => {
+  ])("z sans zMark : %s × %s → %s (comportement par défaut)", (xType, yType, expected) => {
     expect(detectChart({ xType, yType, ...Z })).toBe(expected);
     expect(detectChart({ xType, yType, ...Z, zMark: 'density' })).toBe(expected);
   });

@@ -12,8 +12,7 @@ import './PlaygroundControls.scss';
 // <TokenPlayground>). Le panneau choisit le contrôle selon le `type` du schéma ; ce
 // fichier ne fait que les dessiner.
 //
-// RENDU : celui des « tweaks » du prototype (design-system/project/tweaks-panel.jsx),
-// intégrés en barre au-dessus du cadre d'aperçu plutôt qu'en panneau flottant — interrupteur, contrôle segmenté, champ, curseur. Chaque
+// RENDU : des réglages intégrés en barre au-dessus du cadre d'aperçu plutôt qu'en panneau flottant — interrupteur, contrôle segmenté, champ, curseur. Chaque
 // contrôle porte son libellé AU-DESSUS de lui, en petit corps tertiaire ; l'interrupteur
 // garde le sien à droite de la piste, comme un réglage système.
 //

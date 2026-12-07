@@ -130,8 +130,8 @@
 .globe-canvas {
   display: block;
   // !important : le renderer Three.js pose width/height en style inline sur le
-  // canvas ; on force malgré tout le remplissage du stage (comportement du
-  // prototype, conservé à l'identique).
+  // canvas ; on force malgré tout le remplissage du stage (comportement
+  // voulu).
   width: 100% !important;
   height: 100% !important;
   cursor: grab;

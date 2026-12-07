@@ -1,5 +1,5 @@
 // =================================================================
-// CHART — cadre pivot (transposition de la grille .ca-chart du prototype)
+// CHART — cadre pivot (grille du graphique)
 // =================================================================
 @use '../../tokens' as *;
 @use '../../colors' as *;
@@ -29,7 +29,7 @@
 .chart-frame:hover { box-shadow: var(--shadow-md); }
 
 // ── Mode agrandi : pleine largeur, légende basculée en haut ──────────────────
-// Équivalent de .ca-chart--expanded du prototype : le tracé occupe toute la largeur du cadre
+// Le tracé occupe toute la largeur du cadre
 // (la colonne de légende de droite disparaît) et la légende passe au-dessus.
 .chart-frame--expanded {
   grid-template-columns: minmax(0, 1fr);
@@ -79,8 +79,7 @@
 .chart-svg text { user-select: none; }
 
 // ── Couche de zoom : marks « pixel » (voronoï, KDE) agrandis par transform ───
-// Les traits gardent une épaisseur constante malgré la mise à l'échelle SVG
-// (transposé de .ca-zoom-content du prototype).
+// Les traits gardent une épaisseur constante malgré la mise à l'échelle SVG.
 .chart-zoom-content path,
 .chart-zoom-content line,
 .chart-zoom-content rect,

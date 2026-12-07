@@ -5,8 +5,7 @@
 // ajustés localement.
 //
 // ⚠️ RÈGLE : une dimension propre à UN seul composant vit dans le _tokens.scss
-// de ce composant, pas ici. Les valeurs px du prototype (design-system/project/
-// styles/tables.css) sont converties en rem (base 16px) ; quand un token de
+// de ce composant, pas ici. Les valeurs sont exprimées en rem (base 16px) ; quand un token de
 // typography.scss correspond exactement, on le référence plutôt que de
 // dupliquer la valeur.
 

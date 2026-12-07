@@ -1,7 +1,6 @@
 // ===== TOKENS DE COULEURS — GLOBE (cadre) =====
 // Fond « spatial » du cadre : dégradé radial jour (clair) / nuit (sombre)
-// derrière le canvas WebGL. Trois arrêts par variante, valeurs HSL EXACTES du
-// prototype (design-system/project/styles/globe.css, lignes 10-11 et 15-16) —
+// derrière le canvas WebGL. Trois arrêts par variante, valeurs HSL exactes ;
 // la forme/position du dégradé (130% 130% at 50% 34/30%, arrêts à 62/60%)
 // reste écrite dans --globe-frame-bg : ce ne sont pas des paramètres qu'un futur
 // développeur ajusterait indépendamment des couleurs.

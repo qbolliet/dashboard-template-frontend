@@ -8,7 +8,7 @@ import './CriterionCard.scss';
  *
  * Purely presentational — no internal state. The brackets are fully controlled by the
  * parent through `bracketLeft` / `bracketRight` / `onToggleBracket`. The `state` prop
- * maps to modifier classes; the actual colors live in CriterionCard.scss (design-system
+ * maps to modifier classes; the actual colors live in CriterionCard.scss (token
  * layering: no color values flow through JS).
  *
  * @param {'neutral'|'valid'|'invalid'} [state] - Validity accent of the card

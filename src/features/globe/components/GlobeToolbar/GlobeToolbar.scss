@@ -13,7 +13,7 @@
 // ── Zone invisible haut-droite : le seul déclencheur de la barre ────────────
 // Le cadre du globe ne porte PAS la classe `hover-toolbar-host` : sur un
 // composant manipulé à la souris en continu (drag, molette), le survol du cadre
-// entier laisserait la barre affichée en permanence. Comme dans le prototype, la
+// entier laisserait la barre affichée en permanence. La
 // zone n'est pas `pointer-events: none` — elle capte donc le survol, au prix
 // d'un coin haut-droit qui ne démarre pas de rotation.
 //

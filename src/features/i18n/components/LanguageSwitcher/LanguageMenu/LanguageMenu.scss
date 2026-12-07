@@ -30,9 +30,8 @@
   border: 1px solid hsl(var(--lang-switch-border));
   border-radius: var(--lang-switch-menu-radius);
   box-shadow: var(--lang-switch-menu-shadow);
-  // Échelle unique du dépôt : le `z-index: 50` du prototype devient le jeton
-  // partagé de superposition. La position relative aux autres calques ne
-  // change pas, seule la source de vérité passe de littéral à variable.
+  // Échelle unique du dépôt : le z-index passe par le jeton
+  // partagé de superposition plutôt que par un littéral.
   z-index: var(--lang-switch-menu-z-index);
   // Le focus DOM se pose ici à l'ouverture (cf. LanguageMenu.jsx) : sans
   // `outline: none`, le contour de focus natif du navigateur apparaîtrait

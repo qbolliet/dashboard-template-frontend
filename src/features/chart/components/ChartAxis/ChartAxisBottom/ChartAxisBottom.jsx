@@ -16,8 +16,7 @@ const SEP = String.fromCharCode(31);
 
 /**
  * Bottom (x) axis: wraps `@visx/axis` `AxisBottom` and `@visx/grid` `GridColumns`,
- * reproducing the tick derivation and overlap-avoidance strategies of the design
- * prototype (design-system/project/scripts/charts/axis.jsx) — 'auto' measures the
+ * with tick derivation and overlap-avoidance strategies: 'auto' measures the
  * widest label against the per-tick pixel budget and picks between no treatment
  * and a -45° end-anchored rotation; 'rotate' forces the rotation; 'skip' drops
  * intermediate ticks; 'multiline' wraps categorical labels onto `maxLines` lines.

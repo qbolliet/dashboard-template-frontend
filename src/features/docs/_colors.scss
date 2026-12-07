@@ -19,7 +19,7 @@
   --docs-header-badge-color: var(--color-primary-500);
 
   // ===== SIDEBAR =====
-  // Surface et non fond ambiant, comme la sidebar du prototype : la colonne de navigation
+  // Surface et non fond ambiant : la colonne de navigation
   // se détache de la page, au même titre que le bandeau.
   --docs-sidebar-bg: var(--color-surface);
   // Bordure de la colonne ET rail vertical des listes : un seul gris neutre.
@@ -67,7 +67,7 @@
   --docs-demo-label-color: var(--color-text-tertiary);
 
   // ===== BLOCS DE CODE =====
-  // Modèle : `.snippet` de design-system/project/ds/tables.html. Une surface SOMBRE dans
+  // Une surface SOMBRE dans
   // les deux thèmes (gray-900 en clair ; gray-200, redéclaré plus bas, en sombre — la
   // rampe de gris s'inverse avec le thème), texte inversé, et une coloration aux teintes
   // vives que seul un fond sombre porte.
@@ -81,7 +81,7 @@
   --docs-code-string: 138 76% 65%;     // chaîne
   --docs-code-comment: 218 11% 55%;    // commentaire
   --docs-code-number: 38 92% 65%;      // nombre, option de CLI, nom d'attribut
-  // Teinte de la ponctuation dans le prototype. src/utils/highlight/ n'émet pas de classe
+  // Teinte de la ponctuation. src/utils/highlight/ n'émet pas de classe
   // pour la ponctuation : la valeur sert aux mentions annexes du bloc (légende, bouton de
   // copie, filet de la légende), qui doivent rester en retrait du code.
   --docs-code-muted: 218 11% 70%;

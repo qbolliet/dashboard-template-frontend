@@ -1,11 +1,10 @@
 // =================================================================
 // HEATMAP MARKS — cellules agrégées (mean z), plein ou contours
 // =================================================================
-// Le prototype (design-system/project/scripts/charts/marks.jsx, HeatmapMarks)
-// ne définit AUCUN style CSS : les cellules sont des <rect> à attributs inline.
+// Les cellules sont des <rect> à attributs inline, sans style CSS propre.
 // On tokenise ici les seules valeurs constantes par MODE (épaisseur et opacité
 // de trait) ; la couleur de cellule (data-driven, échelle séquentielle) reste
-// portée par le JSX. Apparence rendue strictement identique.
+// portée par le JSX.
 @use '@/features/chart/tokens' as *;
 @use '@/features/chart/colors' as *;
 @use '../tokens' as *;

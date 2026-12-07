@@ -5,10 +5,9 @@
 //               > .doc-pg-ctrl (libellé au-dessus du contrôle) | button.doc-pg-switch
 //             + p.doc-pg-controls__hint
 //
-// Rôle : le rendu des « tweaks » du prototype (design-system/project/tweaks-panel.jsx),
-// en barre horizontale qui passe à la ligne :
-// interrupteurs, contrôles segmentés, champs, curseurs. Les valeurs du prototype
-// (rgba en dur) sont remplacées par les rôles sémantiques du dépôt, ce qui fait suivre la
+// Rôle : le rendu des réglages en barre horizontale qui passe à la ligne :
+// interrupteurs, contrôles segmentés, champs, curseurs. Les couleurs viennent des rôles
+// sémantiques du dépôt, ce qui fait suivre la
 // barre au thème — y compris un thème local.
 //
 // Importée en effet de bord par PlaygroundControls.jsx ; consommée par
@@ -138,7 +137,7 @@
 }
 
 // ===== CONTRÔLE SEGMENTÉ =====
-// Piste grise, segment actif en surface surélevée (`.twk-seg` du prototype). Le segment
+// Piste grise, segment actif en surface surélevée. Le segment
 // actif est marqué par sa surface, son ombre, sa graisse ET aria-pressed.
 .doc-pg-seg {
   display: inline-flex;

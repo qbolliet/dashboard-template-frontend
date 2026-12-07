@@ -97,7 +97,7 @@ describe('<Chart zMark="bubble">', () => {
     expect(container.querySelector('.legend-size')).toBeNull();
   });
 
-  it('sans zMark : le rendu historique (densité), aucune bulle', () => {
+  it('sans zMark : rendu par défaut (densité), aucune bulle', () => {
     const data = [{ x: 1, y: 2, z: 10 }, { x: 2, y: 4, z: 40 }];
     const { container } = render(<Chart locale="fr" data={data} x="x" y="y" z="z" />);
     expect(container.querySelector('.chart-marks-bubble')).toBeNull();

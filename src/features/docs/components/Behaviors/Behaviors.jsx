@@ -6,7 +6,7 @@ import './Behaviors.scss';
 // =================================================================
 // Server Component. Section « Comportements » des pages Composants et Features :
 // 2 à 8 cartes <Behavior>, chacune un titre
-// court et une ou deux phrases. Modèle : `.feat-grid` de design-system/project/ds/tables.html.
+// court et une ou deux phrases.
 //
 // Une liste (<ul>) et non une suite de <div> : un lecteur d'écran annonce « liste,
 // 8 éléments », ce qui dit d'emblée l'ampleur de la section.

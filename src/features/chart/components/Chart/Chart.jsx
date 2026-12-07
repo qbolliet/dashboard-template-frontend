@@ -1341,7 +1341,7 @@ const Chart = ({
   const encoderFeatures = activeTools.filter((t) => t.roles.includes('encoder'));
   const channelAssign = {};
   const usedChannels = [];
-  // Projection avant les intervalles (CI en dernier) — même ordre que le prototype.
+  // Projection avant les intervalles (CI en dernier).
   const orderedEncoders = [...encoderFeatures].sort((a, b) => (a.id === 'confidence') - (b.id === 'confidence'));
   for (const f of orderedEncoders) { const ch = nextFreeChannel(channels, usedChannels); channelAssign[f.id] = ch; usedChannels.push(ch); }
 

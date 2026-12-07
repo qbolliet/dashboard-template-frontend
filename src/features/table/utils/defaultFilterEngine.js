@@ -236,7 +236,7 @@ export function collectRefKeys(node, acc) {
  *
  * For an AND-only, single-column-per-branch tree the conversion is exact; a
  * more elaborate tree (OR across columns, nested groups) is approximated by
- * this per-column materialization, same as the prototype.
+ * this per-column materialization.
  *
  * Ne prend délibérément PAS de `uniqueValues` précalculé en paramètre : le
  * total distinct par colonne référencée est recompté ici, sur `data` brut,

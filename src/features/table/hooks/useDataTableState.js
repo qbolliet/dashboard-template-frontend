@@ -233,7 +233,7 @@ const useDataTableState = ({
         const all = uniqueValues[c.key] || [];
         // Distant : liste d'inclusion, toute sélection non vide est un filtre
         if (remote ? f.length > 0 : f.length !== all.length) {
-          // ∅ si vide, valeurs jointes si ≤ 2, sinon « n valeurs » (format prototype).
+          // ∅ si vide, valeurs jointes si ≤ 2, sinon « n valeurs ».
           const value = f.length === 0
             ? '∅'
             : f.length <= 2
@@ -256,8 +256,7 @@ const useDataTableState = ({
     || (enableSort && !!sort)
     || (enableColumnRemoval && hidden.size > 0);
 
-  // resetAll écrase TOUT à null (y compris le seed du defaultFilter), comme le
-  // Reset du prototype : chaque colonne est explicitement forcée à « tout ».
+  // resetAll écrase TOUT à null (y compris le seed du defaultFilter) : chaque colonne est explicitement forcée à « tout ».
   const resetAll = () => {
     if (remote) onColumnFiltersChange({});
     else setOverrides(Object.fromEntries(columns.map((c) => [c.key, null])));

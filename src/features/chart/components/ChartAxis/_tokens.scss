@@ -1,7 +1,7 @@
 // ===== TOKENS DIMENSIONNELS — ChartAxis (ChartAxisBottom + ChartAxisLeft) =====
 // Tokens MUTUALISÉS entre les deux axes. Le calcul géométrique (rotation -45°,
 // retour à la ligne, décalages de type labelOffset) reste porté par les
-// props JS des composants (cf. design-system/project/scripts/charts/axis.jsx) —
+// props JS des composants —
 // seule la taille de police, réellement stylistique, est exposée en token ici.
 
 :root {

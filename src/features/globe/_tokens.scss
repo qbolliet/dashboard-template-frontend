@@ -5,8 +5,7 @@
 //
 // ⚠️ RÈGLE : une dimension propre à UN seul composant vit dans le _tokens.scss
 // de ce composant, pas ici (cf. features/chart/_tokens.scss pour le précédent).
-// Les valeurs px du prototype (design-system/project/styles/globe.css) sont
-// converties en rem ; quand un token de typography.scss correspond exactement,
+// Les valeurs sont exprimées en rem ; quand un token de typography.scss correspond exactement,
 // on le référence plutôt que de dupliquer la valeur.
 //
 // ⚠️ LES TOKENS --globe-arc-* SONT LUS PAR LE MOTEUR THREE.JS À LA CONSTRUCTION
