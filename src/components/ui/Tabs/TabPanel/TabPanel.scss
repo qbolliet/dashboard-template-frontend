@@ -20,7 +20,9 @@
 // animation pour les utilisateurs qui la désactivent.
 @media (prefers-reduced-motion: no-preference) {
   .tab-panel[data-tab-active] {
-    animation: tab-panel-in var(--transition-normal) ease both;
+    // `backwards`, pas `both` : une transformation conservée après l'animation créerait un
+    // contexte d'empilement, et le contenu suivant couvrirait les panneaux flottants.
+    animation: tab-panel-in var(--transition-normal) ease backwards;
   }
 }
 
