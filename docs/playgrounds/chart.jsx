@@ -8,15 +8,10 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // =================================================================
 // PLAYGROUND — Chart
 // =================================================================
-// Porté depuis le panneau de contrôle de /test-chart.
-//
-// PORTÉE — UNE INSTANCE, PAS LES DIX BLOCS. La page d'origine pilotait dix démonstrations
-// simultanées (line, bar, bar-h, heatmap, violon ×2, densité, combo ×2, API) avec le même
-// panneau. Un playground répond à « que fait cette prop », au singulier : il garde donc la
-// série temporelle, la plus riche en canaux. Les neuf autres sont des cas d'usage figés,
-// c'est-à-dire des EXEMPLES au sens du §5.2 — trois existent déjà (`chart-basic`,
-// `chart-hue`, `chart-stacked-bar`), les six restants relèvent de l'inventaire de P4.6.
-// Les pages /test-* restent en place jusque-là : rien n'est perdu.
+// PORTÉE — UNE INSTANCE. Un playground répond à « que fait cette prop », au singulier : il
+// pilote donc une seule série temporelle, la plus riche en canaux. Les autres tracés
+// (barres, heatmap, violon, densité, multi-jeux, API) sont des cas d'usage figés, montrés
+// par les exemples de registry `chart-*`.
 //
 // C'EST LE SCHÉMA QUI JUSTIFIE `toProps`. Aucun de ces contrôles n'est une prop de
 // <Chart> : `nHue` découpe la liste des canaux, et tous les autres construisent les

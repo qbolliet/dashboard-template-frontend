@@ -10,8 +10,8 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // =================================================================
 // PLAYGROUND — Globe
 // =================================================================
-// Porté depuis le panneau « Démos » de /test-globe (bloc `network`, le plus riche en
-// accesseurs : icône conditionnelle à `value`). Les huit premiers contrôles pilotent
+// Le jeu de démo est le plus riche en accesseurs (icône conditionnelle à `value`). Les
+// huit premiers contrôles pilotent
 // l'état initial des outils, regroupé dans la prop `defaults` comme sur <Chart> :
 // `toProps` n'y range que les clés qui s'écartent du défaut, pour que le code généré
 // reste minimal. Les suivants règlent les deux calques (`points`, `arcs`) : mark, hue
@@ -30,8 +30,8 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // préférence système gagne toujours. Ce playground ne simule PAS cette préférence (il
 // n'y a pas de bascule OS pilotable dans le navigateur de contrôle) : le contrôle
 // `rotate` ci-dessous restera donc sans effet visible pour quiconque teste avec
-// `prefers-reduced-motion: reduce` activé au niveau OS. Couverture laissée à une future
-// suite Playwright (`page.emulateMedia`), pas à ce playground.
+// `prefers-reduced-motion: reduce` activé au niveau OS. Ce cas est couvert par
+// e2e/docs/edge-cases.spec.ts (`page.emulateMedia`), pas par ce playground.
 
 // État initial des outils (prop `defaults`) : contrôle -> défaut du composant.
 const TOOL_DEFAULTS = {

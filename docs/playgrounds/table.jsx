@@ -8,20 +8,16 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // =================================================================
 // PLAYGROUND — Table
 // =================================================================
-// Porté depuis le panneau de contrôle de /test-table (sections « Catalogue complet »,
-// « Colonnes auto » et « Mode sobre ») — les sections à fonctions/état interactif
-// (« Opérations custom », « MultiCriterionMenu en direct ») restent des cas d'usage
-// figés : elles relèvent des exemples de registry (`table-extra-tools`,
-// `table-with-filter`), pas d'un playground à contrôles.
+// Le playground règle les options qui se pilotent par un contrôle (tri, filtre, retrait,
+// colonnes, titre). Les montages à fonctions ou à état (outil personnalisé, filtre par
+// MultiCriterionMenu) sont des cas d'usage figés : exemples de registry
+// `table-extra-tools` et `table-with-filter`.
 //
-// IMPORT DIRECT, PAS LE BARREL '@/features/table'. Repris tel quel de
-// /test-table/page.js : ce dernier réexporte aussi useFactTableWithMetadata (hook SWR,
-// sans 'use client' propre), que le compilateur RSC refuse de résoudre côté serveur dès
-// qu'un Server Component importe le barrel. Ce fichier est déjà 'use client' et n'est
-// donc pas directement exposé au problème, mais l'import direct est conservé pour ne
-// jamais réintroduire ce piège si ce schéma finit un jour consommé depuis un Server
-// Component (ComponentPlayground est un composant client, mais rien ne garantit qu'un
-// futur wrapper le reste).
+// IMPORT DIRECT, PAS LE BARREL '@/features/table'. Le barrel réexporte aussi
+// useFactTableWithMetadata (hook SWR, sans 'use client' propre), que le compilateur RSC
+// refuse de résoudre côté serveur dès qu'un Server Component importe le barrel. Ce
+// fichier est 'use client', mais l'import direct reste sûr si ce schéma est un jour
+// consommé depuis un Server Component.
 //
 // `columnsMode` N'EST PAS UNE PROP DE <Table> : c'est une molette de démonstration qui
 // choisit entre deux façons de peupler les colonnes — `columnsMetadata` seul (dérivation
@@ -31,9 +27,9 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 
 const { data: rows, columnsMetadata } = factTable;
 
-// Colonnes manuelles, cas « custom » : un sous-ensemble volontairement court (le
-// catalogue complet de /test-table en compte huit) pour que le snippet généré reste
-// lisible tout en montrant les trois leviers courants — mono, emphase, format compact.
+// Colonnes manuelles, cas « custom » : un sous-ensemble volontairement court, pour que le
+// snippet généré reste lisible tout en montrant les trois leviers courants — mono,
+// emphase, format compact.
 const CUSTOM_COLUMNS = [
     { key: 'code', label: 'Code', mono: true },
     { key: 'indicator', label: 'Indicateur', strong: true },
