@@ -42,6 +42,17 @@
   gap: var(--docs-demo-gap);
 }
 
+// Largeur du composant rendu, surchargeable par le schéma d'un playground (`frame`) : une
+// carte étirée sur toute la colonne ne ressemble plus à une carte. Sans surcharge, `auto`
+// et `auto` laissent l'étirement par défaut du flex, inchangé pour les autres playgrounds.
+// Le bouton de thème, en absolu, n'est pas concerné.
+// `:where()` ramène la spécificité à zéro : la règle propre du composant gagne toujours
+// (le `width: fit-content` de `.lang-switch`, dont dépend l'alignement à droite de son menu).
+:where(.doc-preview-frame > :not(.doc-preview-frame__theme)) {
+  width: var(--docs-demo-content-width, auto);
+  align-self: var(--docs-demo-content-align, auto);
+}
+
 // Variante sans marge intérieure, pour un composant qui gère déjà la sienne
 // (un header pleine largeur, une table).
 .doc-preview-frame--flush {

@@ -95,6 +95,11 @@ describe('highlight — bash', () => {
     expect(out).toContain('<span class="hl-n">--data</span>');
   });
 
+  it('does not mistake a hyphen inside a word or a URL for an option', () => {
+    const out = highlight('npx shadcn@latest add http://localhost:3001/r/stat-card.json', 'bash');
+    expect(out).not.toContain('hl-n');
+  });
+
   it('accepts the "curl" alias identically to "bash"', () => {
     expect(highlight('curl -X', 'curl')).toBe(highlight('curl -X', 'bash'));
   });

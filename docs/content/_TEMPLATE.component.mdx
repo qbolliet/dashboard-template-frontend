@@ -1,0 +1,137 @@
+---
+title: NomDuComposant
+description: Affiche … (une ou deux phrases, au moins un verbe conjugué).
+order: 1
+registryItem: nom-de-l-item
+---
+
+{/*
+=====================================================================
+GABARIT DES PAGES COMPOSANTS ET FEATURES — à copier, jamais servi
+=====================================================================
+Ce fichier est ignoré par scripts/build-docs-index.js (préfixe `_`, et hors des dossiers
+de langue). Copiez-le dans docs/content/<langue>/{components,features}/<slug>.mdx, puis
+relancez `npm run build:docs-index`. Page de référence : docs/content/fr/components/stat-card.mdx.
+
+Références : DOCS_REFONTE_ARCHITECTURE.md §7 (primitives), §8 (gabarit), §11 (charte).
+
+FRONTMATTER
+- `title` : nom du composant tel qu'on l'écrit en JSX (`StatCard`), ou nom de la feature.
+- `description` : à quoi sert le composant, en une ou deux phrases. Elle commence par un
+  verbe (« Affiche », « Filtre », « Trace »). Le chrome la rend sous le titre.
+- `order` : rang dans la sidebar, au sein de la section.
+- `registryItem` : nom de l'item dans registry/registry.json. Le chrome en tire la ligne
+  d'installation copiable `npx shadcn@latest add <URL>/r/<item>.json`, sous la description.
+  L'URL vient de scripts/lib/registryBaseUrl.js : ne l'écrivez jamais dans la page.
+
+Le corps ne contient PAS de `# Titre` : titre et description sont rendus par le chrome.
+
+STRUCTURE : cinq blocs, toujours dans cet ordre. « Comportements » et « Usages » peuvent
+manquer s'ils n'apportent rien. Pas de HTML brut, pas de `style`, pas de classe : du
+Markdown et les primitives de §7 seulement.
+
+CE QUE LA PAGE NE CONTIENT PAS : l'historique de conception, les lots internes (P4.2,
+§5.2…), la justification des choix d'implémentation. Ils vont dans les commentaires du code.
+
+CHARTE (§11), à relire paragraphe par paragraphe avant de finir :
+- une idée par phrase, au moins un verbe conjugué, 25 mots visés, 35 au plus ;
+- pas de point-virgule, au plus un tiret d'incise par paragraphe ;
+- voix active, présent, vouvoiement (« Passez `data` au composant ») ;
+- quatre phrases au plus par paragraphe ;
+- identifiants, props, chemins et commandes entre backticks.
+*/}
+
+## Aperçu
+
+{/*
+BLOC 2 — LE PLAYGROUND. Il répond à « que fait ce composant si je change ce paramètre ? ».
+
+- Le schéma vit dans docs/playgrounds/<nom>.jsx et se recense dans docs/playgrounds/index.js.
+  Il est la source unique des contrôles, du rendu et du code généré (`controls`,
+  `scaffold`, `toProps`, `hint`, `frame`).
+- Les contrôles s'affichent en barre au-dessus du rendu : `boolean` → interrupteur,
+  `radio` ou `select` de 4 options au plus → contrôle segmenté, `select` plus long → liste,
+  `number` → champ (+ curseur si `min` et `max`), `text` → champ. `row: <n>` groupe des
+  contrôles sur une ligne.
+- Libellés (`label`, `labels` d'options, `placeholder`, `hint`) et défauts textuels en
+  `{ fr, en }`. Un texte affiché dans le composant (titre de démonstration…) est un contrôle
+  `text` à défaut `{ fr, en }`, pas une constante de `toProps` : seuls les défauts de
+  contrôle sont traduits.
+- Le code affiché est GÉNÉRÉ depuis l'état courant des contrôles. Il est enveloppé dans un
+  composant exporté (`const <Nom>Demo = () => …`) et se colle tel quel dans un fichier
+  vierge : ses imports et ses données viennent du `scaffold`. Les props à leur valeur par
+  défaut sont omises.
+
+LE CADRE D'APERÇU BASCULE SEUL. Le bouton en coin change le thème de ce cadre uniquement :
+il pose `data-theme` sur son conteneur, pas sur le document. Les tokens étant des
+propriétés personnalisées CSS, donc héritées, deux apparences du même composant coexistent
+sur la page sans variante de code. Un composant qui ne bascule pas avec son cadre déclare
+une règle `[data-theme="dark"] .descendant` : c'est un défaut à corriger dans le composant.
+*/}
+
+<ComponentPlayground name="nom-du-playground" />
+
+## Comportements
+
+{/*
+BLOC 3 — 2 À 8 CARTES. Chaque carte : un titre court (nominal permis) et une ou deux
+phrases. Lisez le code du composant (props, clavier, accessibilité, états, limites) et
+n'affirmez rien qu'il ne fasse pas.
+
+`icon` est le nom d'export d'une icône de src/components/icons (`ChartIcon`,
+`TrendArrowIcon`, `GridIcon`…). Un nom inconnu affiche la carte sans pastille.
+Laissez une ligne vide autour du texte : MDX en fait alors un paragraphe.
+*/}
+
+<Behaviors>
+<Behavior icon="ChartIcon" title="Titre court">
+
+Une ou deux phrases qui décrivent un comportement exact, vérifié dans le code.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+{/*
+BLOC 4 — UN <UseCase> PAR PARAMÉTRAGE SAILLANT. Il répond à « à quoi ressemble l'usage
+canonique ? », là où le playground répond à « que fait ce paramètre ? ».
+
+- `title` nomme un usage concret (« Afficher une évolution sur un an »), pas une prop. Il
+  devient un h3 et une entrée du sommaire : l'ancre `#…` se dérive du titre.
+- Le texte relie le réglage à l'usage, en une ou deux phrases.
+- `example` nomme un fichier de registry/examples/ (sans extension). L'aperçu est figé et
+  son code est le fichier réel, celui que la CLI installe. Si un usage n'a pas d'exemple,
+  créez-le dans registry/examples/ (en-tête JSDoc comme les autres, balises `@item`), puis
+  lancez `npm run build:registry`.
+- Un playground par composant, autant d'exemples que d'usages. Quand la prose suffit,
+  montrez le code seul : <ComponentPreviewSource name="…" />.
+*/}
+
+<UseCase title="Nommer un usage concret" example="nom-de-l-exemple">
+
+Une ou deux phrases qui relient un réglage à cet usage.
+
+</UseCase>
+
+## API
+
+{/*
+BLOC 5 — LA TABLE DES PROPS N'EST PAS ÉCRITE. <PropsTable> la lit dans docs/__props__.json,
+produit par scripts/build-props-doc.js en croisant la signature déstructurée du composant
+et ses `@param`. Une prop ajoutée y apparaît sans que personne y pense, et
+`npm run verify` échoue si une docstring décrit une prop disparue ou un défaut faux.
+
+| Colonne               | Source                                                     |
+|-----------------------|------------------------------------------------------------|
+| Prop, et son ordre    | les clés déstructurées de la signature                     |
+| Requis                | ni valeur par défaut, ni crochets `[…]` dans la docstring  |
+| Défaut                | la valeur de la déstructuration                            |
+| Type et description   | la balise `@param` correspondante                          |
+
+`name` est le nom du composant en JSX (`StatCard`), pas celui de l'item (`stat-card`).
+Une page qui couvre plusieurs composants met un `### Nom` au-dessus de chaque table.
+Ajoutez un court paragraphe sur les données attendues si le composant consomme l'API.
+*/}
+
+<PropsTable name="NomDuComposant" />

@@ -86,12 +86,24 @@ function stripCode(body) {
   return body.replace(/^```[\s\S]*?^```/gm, '').replace(/`[^`\n]*`/g, '');
 }
 
+// Un titre de page est soit un titre Markdown `##`/`###` en début de ligne, soit le
+// `title` d'un <UseCase>, que le composant rend en h3 (src/features/docs/components/
+// UseCase/). Une seule expression, parcourue dans l'ordre du document : le sommaire garde
+// ainsi l'ordre de lecture, quel que soit le mélange des deux formes.
+//   groupe 1-2 : `## Titre` (profondeur, texte) ;
+//   groupe 3-4 : `<UseCase … title="Titre"` (guillemet, texte). `[^>]*?` traverse les
+//                sauts de ligne : les props d'un <UseCase> s'écrivent souvent sur plusieurs.
+const HEADING_PATTERN = /^(#{2,3})[ \t]+(.+?)[ \t]*$|<UseCase\b[^>]*?\btitle=(["'])(.*?)\3/gm;
+
 /**
  * Extracts the h2/h3 headings of a page, in document order.
  *
- * The ids come from the SAME `slugify` that src/mdx-components.jsx applies at render
- * time — that shared function is the whole contract making the table of contents (and
- * the anchors checked below) point at ids that actually exist.
+ * Besides Markdown headings, the `title` of every `<UseCase>` counts as an h3: the
+ * component renders it as such, with the same slug as id.
+ *
+ * The ids come from the SAME `slugify` that src/mdx-components.jsx (and UseCase) apply at
+ * render time — that shared function is the whole contract making the table of contents
+ * (and the anchors checked below) point at ids that actually exist.
  *
  * @param {string} body - Page content, frontmatter already removed.
  * @param {Function} slugify - The shared slug function.
@@ -101,12 +113,10 @@ function extractHeadings(body, slugify) {
   const withoutCode = body.replace(/^```[\s\S]*?^```/gm, '');
   const headings = [];
 
-  for (const line of withoutCode.split(/\r?\n/)) {
-    const match = /^(#{2,3})\s+(.+?)\s*$/.exec(line);
-    if (!match) continue;
-
-    const text = match[2];
-    headings.push({ depth: match[1].length, id: slugify(text), text });
+  for (const match of withoutCode.matchAll(HEADING_PATTERN)) {
+    const depth = match[1] ? match[1].length : 3;
+    const text = match[1] ? match[2] : match[4];
+    headings.push({ depth, id: slugify(text), text });
   }
 
   return headings;

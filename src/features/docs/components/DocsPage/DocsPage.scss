@@ -33,6 +33,18 @@
   text-wrap: pretty;
 }
 
+// Ligne d'installation (pages Composants et Features) : même largeur que le chapeau, pour
+// se lire comme sa suite. Le bloc de code porte déjà sa propre marge basse, annulée ici :
+// le grand blanc avant le contenu reste celui de l'en-tête.
+.docs-page-header__install {
+  max-width: calc(0.85 * var(--docs-prose-measure));
+  margin-top: var(--spacing-2xl);
+
+  > .doc-code {
+    margin: 0;
+  }
+}
+
 // Bandeau « pas encore traduit » (<Callout>), dernier élément de l'en-tête : le grand
 // blanc qui précède le contenu reste celui de l'en-tête, il n'est pas doublé.
 .docs-page-header__fallback {

@@ -36,6 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { toAbsolute } = require('./lib/resolveImports');
+const { REGISTRY_BASE_URL } = require('./lib/registryBaseUrl');
 
 const INVENTORY_PATH = 'registry/inventory.json';
 const REGISTRY_PATH = 'registry/registry.json';
@@ -44,10 +45,9 @@ const GENERATED_MODULE_PATH = 'registry/__registry__.js';
 const OUTPUT_DIR = 'public/r';
 
 const REGISTRY_NAME = 'dashboard-template';
-// En local, le registry est servi par la documentation (`npm run dev:docs`, port 3001),
-// la surface qui le publie ; le site, sur 3000, ne tourne pas forcément en même temps.
-const DEFAULT_BASE_URL = 'http://localhost:3001';
-const BASE_URL = (process.env.REGISTRY_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, '');
+// Source unique, partagée avec build-docs-index.js (ligne d'installation des pages de
+// composant) : cf. scripts/lib/registryBaseUrl.js.
+const BASE_URL = REGISTRY_BASE_URL;
 
 const REGISTRY_SCHEMA = 'https://ui.shadcn.com/schema/registry.json';
 const ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json';

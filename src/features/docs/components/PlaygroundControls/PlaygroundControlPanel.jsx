@@ -9,6 +9,7 @@ import {
     CtrlNumber,
     CtrlColor,
 } from './PlaygroundControls';
+import { interpolate } from '@/utils/i18n/interpolate';
 import { useDocsLocale } from '../../providers/DocsLocaleProvider';
 import { localizeText } from '../../utils/localizeText';
 
@@ -23,10 +24,17 @@ import { localizeText } from '../../utils/localizeText';
 // déclaration décrit à la fois ce que l'utilisateur manipule et ce qui est écrit dans le
 // code généré. C'est ce qui garantit qu'ils ne divergent pas.
 //
-// GROUPEMENT EN LIGNES : un contrôle peut porter `row: <n>` pour retrouver la mise en
-// page des anciennes pages /test-*, qui groupaient les contrôles par affinité (les
-// molettes d'un même canal ensemble). Sans `row`, tout part sur une seule ligne qui
-// passe à la ligne d'elle-même — `.ctrl-row` est déjà en `flex-wrap: wrap`.
+// CORRESPONDANCE TYPE → CONTRÔLE (§8.2 de DOCS_REFONTE_ARCHITECTURE.md) :
+//   boolean            → interrupteur ;
+//   radio              → contrôle segmenté ;
+//   select ≤ 4 options → contrôle segmenté (toutes les options visibles d'un coup d'œil) ;
+//   select > 4 options → liste native ;
+//   number             → champ, doublé d'un curseur si `min` et `max` sont posés ;
+//   text, color        → champ, pastille.
+//
+// GROUPEMENT EN LIGNES : un contrôle peut porter `row: <n>` pour grouper les contrôles par
+// affinité (les molettes d'un même canal ensemble). Sans `row`, tout part sur une seule
+// ligne qui passe à la ligne d'elle-même (`flex-wrap`).
 //
 // LANGUE : les libellés d'un schéma (`label`, `labels` d'options, `placeholder`, `hint`)
 // sont une chaîne ou un objet `{ fr, en }`, résolu ici pour la langue de la page
@@ -63,26 +71,35 @@ const optionLabel = (control, option, t, text) => {
     return String(option);
 };
 
+// Au-delà, un contrôle segmenté déborde de la barre : la liste native prend le relais.
+const MAX_SEGMENTS = 4;
+
 /**
  * Renders one control from its schema descriptor.
  *
- * `select` is the only type needing an encoding step: a native `<select>` carries
+ * A long `select` is the only case needing an encoding step: a native `<select>` carries
  * strings and nothing else, so an options list holding `null` or numbers would come
  * back as `"null"` / `"3"`. Options are therefore addressed by INDEX, and the original
  * value is read back from the schema's own array — which keeps `null` a real `null`.
+ * A short `select` and every `radio` render as a segmented control, which hands values
+ * back raw.
  *
  * @param {string} key - Prop name the control drives.
  * @param {Object} control - Control descriptor (`type`, `options`, `min`, `max`, `step`…).
  * @param {*} value - Current value.
  * @param {Function} set - Called with the new value.
  * @param {Function} t - Resolves a possibly-localized schema value.
- * @param {{none: string, empty: string}} text - Localized wording of the empty choices.
+ * @param {{none: string, empty: string, slider: string}} text - Localized wording of the
+ *   empty choices and of the slider's accessible name.
  * @returns {JSX.Element|null} The rendered control, or null for an unknown type.
  */
 const renderControl = (key, control, value, set, t, text) => {
     const label = labelOf(key, control, t);
 
-    switch (control.type) {
+    // Une liste courte se rend en contrôle segmenté, exactement comme un `radio`.
+    const kind = control.type === 'select' && control.options.length <= MAX_SEGMENTS ? 'radio' : control.type;
+
+    switch (kind) {
         case 'boolean':
             return <CtrlToggle key={key} label={label} value={value} onChange={set} />;
 
@@ -105,6 +122,7 @@ const renderControl = (key, control, value, set, t, text) => {
                     min={control.min}
                     max={control.max}
                     step={control.step}
+                    sliderLabel={interpolate(text.slider, { label })}
                     onChange={set} />
             );
 
@@ -172,15 +190,15 @@ const PlaygroundControlPanel = ({ controls, values, onChange, hint }) => {
     }
 
     return (
-        <section className="tp-section doc-playground__controls" aria-label={labels.playground.controls}>
+        <section className="doc-pg-controls" aria-label={labels.playground.controls}>
             {[...rows.entries()].map(([row, group]) => (
-                <div className="ctrl-row" key={row}>
+                <div className="doc-pg-controls__row" key={row}>
                     {group.map(([key, control]) =>
                         renderControl(key, control, values[key], (next) => onChange(key, next), t, labels.playground))}
                 </div>
             ))}
 
-            {hint && <p className="ctrl-hint">{t(hint)}</p>}
+            {hint && <p className="doc-pg-controls__hint">{t(hint)}</p>}
         </section>
     );
 };

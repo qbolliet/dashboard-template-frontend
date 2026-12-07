@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { serializeJsx, unwrapExpr, defaultsOf } from './serializeJsx';
+import { localizeText } from './localizeText';
 import * as languageSwitcher from '@docs/playgrounds/language-switcher.jsx';
 import * as tabs from '@docs/playgrounds/tabs.jsx';
+import * as statCard from '@docs/playgrounds/stat-card.jsx';
+import * as selectMenu from '@docs/playgrounds/select-menu.jsx';
 
 // =================================================================
 // COHÉRENCE CODE GÉNÉRÉ ↔ APERÇU des playgrounds
@@ -10,12 +13,18 @@ import * as tabs from '@docs/playgrounds/tabs.jsx';
 // exactement ce qu'on rend. Ces tests la vérifient pour les deux playgrounds dont une
 // molette de DÉMONSTRATION pilotait l'aperçu sans jamais atteindre le code généré.
 
-/** Mimics ComponentPlayground: derive props, then serialize the way it does. */
-const generate = (schema, overrides = {}) => {
-    const values = { ...defaultsOf(schema.controls), ...overrides };
+/** Mimics ComponentPlayground: localize defaults, derive props, then serialize the way it does. */
+const generate = (schema, overrides = {}, locale = 'fr') => {
+    const controls = Object.fromEntries(
+        Object.entries(schema.controls).map(([key, control]) => [
+            key,
+            { ...control, default: localizeText(control.default, locale, 'fr') },
+        ]),
+    );
+    const values = { ...defaultsOf(controls), ...overrides };
     const derive = schema.toProps ?? ((current) => current);
     const props = derive(values);
-    const defaults = derive(defaultsOf(schema.controls));
+    const defaults = derive(defaultsOf(controls));
 
     return { code: serializeJsx(schema.scaffold, props, defaults), rendered: unwrapExpr(props) };
 };
@@ -80,5 +89,59 @@ describe('playground tabs', () => {
 
     it('never writes the demonstration knob as an attribute of <Tabs>', () => {
         expect(generate(tabs, { showIcons: true }).code).not.toContain('showIcons');
+    });
+});
+
+describe('enveloppe du code généré', () => {
+    const scaffold = { component: 'Badge', imports: ["import { Badge } from '@/components/ui';"] };
+
+    it('exporte un composant de démonstration, sans directive client sans hook', () => {
+        expect(serializeJsx(scaffold, { tone: 'positive' })).toBe([
+            "import { Badge } from '@/components/ui';",
+            'const BadgeDemo = () => (\n  <Badge tone="positive" />\n);',
+            'export default BadgeDemo;',
+        ].join('\n\n'));
+    });
+
+    it('place les données dans le corps et ajoute « use client » quand elles appellent un hook', () => {
+        const code = serializeJsx(
+            { ...scaffold, dataCode: 'const [value, setValue] = useState(null);' },
+            { value: 'x' },
+        );
+
+        expect(code.startsWith("'use client';\n\n")).toBe(true);
+        expect(code).toContain(
+            'const BadgeDemo = () => {\n  const [value, setValue] = useState(null);\n\n  return (\n    <Badge value="x" />\n  );\n};',
+        );
+        expect(code.endsWith('export default BadgeDemo;')).toBe(true);
+    });
+
+    it('laisse vides les lignes vides des données (pas d’espaces de fin)', () => {
+        const code = serializeJsx({ ...scaffold, dataCode: 'const a = 1;\n\nconst b = 2;' }, {});
+        expect(code).toContain('  const a = 1;\n\n  const b = 2;');
+    });
+
+    it('ajoute « use client » au playground select-menu, qui tient un état', () => {
+        expect(generate(selectMenu).code.startsWith("'use client';")).toBe(true);
+    });
+});
+
+describe('playground stat-card', () => {
+    it("n'importe l'icône que si la carte l'affiche", () => {
+        expect(generate(statCard).code).toContain("import { UsersIcon } from '@/components/icons';");
+
+        const { code } = generate(statCard, { showIcon: false });
+        expect(code).not.toContain('UsersIcon');
+        expect(code).not.toContain('icon');
+    });
+
+    it('écrit les textes de démonstration dans la langue de la page', () => {
+        expect(generate(statCard).code).toContain('title="Chiffre d\'affaires"');
+        expect(generate(statCard, {}, 'en').code).toContain('title="Revenue"');
+        expect(generate(statCard, {}, 'en').code).toContain('footerTitle="Up this month"');
+    });
+
+    it('retire la ligne du pied quand son champ est vidé', () => {
+        expect(generate(statCard, { footerNote: '' }).code).not.toContain('footerNote');
     });
 });

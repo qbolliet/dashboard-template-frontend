@@ -386,6 +386,10 @@ const fr = {
             title: 'Pas encore traduit',
             body: "Cette page n'est pas encore traduite dans cette langue : elle s'affiche dans sa version d'origine.",
         },
+        // Ligne d'installation des pages de composant (`npx shadcn@latest add …`).
+        install: {
+            copy: "Copier la commande d'installation",
+        },
         copy: {
             label: 'Copier le code',
             done: 'Code copié',
@@ -416,6 +420,8 @@ const fr = {
             loading: 'Chargement du playground…',
             none: 'aucun',
             empty: '(vide)',
+            // Nom accessible du curseur qui double un champ numérique borné.
+            slider: '{label} (curseur)',
         },
         tokenPlayground: {
             frame: 'Surcharge de tokens — {title}',
@@ -437,6 +443,7 @@ const fr = {
             undocumented: 'Non documentée.',
             noProps: '{component} ne prend aucune prop.',
             noNamedProps: "{component} ne prend aucune prop nommée : il relaie tout ce qu'il reçoit à son élément racine.",
+            restProps: 'Toute autre prop est transmise telle quelle à l’élément racine.',
         },
         missing: {
             title: '{kind} introuvable :',

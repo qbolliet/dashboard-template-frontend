@@ -1,18 +1,17 @@
 // =================================================================
 // COMPONENT PLAYGROUND — contrôles, rendu et code généré
 // =================================================================
-// Structure : <section.doc-playground> > .tp-section.doc-playground__controls
-//             + .doc-playground__panes ( .doc-preview-frame + .doc-code )
+// Structure : <section.doc-playground> > section.doc-pg-controls
+//             + figure.doc-preview-frame + figure.doc-code
 //
-// Rôle : la mise en page du §5.3 — les contrôles en bandeau, puis le rendu et le code
-// côte à côte, pour qu'un changement de contrôle se lise SIMULTANÉMENT des deux côtés.
-// C'est tout l'intérêt du dispositif : voir la prop bouger et le code bouger ensemble.
+// Rôle : la pile du §8.1 (bloc 2) — la barre de réglages en haut (stylée par
+// PlaygroundControls.scss), le rendu pleine largeur, puis le code généré. L'écart entre
+// les trois est celui des surfaces de démonstration : ils se lisent comme un seul objet.
 //
 // Tokens : ../../_tokens.scss.
 
 @use '../../tokens' as *;
 @use '../../colors' as *;
-@use '@/styles/utils/breakpoints' as *;
 
 .doc-playground {
   display: flex;
@@ -20,32 +19,6 @@
   gap: var(--docs-demo-gap);
   margin: var(--spacing-2xl) 0;
   min-width: 0;
-}
-
-.doc-playground__controls {
-  padding: var(--spacing-lg);
-  border: 1px solid hsl(var(--docs-demo-border));
-  border-radius: var(--docs-demo-radius);
-  background: hsl(var(--docs-demo-bar-bg));
-}
-
-// ===== RENDU | CODE =====
-// `minmax(0, 1fr)` et non `1fr` : une piste de grille a `min-width: auto` par défaut,
-// donc une ligne de code longue élargirait la colonne au lieu de faire défiler le <pre>,
-// et pousserait toute la page en débordement horizontal.
-.doc-playground__panes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--docs-demo-gap);
-  align-items: start;
-}
-
-// Sous le point de rupture, le code passe SOUS le rendu : côte à côte, deux colonnes de
-// moins de 20rem ne montrent plus ni l'un ni l'autre.
-@include breakpoint-down('large') {
-  .doc-playground__panes {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .doc-playground__loading {

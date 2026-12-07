@@ -1,11 +1,12 @@
 // Importation des modules
 import { notFound } from 'next/navigation';
-import { DOCS_PAGES, DOCS_PATHS } from '@docs/__docs__';
+import { DOCS_PAGES, DOCS_PATHS, REGISTRY_BASE_URL } from '@docs/__docs__';
 import { DOCS_MODULES } from '@docs/__docs-pages__';
 import { LOCALES, DEFAULT_LOCALE } from '@/i18n/config';
 import { getDictionary } from '@/i18n/getDictionary';
 import { localizePath } from '@/utils/i18n/localePath';
 import DocsPage from '@/features/docs/components/DocsPage/DocsPage';
+import { installCommand } from '@/features/docs/utils/installCommand';
 import { mdxComponentsFor } from '@/mdx-components';
 
 // =================================================================
@@ -121,6 +122,10 @@ const DocsRoutePage = async ({ params }) => {
             fallback={page.fallback}
             sourceLocale={page.sourceLocale}
             fallbackLabels={labels.fallback}
+            // Pages Composants et Features (§8.1, bloc 1) : la ligne d'installation suit
+            // la description dès que le frontmatter déclare l'item du registry.
+            install={page.registryItem && installCommand(REGISTRY_BASE_URL, page.registryItem)}
+            installLabels={labels.install}
         >
             <Content components={mdxComponentsFor(locale, labels)} />
         </DocsPage>

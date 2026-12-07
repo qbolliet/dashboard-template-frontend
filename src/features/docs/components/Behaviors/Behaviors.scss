@@ -1,0 +1,85 @@
+// =================================================================
+// BEHAVIORS — grille des comportements clés
+// =================================================================
+// Structure : ul.docs-behaviors > li.docs-behavior
+//               > h3.docs-behavior__title (span.docs-behavior__icon > svg)
+//               + .docs-behavior__body (paragraphes MDX)
+//
+// Rôle : la section « Comportements » des pages de composant, au modèle `.feat-grid` /
+// `.feat` de design-system/project/ds/tables.html — deux colonnes de cartes bordées, une
+// seule sur petit écran.
+//
+// Tokens : ./_tokens.scss. Couleurs : ./_colors.scss.
+
+@use '../../tokens' as *;
+@use '../../colors' as *;
+@use './tokens' as *;
+@use './colors' as *;
+@use '@/styles/utils/breakpoints' as *;
+
+.docs-behaviors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--docs-behavior-gap);
+  margin: var(--docs-prose-rhythm) 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include breakpoint-down('medium') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.docs-behavior {
+  // La prose (.docs-prose li) ajoute marge et puce aux <li> : la carte les annule.
+  margin: 0;
+  padding: var(--docs-behavior-padding);
+  border: 1px solid hsl(var(--docs-demo-border));
+  border-radius: var(--border-radius-md);
+  background: hsl(var(--color-surface));
+}
+
+// Le sélecteur double la classe : `.docs-prose h3` (DocsShell.scss) pose marges et corps
+// des titres de la prose, qu'une carte ne doit pas hériter.
+.docs-behavior .docs-behavior__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0 0 var(--spacing-xs);
+  color: hsl(var(--color-text-primary));
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: var(--line-height-normal);
+}
+
+.docs-behavior__icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--docs-behavior-icon-size);
+  height: var(--docs-behavior-icon-size);
+  border-radius: var(--border-radius-sm);
+  background: hsl(var(--docs-behavior-accent) / 0.1);
+  color: hsl(var(--docs-behavior-accent));
+
+  svg {
+    width: 60%;
+    height: 60%;
+  }
+}
+
+.docs-behavior__body {
+  color: hsl(var(--docs-behavior-text));
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+
+  // Paragraphes MDX : la carte gère seule son rythme.
+  > p {
+    margin: 0;
+    max-width: none;
+  }
+
+  > p + p {
+    margin-top: var(--spacing-xs);
+  }
+}

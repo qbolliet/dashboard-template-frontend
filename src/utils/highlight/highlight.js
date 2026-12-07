@@ -103,7 +103,8 @@ const RULES = {
         { cls: 'hl-s', pattern: `${DQ_STRING}|'[^']*'` },
         { cls: 'hl-k', pattern: keywords(['curl', 'export', 'cd', 'echo', 'cat', 'npm', 'npx']) },
         // Options courtes et longues — c'est ce que la version d'origine colorait en `.n`.
-        { cls: 'hl-n', pattern: String.raw`--?[a-zA-Z][\w-]*` },
+        // Seulement en début de mot : le `-card` de `…/r/stat-card.json` n'est pas une option.
+        { cls: 'hl-n', pattern: String.raw`(?<![\w./-])--?[a-zA-Z][\w-]*` },
     ],
 
     // SCSS — ajouté pour la section « Fondations » de la documentation, qui est presque

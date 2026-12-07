@@ -1,0 +1,9 @@
+// ===== TOKENS DE COULEURS DE LA GRILLE DES COMPORTEMENTS =====
+// Dérivés des rôles sémantiques globaux. `:root, [data-theme]` pour suivre un thème local,
+// comme tous les fichiers de couleurs du dépôt.
+
+:root, [data-theme] {
+  // Pastille d'icône : primaire, très diluée en fond (10 % dans le prototype).
+  --docs-behavior-accent: var(--color-primary-500);
+  --docs-behavior-text: var(--color-text-tertiary);
+}

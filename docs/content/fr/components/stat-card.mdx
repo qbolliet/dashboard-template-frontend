@@ -1,13 +1,105 @@
 ---
 title: StatCard
-description: Carte de synthèse d'un indicateur chiffré, avec icône, tendance et pied de carte optionnels.
+description: Affiche un indicateur chiffré avec son évolution et un commentaire, seul ou en grille avec CardGrid.
 order: 1
+registryItem: stat-card
 ---
 
-## Explorer les paramètres
+## Aperçu
 
 <ComponentPlayground name="stat-card" />
 
-## Cas d'usage
+## Comportements
 
-_À rédiger._
+<Behaviors>
+<Behavior icon="ChartIcon" title="Formatage du chiffre">
+
+Passez un nombre brut à `value` et décrivez sa présentation dans `format` : devise, pourcentage, notation compacte, décimales ou unité. Le style `percent` affiche la valeur telle quelle, sans la multiplier par 100. Une valeur vide affiche un tiret cadratin.
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Pilule d'évolution">
+
+`badge` reçoit un objet `{ value, direction }`. La direction `up` donne une pilule positive à flèche montante, `down` une pilule négative. `tone` impose une teinte et `showArrow: false` retire la flèche.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Teintes">
+
+`iconTone` teinte la pastille de l'icône, `valueTone` le chiffre et `footerTone` la ligne principale du pied. `tone` colore la barre d'accent, qui n'apparaît qu'avec `accent`.
+
+</Behavior>
+<Behavior icon="CompressIcon" title="Densité compacte">
+
+`compact` réduit la taille du chiffre et les espacements de la carte. Activez-la pour une rangée dense d'indicateurs secondaires.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Emplacements libres">
+
+`header` remplace le titre et `footer` remplace tout le pied de carte. La pilule d'évolution reste affichée à côté d'un `header` personnalisé.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Carte cliquable">
+
+Avec `href`, la carte devient un lien `next/link`, accessible au clavier sans code supplémentaire. Avec `onClick` seul, elle prend le rôle `button` : Entrée l'active à l'appui, Espace au relâchement.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Grille adaptative">
+
+`CardGrid` partage la largeur entre `perRow` cartes, puis passe à une colonne sur mobile. Avec `auto`, le nombre de colonnes dépend de la largeur disponible et de `minWidth`.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Rendu serveur">
+
+`StatCard` n'utilise aucun hook et se rend depuis un Server Component. Seul un `onClick` demande un composant client, celui qui fournit le gestionnaire.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Présenter un indicateur clé" example="stat-card-basic">
+
+Donnez à `value` le chiffre brut et à `format` sa présentation. `badge` résume l'évolution, et le pied de carte la situe dans le temps.
+
+</UseCase>
+
+<UseCase title="Comparer plusieurs indicateurs" example="stat-card-grid">
+
+Placez les cartes dans un `CardGrid` et fixez leur nombre par ligne avec `perRow`. Avec `accent`, une même valeur pour `iconTone` et `tone` regroupe les indicateurs d'une même famille.
+
+</UseCase>
+
+<UseCase title="Afficher un nombre variable d'indicateurs" example="stat-card-auto-grid">
+
+Passez `auto` à `CardGrid` quand le nombre de cartes change d'une page à l'autre. La grille crée autant de colonnes que la largeur le permet, chacune au moins aussi large que `minWidth`.
+
+</UseCase>
+
+<UseCase title="Signaler une baisse ou un état stable" example="stat-card-formats">
+
+`valueTone="negative"` et une pilule `direction: 'down'` signalent un repli. `direction: 'flat'` donne une pilule neutre, et `format.prefix` ou `format.suffix` encadrent une unité libre.
+
+</UseCase>
+
+<UseCase title="Mener vers la page de détail d'un indicateur" example="stat-card-link">
+
+Passez l'adresse de la page à `href`. La carte devient un lien, focusable au clavier et surélevée au survol.
+
+</UseCase>
+
+<UseCase title="Déclencher une action au clic" example="stat-card-button">
+
+Passez `onClick` sans `href` pour ouvrir un panneau ou filtrer la page. La carte s'active à la souris comme au clavier, avec Entrée ou Espace.
+
+</UseCase>
+
+## API
+
+La carte ne lit pas l'API elle-même. Passez-lui la valeur et, si l'API la fournit, le format de la colonne : `format` accepte aussi les champs `displayFormat` et `unit` des métadonnées.
+
+### StatCard
+
+<PropsTable name="StatCard" />
+
+### CardGrid
+
+<PropsTable name="CardGrid" />

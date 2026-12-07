@@ -16,9 +16,14 @@ import './ComponentPlayground.scss';
 // =================================================================
 // COMPONENT PLAYGROUND — contrôles, rendu en direct, code généré
 // =================================================================
-// Le cœur du dispositif, et ce qui remplace les pages /test-*. Répond à « que fait ce
-// composant si je change ce paramètre ? » — à ne pas confondre avec <ComponentPreview>,
-// qui montre un cas d'usage figé (cf. §5.2).
+// Répond à « que fait ce composant si je change ce paramètre ? » — à ne pas confondre
+// avec <ComponentPreview>, qui montre un cas d'usage figé.
+//
+// DISPOSITION (§8.1 bloc 2 et §8.2 de DOCS_REFONTE_ARCHITECTURE.md) : une pile verticale —
+// la barre de contrôles en haut, puis le rendu dans un <PreviewFrame> pleine largeur, puis
+// le code généré. Le rendu garde toute la largeur de la colonne : un graphique ou un
+// tableau s'y lit comme dans une vraie page, et le code, en dessous, n'a plus à se
+// replier dans une demi-colonne.
 //
 // Un schéma de docs/playgrounds/*.jsx alimente À LA FOIS le rendu des contrôles et le
 // sérialiseur. C'est le point important : une seule déclaration, donc aucun risque que
@@ -90,19 +95,17 @@ const PlaygroundBody = ({ name }) => {
                 hint={hint}
                 onChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))} />
 
-            <div className="doc-playground__panes">
-                <PreviewFrame label={interpolate(labels.playground.render, { component: scaffold.component })} style={frame}>
-                    {/* unwrapExpr : les valeurs marquées par expr() sortent verbatim dans
-                        le code mais doivent arriver au composant sous leur forme réelle. */}
-                    <Render {...unwrapExpr(props)} />
-                </PreviewFrame>
+            <PreviewFrame label={interpolate(labels.playground.render, { component: scaffold.component })} style={frame}>
+                {/* unwrapExpr : les valeurs marquées par expr() sortent verbatim dans le
+                    code mais doivent arriver au composant sous leur forme réelle. */}
+                <Render {...unwrapExpr(props)} />
+            </PreviewFrame>
 
-                <DocsCodeBlock
-                    code={code}
-                    lang="jsx"
-                    caption={labels.playground.generated}
-                    copyLabel={interpolate(labels.copy.component, { component: scaffold.component })} />
-            </div>
+            <DocsCodeBlock
+                code={code}
+                lang="jsx"
+                caption={labels.playground.generated}
+                copyLabel={interpolate(labels.copy.component, { component: scaffold.component })} />
         </section>
     );
 };

@@ -55,6 +55,9 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { parsePage, buildLocaleIndex, checkLinks } = require('./lib/docsIndex');
+// Même source que scripts/build-registry.js : la ligne d'installation des pages de
+// composant pointe sur le registry que ce même `generate` vient d'émettre.
+const { REGISTRY_BASE_URL } = require('./lib/registryBaseUrl');
 
 const PROJECT_ROOT = path.join(__dirname, '..');
 const CONTENT_DIR = path.join(PROJECT_ROOT, 'docs/content');
@@ -306,6 +309,12 @@ export const DOCS_PAGES = ${literal(pages)};
 
 /** Tous les couples { locale, path }, dans l'ordre de lecture. */
 export const DOCS_PATHS = ${literal(paths)};
+
+/**
+ * URL de base du registry (scripts/lib/registryBaseUrl.js), pour la ligne d'installation
+ * des pages qui déclarent \`registryItem\`.
+ */
+export const REGISTRY_BASE_URL = ${literal(REGISTRY_BASE_URL)};
 `;
 
   const loaderBlocks = locales

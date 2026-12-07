@@ -58,6 +58,7 @@ export const controls = {
 export const scaffold = {
     component: 'MultiCriterionMenu',
     imports: [
+        "import { useState } from 'react';",
         "import MultiCriterionMenu from '@/features/filter/components/MultiCriterionMenu/MultiCriterionMenu';",
         "import operations from '@config/filter/operations.json';",
     ],

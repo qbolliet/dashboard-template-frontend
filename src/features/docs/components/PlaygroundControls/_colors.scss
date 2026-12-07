@@ -1,0 +1,16 @@
+// ===== TOKENS DE COULEURS DES CONTRÔLES DE PLAYGROUND =====
+// Tous dérivés des rôles sémantiques globaux : la barre change avec la palette du site.
+//
+// `:root, [data-theme]` (et non `:root` seul) pour suivre un thème local, comme tous les
+// fichiers de couleurs du dépôt.
+
+:root, [data-theme] {
+  // Valeur active : segment choisi, interrupteur allumé, curseur, anneau de focus.
+  --pg-ctrl-accent: var(--color-primary-500);
+  // Piste du contrôle segmenté et de l'interrupteur éteint.
+  --pg-ctrl-track: var(--color-surface-muted);
+  --pg-ctrl-track-off: var(--color-border-hover);
+  // Pastille de l'interrupteur : blanche dans les deux thèmes, comme une commande système
+  // (la surface, elle, s'assombrit en thème sombre et disparaîtrait sur la piste).
+  --pg-ctrl-thumb: var(--color-white);
+}

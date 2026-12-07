@@ -1,5 +1,6 @@
 // Importation des modules
 import Callout from '../Callout/Callout';
+import DocsCodeBlock from '../DocsCodeBlock/DocsCodeBlock';
 import './DocsPage.scss';
 
 // =================================================================
@@ -21,6 +22,12 @@ import './DocsPage.scss';
 // la feuille de DocsShell vise les balises NUES à l'intérieur, ce qui évite d'avoir à
 // surcharger chaque balise dans src/mdx-components.jsx (qui ne s'occupe que du comportement).
 //
+// LIGNE D'INSTALLATION (§8.1, bloc 1). Une page de composant ou de feature déclare son
+// item de registry dans le frontmatter (`registryItem`) ; la route en dérive la commande
+// `npx shadcn@latest add …` et la passe ici. Elle suit la description, dans le même bloc
+// de code copiable que le reste de la doc : c'est la première chose qu'un lecteur convaincu
+// par la description veut faire. Elle ne porte pas `lang` : une commande n'a pas de langue.
+//
 // Mise en forme de l'en-tête : §6.1 de l'architecture de la refonte (DocsPage.scss).
 
 /**
@@ -34,10 +41,23 @@ import './DocsPage.scss';
  * @param {string} [props.sourceLocale] - Language of the body actually served.
  * @param {{title: string, body: string}} [props.fallbackLabels] - Wording of the notice,
  *   in the page's language.
+ * @param {string} [props.install] - Command installing the page's registry item, shown
+ *   under the description. Absent on pages that document no item.
+ * @param {{copy: string}} [props.installLabels] - Wording of the install line, in the page's
+ *   language.
  * @param {React.ReactNode} props.children - The rendered MDX body.
  * @returns {JSX.Element} The rendered page.
  */
-const DocsPage = ({ title, description, fallback = false, sourceLocale, fallbackLabels, children }) => {
+const DocsPage = ({
+    title,
+    description,
+    fallback = false,
+    sourceLocale,
+    fallbackLabels,
+    install,
+    installLabels,
+    children,
+}) => {
     // Langue du texte servi, quand elle diffère de celle de la page.
     const servedLang = fallback ? sourceLocale : undefined;
 
@@ -46,6 +66,12 @@ const DocsPage = ({ title, description, fallback = false, sourceLocale, fallback
             <header className="docs-page-header">
                 <h1 className="docs-page-header__title" lang={servedLang}>{title}</h1>
                 {description && <p className="docs-page-header__description" lang={servedLang}>{description}</p>}
+
+                {install && (
+                    <div className="docs-page-header__install">
+                        <DocsCodeBlock code={install} lang="bash" copyLabel={installLabels?.copy} />
+                    </div>
+                )}
 
                 {fallback && fallbackLabels && (
                     <Callout tone="info" title={fallbackLabels.title} className="docs-page-header__fallback">

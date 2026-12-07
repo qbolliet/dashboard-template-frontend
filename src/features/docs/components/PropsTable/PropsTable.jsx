@@ -119,9 +119,7 @@ const PropsTable = ({ name, labels }) => {
             </div>
 
             {component.restProps && (
-                <figcaption className="props-table__note">
-                    Toute autre prop est transmise telle quelle à l’élément racine.
-                </figcaption>
+                <figcaption className="props-table__note">{text.restProps}</figcaption>
             )}
         </figure>
     );

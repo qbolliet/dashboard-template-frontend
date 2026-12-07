@@ -1,0 +1,49 @@
+// =================================================================
+// USE CASE — titre, texte court, exemple du registry
+// =================================================================
+// Structure : section.docs-use-case > h3.docs-use-case__title
+//             + .docs-use-case__body (paragraphes MDX) + .doc-preview (<ComponentPreview>)
+//
+// Rôle : une sous-section de « Usages ». Le titre garde l'habillage des h3 de la prose
+// (`.docs-prose h3`, DocsShell.scss) : seul l'écart est repris ici, porté par la section,
+// pour que le premier usage ne cumule pas la marge du titre et celle du bloc.
+//
+// Tokens : ./_tokens.scss. Couleurs : ./_colors.scss (aucune en propre).
+
+@use '../../tokens' as *;
+@use './tokens' as *;
+@use './colors' as *;
+
+// Sélecteur doublé par `.docs-prose` : `.docs-prose > * + *` (0,1,0 + pseudo) poserait sinon
+// le rythme ordinaire entre deux usages.
+.docs-prose > .docs-use-case + .docs-use-case {
+  margin-top: var(--docs-use-case-gap);
+}
+
+.docs-use-case {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+.docs-use-case .docs-use-case__title {
+  margin: 0;
+}
+
+.docs-use-case__body {
+  max-width: var(--docs-prose-measure);
+
+  > p {
+    margin: 0;
+  }
+
+  > p + p {
+    margin-top: var(--spacing-sm);
+  }
+}
+
+// L'aperçu porte sa propre marge dans d'autres contextes : ici l'écart vient du flex.
+.docs-use-case > .doc-preview {
+  margin: 0;
+}

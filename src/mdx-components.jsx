@@ -8,6 +8,9 @@ import Steps from '@/features/docs/components/Steps/Steps';
 import Step from '@/features/docs/components/Steps/Step';
 import CardLinks from '@/features/docs/components/CardLinks/CardLinks';
 import CardLink from '@/features/docs/components/CardLinks/CardLink';
+import Behaviors from '@/features/docs/components/Behaviors/Behaviors';
+import Behavior from '@/features/docs/components/Behaviors/Behavior';
+import UseCase from '@/features/docs/components/UseCase/UseCase';
 import ComponentPlayground from '@/features/docs/components/ComponentPlayground/ComponentPlayground';
 import ComponentPreview from '@/features/docs/components/ComponentPreview/ComponentPreview';
 import ComponentPreviewSource from '@/features/docs/components/ComponentPreview/ComponentPreviewSource';
@@ -47,7 +50,10 @@ import TokenReference from '@/features/docs/components/TokenReference/TokenRefer
 //   |   tone : info (défaut), tip, warning        |                                              |         |
 //   | <Steps> + <Step title="…">                  | Procédure numérotée.                         | serveur |
 //   | <CardLinks> + <CardLink href title>         | Grille de liens vers d'autres pages.         | serveur |
+//   | <Behaviors> + <Behavior icon? title="…">    | Cartes « comportements clés » (2 à 8).       | serveur |
+//   |   icon : nom d'export de @/components/icons |                                              |         |
 //   | <ComponentPlayground name="…">              | Contrôles, rendu en direct, code généré.     | client  |
+//   | <UseCase title="…" example="…">             | Usage : h3 du sommaire, texte, exemple figé. | serveur |
 //   | <ComponentPreview name="…">                 | Exemple figé, onglets Aperçu / Code.         | client  |
 //   | <ComponentPreviewSource name="…">           | Code seul d'un exemple du registry.          | client  |
 //   | <PropsTable name="…">                       | Table des props, générée.                    | serveur |
@@ -55,8 +61,10 @@ import TokenReference from '@/features/docs/components/TokenReference/TokenRefer
 //   | <TokenPlayground …>                         | Surcharge de tokens en direct.               | client  |
 //   | <TokenReference>                            | Référence des tokens (supprimée en P10).     | client  |
 //
-// Prévues par §7, pas encore créées : <Behaviors>/<Behavior> et <UseCase> (P5), planches
-// du design system (P10), <PagePreview> (P12).
+// Prévues par §7, pas encore créées : planches du design system (P10), <PagePreview> (P12).
+//
+// GABARIT DES PAGES COMPOSANTS ET FEATURES : docs/content/_TEMPLATE.component.mdx montre,
+// commentée, la structure de §8.1 (en-tête, Aperçu, Comportements, Usages, API).
 //
 // LANGUE. `useMDXComponents` ne connaît pas la langue de la page (il est appelé par le
 // module MDX lui-même). La route de la documentation passe donc en plus, par la prop
@@ -183,6 +191,11 @@ export function useMDXComponents(components) {
         Step,
         CardLinks,
         CardLink,
+        Behaviors,
+        Behavior,
+        // Rend un h3 relevé dans le sommaire par scripts/lib/docsIndex.js, puis un
+        // <ComponentPreview> (client) de l'exemple nommé.
+        UseCase,
 
         // ===== SURFACES DE DÉMONSTRATION =====
         // Disponibles dans toutes les pages rédigées sans import : le MDX ne sait pas

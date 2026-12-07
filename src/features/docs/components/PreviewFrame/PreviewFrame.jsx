@@ -116,9 +116,10 @@ const PreviewFrameSurface = ({ children, label, padded, style }) => {
  * @param {string} [props.label] - Accessible name of the frame. Defaults to the localized
  *   « component preview » label of the documentation.
  * @param {boolean} [props.padded] - Whether to inset the content (defaults to true).
- * @param {Object} [props.style] - CSS custom properties overriding the frame's layout
- *   (`--docs-demo-min-height`, `--docs-demo-justify`) for a component whose overlay
- *   (an open menu) must fit inside the frame.
+ * @param {Object} [props.style] - CSS custom properties overriding the frame's layout:
+ *   `--docs-demo-min-height` and `--docs-demo-justify` for a component whose overlay (an
+ *   open menu) must fit inside the frame, `--docs-demo-content-width` and
+ *   `--docs-demo-content-align` for a component that should not stretch across it.
  * @returns {JSX.Element} The rendered frame.
  */
 const PreviewFrame = ({ children, label, padded = true, style }) => (

@@ -345,6 +345,9 @@ const en = {
             title: 'Not translated yet',
             body: 'This page has not been translated into English yet: it is shown in French.',
         },
+        install: {
+            copy: 'Copy the install command',
+        },
         copy: {
             label: 'Copy code',
             done: 'Code copied',
@@ -373,6 +376,7 @@ const en = {
             loading: 'Loading the playground…',
             none: 'none',
             empty: '(empty)',
+            slider: '{label} (slider)',
         },
         tokenPlayground: {
             frame: 'Token override — {title}',
@@ -394,6 +398,7 @@ const en = {
             undocumented: 'Undocumented.',
             noProps: '{component} takes no props.',
             noNamedProps: '{component} takes no named props: it forwards everything it receives to its root element.',
+            restProps: 'Any other prop is passed as is to the root element.',
         },
         missing: {
             title: '{kind} not found:',

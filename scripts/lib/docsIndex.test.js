@@ -67,6 +67,27 @@ describe('extractHeadings / extractLinks', () => {
     ]);
   });
 
+  it("compte le titre d'un <UseCase> comme un h3, dans l'ordre du document", () => {
+    const withUseCases = [
+      '## Usages',
+      '<UseCase title="Afficher une évolution" example="stat-card-basic">',
+      'Texte.',
+      '</UseCase>',
+      '<UseCase',
+      '  example="stat-card-grid"',
+      "  title='Comparer plusieurs indicateurs'>",
+      '</UseCase>',
+      '## API',
+    ].join('\n');
+
+    expect(extractHeadings(withUseCases, slugify)).toEqual([
+      { depth: 2, id: 'usages', text: 'Usages' },
+      { depth: 3, id: 'afficher-une-evolution', text: 'Afficher une évolution' },
+      { depth: 3, id: 'comparer-plusieurs-indicateurs', text: 'Comparer plusieurs indicateurs' },
+      { depth: 2, id: 'api', text: 'API' },
+    ]);
+  });
+
   it('ne garde que les liens de doc hors code', () => {
     expect(extractLinks(body, isDocsLink)).toEqual(['/components/tabs#api', '/features/chart']);
   });

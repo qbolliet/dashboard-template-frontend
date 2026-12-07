@@ -61,6 +61,7 @@ export const controls = {
 export const scaffold = {
     component: 'CriterionMenu',
     imports: [
+        "import { useState } from 'react';",
         "import CriterionMenu from '@/features/filter/components/CriterionMenu/CriterionMenu';",
         "import operations from '@config/filter/operations.json';",
     ],

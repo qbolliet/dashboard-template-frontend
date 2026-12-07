@@ -1,0 +1,8 @@
+// ===== TOKENS DU USE CASE =====
+// Métriques propres à <UseCase>. Importées par UseCase.scss.
+
+:root {
+  // Écart entre deux usages : celui d'un h3 de la prose, pour que la section se lise
+  // comme une suite de sous-sections ordinaires.
+  --docs-use-case-gap: calc(2 * var(--docs-prose-rhythm));
+}

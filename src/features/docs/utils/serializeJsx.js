@@ -13,8 +13,9 @@
 // DEUX RÈGLES NON NÉGOCIABLES SUR LA SORTIE
 //   1. Les props à leur valeur par DÉFAUT sont omises. Sans ça, l'utilisateur copie
 //      quinze props dont deux l'intéressent, et ne sait plus lesquelles comptent.
-//   2. Le code inclut ses IMPORTS et son JEU DE DONNÉES (via le `scaffold`). Un fragment
-//      `<Chart x="age" />` non collable dans un fichier vierge rate sa cible.
+//   2. Le code inclut ses IMPORTS et son JEU DE DONNÉES (via le `scaffold`), et il est
+//      enveloppé dans un composant exporté par défaut, comme les exemples du registry. Un
+//      fragment `<Chart x="age" />` non collable dans un fichier vierge rate sa cible.
 //
 // INVARIANT DE CONCEPTION — on sérialise exactement ce qu'on rend. Les contrôles d'un
 // playground ne pilotent pas toujours des props directement (ceux de /test-chart
@@ -183,8 +184,34 @@ export const unwrapExpr = (value) => {
 export const defaultsOf = (controls) =>
     Object.fromEntries(Object.entries(controls).map(([key, control]) => [key, control.default]));
 
+// Appel de hook dans le code de données (`useState(…)`, `useVariableMetadata(…)`) : le
+// fichier collé doit alors être un composant CLIENT, sinon Next refuse le hook.
+const HOOK_CALL = /\buse[A-Z]\w*\(/;
+
 /**
- * Serializes a full, self-contained snippet: imports, data, then the JSX element.
+ * Indents every non-empty line of a source block.
+ *
+ * Empty lines stay empty: trailing spaces on a blank line would be flagged by every
+ * linter of the file the snippet is pasted into.
+ *
+ * @param {string} source - Multi-line source.
+ * @param {number} depth - Number of spaces to prepend.
+ * @returns {string} The indented source.
+ */
+const indent = (source, depth) => source
+    .split('\n')
+    .map((line) => (line ? `${' '.repeat(depth)}${line}` : line))
+    .join('\n');
+
+/**
+ * Serializes a full, self-contained snippet: imports, then a demo component rendering the
+ * JSX element, exported by default.
+ *
+ * The element is wrapped in `const <Component>Demo = () => …; export default …;`, the
+ * shape of the registry examples: pasted into an empty file, the snippet is a component
+ * a page can render, not a bare expression that renders nothing. `dataCode` goes INSIDE
+ * the component body, where the `useState` calls it may hold are legal; the file then
+ * opens with `'use client'`.
  *
  * @param {Object} scaffold - What surrounds the serialized props.
  * @param {string} scaffold.component - Component name, e.g. `'Chart'`.
@@ -192,7 +219,8 @@ export const defaultsOf = (controls) =>
  *   emitted verbatim; a function receives the current props, for imports that depend on a
  *   control (e.g. icons only imported when shown).
  * @param {string} [scaffold.data] - Expression passed to the data prop, e.g. `'demoData'`.
- * @param {string} [scaffold.dataCode] - Declaration emitted before the element.
+ * @param {string} [scaffold.dataCode] - Declarations emitted at the top of the demo
+ *   component's body, before its `return`.
  * @param {string} [scaffold.dataProp] - Name of the data prop (defaults to `'data'`).
  * @param {string|function(Object): string} [scaffold.children] - Children source; makes the
  *   element non-self-closing. A function receives the current props, so that a demonstration
@@ -239,10 +267,18 @@ export const serializeJsx = (scaffold, props, defaults = {}) => {
         ? `${open}${attributes.length <= 1 ? '>' : '>'}\n${children}\n</${component}>`
         : `${open}${attributes.length <= 1 ? ' />' : '/>'}`;
 
-    // règle 2 : le bloc est autonome.
+    // Composant de démonstration : corps en expression quand il n'y a rien à déclarer,
+    // en bloc sinon (les déclarations précèdent le `return`).
+    const demo = `${component}Demo`;
+    const body = dataCode
+        ? `const ${demo} = () => {\n${indent(dataCode, 2)}\n\n  return (\n${indent(element, 4)}\n  );\n};`
+        : `const ${demo} = () => (\n${indent(element, 2)}\n);`;
+
+    // règle 2 : le bloc est autonome — il se colle tel quel dans un fichier vierge.
     return [
+        dataCode && HOOK_CALL.test(dataCode) ? "'use client';" : null,
         imports.length ? imports.join('\n') : null,
-        dataCode || null,
-        element,
+        body,
+        `export default ${demo};`,
     ].filter(Boolean).join('\n\n');
 };

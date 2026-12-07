@@ -1,69 +1,52 @@
 // =================================================================
-// CONTRÔLES DE PLAYGROUND — feuille unique des pages de démonstration
+// CONTRÔLES DE PLAYGROUND — barre de réglages au-dessus du cadre d'aperçu
 // =================================================================
-// Ces sélecteurs étaient redéclarés dans les quatre page.scss de /test-tabs,
-// /test-chart, /test-criterion-menu et /test-multi-criterion-menu, avec des
-// valeurs divergentes : comme ils sont globaux, la dernière feuille chargée
-// l'emportait. Source unique désormais, alignée sur les versions tokenisées de
-// test-tabs / test-chart (les deux plus abouties).
+// Structure : section.doc-pg-controls > .doc-pg-controls__row ×n
+//               > .doc-pg-ctrl (libellé au-dessus du contrôle) | button.doc-pg-switch
+//             + p.doc-pg-controls__hint
 //
-// Importée en effet de bord par PlaygroundControls.jsx : les quatre pages
-// consomment au moins un contrôle, la feuille est donc toujours chargée.
+// Rôle : le rendu des « tweaks » du prototype (design-system/project/tweaks-panel.jsx),
+// en barre horizontale qui passe à la ligne (§8.2 de DOCS_REFONTE_ARCHITECTURE.md) :
+// interrupteurs, contrôles segmentés, champs, curseurs. Les valeurs du prototype
+// (rgba en dur) sont remplacées par les rôles sémantiques du dépôt, ce qui fait suivre la
+// barre au thème — y compris un thème local.
 //
-// Les tokens globaux (--spacing-*, --font-size-*, --color-*) proviennent de
-// src/styles/globals, injectés pour toute l'application par app/globals.scss.
+// Importée en effet de bord par PlaygroundControls.jsx ; consommée par
+// <ComponentPlayground> et <TokenPlayground> via PlaygroundControlPanel.
+//
+// Tokens : ./_tokens.scss. Couleurs : ./_colors.scss.
 
-@use '@/styles/utils/breakpoints' as *;
+@use '../../tokens' as *;
+@use '../../colors' as *;
+@use './tokens' as *;
+@use './colors' as *;
 
-// ── Tokens du module ──
-// Seul endroit où des valeurs littérales apparaissent : c'est la couche de
-// définition. Tout le reste de la feuille les consomme via var().
-:root {
-  --pg-ctrl-font-size:     var(--font-size-xs);
-  --pg-ctrl-padding:       0.25rem 0.7rem;   // boutons
-  --pg-ctrl-field-padding: 0.2rem 0.4rem;    // select / input
-  --pg-ctrl-radius:        var(--border-radius-sm);
-  --pg-ctrl-gap:           var(--spacing-xs);
-  --pg-ctrl-row-gap:       var(--spacing-sm) var(--spacing-lg);
-  --pg-ctrl-text-width:    8rem;
-  --pg-ctrl-number-width:  4.5rem;
-  --pg-ctrl-color-width:   2rem;             // hauteur dérivée en calc()
-  --pg-ctrl-accent:        var(--color-primary-500);
-}
-
-// ── Mise en page du panneau ──
-.tp-section {
+// ===== BARRE =====
+.doc-pg-controls {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border: 1px solid hsl(var(--docs-demo-border));
+  border-radius: var(--docs-demo-radius);
+  background: hsl(var(--docs-demo-bar-bg));
+  font-size: var(--pg-ctrl-font-size);
 }
-.ctrl-row {
+
+// Une ligne par valeur de `row` dans le schéma. Les contrôles s'alignent par le BAS : un
+// interrupteur (sans libellé au-dessus) reste sur la ligne de base des champs voisins.
+.doc-pg-controls__row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--pg-ctrl-row-gap);
-}
-.ctrl-group {
-  display: flex;
-  // Retour à la ligne : un groupe de boutons exclusifs plus large que l'écran doit se
-  // replier sur plusieurs lignes plutôt qu'élargir la page.
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--pg-ctrl-gap);
-  max-width: 100%;
 }
-.ctrl-label {
-  font-size: var(--pg-ctrl-font-size);
-  color: hsl(var(--color-text-tertiary));
-  margin-right: var(--pg-ctrl-gap);
-  white-space: nowrap;
-}
-.ctrl-hint {
-  margin: var(--spacing-xs) 0 0;
-  font-size: var(--pg-ctrl-font-size);
+
+.doc-pg-controls__hint {
+  margin: 0;
+  max-width: var(--docs-prose-measure);
   line-height: var(--line-height-normal);
-  color: hsl(var(--color-text-tertiary));
-  max-width: 68ch;
+  color: hsl(var(--docs-demo-label-color));
 
   code {
     font-family: var(--docs-font-mono);
@@ -71,86 +54,210 @@
   }
 }
 
-// ── Bouton de contrôle (bascule simple ou option d'un groupe exclusif) ──
-.tp-ctrl-btn {
-  padding: var(--pg-ctrl-padding);
-  font-size: var(--pg-ctrl-font-size);
-  border-radius: var(--pg-ctrl-radius);
-  border: 1px solid hsl(var(--color-border));
-  background: hsl(var(--color-surface));
-  color: hsl(var(--color-text-secondary));
-  cursor: pointer;
-  transition: background var(--transition-fast) ease, border-color var(--transition-fast) ease,
-    color var(--transition-fast) ease;
-  font-family: inherit;
-  white-space: nowrap;
-  // Un libellé isolé plus long que la ligne se replie au lieu de déborder.
+// ===== CONTRÔLE : LIBELLÉ AU-DESSUS =====
+.doc-pg-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
   max-width: 100%;
+}
 
-  @include breakpoint-down('small') {
-    white-space: normal;
-  }
+.doc-pg-ctrl__label {
+  color: hsl(var(--docs-demo-label-color));
+  font-weight: 500;
+  white-space: nowrap;
+}
 
-  &:hover {
-    border-color: hsl(var(--color-text-tertiary));
-    color: hsl(var(--color-text-primary));
-  }
-
+// Anneau de focus commun : la seule bordure qui change de teinte est un signal trop faible.
+@mixin pg-focus-ring {
   &:focus-visible {
     outline: 2px solid hsl(var(--color-focus) / 0.45);
     outline-offset: 1px;
   }
 }
-// État actif : doublé par aria-pressed côté JSX, la couleur n'est pas le seul signal.
-.tp-ctrl-btn--active {
-  background: hsl(var(--pg-ctrl-accent) / 0.12);
-  border-color: hsl(var(--pg-ctrl-accent));
-  color: hsl(var(--pg-ctrl-accent));
-  font-weight: 500;
-}
 
-// ── Champs de saisie ──
-.ctrl-select,
-.ctrl-text,
-.ctrl-number {
-  padding: var(--pg-ctrl-field-padding);
-  font-size: var(--pg-ctrl-font-size);
+// ===== CHAMPS (texte, nombre, liste) =====
+.doc-pg-field {
+  box-sizing: border-box;
+  height: var(--pg-ctrl-height);
+  padding: 0 var(--spacing-sm);
   border: 1px solid hsl(var(--color-border));
-  border-radius: var(--pg-ctrl-radius);
+  border-radius: var(--border-radius-md);
   background: hsl(var(--color-surface));
   color: hsl(var(--color-text-primary));
-  font-family: inherit;
+  font: inherit;
+  @include pg-focus-ring;
 
-  // Le changement de border-color seul est un indicateur de focus trop faible :
-  // on garde l'anneau natif du navigateur au clavier (même motif que Tab.scss).
   &:focus-visible {
-    outline: 2px solid hsl(var(--color-focus) / 0.45);
-    outline-offset: 1px;
     border-color: hsl(var(--pg-ctrl-accent));
   }
-}
-.ctrl-text {
-  width: var(--pg-ctrl-text-width);
 
   // Le placeholder par défaut du navigateur (gris moyen) mesure 3,4:1 sur la surface
-  // claire ; on le ramène au jeton de texte tertiaire, conforme dans les deux thèmes.
+  // claire ; on le ramène au texte tertiaire, conforme dans les deux thèmes.
   &::placeholder {
     color: hsl(var(--color-text-tertiary));
     opacity: 1;
   }
 }
-.ctrl-number { width: var(--pg-ctrl-number-width); }
-.ctrl-color {
-  width: var(--pg-ctrl-color-width);
-  height: calc(var(--pg-ctrl-color-width) * 0.8);
+
+.doc-pg-field--text {
+  width: var(--pg-ctrl-field-width);
+}
+
+.doc-pg-field--number {
+  width: calc(var(--pg-ctrl-field-width) * 0.6);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+// Liste native : son chevron natif suit `color-scheme` (posé par .docs-shell), ce qui le
+// garde lisible en thème sombre sans image à maintenir.
+.doc-pg-field--select {
+  min-width: calc(var(--pg-ctrl-field-width) * 0.75);
+  max-width: 100%;
+  cursor: pointer;
+}
+
+// ===== NOMBRE : CURSEUR + CHAMP =====
+.doc-pg-number {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.doc-pg-number__slider {
+  width: var(--pg-ctrl-field-width);
+  max-width: 100%;
+  margin: 0;
+  // accent-color teinte la piste remplie et la poignée des curseurs natifs : une ligne
+  // plutôt que les pseudo-éléments propres à chaque moteur.
+  accent-color: hsl(var(--pg-ctrl-accent));
+  cursor: pointer;
+  @include pg-focus-ring;
+}
+
+// ===== CONTRÔLE SEGMENTÉ =====
+// Piste grise, segment actif en surface surélevée (`.twk-seg` du prototype). Le segment
+// actif est marqué par sa surface, son ombre, sa graisse ET aria-pressed.
+.doc-pg-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2px);
+  max-width: 100%;
+  min-height: var(--pg-ctrl-height);
+  box-sizing: border-box;
+  padding: var(--spacing-2px);
+  border-radius: var(--border-radius-md);
+  background: hsl(var(--pg-ctrl-track));
+}
+
+.doc-pg-seg__option {
+  // La hauteur du segment complète celle de la piste, retraits compris.
+  min-height: calc(var(--pg-ctrl-height) - 2 * var(--spacing-2px));
+  padding: 0 var(--spacing-sm);
+  border: 0;
+  border-radius: calc(var(--border-radius-md) - var(--spacing-2px));
+  background: transparent;
+  color: hsl(var(--color-text-secondary));
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition-fast) ease, color var(--transition-fast) ease;
+  @include pg-focus-ring;
+
+  &:hover {
+    color: hsl(var(--color-text-primary));
+  }
+}
+
+.doc-pg-seg__option--active {
+  // Filet en plus de l'ombre : en thème sombre, l'ombre seule ne détache plus le segment.
+  box-shadow: 0 0 0 1px hsl(var(--color-border)), var(--shadow-sm);
+  background: hsl(var(--color-surface));
+  color: hsl(var(--color-text-primary));
+  font-weight: 500;
+}
+
+// ===== INTERRUPTEUR =====
+// Le bouton entier est cliquable : piste, pastille, libellé. Sa hauteur égale celle d'un
+// champ, ce qui l'aligne sur eux dans la ligne.
+.doc-pg-switch {
+  // Diamètre de la pastille ; la piste en dérive (largeur double, retrait de 2 px).
+  --pg-switch-thumb: calc(var(--pg-ctrl-height) - 2 * var(--spacing-xs) - 2 * var(--spacing-2px));
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  max-width: 100%;
+  height: var(--pg-ctrl-height);
   padding: 0;
+  border: 0;
+  background: none;
+  color: hsl(var(--color-text-secondary));
+  font: inherit;
+  cursor: pointer;
+  @include pg-focus-ring;
+
+  &:hover {
+    color: hsl(var(--color-text-primary));
+  }
+}
+
+.doc-pg-switch__track {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(2 * var(--pg-switch-thumb) + 2 * var(--spacing-2px));
+  height: calc(var(--pg-switch-thumb) + 2 * var(--spacing-2px));
+  border-radius: var(--border-radius-pill);
+  background: hsl(var(--pg-ctrl-track-off));
+  transition: background var(--transition-fast) ease;
+}
+
+.doc-pg-switch__thumb {
+  position: absolute;
+  top: var(--spacing-2px);
+  left: var(--spacing-2px);
+  width: var(--pg-switch-thumb);
+  height: var(--pg-switch-thumb);
+  border-radius: var(--border-radius-full);
+  background: hsl(var(--pg-ctrl-thumb));
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast) ease;
+}
+
+.doc-pg-switch[aria-checked='true'] {
+  color: hsl(var(--color-text-primary));
+
+  .doc-pg-switch__track {
+    background: hsl(var(--pg-ctrl-accent));
+  }
+
+  .doc-pg-switch__thumb {
+    transform: translateX(var(--pg-switch-thumb));
+  }
+}
+
+.doc-pg-switch__label {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-pg-switch__track,
+  .doc-pg-switch__thumb,
+  .doc-pg-seg__option {
+    transition: none;
+  }
+}
+
+// ===== PASTILLE DE COULEUR =====
+.doc-pg-swatch {
+  width: calc(2 * var(--pg-ctrl-height));
+  height: var(--pg-ctrl-height);
+  padding: var(--spacing-2px);
   border: 1px solid hsl(var(--color-border));
-  border-radius: var(--pg-ctrl-radius);
+  border-radius: var(--border-radius-md);
   background: hsl(var(--color-surface));
   cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid hsl(var(--color-focus) / 0.45);
-    outline-offset: 1px;
-  }
+  @include pg-focus-ring;
 }
