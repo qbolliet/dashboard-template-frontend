@@ -1,0 +1,55 @@
+---
+title: Badge
+description: Signale un état par une pastille colorée, accompagnée d'un libellé.
+order: 7
+registryItem: badge
+---
+
+## Aperçu
+
+<ComponentPlayground name="badge" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Trois états">
+
+`variant` accepte `success`, `warning` et `neutral`, la valeur par défaut. Une valeur inconnue laisse la pastille sans couleur.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Sens porté par le texte">
+
+Le point coloré est décoratif et n'a pas d'équivalent pour les lecteurs d'écran. Nommez l'état dans le libellé.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Largeur du libellé">
+
+La pastille est un `span` en ligne qui s'allonge avec son contenu. Elle s'insère dans une phrase, une cellule de tableau ou une liste.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Rendu serveur">
+
+`Badge` n'a ni état ni événement et se rend depuis un Server Component. Il accepte seulement `variant` et son contenu, sans `className`.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Distinguer les étapes d'une publication" example="badge-basic">
+
+Choisissez la variante selon l'urgence de l'état : `success` pour un contenu publié, `warning` pour un contenu à relire.
+
+</UseCase>
+
+<UseCase title="Afficher le statut de chaque modèle" example="badge-status-list">
+
+Traduisez vos statuts métier en variantes dans une seule table de correspondance. Chaque ligne de la liste y lit sa couleur et son libellé.
+
+</UseCase>
+
+## API
+
+La pilule d'évolution de [StatCard](/components/stat-card) est un composant distinct, piloté par la prop `badge` de la carte.
+
+<PropsTable name="Badge" />

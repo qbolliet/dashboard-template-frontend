@@ -283,7 +283,10 @@ const listComponentFiles = () => {
         if (item.meta?.example) continue;
 
         for (const file of item.files ?? []) {
-            if (!file.path.endsWith('.jsx')) continue;
+            // `.js` compris : plusieurs composants du dépôt (Hero, LinkCard…) portent
+            // encore cette extension. Un `.js` sans composant (hook, utilitaire, baril) est
+            // écarté plus bas, comme un `.jsx` sans composant.
+            if (!/^src\/.*\.jsx?$/.test(file.path)) continue;
             files.set(file.path, [...(files.get(file.path) ?? []), item.name]);
         }
     }

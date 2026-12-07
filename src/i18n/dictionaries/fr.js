@@ -445,6 +445,20 @@ const fr = {
             noNamedProps: "{component} ne prend aucune prop nommée : il relaie tout ce qu'il reçoit à son élément racine.",
             restProps: 'Toute autre prop est transmise telle quelle à l’élément racine.',
         },
+        // Galerie de la page « Icônes » : {name} est le nom d'export de l'icône.
+        iconGallery: {
+            label: "Galerie d'icônes",
+            color: 'Couleur du parent',
+            tones: {
+                text: 'Texte',
+                primary: 'Primaire',
+                success: 'Succès',
+                warning: 'Alerte',
+                error: 'Erreur',
+            },
+            copy: "Copier l'import de {name}",
+            copied: 'Import de {name} copié',
+        },
         missing: {
             title: '{kind} introuvable :',
             available: 'Noms disponibles :',

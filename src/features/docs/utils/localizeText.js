@@ -40,7 +40,17 @@ export const isLocaleMap = (value) => {
  * @param {*} value - A string, a `{ fr, en }` map, a React node or any other value.
  * @param {string} locale - Current documentation locale.
  * @param {string} defaultLocale - Reference locale, first fallback.
- * @returns {*} The translated string for a locale map, the value untouched otherwise.
+ * @returns {*} The matching variant of a locale map (string or React node), the value
+ *   untouched otherwise.
  */
-export const localizeText = (value, locale, defaultLocale) =>
-    isLocaleMap(value) ? resolveLocalized(value, locale, defaultLocale) : value;
+export const localizeText = (value, locale, defaultLocale) => {
+    if (!isLocaleMap(value)) return value;
+
+    // Une carte de fragments React (`hint`) : `resolveLocalized` ne lit que des chaînes et
+    // rendrait un paragraphe vide. Même ordre de repli, appliqué aux nœuds eux-mêmes.
+    const variants = [value[locale], value[defaultLocale], ...Object.values(value)];
+    const node = variants.find((variant) => variant != null && variant !== '');
+    return typeof node === 'object'
+        ? node
+        : resolveLocalized(value, locale, defaultLocale);
+};

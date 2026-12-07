@@ -1,0 +1,76 @@
+---
+title: Icônes
+description: Fournit les pictogrammes SVG des composants, qui prennent la couleur du texte qui les entoure.
+order: 12
+registryItem: icons
+---
+
+## Aperçu
+
+Cliquez sur une icône pour copier son import. Le sélecteur change la couleur CSS de la grille, et les icônes la suivent.
+
+<IconGallery />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Couleur héritée">
+
+Les icônes se dessinent avec `currentColor`, la valeur de la propriété `color` du parent. `SunMoonIcon` fait exception et lit les tokens de couleur de la feature `theme`.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Taille">
+
+`width` et `height` fixent la taille de la plupart des icônes. `ChevronDownIcon`, `CloseIcon` et `HamburgerIcon` se règlent avec `size`. Les deux parenthèses n'ont pas de taille par défaut.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Icônes muettes">
+
+Chaque SVG porte `aria-hidden="true"`. Nommez le bouton qui l'entoure, ou utilisez [`AccessibleIcon`](/components/accessibility-primitives).
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Orientation">
+
+`ChevronIcon` et `TrendArrowIcon` prennent une prop `direction`.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Soleil et lune">
+
+`SunMoonIcon` suit le `data-theme` de l'ancêtre le plus proche. Elle ne demande ni prop ni JavaScript de thème.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Props transmises">
+
+`className` complète la classe de l'icône. L'icône transmet les autres props à l'élément `svg`.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Teinter et dimensionner une icône" example="icons-color">
+
+Posez `color` sur un parent et la taille sur l'icône. Un token de couleur suit alors le thème.
+
+</UseCase>
+
+<UseCase title="Orienter une flèche" example="icons-direction">
+
+Passez `direction` au lieu d'appliquer une rotation CSS.
+
+</UseCase>
+
+## API
+
+Importez les icônes par leur nom depuis `@/components/icons`. Toutes acceptent `className` et les attributs d'un `svg`. Certaines ajoutent leurs propres props.
+
+| Icône | Props propres | Valeurs |
+|---|---|---|
+| `ChevronIcon` | `direction` | `up`, `down` (défaut), `left`, `right` |
+| `TrendArrowIcon` | `direction` | `up` (défaut), `down`, `flat` |
+| `CheckIcon` | `strokeWidth` | `3` par défaut |
+| `ChevronDownIcon` | `size`, `variant`, `rotated`, `hoverable` | `variant` : `primary`, `secondary`, `tertiary` |
+| `CloseIcon` | `size`, `variant`, `hoverable`, `active` | `variant` : `navigation`, `danger`, `primary`, `secondary` |
+| `HamburgerIcon` | `size`, `variant`, `hoverable`, `active` | `variant` : `navigation`, `primary`, `secondary` |
+
+La prop `size` accepte `small`, `normal` (défaut) et `large`.

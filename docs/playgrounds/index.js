@@ -16,17 +16,23 @@
 // message explicite listant ces clés, pas un écran blanc.
 
 export const PLAYGROUND_MODULES = {
+    'badge': () => import('./badge.jsx'),
     'chart': () => import('./chart.jsx'),
     'constraint-field': () => import('./constraint-field.jsx'),
     'criterion-menu': () => import('./criterion-menu.jsx'),
     'globe': () => import('./globe.jsx'),
     'header': () => import('./header.jsx'),
+    'hero': () => import('./hero.jsx'),
     'language-switcher': () => import('./language-switcher.jsx'),
+    'legends': () => import('./legends.jsx'),
+    'link-cards': () => import('./link-cards.jsx'),
     'multi-criterion-menu': () => import('./multi-criterion-menu.jsx'),
     'select-menu': () => import('./select-menu.jsx'),
+    'skip-link': () => import('./skip-link.jsx'),
     'stat-card': () => import('./stat-card.jsx'),
     'table': () => import('./table.jsx'),
     'tabs': () => import('./tabs.jsx'),
+    'toolbar': () => import('./toolbar.jsx'),
     'tooltip': () => import('./tooltip.jsx'),
     'type-aware-input': () => import('./type-aware-input.jsx'),
 };

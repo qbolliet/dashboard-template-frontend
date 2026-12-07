@@ -13,7 +13,8 @@
     justify-content: center;
     
     // Dimensions
-    min-height: calc(100vh - 2*var(--spacing-lg) - 40px);
+    // Surchargeable par --hero-min-height, posée sur le héro ou l'un de ses ancêtres.
+    min-height: var(--hero-min-height, calc(100vh - 2*var(--spacing-lg) - 40px));
     width: 100%;
     overflow: hidden;
     
@@ -117,7 +118,7 @@
 // Responsive : adaptation pour tablettes
 @include breakpoints.breakpoint-down(medium) {
     .hero {
-        min-height: calc(100vh - 2*var(--spacing-md) - 32px);
+        min-height: var(--hero-min-height, calc(100vh - 2*var(--spacing-md) - 32px));
     }
     
     .hero__container {
@@ -151,7 +152,7 @@
 // Responsive : adaptation pour mobiles
 @include breakpoints.breakpoint-down(small) {
     .hero {
-        min-height: calc(100vh - 2*var(--spacing-sm) - 28px);
+        min-height: var(--hero-min-height, calc(100vh - 2*var(--spacing-sm) - 28px));
     }
     
     .hero__container {

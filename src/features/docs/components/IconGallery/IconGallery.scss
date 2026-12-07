@@ -1,0 +1,95 @@
+// =================================================================
+// ICON GALLERY — grille d'icônes copiables
+// =================================================================
+// Structure : <section.docs-icon-gallery> > contrôle de couleur
+//             + <ul.docs-icon-gallery__grid--teinte> > li > button.docs-icon-gallery__tile
+//
+// La teinte est posée par `color` sur la grille : les icônes, dessinées en `currentColor`,
+// l'héritent. Le nom garde sa propre couleur, pour rester lisible dans toutes les teintes.
+//
+// Tokens : ../../_tokens.scss, ./_tokens.scss. Couleurs : ./_colors.scss.
+
+@use '../../tokens' as docs;
+@use './tokens' as *;
+@use './colors' as *;
+
+.docs-icon-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-lg);
+  // Même corps que le panneau de contrôles des playgrounds, d'où vient le sélecteur.
+  font-size: var(--font-size-xs);
+}
+
+.docs-icon-gallery__grid {
+  // Le sélecteur de couleur garde sa largeur propre ; la grille, elle, prend la colonne.
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--docs-icon-gallery-tile-min), 1fr));
+  gap: var(--spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-icon-gallery__grid--text    { color: hsl(var(--docs-icon-gallery-text)); }
+.docs-icon-gallery__grid--primary { color: hsl(var(--docs-icon-gallery-primary)); }
+.docs-icon-gallery__grid--success { color: hsl(var(--docs-icon-gallery-success)); }
+.docs-icon-gallery__grid--warning { color: hsl(var(--docs-icon-gallery-warning)); }
+.docs-icon-gallery__grid--error   { color: hsl(var(--docs-icon-gallery-error)); }
+
+.docs-icon-gallery__cell {
+  display: grid;
+  min-width: 0;
+}
+
+.docs-icon-gallery__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg) var(--spacing-sm);
+  border: 1px solid hsl(var(--docs-icon-gallery-border));
+  border-radius: var(--border-radius-lg);
+  background: hsl(var(--docs-icon-gallery-bg));
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--transition-fast) ease;
+
+  &:hover {
+    border-color: hsl(var(--color-border-hover));
+  }
+
+  &:focus-visible {
+    outline: 2px solid hsl(var(--color-focus) / 0.45);
+    outline-offset: 1px;
+  }
+}
+
+.docs-icon-gallery__tile--done {
+  border-color: hsl(var(--color-success-500));
+}
+
+.docs-icon-gallery__glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--docs-icon-gallery-glyph-size);
+
+  // Hauteur commune, largeur libre : les parenthèses (viewBox étroit et étiré) gardent
+  // leur proportion. Le sélecteur (0,1,1) l'emporte sur les classes de taille des icônes.
+  svg {
+    width: auto;
+    height: var(--docs-icon-gallery-glyph-size);
+  }
+}
+
+.docs-icon-gallery__name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--docs-font-mono);
+  font-size: var(--font-size-xs);
+  color: hsl(var(--docs-icon-gallery-name-color));
+}

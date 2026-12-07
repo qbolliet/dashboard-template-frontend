@@ -228,6 +228,9 @@ const indent = (source, depth) => source
  * @param {Array<string>} [scaffold.omit] - Props that drive the demonstration harness
  *   rather than the component, and must never appear in the snippet (e.g. a toggle
  *   showing a JSON output panel next to the component). They still reach the preview.
+ * @param {function(string, function(string, number): string): string} [scaffold.wrap] -
+ *   Surrounds the serialized element with the markup it cannot work without (a host element,
+ *   a target). Receives the element source and an indenting helper.
  * @param {Array<string>} [scaffold.always] - Props exempt from rule 1, always written
  *   out. Needed when a `toProps` introduces CONSTANTS (labels, formats, a fixed icon):
  *   being constant, they always equal their default and rule 1 would strip them — the
@@ -263,9 +266,14 @@ export const serializeJsx = (scaffold, props, defaults = {}) => {
         ? `<${component}${attributes.length ? ` ${attributes[0]}` : ''}`
         : `<${component}\n${attributes.map((attribute) => `  ${attribute}`).join('\n')}\n`;
 
-    const element = children
+    const bare = children
         ? `${open}${attributes.length <= 1 ? '>' : '>'}\n${children}\n</${component}>`
         : `${open}${attributes.length <= 1 ? ' />' : '/>'}`;
+
+    // Un composant qui ne fonctionne pas seul (barre révélée au survol d'un hôte, lien
+    // d'évitement et sa cible) entoure son élément : sans cela, le code collé ne
+    // reproduirait pas l'aperçu.
+    const element = scaffold.wrap ? scaffold.wrap(bare, indent) : bare;
 
     // Composant de démonstration : corps en expression quand il n'y a rien à déclarer,
     // en bloc sinon (les déclarations précèdent le `return`).

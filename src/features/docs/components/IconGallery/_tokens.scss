@@ -1,0 +1,9 @@
+// ===== TOKENS DE LA GALERIE D'ICÔNES =====
+// Variables propres à <IconGallery>. Importées par IconGallery.scss via @use './tokens'.
+
+:root {
+  // Largeur plancher d'une tuile : le nom le plus long y tient sur une ligne.
+  --docs-icon-gallery-tile-min: 10rem;
+  // Hauteur commune des glyphes. La largeur suit le ratio de chaque viewBox.
+  --docs-icon-gallery-glyph-size: var(--spacing-2xl);
+}

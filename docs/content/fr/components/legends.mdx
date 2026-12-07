@@ -1,0 +1,93 @@
+---
+title: Légendes
+description: Explique l'encodage d'un graphique, avec les couleurs, les traits, les marqueurs et les tailles des marques.
+order: 11
+registryItem: channel-legend
+---
+
+## Aperçu
+
+<ComponentPlayground name="legends" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Un groupe par canal">
+
+Un canal est un attribut visuel qui encode une variable : couleur, style, marqueur ou intervalle de confiance. `ChannelLegend` affiche un groupe titré pour chacun.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Survol contrôlé">
+
+`onHover` reçoit la clé et le groupe survolés, puis `null` à la sortie. Rendez cette clé à `hovered` pour estomper les autres entrées. Seule la souris le déclenche, pas le focus clavier.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Intervalles de confiance">
+
+Le groupe `ciband` suit sa propre prop, `hoveredCI`. Le survol d'un niveau n'estompe donc pas les séries.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Disposition">
+
+`layout` empile les groupes ou les aligne sur une ligne qui revient à la ligne. `styleGlyph` dessine le canal de style en pointillés ou en hachures.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Texte des entrées">
+
+Chaque entrée affiche sa clé `key`. Un texte trop long se termine par des points de suspension.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Légende de taille">
+
+`SizeLegend` emboîte jusqu'à trois cercles, proches du maximum, du quart et du seizième, arrondis à un chiffre significatif. L'aire de chaque cercle est proportionnelle à sa valeur. Elle ne rend rien si `zMax` ou `rMax` n'est pas positif.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Lecteurs d'écran">
+
+Les lecteurs d'écran ignorent les glyphes et lisent le texte de chaque entrée. `SizeLegend` double son dessin d'une liste de valeurs masquée à l'écran.
+
+</Behavior>
+<Behavior icon="CompressIcon" title="Composant client">
+
+`ChannelLegend` pose des événements de survol : rendez-le depuis un composant client.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Isoler une série au survol" example="channel-legend-hover">
+
+Gardez la clé survolée dans un état, puis passez-la à `hovered` et à votre dessin.
+
+</UseCase>
+
+<UseCase title="Lire la taille des bulles" example="size-legend-basic">
+
+Donnez à `SizeLegend` le maximum et le plus grand rayon de vos bulles, avec un `formatValue` qui ajoute l'unité.
+
+</UseCase>
+
+<UseCase title="Composer sa propre légende" example="legend-glyph-list">
+
+Placez `LegendGlyph` dans votre balisage quand la disposition par canal ne convient pas. `type` choisit la forme de l'échantillon.
+
+</UseCase>
+
+## API
+
+L'item `channel-legend` installe aussi `legend-glyph`. L'item `size-legend` s'installe séparément. Les couleurs de [Chart](/features/chart) et de [Globe](/features/globe) viennent de `PALETTE`, exportée par `@/utils/encoding/scales`.
+
+Chaque groupe est un objet `{ channel, label, items }`. Une entrée porte `key` et, selon le canal, `color`, `dash`, `hatch`, `marker`, `opacity` ou `ciMode`.
+
+### ChannelLegend
+
+<PropsTable name="ChannelLegend" />
+
+### SizeLegend
+
+<PropsTable name="SizeLegend" />
+
+### LegendGlyph
+
+<PropsTable name="LegendGlyph" />

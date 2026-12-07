@@ -78,8 +78,11 @@
 
   // Pas de h1 ici : le titre de la page est rendu par le chrome (<DocsPage>), depuis le
   // frontmatter. Pas de h4 non plus : la charte rédactionnelle (§11.2) l'exclut.
-  h2,
-  h3 {
+  // Les titres d'un composant montré dans un cadre d'aperçu (section de cartes de lien,
+  // carte) lui appartiennent : `.docs-prose h2` (0,1,1) l'emporterait sur sa classe. Le
+  // `:where()` écarte les cadres sans changer la spécificité de ces règles.
+  h2:not(:where(.doc-preview-frame *)),
+  h3:not(:where(.doc-preview-frame *)) {
     color: hsl(var(--docs-prose-heading-color));
     font-weight: 600;
     line-height: var(--line-height-tight);
@@ -87,13 +90,13 @@
 
   // Une nouvelle section se détache franchement de la précédente : c'est l'écart, et non
   // un filet, qui découpe la page (modèle `.f-block` du prototype).
-  h2 {
+  h2:not(:where(.doc-preview-frame *)) {
     margin-top: var(--docs-prose-section-gap);
     font-size: var(--font-size-xl);
     letter-spacing: -0.01em;
   }
 
-  h3 {
+  h3:not(:where(.doc-preview-frame *)) {
     // Les titres respirent plus au-dessus qu'en dessous : c'est ce qui les rattache
     // visuellement au texte qu'ils introduisent.
     margin-top: calc(2 * var(--docs-prose-rhythm));

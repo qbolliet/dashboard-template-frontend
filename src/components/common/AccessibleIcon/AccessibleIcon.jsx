@@ -2,16 +2,13 @@ import React from 'react';
 import VisuallyHidden from '../VisuallyHidden';
 
 /**
- * AccessibleIcon Component
- *
- * Wrapper pour rendre les icônes accessibles aux lecteurs d'écran.
- * Ajoute un label textuel caché visuellement mais lisible par les screen readers.
+ * Wraps an icon so screen readers get a text label, or nothing when it is decorative.
  *
  * @param {Object} props - Component props
- * @param {React.ReactNode|React.Component} props.icon - Composant ou élément icône
- * @param {string} props.label - Label accessible pour l'icône
- * @param {boolean} props.decorative - Si true, marque l'icône comme purement décorative (aria-hidden)
- * @param {string} props.className - Classes CSS additionnelles
+ * @param {React.ReactNode|React.Component} props.icon - Icon component or element.
+ * @param {string} [props.label] - Accessible text of the icon, expected unless `decorative`.
+ * @param {boolean} [props.decorative=false] - Hides the icon from screen readers.
+ * @param {string} [props.className] - Additional CSS classes.
  * @returns {React.ReactElement} The rendered component
  *
  * @example

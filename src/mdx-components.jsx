@@ -14,6 +14,7 @@ import UseCase from '@/features/docs/components/UseCase/UseCase';
 import ComponentPlayground from '@/features/docs/components/ComponentPlayground/ComponentPlayground';
 import ComponentPreview from '@/features/docs/components/ComponentPreview/ComponentPreview';
 import ComponentPreviewSource from '@/features/docs/components/ComponentPreview/ComponentPreviewSource';
+import IconGallery from '@/features/docs/components/IconGallery/IconGallery';
 import DocsCodeBlock from '@/features/docs/components/DocsCodeBlock/DocsCodeBlock';
 import PropsTable from '@/features/docs/components/PropsTable/PropsTable';
 import TokenCascade from '@/features/docs/components/TokenCascade/TokenCascade';
@@ -57,6 +58,7 @@ import TokenReference from '@/features/docs/components/TokenReference/TokenRefer
 //   | <ComponentPreview name="…">                 | Exemple figé, onglets Aperçu / Code.         | client  |
 //   | <ComponentPreviewSource name="…">           | Code seul d'un exemple du registry.          | client  |
 //   | <PropsTable name="…">                       | Table des props, générée.                    | serveur |
+//   | <IconGallery>                               | Toutes les icônes, import copiable au clic.  | client  |
 //   | <TokenCascade>                              | Schéma de la cascade des tokens.             | serveur |
 //   | <TokenPlayground …>                         | Surcharge de tokens en direct.               | client  |
 //   | <TokenReference>                            | Référence des tokens (supprimée en P10).     | client  |
@@ -205,6 +207,8 @@ export function useMDXComponents(components) {
         ComponentPlayground,
         ComponentPreview,
         ComponentPreviewSource,
+        // Liste lue dans le baril des icônes : rien à tenir à jour dans la page.
+        IconGallery,
 
         // ===== SURFACES GÉNÉRÉES DES PAGES DE COMPOSANTS =====
         // Server Component, contrairement aux trois surfaces ci-dessus : la table est

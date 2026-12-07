@@ -1,0 +1,15 @@
+// ===== COULEURS DE LA GALERIE D'ICÔNES =====
+// Teintes proposées par la barre de couleur, et surface des tuiles. Déclarées sur
+// `:root, [data-theme]` pour suivre le thème d'un sous-arbre.
+
+:root, [data-theme] {
+  --docs-icon-gallery-bg: var(--color-surface);
+  --docs-icon-gallery-border: var(--color-border);
+  --docs-icon-gallery-name-color: var(--color-text-secondary);
+
+  --docs-icon-gallery-text: var(--color-text-primary);
+  --docs-icon-gallery-primary: var(--color-primary);
+  --docs-icon-gallery-success: var(--color-success-500);
+  --docs-icon-gallery-warning: var(--color-warning-500);
+  --docs-icon-gallery-error: var(--color-error-500);
+}

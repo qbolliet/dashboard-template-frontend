@@ -5,6 +5,8 @@ import * as languageSwitcher from '@docs/playgrounds/language-switcher.jsx';
 import * as tabs from '@docs/playgrounds/tabs.jsx';
 import * as statCard from '@docs/playgrounds/stat-card.jsx';
 import * as selectMenu from '@docs/playgrounds/select-menu.jsx';
+import * as toolbar from '@docs/playgrounds/toolbar.jsx';
+import * as skipLink from '@docs/playgrounds/skip-link.jsx';
 
 // =================================================================
 // COHÉRENCE CODE GÉNÉRÉ ↔ APERÇU des playgrounds
@@ -143,5 +145,29 @@ describe('playground stat-card', () => {
 
     it('retire la ligne du pied quand son champ est vidé', () => {
         expect(generate(statCard, { footerNote: '' }).code).not.toContain('footerNote');
+    });
+});
+
+describe('playgrounds avec balisage englobant', () => {
+    it('écrit l’hôte sans lequel la barre d’outils resterait invisible', () => {
+        const { code } = generate(toolbar);
+        expect(code).toContain('<div className="hover-toolbar-host"');
+        expect(code).toContain('<HoverToolbar');
+        expect(code.startsWith("'use client';")).toBe(true);
+    });
+
+    it('suit les molettes de la barre d’outils dans `groups`', () => {
+        expect(generate(toolbar).code).toContain('<DownloadIcon />');
+
+        const { code } = generate(toolbar, { withExport: false, captions: true });
+        expect(code).not.toContain('DownloadIcon');
+        expect(code).toContain("caption: 'Zoom'");
+        expect(code).not.toContain('captions');
+    });
+
+    it('écrit la cible du lien d’évitement', () => {
+        const { code } = generate(skipLink);
+        expect(code).toContain('<SkipLink href="#contenu-demo">');
+        expect(code).toContain('<main id="contenu-demo">');
     });
 });

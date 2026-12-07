@@ -1,0 +1,70 @@
+---
+title: Hero
+description: Ouvre une page avec un grand titre, une accroche et un bouton d'action, sur un fond illustré facultatif.
+order: 9
+registryItem: hero
+---
+
+## Aperçu
+
+<ComponentPlayground name="hero" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="ExpandIcon" title="Hauteur de la fenêtre">
+
+Le héro occupe presque toute la hauteur de la fenêtre. Réglez la propriété CSS `--hero-min-height` sur un parent pour le raccourcir.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Titre de la page">
+
+`Hero` affiche `title` dans un `h1`, en capitales. Placez un seul héro par page, sans autre titre de niveau 1.
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Bouton d'action">
+
+`ctaButton` reçoit un objet `{ text, link }`, obligatoire. Le héro le rend avec [`LargeButton`](/components/link-cards).
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Image de fond">
+
+`backgroundImage` désigne un fichier de `public/`, affiché en transparence derrière le texte. Le composant ajoute le sous-chemin de déploiement.
+
+</Behavior>
+<Behavior icon="CompressIcon" title="Petits écrans">
+
+Le texte et le bouton se placent côte à côte sur grand écran. Ils s'empilent et se centrent sur tablette et sur mobile.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Entrée animée">
+
+Le texte arrive par la gauche et le bouton par la droite. La préférence système de réduction des animations supprime ce mouvement.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Rendu serveur">
+
+`Hero` n'utilise aucun hook et se rend depuis un Server Component.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Accueillir le visiteur" example="hero-basic">
+
+Sur une page d'accueil, associez `backgroundImage` à un bouton qui mène à l'indicateur le plus consulté.
+
+</UseCase>
+
+<UseCase title="Ouvrir une rubrique" example="hero-section">
+
+Omettez `backgroundImage` et réduisez `--hero-min-height`. Le contenu de la rubrique reste alors visible dès l'arrivée.
+
+</UseCase>
+
+## API
+
+L'item `hero` installe aussi `large-button`. Une prop `style` remplace le style du composant et retire donc l'image de fond.
+
+<PropsTable name="Hero" />

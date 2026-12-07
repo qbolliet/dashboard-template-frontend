@@ -16,10 +16,9 @@ import './ChannelLegend.scss';
  * ChannelLegend.scss) — the interactive `<button>` inside keeps the exact flex/gap
  * layout the prototype achieved with plain `<div>`s.
  *
- * @param {Array<{channel: 'color'|'style'|'marker'|'ciband', label: string,
- *   items: Array<{key: *, color?: string, dash?: ?string, hatch?: ?string,
- *   marker?: string, opacity?: number, ciMode?: string}>}>} groups - Legend groups,
- *   one per active channel.
+ * @param {Array<Object>} groups - Legend groups, one per active channel:
+ *   `{channel, label, items}`, `channel` being 'color', 'style', 'marker' or 'ciband',
+ *   and each item `{key, color, dash, hatch, marker, opacity, ciMode}`.
  * @param {*} [hovered] - Hovered series key (color/style/marker groups).
  * @param {*} [hoveredCI] - Hovered confidence-band key.
  * @param {function(*, object): void} [onHover] - Called with (key, group) on

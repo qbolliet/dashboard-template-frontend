@@ -400,6 +400,19 @@ const en = {
             noNamedProps: '{component} takes no named props: it forwards everything it receives to its root element.',
             restProps: 'Any other prop is passed as is to the root element.',
         },
+        iconGallery: {
+            label: 'Icon gallery',
+            color: 'Parent color',
+            tones: {
+                text: 'Text',
+                primary: 'Primary',
+                success: 'Success',
+                warning: 'Warning',
+                error: 'Error',
+            },
+            copy: 'Copy the import of {name}',
+            copied: 'Import of {name} copied',
+        },
         missing: {
             title: '{kind} not found:',
             available: 'Available names:',

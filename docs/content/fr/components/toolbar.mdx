@@ -1,0 +1,99 @@
+---
+title: Barre d'outils
+description: Regroupe les actions d'un graphique ou d'un tableau dans une barre qui apparaît au survol.
+order: 10
+registryItem: hover-toolbar
+---
+
+## Aperçu
+
+<ComponentPlayground name="toolbar" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="ExpandIcon" title="Révélation au survol">
+
+La barre se place en haut à droite de son hôte, l'élément qui porte la classe `hover-toolbar-host`. Donnez à cet hôte un `position: relative`. Le CSS seul affiche la barre à son survol.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Clavier">
+
+Les boutons restent dans l'ordre de tabulation quand la barre est masquée. Elle apparaît dès que le focus entre dans l'hôte. La touche `Tab` passe d'un bouton au suivant, sans navigation par les flèches.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Groupes">
+
+`groups` est une liste de listes d'outils. Un séparateur s'intercale entre deux groupes non vides, et `children` se place à la suite.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Bascule ou action">
+
+Passez `active` à un outil à bascule : il se colore et s'annonce enfoncé par `aria-pressed`. Omettez la prop pour une action ponctuelle, comme un export.
+
+</Behavior>
+<Behavior icon="TooltipIcon" title="Nom et infobulle">
+
+`label` est le nom accessible du bouton et le texte de son infobulle. L'infobulle apparaît au survol de la souris seulement. `caption` ajoute un texte court à côté de l'icône.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Confirmation et indisponibilité">
+
+`done` remplace le texte `caption` par une coche et colore le bouton. `disabled` le grise et bloque le clic.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Outils partagés">
+
+`resetZoomTool`, `expandTool` et `tooltipTool` construisent les descripteurs communs au graphique et au globe. Leurs libellés par défaut sont en français, et `label` les remplace.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Agir sur un graphique ou un tableau" example="hover-toolbar-actions">
+
+Décrivez chaque action dans `groups` et posez la classe `hover-toolbar-host` sur le cadre. `done` confirme une copie pendant un instant.
+
+</UseCase>
+
+<UseCase title="Basculer un affichage" example="toolbar-button-toggle">
+
+Utilisez `ToolbarButton` seul pour un réglage qui reste visible. Passez l'état à `active` et inversez-le dans `onClick`.
+
+</UseCase>
+
+## API
+
+L'item `hover-toolbar` installe aussi `toolbar-button`. Les fabriques viennent de l'item `toolbar-tools`, qui s'installe séparément. Un outil avec `onClick` demande un composant client.
+
+### Descripteur d'outil
+
+Chaque entrée de `groups` est un objet appelé descripteur d'outil. Son `id` sert de clé React, et ses autres champs sont les props de `ToolbarButton`.
+
+| Champ | Type | Rôle |
+|---|---|---|
+| `id` | `string` | Clé unique dans la barre |
+| `icon` | élément React | Pictogramme SVG |
+| `label` | `string` | Nom accessible et infobulle |
+| `caption` | `string` | Texte visible, facultatif |
+| `active` | `boolean` | État d'un outil à bascule |
+| `done` | `boolean` | Confirmation passagère |
+| `disabled` | `boolean` | Outil indisponible |
+| `onClick` | `function` | Action au clic |
+
+### Fabriques
+
+| Fabrique | Paramètres | `id` produit |
+|---|---|---|
+| `resetZoomTool` | `onClick`, `disabled`, `icon`, `label` | `resetZoom` |
+| `expandTool` | `expanded`, `onClick`, `disabled`, `label`, `expandLabel`, `collapseLabel` | `expand` |
+| `tooltipTool` | `active`, `onClick`, `disabled`, `label` | `tooltips` |
+
+### HoverToolbar
+
+<PropsTable name="HoverToolbar" />
+
+### ToolbarButton
+
+<PropsTable name="ToolbarButton" />

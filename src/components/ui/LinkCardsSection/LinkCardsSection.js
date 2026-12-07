@@ -7,7 +7,8 @@ import './LinkCardsSection.scss';
  * Section displaying multiple link cards in a responsive grid layout.
  *
  * @param {Object} props - Component props
- * @param {Array} props.cards - Array of card data objects
+ * @param {Array<Object>} props.cards - One `{id, image, title, description, link}` per
+ *   card; `id` is the React key, the other fields are `<LinkCard>` props.
  * @param {number} [props.cardsPerRow=3] - Number of cards per row on desktop
  * @param {string} [props.title] - Optional section title
  * @param {string} [props.description] - Optional section description

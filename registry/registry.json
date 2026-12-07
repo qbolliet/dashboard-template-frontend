@@ -3451,6 +3451,73 @@
       ]
     },
     {
+      "name": "accessible-icon-basic",
+      "type": "registry:block",
+      "title": "Icône porteuse de sens ou décorative",
+      "description": "Avec `label`, l'icône du premier bouton a un intitulé. Avec `decorative`, celle du second est ignorée, car le texte visible dit déjà tout.",
+      "dependencies": [],
+      "registryDependencies": [
+        "accessible-icon",
+        "icons",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/accessible-icon-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/accessible-icon-basic.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "accessible-icon"
+      }
+    },
+    {
+      "name": "badge-basic",
+      "type": "registry:block",
+      "title": "Variantes de statut",
+      "description": "Les trois valeurs de `variant` côte à côte. Chaque libellé nomme l'état, que la couleur ne fait que renforcer.",
+      "dependencies": [],
+      "registryDependencies": [
+        "badge",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/badge-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/badge-basic.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "badge"
+      }
+    },
+    {
+      "name": "badge-status-list",
+      "type": "registry:block",
+      "title": "Statut d'une liste de modèles",
+      "description": "Une table de correspondance traduit le statut métier en variante et en libellé : les données gardent leur vocabulaire, le badge le sien.",
+      "dependencies": [],
+      "registryDependencies": [
+        "badge",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/badge-status-list.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/badge-status-list.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "badge"
+      }
+    },
+    {
       "name": "calendar-month-basic",
       "type": "registry:block",
       "title": "Calendrier affiché dans la page",
@@ -3470,6 +3537,28 @@
       "meta": {
         "example": true,
         "of": "calendar-month"
+      }
+    },
+    {
+      "name": "channel-legend-hover",
+      "type": "registry:block",
+      "title": "Légende qui met une série en évidence",
+      "description": "`onHover` reçoit la clé survolée, puis `null` à la sortie. Rendez-la à `hovered` et à votre dessin : les deux estompent les autres séries.",
+      "dependencies": [],
+      "registryDependencies": [
+        "channel-legend",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/channel-legend-hover.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/channel-legend-hover.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "channel-legend"
       }
     },
     {
@@ -4311,6 +4400,123 @@
       }
     },
     {
+      "name": "hero-basic",
+      "type": "registry:block",
+      "title": "Bandeau d'accueil",
+      "description": "Le héro d'une page d'accueil : titre, accroche, bouton et image de fond servie depuis `public/`. `--hero-min-height` ramène ici sa hauteur à celle de l'aperçu.",
+      "dependencies": [],
+      "registryDependencies": [
+        "hero",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/hero-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/hero-basic.jsx"
+        },
+        {
+          "path": "public/images/hero/hero-background.svg",
+          "type": "registry:file",
+          "target": "~/public/images/hero/hero-background.svg"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "hero"
+      }
+    },
+    {
+      "name": "hero-section",
+      "type": "registry:block",
+      "title": "Ouverture d'une rubrique",
+      "description": "Sans `backgroundImage`, le héro garde son fond uni. Une hauteur réduite par `--hero-min-height` laisse le contenu de la rubrique visible dès l'arrivée.",
+      "dependencies": [],
+      "registryDependencies": [
+        "hero",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/hero-section.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/hero-section.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "hero"
+      }
+    },
+    {
+      "name": "hover-toolbar-actions",
+      "type": "registry:block",
+      "title": "Actions révélées au survol",
+      "description": "L'hôte porte la classe `hover-toolbar-host` et un `position: relative`. La barre apparaît à son survol ou quand le focus y entre. `done` confirme la copie un instant.",
+      "dependencies": [],
+      "registryDependencies": [
+        "hover-toolbar",
+        "icons",
+        "tokens-global",
+        "toolbar-tools"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/hover-toolbar-actions.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/hover-toolbar-actions.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "hover-toolbar"
+      }
+    },
+    {
+      "name": "icons-color",
+      "type": "registry:block",
+      "title": "Couleur et taille héritées du texte",
+      "description": "Les icônes se dessinent avec `currentColor` : la propriété CSS `color` du parent les teinte. `width` et `height` fixent leur taille.",
+      "dependencies": [],
+      "registryDependencies": [
+        "icons",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/icons-color.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/icons-color.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "icons"
+      }
+    },
+    {
+      "name": "icons-direction",
+      "type": "registry:block",
+      "title": "Icônes orientables",
+      "description": "`ChevronIcon` et `TrendArrowIcon` prennent une prop `direction` : un seul composant couvre toutes les orientations.",
+      "dependencies": [],
+      "registryDependencies": [
+        "icons",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/icons-direction.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/icons-direction.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "icons"
+      }
+    },
+    {
       "name": "language-switcher-basic",
       "type": "registry:block",
       "title": "Usage nu",
@@ -4418,6 +4624,115 @@
       "meta": {
         "example": true,
         "of": "language-switcher"
+      }
+    },
+    {
+      "name": "large-button-basic",
+      "type": "registry:block",
+      "title": "Appel à l'action circulaire",
+      "description": "`LargeButton` est un lien rond : son diamètre suit la longueur de `text`. Le halo s'élargit au survol et au focus.",
+      "dependencies": [],
+      "registryDependencies": [
+        "large-button",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/large-button-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/large-button-basic.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "large-button"
+      }
+    },
+    {
+      "name": "legend-glyph-list",
+      "type": "registry:block",
+      "title": "Glyphes dans votre propre légende",
+      "description": "`LegendGlyph` dessine un seul échantillon. Placez-le dans le balisage de votre choix, avec le texte à côté : le glyphe est ignoré des lecteurs d'écran.",
+      "dependencies": [],
+      "registryDependencies": [
+        "legend-glyph",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/legend-glyph-list.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/legend-glyph-list.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "legend-glyph"
+      }
+    },
+    {
+      "name": "link-card-grid",
+      "type": "registry:block",
+      "title": "Cartes de lien dans votre grille",
+      "description": "`LinkCard` s'utilise seule. Ici, `CardGrid` en mode `auto` place autant de cartes par ligne que la largeur le permet, sans l'en-tête ni le fond d'une section.",
+      "dependencies": [],
+      "registryDependencies": [
+        "card-grid",
+        "link-card",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/link-card-grid.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/link-card-grid.jsx"
+        },
+        {
+          "path": "public/images/cards/network-nodes.svg",
+          "type": "registry:file",
+          "target": "~/public/images/cards/network-nodes.svg"
+        },
+        {
+          "path": "public/images/cards/geometric-pattern.svg",
+          "type": "registry:file",
+          "target": "~/public/images/cards/geometric-pattern.svg"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "link-card"
+      }
+    },
+    {
+      "name": "link-cards-section-basic",
+      "type": "registry:block",
+      "title": "Section de cartes de lien",
+      "description": "Un tableau `cards` décrit les destinations : image, titre, description et lien. La section ajoute son en-tête et répartit les cartes avec `cardsPerRow`.",
+      "dependencies": [],
+      "registryDependencies": [
+        "link-cards-section",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/link-cards-section-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/link-cards-section-basic.jsx"
+        },
+        {
+          "path": "public/images/cards/data-visualization.svg",
+          "type": "registry:file",
+          "target": "~/public/images/cards/data-visualization.svg"
+        },
+        {
+          "path": "public/images/cards/geometric-pattern.svg",
+          "type": "registry:file",
+          "target": "~/public/images/cards/geometric-pattern.svg"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "link-cards-section"
       }
     },
     {
@@ -4594,6 +4909,28 @@
       "meta": {
         "example": true,
         "of": "select-menu"
+      }
+    },
+    {
+      "name": "size-legend-basic",
+      "type": "registry:block",
+      "title": "Légende de taille d'un nuage de bulles",
+      "description": "`zMax` et `rMax` reprennent l'échelle des bulles : l'aire de chaque cercle de référence est proportionnelle à sa valeur. `formatValue` met les valeurs en forme.",
+      "dependencies": [],
+      "registryDependencies": [
+        "size-legend",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/size-legend-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/size-legend-basic.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "size-legend"
       }
     },
     {
@@ -5088,6 +5425,29 @@
       }
     },
     {
+      "name": "toolbar-button-toggle",
+      "type": "registry:block",
+      "title": "Bouton à bascule seul",
+      "description": "`ToolbarButton` s'utilise hors d'une barre flottante. Passer `active` en fait un bouton à bascule, annoncé enfoncé ou relâché. `disabled` le grise.",
+      "dependencies": [],
+      "registryDependencies": [
+        "icons",
+        "tokens-global",
+        "toolbar-button"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/toolbar-button-toggle.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/toolbar-button-toggle.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "toolbar-button"
+      }
+    },
+    {
       "name": "tooltip-basic",
       "type": "registry:block",
       "title": "Infobulle positionnée",
@@ -5217,6 +5577,28 @@
       "meta": {
         "example": true,
         "of": "type-aware-input"
+      }
+    },
+    {
+      "name": "visually-hidden-basic",
+      "type": "registry:block",
+      "title": "Texte réservé aux lecteurs d'écran",
+      "description": "Les liens « Lire » se ressemblent à l'écran. `VisuallyHidden` complète chacun d'un intitulé que seuls les lecteurs d'écran annoncent.",
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens-global",
+        "visually-hidden"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/visually-hidden-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/visually-hidden-basic.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "visually-hidden"
       }
     }
   ]

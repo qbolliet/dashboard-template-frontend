@@ -1,0 +1,91 @@
+---
+title: Cartes de lien
+description: Oriente le lecteur vers d'autres pages avec des cartes illustrées, une section qui les réunit ou un bouton circulaire.
+order: 8
+registryItem: link-cards-section
+---
+
+## Aperçu
+
+<ComponentPlayground name="link-cards" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="ExpandIcon" title="Carte entièrement cliquable">
+
+`LinkCard` est un lien `next/link` qui englobe l'image, le titre et la description. Au survol, la carte se soulève et son image s'agrandit.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Texte tronqué">
+
+Le titre tient sur deux lignes au plus et la description sur trois. La carte masque la suite.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Image">
+
+`image` désigne un fichier de `public/`, affiché avec `next/image`. Le composant ajoute le sous-chemin de déploiement, et le titre sert de texte alternatif.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="En-tête de section">
+
+`LinkCardsSection` affiche un titre de niveau 2 et une description quand vous les fournissez. Sans eux, la section ne montre que la grille.
+
+</Behavior>
+<Behavior icon="CompressIcon" title="Grille adaptative">
+
+`cardsPerRow` fixe le nombre de colonnes sur grand écran. La grille passe à deux colonnes sur tablette, quelle que soit cette valeur, puis à une sur mobile. La classe `link-cards-section--compact`, passée à `className`, resserre les cartes.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Apparition en cascade">
+
+Les cartes d'une section apparaissent en fondu, les six premières l'une après l'autre. La préférence système de réduction des animations supprime cet effet.
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Bouton circulaire">
+
+`LargeButton` est un lien rond au texte en capitales. Son diamètre suit la longueur de `text`, et un halo s'élargit au survol et au focus.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Rendu serveur">
+
+Les trois composants n'utilisent aucun hook et se rendent depuis un Server Component.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Présenter les rubriques d'un site" example="link-cards-section-basic">
+
+Passez vos destinations à `cards` et choisissez `cardsPerRow` selon leur nombre. Chaque entrée porte un `id` unique.
+
+</UseCase>
+
+<UseCase title="Placer des cartes dans votre mise en page" example="link-card-grid">
+
+Utilisez `LinkCard` seule quand le titre et le fond de la section vous gênent. [`CardGrid`](/components/stat-card) répartit alors les cartes.
+
+</UseCase>
+
+<UseCase title="Mettre en avant une action principale" example="large-button-basic">
+
+Réservez `LargeButton` à une seule action par écran, avec un texte d'un ou deux mots.
+
+</UseCase>
+
+## API
+
+L'item `link-cards-section` installe aussi `link-card` et `card-grid`. L'item `large-button` s'installe séparément. La page d'accueil du template construit `cards` à partir de `config/content/home.json`.
+
+### LinkCardsSection
+
+<PropsTable name="LinkCardsSection" />
+
+### LinkCard
+
+<PropsTable name="LinkCard" />
+
+### LargeButton
+
+<PropsTable name="LargeButton" />

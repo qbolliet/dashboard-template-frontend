@@ -4,18 +4,14 @@ import React from 'react';
 import './SkipLink.scss';
 
 /**
- * SkipLink Component
+ * Link letting keyboard users jump over the navigation straight to the main content.
  *
- * Lien permettant aux utilisateurs de clavier de sauter la navigation
- * et d'accéder directement au contenu principal.
- *
- * Le lien est invisible par défaut et n'apparaît que lorsqu'il reçoit
- * le focus via la touche Tab.
+ * Hidden off-screen until it receives focus.
  *
  * @param {Object} props - Component props
- * @param {string} props.href - ID de l'élément cible (avec #)
- * @param {React.ReactNode} props.children - Texte du lien
- * @param {string} props.className - Classes CSS additionnelles
+ * @param {string} props.href - Selector of the target element, e.g. `'#main-content'`.
+ * @param {React.ReactNode} props.children - Link text.
+ * @param {string} [props.className] - Additional CSS classes.
  * @returns {React.ReactElement} The rendered component
  *
  * @example

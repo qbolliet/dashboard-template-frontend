@@ -430,6 +430,7 @@ ce tableau), jamais dans une page.
 | `<UseCase title="…" example="…">texte</UseCase>` | Paramétrage saillant : texte court, aperçu, code de l'exemple de registry. | P5 |
 | `<ComponentPreview name="…">`, `<ComponentPreviewSource name="…">` | Exemple figé (onglets Aperçu / Code) ou code seul. | existant |
 | `<PropsTable name="…">` | Table des props générée. | existant |
+| `<IconGallery>` | Grille de toutes les icônes de `src/components/icons`, import copiable au clic, couleur héritée au choix. | P7 |
 | `<TokenCascade>`, `<TokenPlayground …>` | Démonstrations de la cascade et de la surcharge de tokens. | existant |
 | `<FontFamilies>`, `<TypeScale>`, `<FontWeights>`, `<LineHeights>`, `<ColorRoles>`, `<ColorScale>`, `<ThemeComparison>`, `<SpacingScale>`, `<RadiusScale>`, `<ShadowScale>`, `<TransitionScale>`, `<ZIndexScale>` | Planches du design system (§9). | P10 |
 | `<PagePreview example="…">` | Aperçu pleine largeur d'une page complète, avec code (§10). | P12 |
