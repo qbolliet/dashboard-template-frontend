@@ -7,8 +7,8 @@ import { GridIcon, PulseIcon, UsersIcon, CogIcon } from '@/components/icons';
 // =================================================================
 // PLAYGROUND — Tabs
 // =================================================================
-// Porté depuis le panneau de contrôle de /test-tabs. Les contrôles pilotent ici des
-// props DIRECTEMENT : pas de `toProps`, le cas le plus simple.
+// Porté depuis le panneau de contrôle de /test-tabs. Les contrôles pilotent les props de
+// <Tabs> directement ; `toProps` n'ajoute que `defaultValue`, constante de démonstration.
 //
 // `showIcons` est une molette de démonstration et non une prop de <Tabs> : les icônes
 // sont passées onglet par onglet. Elle est donc listée dans `scaffold.omit` (aucun attribut
@@ -20,35 +20,43 @@ export const controls = {
     variant: {
         type: 'radio',
         options: ['underline', 'pills', 'enclosed'],
-        labels: { underline: 'Underline', pills: 'Pills', enclosed: 'Enclosed' },
-        label: 'Variante',
+        labels: {
+            underline: { fr: 'Soulignés', en: 'Underline' },
+            pills: { fr: 'Pastilles', en: 'Pills' },
+            enclosed: { fr: 'Encadrés', en: 'Enclosed' },
+        },
+        label: { fr: 'Variante', en: 'Variant' },
         default: 'underline',
         row: 0,
     },
     size: {
         type: 'radio',
         options: ['sm', 'md', 'lg'],
-        label: 'Taille',
+        label: { fr: 'Taille', en: 'Size' },
         default: 'md',
         row: 0,
     },
     align: {
         type: 'radio',
         options: ['start', 'center', 'end'],
-        labels: { start: 'Début', center: 'Centre', end: 'Fin' },
-        label: 'Alignement',
+        labels: {
+            start: { fr: 'Début', en: 'Start' },
+            center: { fr: 'Centre', en: 'Center' },
+            end: { fr: 'Fin', en: 'End' },
+        },
+        label: { fr: 'Alignement', en: 'Alignment' },
         default: 'start',
         row: 1,
     },
     accent: {
         type: 'select',
         options: ['primary', 'positive', 'warning', 'negative'],
-        label: 'Accent',
+        label: { fr: 'Accent', en: 'Accent' },
         default: 'primary',
         row: 1,
     },
-    fitted: { type: 'boolean', label: 'Largeur égale (fitted)', default: false, row: 1 },
-    showIcons: { type: 'boolean', label: 'Icônes', default: true, row: 1 },
+    fitted: { type: 'boolean', label: { fr: 'Largeur égale', en: 'Equal width' }, default: false, row: 2 },
+    showIcons: { type: 'boolean', label: { fr: 'Icônes', en: 'Icons' }, default: true, row: 2 },
 };
 
 // Onglets de l'aperçu ET du code : une seule liste, pour que les deux ne divergent pas.
@@ -68,6 +76,8 @@ export const scaffold = {
         ...(showIcons ? [`import { ${TABS.map((tab) => tab.icon).join(', ')} } from '@/components/icons';`] : []),
     ],
     omit: ['showIcons'],
+    // Constante posée par toProps : sans elle, le code collé n'aurait aucun onglet actif.
+    always: ['defaultValue'],
     children: ({ showIcons }) => [
         '  <TabList label="Sections du projet">',
         ...TABS.map((tab) => {
@@ -82,13 +92,28 @@ export const scaffold = {
     ].join('\n'),
 };
 
-export const hint = (
-    <>
-        Les onglets sont navigables au clavier : <code>←</code> <code>→</code> parcourent la
-        piste, <code>Début</code> et <code>Fin</code> sautent aux extrémités. L&apos;onglet
-        actif est le seul à rester dans l&apos;ordre de tabulation.
-    </>
-);
+export const hint = {
+    fr: (
+        <>
+            Cliquez sur un onglet, puis parcourez la piste avec <code>←</code> et{' '}
+            <code>→</code>. <code>Largeur égale</code> pilote la prop <code>fitted</code>.
+        </>
+    ),
+    en: (
+        <>
+            Click a tab, then move along the strip with <code>←</code> and <code>→</code>.{' '}
+            <code>Equal width</code> drives the <code>fitted</code> prop.
+        </>
+    ),
+};
+
+/**
+ * Maps the control values onto real `<Tabs>` props.
+ *
+ * @param {Object} values - Current control values.
+ * @returns {Object} Props handed to both the preview and the serializer.
+ */
+export const toProps = (values) => ({ defaultValue: 'apercu', ...values });
 
 /**
  * Live preview of the tabs playground.
@@ -98,7 +123,7 @@ export const hint = (
  * @returns {JSX.Element} The rendered tabs.
  */
 const TabsPlayground = ({ showIcons, ...tabsProps }) => (
-    <Tabs defaultValue="apercu" {...tabsProps}>
+    <Tabs {...tabsProps}>
         <TabList label="Sections du projet">
             {TABS.map(({ value, label, icon, count }) => {
                 const Icon = ICONS[icon];

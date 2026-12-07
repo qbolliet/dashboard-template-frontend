@@ -48,8 +48,8 @@ const DEFAULT_LABELS = {
  *   Takes precedence over the API-loaded bound.
  * @param {number|string} [max]    - Upper bound (same format as `min`).
  * @param {number}   [step]        - Slider step (ms for dates).
- * @param {string}   [fieldName]   - API field name for {@link useRangeBounds}.
- * @param {string}   [catalog]     - API catalog for {@link useRangeBounds}.
+ * @param {string}   [fieldName]   - API field name for `useRangeBounds`.
+ * @param {string}   [catalog]     - API catalog for `useRangeBounds`.
  * @param {?Object}  [scopeFilters] - Scope of the bounds (`FilterNode`): the API bounds are
  *   those of this subset (e.g. the country of the page) instead of the whole column.
  *   Ignored without `fieldName`. A scope, never the filter this field contributes to: the
@@ -64,13 +64,14 @@ const DEFAULT_LABELS = {
  *   Ignored without `fieldName`. Set by MultiCriterionMenu (`dependentValues`).
  * @param {string}   [typeFamily]  - `typeFamily` of `fieldName`, when the caller knows it.
  * @param {?string}  [displayFormat] - `displayFormat` of `fieldName`, when the caller knows
- *   it (`null` = none). With `typeFamily`, spares {@link useRangeBounds} a schema request.
+ *   it (`null` = none). With `typeFamily`, spares `useRangeBounds` a schema request.
  * @param {boolean}  [validate]    - Enable type + value validation feedback.
  * @param {string|number} [defaultValueLow]  - Initial low value (or single value).
  *   Uncontrolled: only seeds the internal state — remount via `key` to reset.
  * @param {string|number} [defaultValueHigh] - Initial high value (numeric range only).
  *   Uncontrolled, same contract as `defaultValueLow`.
- * @param {Function} onChange      - ({ value } | { min, max }) => void, string payloads.
+ * @param {Function} [onChange]    - String payloads: `{ min, max }` for a numeric range,
+ *   `{ value }` otherwise (a date range arrives as `"A → B"`).
  * @param {Function} [onValidityChange] - (valid: boolean) => void. VALUE verdict emitted
  *   alongside each onChange (filled AND consistent: type ok, low ≤ high, within bounds).
  * @param {Function} [onCommit] - Forwarded to the inputs' blur, so a debounced parent can

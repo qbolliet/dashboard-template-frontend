@@ -1,0 +1,93 @@
+---
+title: SelectMenu
+description: Permet de choisir une ou plusieurs valeurs dans une liste filtrable, statique ou chargée depuis l'API.
+order: 3
+registryItem: select-menu
+---
+
+## Aperçu
+
+<ComponentPlayground name="select-menu" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="CheckIcon" title="Sélection simple ou multiple">
+
+`value` est toujours un tableau de `{ value, label }`, et `onChange` reçoit le nouveau tableau complet. `allowMulti` ajoute des cases à cocher et des étiquettes que vous retirez une à une. En sélection simple, choisir à nouveau la valeur active la désélectionne, sauf avec `clearable={false}`.
+
+</Behavior>
+<Behavior icon="SearchIcon" title="Recherche">
+
+La saisie filtre la liste à chaque frappe. Avec les options de l'API, la recherche porte sur le code et sur le libellé. Avec `options`, elle porte sur le libellé seul.
+
+</Behavior>
+<Behavior icon="TableIcon" title="Grandes listes">
+
+Une liste plate affiche 50 valeurs au plus. Au-delà, le menu envoie la recherche à l'API après une pause de 250 ms dans la saisie.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Options groupées">
+
+Une colonne qui déclare une colonne parente (`parentName`) s'affiche en groupes, sur deux niveaux. En sélection multiple, chaque titre de groupe coche ou décoche son contenu.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Tout sélectionner">
+
+En sélection multiple, la première ligne coche toutes les options visibles. La recherche en cours limite donc son effet, et les autres sélections restent en place.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Clavier">
+
+La liste s'ouvre au focus ou à la saisie. `↑` et `↓` déplacent le curseur, `Entrée` choisit la ligne et `Échap` ferme la liste, mais la touche `Tab` ne la ferme pas. Le champ suit le motif ARIA `combobox`.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Liste flottante">
+
+La liste est rendue à la racine du document, donc aucun conteneur défilant ne la rogne. Elle suit en conséquence le thème de la page, même sous un `data-theme` local.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Chargement et erreurs">
+
+Le menu n'affiche ni indicateur de chargement ni message d'erreur. La liste indique « Aucun résultat » tant qu'elle n'a aucune option à montrer.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Choisir dans une liste fixe" example="select-menu-basic">
+
+Passez vos valeurs à `options` : le menu n'interroge alors pas l'API. `validate` colore le champ dès qu'une valeur est choisie.
+
+</UseCase>
+
+<UseCase title="Sélectionner plusieurs valeurs d'une colonne" example="select-menu-multi">
+
+Donnez à `fieldName` le nom de la colonne et activez `allowMulti`. Les options sont les valeurs distinctes de la colonne.
+
+</UseCase>
+
+<UseCase title="Parcourir une hiérarchie" example="select-menu-grouped">
+
+Le champ `country` a pour parent `region`, et le menu regroupe donc les pays par région. Passez `grouped` quand vous connaissez déjà ce mode, pour éviter une requête de schéma.
+
+</UseCase>
+
+<UseCase title="Restreindre un menu selon un autre" example="select-menu-scoped">
+
+Passez à `scopeFilters` un `FilterNode`, la forme des [filtres de l'API](/features/filter). Le menu ne liste que les valeurs présentes dans ce périmètre, et garde cochée une sélection qui en sort.
+
+</UseCase>
+
+<UseCase title="Afficher une valeur figée" example="select-menu-disabled">
+
+En sélection simple, `disabled` avec une valeur remplace le menu par son libellé.
+
+</UseCase>
+
+## API
+
+Avec `fieldName`, le menu charge ses options par `getSelectOptions`, ou par `getSelectOptionsTree` en mode groupé. Précisez `catalog` et `schema` quand la colonne vit hors du catalogue par défaut. La prop `labels` accepte les clés `placeholder`, `selectAll`, `remove`, `filterField`, `filterOptions`, `openList`, `closeList`, `noResults` et `outOfScope`.
+
+<PropsTable name="SelectMenu" />

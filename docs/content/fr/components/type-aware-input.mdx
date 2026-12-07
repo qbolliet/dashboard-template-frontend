@@ -1,0 +1,101 @@
+---
+title: TypeAwareInput
+description: Adapte un champ de saisie au type attendu, qu'il s'agisse d'un texte, d'un nombre, d'une date ou d'une plage de dates.
+order: 4
+registryItem: type-aware-input
+---
+
+## Aperçu
+
+<ComponentPlayground name="type-aware-input" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="CogIcon" title="Champ adapté au type">
+
+`inputType` choisit le champ HTML et le clavier mobile. Le composant n'ajoute pas de libellé visible : passez `id` et reliez-lui un `<label htmlFor>`.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Valeur contrôlée">
+
+La valeur est toujours une chaîne, que vous détenez avec `value` et `onChange`. Une plage de dates s'écrit `A → B`, ou `A → …` tant que la seconde date manque.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Contrôle du type">
+
+Avec `validate`, le champ affiche son verdict et le fait annoncer par les lecteurs d'écran. Une date n'est jugée qu'une fois complète, ou quand vous quittez le champ.
+
+</Behavior>
+<Behavior icon="ResetIcon" title="Mise au propre">
+
+En quittant le champ, un entier est arrondi et un décimal prend `precision` décimales, même sans `validate`. `onCommit` est ensuite appelé.
+
+</Behavior>
+<Behavior icon="CalendarIcon" title="Calendrier">
+
+En mode `date`, vous saisissez la date ou la choisissez dans un calendrier. En mode `range`, deux mois se suivent et deux clics posent la plage, dans n'importe quel ordre.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Calendrier au clavier">
+
+Le focus entre dans le calendrier et y reste, puis `Échap` le ferme et rend le focus au bouton. Dans la grille, les flèches changent de jour ou de semaine. `Page précédente` et `Page suivante` changent de mois, `Entrée` ou `Espace` choisit le jour.
+
+</Behavior>
+<Behavior icon="FilterIcon" title="Dates limites">
+
+`minDate` et `maxDate` rendent les autres jours du calendrier inertes. Ils ne contrôlent pas une date saisie à la main : utilisez [ConstraintField](/components/constraint-field) pour cela.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Langue">
+
+Les textes par défaut sont en français et les dates se lisent `JJ/MM/AAAA`. `labels`, `intlLocale`, `dateMask`, `dateOrder` et `firstDayOfWeek` adaptent le champ à une autre langue.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Saisir un nombre" example="type-aware-input-number">
+
+Choisissez `integer` ou `float` selon la colonne, et réglez `precision` pour les décimaux.
+
+</UseCase>
+
+<UseCase title="Saisir une date ou une période" example="type-aware-input-date">
+
+Avec `inputType="date"`, `dateMode` bascule entre une date unique et une plage.
+
+</UseCase>
+
+<UseCase title="Ajouter une règle métier" example="type-aware-input-rule">
+
+Calculez votre règle dans le parent, puis passez `forcedState` et `forcedMessage` quand elle échoue. Ce verdict remplace celui du contrôle de type.
+
+</UseCase>
+
+<UseCase title="Servir un public anglophone" example="type-aware-input-locale">
+
+Réglez ensemble le masque et l'ordre de lecture : `dateMask` s'affiche, `dateOrder` interprète la saisie.
+
+</UseCase>
+
+<UseCase title="Afficher un calendrier sans champ" example="calendar-month-basic">
+
+Utilisez `CalendarMonth` seul quand le calendrier doit rester visible. Vous détenez alors le mois affiché et la date choisie.
+
+</UseCase>
+
+## API
+
+`TypeAwareInput` ne lit pas l'API. Sa prop `labels` est aussi transmise au calendrier.
+
+### TypeAwareInput
+
+<PropsTable name="TypeAwareInput" />
+
+### CalendarMonth
+
+`CalendarMonth` est la grille d'un mois qu'utilise `TypeAwareInput`. L'installation de `type-aware-input` l'ajoute à votre projet.
+
+<PropsTable name="CalendarMonth" />

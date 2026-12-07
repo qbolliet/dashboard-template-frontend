@@ -1,21 +1,116 @@
 ---
 title: Tabs
-description: Onglets accessibles, navigables au clavier, avec repli roving-tabindex.
+description: Répartit plusieurs vues d'un même sujet dans des onglets accessibles au clavier.
 order: 2
+registryItem: tabs
 ---
 
-## Explorer les paramètres
+## Aperçu
 
 <ComponentPlayground name="tabs" />
 
-## Cas d'usage
+## Comportements
 
-<ComponentPreview name="tabs-disabled" />
+<Behaviors>
+<Behavior icon="LayersIcon" title="Composition">
 
-<ComponentPreview name="tabs-keep-mounted" />
+`Tabs` détient l'onglet actif, `TabList` porte les déclencheurs `Tab` et `TabPanels` les contenus `TabPanel`. Un onglet et son panneau s'apparient par la même `value`. `Tab`, `TabList` et `TabPanel` lèvent une erreur hors d'un `Tabs`.
 
-<ComponentPreview name="tabs-controlled" />
+</Behavior>
+<Behavior icon="CogIcon" title="Navigation au clavier">
 
-<ComponentPreview name="tabs-no-default" />
+Les flèches `←` et `→` parcourent les onglets en boucle, `Début` et `Fin` vont aux extrémités. L'onglet atteint s'active aussitôt, et les onglets désactivés sont sautés.
 
-<ComponentPreview name="tabs-overflow" />
+</Behavior>
+<Behavior icon="CheckIcon" title="Ordre de tabulation">
+
+La touche `Tab` n'atteint qu'un onglet de la barre, l'onglet actif, puis son panneau. Sans onglet actif, le premier onglet disponible reçoit le focus sans être sélectionné.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Lecteurs d'écran">
+
+La barre, les onglets et les panneaux portent les rôles ARIA `tablist`, `tab` et `tabpanel`, reliés entre eux. `label` nomme la barre, et `countLabel` fait lire « 3 alertes » au lieu du seul chiffre.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Panneaux inactifs">
+
+Un panneau inactif est démonté et perd son état interne. Avec `keepMounted`, tous les panneaux restent montés et les inactifs sont masqués.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Données partagées">
+
+`shared` transmet une valeur à tous les panneaux. Un `TabPanel` la reçoit quand son contenu est une fonction, et le hook `useTabsShared` la lit depuis n'importe quel descendant.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Débordement">
+
+Quand les onglets dépassent la largeur disponible, la barre défile horizontalement sans afficher de barre de défilement. Avec `fitted`, les onglets prennent des largeurs égales.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Organiser les vues d'une page" example="tabs-basic">
+
+Donnez à chaque `Tab` la `value` de son `TabPanel`. `icon`, `count` et `countLabel` enrichissent le déclencheur.
+
+</UseCase>
+
+<UseCase title="Montrer un graphique et son tableau" example="tabs-shared">
+
+Placez le jeu de données dans `shared` et lisez-le dans chaque panneau. Les deux vues restent ainsi alignées sur la même source. La forme fonction impose un composant client.
+
+</UseCase>
+
+<UseCase title="Piloter l'onglet actif depuis la page" example="tabs-controlled">
+
+Passez `value` et `onChange` quand le reste de l'interface dépend de l'onglet. `onChange` n'est appelé que si l'onglet change.
+
+</UseCase>
+
+<UseCase title="Garder une saisie d'un onglet à l'autre" example="tabs-keep-mounted">
+
+Activez `keepMounted` pour qu'un formulaire survive à un changement d'onglet.
+
+</UseCase>
+
+<UseCase title="Signaler une vue indisponible" example="tabs-disabled">
+
+`disabled` garde l'onglet visible mais empêche de le sélectionner.
+
+</UseCase>
+
+<UseCase title="Attendre le choix de l'utilisateur" example="tabs-no-default">
+
+Omettez `defaultValue` pour n'afficher aucun panneau à l'arrivée. La barre reste atteignable au clavier.
+
+</UseCase>
+
+<UseCase title="Accueillir de nombreux onglets" example="tabs-overflow">
+
+Ajoutez autant d'onglets que nécessaire. La barre défile quand la place manque.
+
+</UseCase>
+
+## API
+
+### Tabs
+
+<PropsTable name="Tabs" />
+
+### TabList
+
+<PropsTable name="TabList" />
+
+### Tab
+
+<PropsTable name="Tab" />
+
+### TabPanels
+
+<PropsTable name="TabPanels" />
+
+### TabPanel
+
+<PropsTable name="TabPanel" />

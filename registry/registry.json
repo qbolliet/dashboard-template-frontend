@@ -3451,6 +3451,28 @@
       ]
     },
     {
+      "name": "calendar-month-basic",
+      "type": "registry:block",
+      "title": "Calendrier affiché dans la page",
+      "description": "`CalendarMonth` dessine un mois sans champ de saisie ni popover. Le parent détient le mois affiché et la date choisie. `minDate` et `maxDate` rendent les autres jours inertes.",
+      "dependencies": [],
+      "registryDependencies": [
+        "calendar-month",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/calendar-month-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/calendar-month-basic.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "calendar-month"
+      }
+    },
+    {
       "name": "chart-aggregated",
       "type": "registry:block",
       "title": "Barres agrégées par l'API — useAggregatedChart",
@@ -3869,6 +3891,28 @@
       }
     },
     {
+      "name": "constraint-field-scoped",
+      "type": "registry:block",
+      "title": "Bornes d'un sous-ensemble des données",
+      "description": "`scopeFilters` limite le calcul des bornes aux lignes qui satisfont un `FilterNode`, ici celles de la France. La piste, la validation et les jours du calendrier suivent ce périmètre.",
+      "dependencies": [],
+      "registryDependencies": [
+        "constraint-field",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/constraint-field-scoped.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/constraint-field-scoped.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "constraint-field"
+      }
+    },
+    {
       "name": "criterion-menu-basic",
       "type": "registry:block",
       "title": "Critère de filtre unique",
@@ -3932,6 +3976,28 @@
       "meta": {
         "example": true,
         "of": "filter"
+      }
+    },
+    {
+      "name": "data-tooltip-basic",
+      "type": "registry:block",
+      "title": "Bulle de données ancrée à un point",
+      "description": "`DataTooltip` affiche le modèle que vous lui passez : un titre, un glyphe de série et des lignes libellé et valeur. `position` l'ancre dans le premier parent positionné. L'exemple la montre au survol et au focus de chaque pays.",
+      "dependencies": [],
+      "registryDependencies": [
+        "data-tooltip",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/data-tooltip-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/data-tooltip-basic.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "data-tooltip"
       }
     },
     {
@@ -4509,6 +4575,28 @@
       }
     },
     {
+      "name": "select-menu-scoped",
+      "type": "registry:block",
+      "title": "Menus chaînés par un périmètre",
+      "description": "Le second menu reçoit la sélection du premier sous forme de `scopeFilters` : un `FilterNode`, la forme de `structuredFilters` dans l'API. Il ne liste alors que les secteurs présents pour les sources choisies. Un secteur déjà coché que le nouveau périmètre exclut reste sélectionné et reste décochable.",
+      "dependencies": [],
+      "registryDependencies": [
+        "select-menu",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/select-menu-scoped.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/select-menu-scoped.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "select-menu"
+      }
+    },
+    {
       "name": "stat-card-auto-grid",
       "type": "registry:block",
       "title": "Grille auto-adaptative",
@@ -5022,6 +5110,28 @@
       }
     },
     {
+      "name": "tooltip-block",
+      "type": "registry:block",
+      "title": "Infobulle sur une ligne pleine largeur, activable",
+      "description": "`block` étend l'ancre à toute la largeur, pour envelopper une ligne entière. `disabled` rend l'enfant seul, sans bulle ni élément supplémentaire.",
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens-global",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/tooltip-block.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/tooltip-block.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "tooltip"
+      }
+    },
+    {
       "name": "type-aware-input-date",
       "type": "registry:block",
       "title": "Saisie de date et de plage de dates",
@@ -5036,6 +5146,72 @@
           "path": "registry/examples/type-aware-input-date.jsx",
           "type": "registry:file",
           "target": "~/src/examples/type-aware-input-date.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "type-aware-input"
+      }
+    },
+    {
+      "name": "type-aware-input-locale",
+      "type": "registry:block",
+      "title": "Date au format américain",
+      "description": "`dateMask` est le masque affiché, `dateOrder` la façon de lire la saisie, et `intlLocale` fournit les noms de mois et de jours du calendrier. `firstDayOfWeek={0}` commence la semaine le dimanche, et `labels` traduit les textes du composant.",
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens-global",
+        "type-aware-input"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/type-aware-input-locale.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/type-aware-input-locale.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "type-aware-input"
+      }
+    },
+    {
+      "name": "type-aware-input-number",
+      "type": "registry:block",
+      "title": "Saisie d'un entier et d'un décimal",
+      "description": "`inputType=\"integer\"` arrondit la valeur à la sortie du champ. `inputType=\"float\"` la fixe à `precision` décimales. `validate` affiche le verdict sous le champ.",
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens-global",
+        "type-aware-input"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/type-aware-input-number.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/type-aware-input-number.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "type-aware-input"
+      }
+    },
+    {
+      "name": "type-aware-input-rule",
+      "type": "registry:block",
+      "title": "Règle métier ajoutée au contrôle de type",
+      "description": "Le champ ne vérifie que le type de la valeur. `forcedState` et `forcedMessage` ajoutent le verdict du parent, ici un pourcentage limité à 100. Le parent ne les pose que lorsque sa règle échoue.",
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens-global",
+        "type-aware-input"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/type-aware-input-rule.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/type-aware-input-rule.jsx"
         }
       ],
       "meta": {

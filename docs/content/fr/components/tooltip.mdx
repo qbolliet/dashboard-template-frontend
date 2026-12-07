@@ -1,0 +1,87 @@
+---
+title: Tooltip
+description: Affiche une aide courte près d'un élément, et le détail d'un point de données avec DataTooltip.
+order: 6
+registryItem: tooltip
+---
+
+## Aperçu
+
+<ComponentPlayground name="tooltip" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="TooltipIcon" title="Survol et focus">
+
+La bulle apparaît au survol de la souris et au focus clavier. Enveloppez un élément focalisable, bouton ou lien, pour que le clavier l'atteigne.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Fermeture">
+
+La bulle disparaît quand la souris ou le focus quitte la zone. La touche `Échap` la ferme sans déplacer le focus.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Lecteurs d'écran">
+
+La bulle a le rôle ARIA `tooltip` et décrit le déclencheur par `aria-describedby`. Cet attribut remplace celui que l'enfant portait déjà.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Placement">
+
+`position` fixe le côté, et la bulle ne se replace pas près d'un bord. Elle reste à côté de son déclencheur dans la page, donc un conteneur qui masque son débordement peut la rogner.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Contenu court">
+
+La bulle tient sur une ligne et ne réagit pas à la souris. Réservez-la à quelques mots, sans lien ni bouton.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Désactivation">
+
+Avec `disabled` ou sans `content`, le composant rend l'enfant seul. Il n'ajoute alors aucun élément.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Bulle de données">
+
+`DataTooltip` met en forme un modèle de données : titre, glyphe de série et lignes libellé et valeur. Les graphiques et le globe l'utilisent. Elle ne gère aucun événement : vous l'affichez et la retirez.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Bulle ancrée ou hébergée">
+
+Avec `position`, la bulle se place aux coordonnées fournies, et `flipX` ou `flipY` la basculent de l'autre côté du point. Sans `position`, elle suit son parent, que vous positionnez.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Expliquer un libellé" example="tooltip-basic">
+
+Passez le texte à `content` et choisissez le côté avec `position`.
+
+</UseCase>
+
+<UseCase title="Aider sur une ligne entière" example="tooltip-block">
+
+`block` donne à l'ancre toute la largeur disponible. `disabled` permet de couper l'aide sans retirer le composant de votre code.
+
+</UseCase>
+
+<UseCase title="Détailler un point de données" example="data-tooltip-basic">
+
+Construisez le `model` du point survolé et calculez sa `position` dans le parent. Retirez la bulle quand le survol et le focus le quittent.
+
+</UseCase>
+
+## API
+
+### Tooltip
+
+<PropsTable name="Tooltip" />
+
+### DataTooltip
+
+`DataTooltip` appartient à l'item `data-tooltip`, qui s'installe séparément. Son `model` réunit `title`, `subtitle`, `glyphSpec`, `hueRows` et `valueRows`. Chaque ligne est un objet `{ label, value }`, et `glyphSpec` décrit le glyphe avec `kind`, `color`, `dash`, `hatch` et `marker`.
+
+<PropsTable name="DataTooltip" />

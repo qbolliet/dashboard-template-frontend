@@ -35,7 +35,7 @@ const OUT_OF_SCOPE_GROUP = '__out-of-scope__';
  * Menu déroulant de sélection (simple ou multiple) avec support de recherche
  * et d'options groupées.
  *
- * @param {string}   fieldName    - Nom du champ API (ex: "country").
+ * @param {string}   [fieldName]  - Nom du champ API (ex: "country"). Nécessaire sans `options`.
  * @param {string}   [catalog]    - Catalogue API (ex: "macroeconomics").
  * @param {string}   [schema]     - Schéma API dans le catalogue.
  * @param {boolean}  [allowMulti] - Active la sélection multiple.
@@ -63,7 +63,7 @@ const OUT_OF_SCOPE_GROUP = '__out-of-scope__';
  * @param {string}   [placeholder] - Placeholder naming THIS menu. Falls back to
  *   `labels.placeholder`, the generic wording.
  * @param {Object}   [labels] - Wording overrides, merged over the French defaults.
- * @param {boolean}  [compact]    - Variante compacte (hauteur réduite, mono, centré).
+ * @param {boolean}  [compact]    - Variante compacte (hauteur réduite, petits caractères, centré).
  * @param {boolean}  [validate]   - Active la coloration succès quand une valeur est choisie
  *   (aucune validation réelle : simple retour visuel « rempli »). Désactivé par défaut.
  * @param {string}   [id]         - Id appliqué à l'input combobox, pour un <label htmlFor>

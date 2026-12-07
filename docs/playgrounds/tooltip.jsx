@@ -7,25 +7,45 @@ import Tooltip from '@/components/filter/Tooltip/Tooltip';
 // PLAYGROUND — Tooltip
 // =================================================================
 // Porté depuis la section « Tooltip » de /filter-primitives, qui n'exposait aucun
-// contrôle (quatre cellules figées, une par position). Les contrôles pilotent ici des
-// props DIRECTEMENT : pas de `toProps` à proprement parler, seul `content` est ajouté
-// en constante (voir plus bas).
+// contrôle (quatre cellules figées, une par position).
 //
-// `content` n'est pas un contrôle : le texte de la bulle n'est pas ce qu'on vient
-// explorer ici (c'est `position`/`disabled`/`block`). Il reste néanmoins une vraie prop
-// du composant rendu, donc listé dans `scaffold.always` pour ne pas disparaître du code
-// généré — sans lui, le snippet rendrait des enfants nus, sans bulle du tout.
+// `content` et `trigger` sont des contrôles `text` pour que leurs défauts suivent la
+// langue de la page. `content` est une prop du composant. `trigger` est le texte du bouton
+// enveloppé : listé dans `scaffold.omit`, il n'écrit aucun attribut et ne sert qu'aux
+// enfants.
+
+// L'ancre garde la largeur de son contenu, centrée : étirée par le cadre, elle centrerait
+// la bulle sur toute la colonne. En `block`, la règle du composant l'emporte.
+export const frame = { '--docs-demo-content-align': 'center' };
 
 export const controls = {
     position: {
         type: 'radio',
         options: ['top', 'bottom', 'left', 'right'],
-        label: 'Position',
+        labels: {
+            top: { fr: 'Haut', en: 'Top' },
+            bottom: { fr: 'Bas', en: 'Bottom' },
+            left: { fr: 'Gauche', en: 'Left' },
+            right: { fr: 'Droite', en: 'Right' },
+        },
+        label: { fr: 'Position', en: 'Position' },
         default: 'top',
         row: 0,
     },
-    disabled: { type: 'boolean', label: 'disabled', default: false, row: 1 },
-    block: { type: 'boolean', label: 'block', default: false, row: 1 },
+    disabled: { type: 'boolean', label: { fr: 'Désactivée', en: 'Disabled' }, default: false, row: 1 },
+    block: { type: 'boolean', label: { fr: 'Pleine largeur', en: 'Full width' }, default: false, row: 1 },
+    content: {
+        type: 'text',
+        label: { fr: 'Texte de la bulle', en: 'Bubble text' },
+        default: { fr: "Texte d'aide", en: 'Help text' },
+        row: 2,
+    },
+    trigger: {
+        type: 'text',
+        label: { fr: 'Texte du bouton', en: 'Button text' },
+        default: { fr: 'Survoler', en: 'Hover me' },
+        row: 2,
+    },
 };
 
 export const scaffold = {
@@ -33,41 +53,36 @@ export const scaffold = {
     imports: [
         "import Tooltip from '@/components/filter/Tooltip/Tooltip';",
     ],
+    omit: ['trigger'],
     always: ['content'],
-    children: `  <button type="button">Survoler</button>`,
+    children: ({ trigger }) => `  <button type="button">${trigger}</button>`,
 };
 
-export const hint = (
-    <>
-        <code>disabled</code> renvoie les enfants tels quels, sans wrapper ni bulle — même
-        avec du contenu renseigné. <code>block</code> ne change que la largeur de
-        l&apos;ancre, utile pour envelopper un élément déjà pleine largeur (une ligne de
-        critère, par exemple).
-    </>
-);
-
-/**
- * Maps the control values onto real `<Tooltip>` props.
- *
- * @param {Object} values - Current control values.
- * @returns {Object} Props handed to both the preview and the serializer.
- */
-export const toProps = (values) => ({
-    // Constante : le contenu de la bulle n'est pas un axe d'exploration de ce
-    // playground, seule sa position/désactivation/largeur le sont.
-    content: "Texte d'info",
-    ...values,
-});
+export const hint = {
+    fr: (
+        <>
+            Survolez le bouton ou placez le focus dessus, puis appuyez sur <code>Échap</code>.
+            Une bulle sans texte ou désactivée ne s&apos;affiche pas.
+        </>
+    ),
+    en: (
+        <>
+            Hover or focus the button, then press <code>Escape</code>. A disabled or empty
+            tooltip does not show.
+        </>
+    ),
+};
 
 /**
  * Live preview of the tooltip playground.
  *
  * @param {Object} props - Props derived from the controls.
+ * @param {string} props.trigger - Demo-only text of the wrapped button.
  * @returns {JSX.Element} The tooltip wrapping a focusable trigger button.
  */
-const TooltipPlayground = (props) => (
-    <Tooltip {...props}>
-        <button type="button">Survoler</button>
+const TooltipPlayground = ({ trigger, ...tooltipProps }) => (
+    <Tooltip {...tooltipProps}>
+        <button type="button">{trigger}</button>
     </Tooltip>
 );
 

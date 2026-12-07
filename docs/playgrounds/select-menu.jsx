@@ -25,10 +25,17 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // de transmettre la prop.
 
 export const controls = {
-    allowMulti: { type: 'boolean', label: 'allowMulti', default: false, row: 0 },
-    grouped: { type: 'boolean', label: 'grouped (→ fieldName)', default: false, row: 0 },
-    disabled: { type: 'boolean', label: 'disabled', default: false, row: 1 },
-    validate: { type: 'boolean', label: 'validate', default: false, row: 1 },
+    allowMulti: { type: 'boolean', label: { fr: 'Sélection multiple', en: 'Multiple selection' }, default: false, row: 0 },
+    grouped: { type: 'boolean', label: { fr: 'Options groupées', en: 'Grouped options' }, default: false, row: 0 },
+    disabled: { type: 'boolean', label: { fr: 'Désactivé', en: 'Disabled' }, default: false, row: 1 },
+    validate: { type: 'boolean', label: { fr: 'Coloration « rempli »', en: 'Filled styling' }, default: false, row: 1 },
+};
+
+// Largeur d'un champ de formulaire. La liste est portalée sur document.body : le cadre
+// n'a pas à lui réserver de place.
+export const frame = {
+    '--docs-demo-content-width': 'min(100%, 20rem)',
+    '--docs-demo-content-align': 'center',
 };
 
 export const scaffold = {
@@ -42,14 +49,22 @@ const [value, setValue] = useState([]);`,
     always: ['fieldName', 'value', 'onChange'],
 };
 
-export const hint = (
-    <>
-        En sélection simple, activer <code>disabled</code> une fois une valeur choisie
-        bascule sur un rendu figé : un libellé statique, sans dropdown ni contrôle
-        (cf. <code>select-menu-disabled</code> dans le registry). Les options viennent de
-        l&apos;API via <code>fieldName</code>, jamais listées en dur ici.
-    </>
-);
+export const hint = {
+    fr: (
+        <>
+            <code>Options groupées</code> change de champ : <code>country</code> a un parent,{' '}
+            <code>sector</code> n&apos;en a pas. En sélection simple, <code>Désactivé</code>{' '}
+            avec une valeur choisie affiche son seul libellé.
+        </>
+    ),
+    en: (
+        <>
+            <code>Grouped options</code> switches the field: <code>country</code> has a parent,{' '}
+            <code>sector</code> has none. In single mode, <code>Disabled</code> with a chosen
+            value shows its label only.
+        </>
+    ),
+};
 
 /**
  * Maps the control values onto real `<SelectMenu>` props.

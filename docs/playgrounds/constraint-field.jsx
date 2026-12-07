@@ -34,10 +34,29 @@ const BOUNDS = {
 };
 
 export const controls = {
-    valueType: { type: 'radio', options: ['integer', 'float', 'date'], label: 'valueType', default: 'float', row: 0 },
-    rangeMode: { type: 'boolean', label: 'rangeMode', default: false, row: 1 },
-    showSlider: { type: 'boolean', label: 'showSlider', default: true, row: 1 },
-    validate: { type: 'boolean', label: 'validate', default: true, row: 1 },
+    valueType: {
+        type: 'radio',
+        options: ['integer', 'float', 'date'],
+        labels: {
+            integer: { fr: 'Entier', en: 'Integer' },
+            float: { fr: 'Décimal', en: 'Decimal' },
+            date: { fr: 'Date', en: 'Date' },
+        },
+        label: { fr: 'Type de valeur', en: 'Value type' },
+        default: 'float',
+        row: 0,
+    },
+    rangeMode: { type: 'boolean', label: { fr: 'Plage', en: 'Range' }, default: false, row: 1 },
+    showSlider: { type: 'boolean', label: { fr: 'Curseur', en: 'Slider' }, default: true, row: 1 },
+    validate: { type: 'boolean', label: { fr: 'Validation', en: 'Validation' }, default: true, row: 1 },
+};
+
+// Hauteur réservée au calendrier des dates, champ posé en haut du cadre.
+export const frame = {
+    '--docs-demo-content-width': 'min(100%, 24rem)',
+    '--docs-demo-content-align': 'center',
+    '--docs-demo-justify': 'flex-start',
+    '--docs-demo-min-height': '30rem',
 };
 
 export const scaffold = {
@@ -46,21 +65,31 @@ export const scaffold = {
         "import { useState } from 'react';",
         "import ConstraintField from '@/components/filter/ConstraintField/ConstraintField';",
     ],
-    dataCode: `// \`onChange\` remonte { value } (valeur unique) ou { min, max } (plage) selon
-// rangeMode ; \`onValidityChange\` remonte un booléen nu, séparément.
+    dataCode: `// \`onChange\` remonte { min, max } pour une plage numérique, { value } sinon.
+// \`onValidityChange\` remonte un booléen.
 const [result, setResult] = useState(null);
 const [valid, setValid] = useState(null);`,
-    always: ['min', 'max', 'step', 'onChange', 'onValidityChange'],
+    // `validate` : vrai par défaut dans le playground, faux dans le composant. L'omettre
+    // ferait diverger le code de l'aperçu.
+    always: ['min', 'max', 'step', 'validate', 'onChange', 'onValidityChange'],
 };
 
-export const hint = (
-    <>
-        <code>onValidityChange</code> transmet un <strong>booléen</strong> — pas un objet —
-        et <code>onChange</code> une forme différente selon <code>rangeMode</code> :
-        <code>{'{ value }'}</code> en simple, <code>{'{ min, max }'}</code> en plage. Les
-        deux s&apos;affichent sous le champ.
-    </>
-);
+export const hint = {
+    fr: (
+        <>
+            Les deux callbacks s&apos;affichent sous le champ. Une plage numérique remonte{' '}
+            <code>{'{ min, max }'}</code>. Les autres cas, plage de dates comprise, remontent{' '}
+            <code>{'{ value }'}</code>.
+        </>
+    ),
+    en: (
+        <>
+            Both callbacks show below the field. A numeric range emits{' '}
+            <code>{'{ min, max }'}</code>. Every other case, date ranges included, emits{' '}
+            <code>{'{ value }'}</code>.
+        </>
+    ),
+};
 
 /**
  * Maps the control values onto real `<ConstraintField>` props.

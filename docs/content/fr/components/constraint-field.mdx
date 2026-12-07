@@ -1,0 +1,93 @@
+---
+title: ConstraintField
+description: Saisit une valeur ou un intervalle borné, au clavier ou sur un curseur, et vérifie sa cohérence.
+order: 5
+registryItem: constraint-field
+---
+
+## Aperçu
+
+<ComponentPlayground name="constraint-field" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="GridIcon" title="Disposition">
+
+Une valeur unique donne un champ et une poignée. Un intervalle numérique donne deux champs et deux poignées. Une plage de dates tient dans un seul champ, avec un [calendrier double](/components/type-aware-input).
+
+</Behavior>
+<Behavior icon="FilterIcon" title="Bornes">
+
+`min` et `max` priment sur les bornes lues dans l'API avec `fieldName`. Sans l'un ni l'autre, un champ numérique va de 0 à 100. Un champ date, lui, reste sans bornes et sans curseur.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Pas du curseur">
+
+`step` prime sur le pas déduit de la colonne `fieldName`. Sans aucun des deux, le pas vaut 1, ou un jour pour une date : précisez-le pour des décimaux.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Souris">
+
+Un clic sur la piste y amène la poignée la plus proche, et vous pouvez faire glisser les poignées. La borne basse ne dépasse jamais la borne haute par le curseur. Sur un intervalle encore vide, le premier mouvement d'une poignée donne la même valeur aux deux bornes.
+
+</Behavior>
+<Behavior icon="TooltipIcon" title="Clavier">
+
+Chaque poignée a le rôle ARIA `slider`. Les flèches avancent d'un pas, `Page précédente` et `Page suivante` de dix pas. `Début` et `Fin` vont aux extrémités.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Vérification">
+
+Avec `validate`, le champ contrôle le type, les bornes et l'ordre des deux valeurs. Il explique l'erreur sous la saisie concernée.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Résultat">
+
+`onChange` reçoit des chaînes : `{ min, max }` pour un intervalle numérique, `{ value }` sinon. `onValidityChange` reçoit un booléen à chaque changement, même sans `validate`. Aucun des deux n'est appelé au montage.
+
+</Behavior>
+<Behavior icon="ResetIcon" title="État interne">
+
+Le champ détient sa valeur : `defaultValueLow` et `defaultValueHigh` ne font que l'initialiser. Changez sa `key` pour le réinitialiser.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Choisir un intervalle numérique" example="constraint-field-range">
+
+Fixez `min`, `max` et `step`, puis activez `rangeMode`. Les valeurs initiales placent les deux poignées.
+
+</UseCase>
+
+<UseCase title="Choisir une période" example="constraint-field-date-range">
+
+Passez `valueType="date"` avec `rangeMode`. Les bornes s'écrivent comme la saisie, au format `JJ/MM/AAAA` par défaut.
+
+</UseCase>
+
+<UseCase title="Réagir à la saisie" example="constraint-field-controlled">
+
+Branchez `onChange` pour lire les valeurs et `onValidityChange` pour n'appliquer que les saisies valides.
+
+</UseCase>
+
+<UseCase title="Lire les bornes dans les données" example="constraint-field-api-bounds">
+
+Donnez à `fieldName` le nom de la colonne. Les bornes viennent alors de ses valeurs minimale et maximale.
+
+</UseCase>
+
+<UseCase title="Borner le champ au périmètre de la page" example="constraint-field-scoped">
+
+Passez à `scopeFilters` le périmètre de la page, par exemple un pays. N'y mettez pas le filtre que ce champ alimente : les bornes se refermeraient sur la sélection.
+
+</UseCase>
+
+## API
+
+Avec `fieldName`, le champ lit les bornes par `getFieldStats` et, au besoin, le type de la colonne dans le schéma du catalogue. `scopeFilters` et `trackScope` sont des `FilterNode`, la forme des [filtres de l'API](/features/filter). `trackScope` ne resserre que la piste, sans changer la vérification. La prop `labels` traduit les textes, sauf le message « Hors de … ».
+
+<PropsTable name="ConstraintField" />

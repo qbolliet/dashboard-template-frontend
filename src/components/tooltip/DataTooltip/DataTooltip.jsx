@@ -76,9 +76,9 @@ function TooltipGlyph({ kind, color, dash, hatch, marker }) {
  * the bubble sets no coordinate and follows its parent, which the host positions.
  *
  * @param {object} props
- * @param {?{title: string, subtitle?: ?string, glyphSpec: ?object,
- *   hueRows: Array<{label:string,value:*}>, valueRows: Array<{label:string,value:*}>}} props.model
- *   Tooltip content model.
+ * @param {?Object} props.model - Tooltip content model:
+ *   `{ title, subtitle?, glyphSpec, hueRows, valueRows }`, the rows being
+ *   `{ label, value }` arrays. `null` renders nothing.
  * @param {?{x:number, y:number, flipX:boolean, flipY:boolean}} [props.position] - Anchor;
  *   omitted when the host positions the bubble itself.
  * @returns {?JSX.Element}

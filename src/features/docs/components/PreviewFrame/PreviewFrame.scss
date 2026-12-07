@@ -42,6 +42,13 @@
   gap: var(--docs-demo-gap);
 }
 
+// Un panneau flottant ouvert (le calendrier d'un champ date) doit sortir du cadre : or
+// `overflow-x: auto` impose aussi un défilement vertical, qui le couperait. Le débordement
+// n'est libéré que le temps de l'ouverture, pour garder le défilement des contenus larges.
+.doc-preview-frame:has([role='dialog']) {
+  overflow: visible;
+}
+
 // Largeur du composant rendu, surchargeable par le schéma d'un playground (`frame`) : une
 // carte étirée sur toute la colonne ne ressemble plus à une carte. Sans surcharge, `auto`
 // et `auto` laissent l'étirement par défaut du flex, inchangé pour les autres playgrounds.

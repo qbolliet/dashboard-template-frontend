@@ -14,22 +14,6 @@ order: 3
 
 <ComponentPlayground name="multi-criterion-menu" />
 
-### SelectMenu
-
-<ComponentPlayground name="select-menu" />
-
-### TypeAwareInput
-
-<ComponentPlayground name="type-aware-input" />
-
-### ConstraintField
-
-<ComponentPlayground name="constraint-field" />
-
-### Tooltip
-
-<ComponentPlayground name="tooltip" />
-
 ## Critère simple
 
 Un `<CriterionMenu>` est une carte de trois lignes — variable, opération, valeur — dont l'état
@@ -74,17 +58,11 @@ un objet `{ fr, en }` ; `resolveOperationLabels` l'aplatit dans la langue couran
 résultat se passe à `operationLabels`. Une opération sans libellé s'affiche sous sa valeur
 d'enum.
 
-**Valeurs et bornes.** Un menu de valeurs (`fieldName`) lit ses options à l'API :
-`getSelectOptions`, ou `getSelectOptionsTree` quand la colonne a un `parentName` (continent →
-pays, en groupes). Le menu ne va chercher à l'API que ce qu'il n'a pas : un arbre est toujours
-complet, et une liste plate de 50 valeurs ou moins aussi — la recherche s'y fait localement,
-sur le code comme sur le libellé, comme le ferait l'API. Les valeurs choisies gardent leur
-libellé (`{ value, label }`) ; seul le code part dans le filtre. Un champ numérique ou date lit
-ses bornes dans `getFieldStats`, jamais sous le filtre complet que les cartes construisent : il
-contient le critère du champ lui-même, et des bornes calculées dessous se refermeraient sur la
-sélection. Un `<SelectMenu>` ou un `<ConstraintField>` isolé accepte un périmètre
-(`scopeFilters`, par exemple le pays de la page). `metadataToVariables` garde `parentName` et `displayFormat` : le menu et le
-slider n'ont pas à redemander le schéma.
+**Valeurs et bornes.** Un menu de valeurs est un [SelectMenu](/components/select-menu), et un champ
+numérique ou date un [ConstraintField](/components/constraint-field). Leurs pages décrivent le
+chargement des options et des bornes. `metadataToVariables` garde `parentName` et
+`displayFormat` : les cartes n'ont pas à redemander le schéma. Les bornes d'un champ ne sont
+jamais calculées sous le filtre que les cartes construisent, car il contient le critère du champ lui-même.
 
 **Valeurs proposées.** Dans un `<MultiCriterionMenu>`, chaque carte ne propose que les
 valeurs encore atteignables compte tenu des **autres** critères : options de son menu si la
@@ -284,13 +262,3 @@ filtre latent n'y figure pas, et `defaultCriteria` ne le restaure donc pas. Il s
 <ComponentPreview name="criterion-menu-locked" />
 
 <ComponentPreview name="criterion-menu-brackets" />
-
-<ComponentPreview name="select-menu-grouped" />
-
-<ComponentPreview name="select-menu-disabled" />
-
-<ComponentPreview name="constraint-field-date-range" />
-
-<ComponentPreview name="constraint-field-controlled" />
-
-<ComponentPreview name="constraint-field-api-bounds" />

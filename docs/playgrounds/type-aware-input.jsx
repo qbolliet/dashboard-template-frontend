@@ -22,18 +22,36 @@ export const controls = {
     inputType: {
         type: 'radio',
         options: ['text', 'integer', 'float', 'date'],
-        label: 'inputType',
+        labels: {
+            text: { fr: 'Texte', en: 'Text' },
+            integer: { fr: 'Entier', en: 'Integer' },
+            float: { fr: 'Décimal', en: 'Decimal' },
+            date: { fr: 'Date', en: 'Date' },
+        },
+        label: { fr: 'Type de valeur', en: 'Value type' },
         default: 'text',
         row: 0,
     },
     dateMode: {
         type: 'select',
         options: ['single', 'range'],
-        label: 'dateMode',
+        labels: {
+            single: { fr: 'Date unique', en: 'Single date' },
+            range: { fr: 'Plage', en: 'Range' },
+        },
+        label: { fr: 'Mode de date', en: 'Date mode' },
         default: 'single',
         row: 1,
     },
-    validate: { type: 'boolean', label: 'validate', default: false, row: 1 },
+    validate: { type: 'boolean', label: { fr: 'Validation', en: 'Validation' }, default: false, row: 1 },
+};
+
+// Le calendrier s'ouvre sous le champ : le cadre réserve sa hauteur et pose le champ en haut.
+export const frame = {
+    '--docs-demo-content-width': 'min(100%, 20rem)',
+    '--docs-demo-content-align': 'center',
+    '--docs-demo-justify': 'flex-start',
+    '--docs-demo-min-height': '26rem',
 };
 
 export const scaffold = {
@@ -48,14 +66,20 @@ const [value, setValue] = useState('');`,
     always: ['value', 'onChange'],
 };
 
-export const hint = (
-    <>
-        <code>dateMode</code> n&apos;a d&apos;effet qu&apos;avec{' '}
-        <code>inputType=&quot;date&quot;</code> : il bascule entre un calendrier simple et
-        un calendrier double relié par une plage. Il reste affiché quel que soit
-        <code>inputType</code>, mais n&apos;agit que sur ce dernier.
-    </>
-);
+export const hint = {
+    fr: (
+        <>
+            <code>Mode de date</code> n&apos;agit qu&apos;avec le type <code>Date</code>. Ouvrez
+            le calendrier avec le bouton à droite du champ.
+        </>
+    ),
+    en: (
+        <>
+            <code>Date mode</code> only applies to the <code>Date</code> type. Open the calendar
+            with the button on the right of the field.
+        </>
+    ),
+};
 
 /**
  * Maps the control values onto real `<TypeAwareInput>` props.
