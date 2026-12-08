@@ -21,6 +21,13 @@
 // --color-brick, …). Toute modification d'une teinte doit donc être répercutée
 // aux DEUX endroits (le nom du token CSS correspondant est rappelé en
 // commentaire ci-dessous) ; `npm run check:palette` compare les deux fichiers.
+// Ce commentaire `// --color-<nom>` en fin de ligne est LU par
+// scripts/check-palette-sync.js : le supprimer ou le reformater fait échouer la
+// vérification (« aucune entrée --color-* trouvée »).
+//
+// Pourquoi des constantes et non des var(--…) : les échelles d3/visx doivent rendre une
+// couleur CONCRÈTE, sans DOM ni cascade CSS — au rendu serveur comme à l'export d'image,
+// où la rastérisation sur canvas échouerait sur un var() non résolu.
 //
 // Ces tokens sont INVARIANTS selon le thème (bloc de base de colors.scss) : une
 // couleur résolue ici n'a jamais à être relue lors d'une bascule clair/sombre.

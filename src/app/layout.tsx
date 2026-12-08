@@ -104,7 +104,11 @@ export const metadata: Metadata = {
 // <head>, AVANT le premier paint et l'hydratation React. Il résout le thème (localStorage puis
 // préférence système) et pose data-theme sur <html> pour éviter tout flash clair → sombre.
 // ThemeProvider relira ensuite cet attribut comme source unique de vérité.
-// Inline et sans URL : le sous-chemin de déploiement (basePath) ne peut donc pas le casser.
+// Inline et sans URL : le sous-chemin de déploiement (basePath) ne peut donc pas le casser,
+// et un fichier externe arriverait de toute façon après le premier paint.
+// Le choix explicite (localStorage) prime sur la préférence système, lue seulement en repli.
+// `try/catch` muet : localStorage lève en navigation privée sur certains navigateurs ; le
+// pire cas acceptable est alors un thème clair, jamais une page blanche.
 const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
 
 // Correction de <html lang> AVANT LE PREMIER PAINT, pour les pages localisées.

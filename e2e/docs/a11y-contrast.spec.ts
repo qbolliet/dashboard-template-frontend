@@ -12,7 +12,7 @@ import type { ContrastPage } from '../helpers/contrast';
 const PAGES: ContrastPage[] = [
   { label: 'StatCard (pastilles, props, code)', path: '/fr/components/stat-card', ready: 'main' },
   { label: 'Chart (playground, code)', path: '/fr/features/chart', ready: 'main' },
-  { label: 'Thème sombre', path: '/fr/design-system/dark-theme', ready: 'main' },
+  { label: 'Personnaliser le thème (aperçus, code)', path: '/fr/design-system/customization', ready: 'main' },
 ];
 
 for (const target of PAGES) {

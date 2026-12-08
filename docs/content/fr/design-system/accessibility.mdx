@@ -1,13 +1,115 @@
 ---
 title: Accessibilité
-description: Conventions ARIA, gestion du focus et navigation au clavier.
-order: 7
+description: Liste les garanties d'accessibilité du template et la façon de les tenir dans un nouveau composant.
+order: 6
 ---
+
+Le template se parcourt au clavier, se lit au lecteur d'écran et reste lisible dans les
+deux thèmes. Des hooks et des utilitaires partagés portent ces garanties, et des tests
+de bout en bout vérifient les contrastes. Réutilisez-les dans vos composants plutôt que
+de réécrire la même logique.
+
+## Garanties
+
+<Behaviors>
+<Behavior icon="ExpandIcon" title="Lien d'évitement">
+
+Chaque page commence par un `SkipLink` vers `#main-content`. Il apparaît au premier `Tab` et mène droit au contenu, sans traverser la navigation.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Focus visible">
+
+Chaque contrôle interactif dessine un contour quand il reçoit le focus au clavier. Sa couleur vient du rôle `--color-focus`, qui suit le thème.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Focus contenu">
+
+Une surface modale, comme la sidebar mobile ou le calendrier d'un champ date, piège le focus avec `useFocusTrap`. À la fermeture, le focus revient sur le bouton qui l'a ouverte.
+
+</Behavior>
+<Behavior icon="BellIcon" title="Annonces">
+
+Les changements sans déplacement du focus sont annoncés aux lecteurs d'écran : ouverture de la sidebar, export du tableau, erreur de saisie. `useAriaAnnounce` écrit dans une région `polite` ou `assertive`.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Contrastes vérifiés">
+
+Chaque texte visible atteint le niveau WCAG AA, en clair comme en sombre : 4,5:1, ou 3:1 pour un grand texte. Un test e2e le mesure sur la documentation et sur le site.
+
+</Behavior>
+<Behavior icon="ResetIcon" title="Mouvement réduit">
+
+Avec `prefers-reduced-motion`, les animations et transitions CSS durent 0,01 ms. Le globe coupe aussi sa rotation automatique.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Langue des passages">
+
+`<html>` porte la langue de l'URL dès le premier affichage. Un passage dans une autre langue, comme le nom d'une langue dans le sélecteur, porte son propre `lang`.
+
+</Behavior>
+</Behaviors>
 
 ## Conventions ARIA
 
-_À rédiger._
+Les composants suivent les motifs de l'[ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/).
+Préférez toujours un élément HTML natif (`<button>`, `<nav>`, `<a>`) à un rôle ARIA.
+
+| Motif | Où | Attributs clés |
+|---|---|---|
+| Combobox et listbox | `SelectMenu` | `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant` |
+| Onglets | `Tabs` | `role="tab"`, `aria-selected`, focus mobile (roving tabindex) |
+| Navigation | `Header` | `aria-expanded` sur les groupes, `aria-current="page"` sur la page active |
+| Tri de colonne | `Table` | `aria-sort` sur l'en-tête triable |
+| Région live | `AriaAnnouncer` | `role="status"` (`polite`), `role="alert"` (`assertive`) |
+
+Les icônes de `src/components/icons` portent `aria-hidden="true"`. Nommez le bouton qui
+les entoure par `aria-label`, ou utilisez [`AccessibleIcon`](/components/accessibility-primitives).
+Un texte réservé aux lecteurs d'écran passe par `VisuallyHidden`.
 
 ## Navigation au clavier
 
-_À rédiger._
+| Touches | Effet |
+|---|---|
+| `Tab`, `Maj` + `Tab` | Passe d'un contrôle à l'autre, dans l'ordre du document. |
+| Flèches | Déplacent la sélection dans une liste d'options, des onglets ou un calendrier. |
+| `Début`, `Fin` | Vont au premier ou au dernier onglet, ou au début ou à la fin de la semaine dans un calendrier. |
+| `Entrée`, `Espace` | Activent le bouton, l'option ou l'onglet qui a le focus. |
+| `Échap` | Ferme le menu, l'info-bulle ou le panneau ouvert. |
+
+`useKeyboardNavigation` gère les flèches, `Début`, `Fin` et la recherche par frappe dans
+une liste. Il suit un index sans déplacer le focus, ce qui convient à une listbox pilotée
+par `aria-activedescendant`.
+
+## Vérifier un nouveau composant
+
+<Steps>
+<Step title="Parcourir au clavier">
+
+Atteignez chaque contrôle avec `Tab` et activez-le avec `Entrée` ou `Espace`. Fermez un menu avec `Échap`. Le contour de focus doit rester visible à chaque étape.
+
+</Step>
+<Step title="Nommer chaque contrôle">
+
+Inspectez l'arbre d'accessibilité dans les outils du navigateur. Chaque bouton, champ et icône active doit y porter un nom.
+
+</Step>
+<Step title="Annoncer les changements">
+
+Si une action modifie la page sans y déplacer le focus, annoncez son résultat avec `useAriaAnnounce`.
+
+</Step>
+<Step title="Respecter le mouvement réduit">
+
+Activez « Réduire les animations » dans le système. Une animation lancée en JavaScript doit alors s'arrêter ou se raccourcir : lisez `prefersReducedMotion()` ou `useReducedMotion()`.
+
+</Step>
+<Step title="Mesurer les contrastes">
+
+Ajoutez la page qui montre le composant à `e2e/docs/a11y-contrast.spec.ts`, puis lancez `npm run test:e2e`. Le test échoue sur tout texte sous le seuil, dans l'un ou l'autre thème.
+
+</Step>
+</Steps>
+
+<Callout tone="info">
+Le test de contraste ignore les textes posés sur une image ou un `<canvas>`, car aucun ancêtre n'en décrit le fond. Vérifiez ces cas à l'œil, dans les deux thèmes.
+</Callout>
