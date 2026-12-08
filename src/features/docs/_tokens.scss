@@ -87,6 +87,8 @@
   // Hauteur minimale d'un aperçu : en dessous, un composant qui se charge fait sauter
   // la page à chaque bascule d'onglet.
   --docs-demo-min-height: 12rem;
+  // Cadre qui héberge un <Header> : de quoi ouvrir son rail latéral ou un menu déroulant.
+  --docs-demo-header-min-height: calc(2 * var(--docs-demo-min-height));
   --docs-demo-font-size: var(--font-size-xs);
 }
 

@@ -8,122 +8,147 @@ import siteConfig from '@config/site.config.json';
 import { resolveLocalizedTree } from '@/utils/i18n/resolveLocalized';
 import { DEFAULT_LOCALE } from '@/i18n/config';
 import { expr } from '@/features/docs/utils/serializeJsx';
+import { useDocsLocale } from '@/features/docs/providers/DocsLocaleProvider';
+import { localizeText } from '@/features/docs/utils/localizeText';
 
 // =================================================================
 // PLAYGROUND — Header
 // =================================================================
-// SURFACE DÉLIBÉRÉMENT ÉTROITE. Aucun contrôle pour `navigationType` (barre horizontale par
-// défaut ; `auto` la déduit de la PROFONDEUR de l'arbre) ni pour `linkedNodes` : l'aperçu
-// est un cadre étroit où la sidebar ne tient pas, et un contrôle qui la simulerait
-// produirait un code généré mensonger. Le reste du comportement intéressant — repli responsive, suggestions
-// de la barre de recherche, navigation clavier, bascule de thème — est soit automatique,
-// soit déjà exercé EN CONTINU par le chrome du site de documentation lui-même : chaque
-// page de ce site rend un vrai <Header>, dans son mode réel, avec de vraies interactions.
-// Le redémontrer ici avec des contrôles n'apprendrait rien de plus.
+// `levels` et `logClicks` sont des molettes de démonstration, PAS des props de <Header> :
+//   - `levels` coupe l'arbre du manifeste à deux ou trois niveaux, ce qui montre le choix
+//     fait par `navigationType="auto"` ;
+//   - `logClicks` bascule la PRÉSENCE de `onNavigationItemClick`.
 //
-// CE QUE LA CHROME DU SITE N'EXERCE JAMAIS : `onNavigationItemClick`. La navigation du
-// site de documentation utilise next/link directement et ne passe jamais par ce callback
-// — c'est pourtant le point d'extension qu'un intégrateur veut voir marcher (analytics,
-// notifications, etc.). `logClicks` est donc une molette de démonstration — PAS une prop
-// de <Header> — qui bascule la PRÉSENCE de `onNavigationItemClick`, sur le même principe
-// que `showIcon`/`showBadge` dans stat-card.jsx : décocher retire la prop, la ligne
-// disparaît du code généré.
+// Le cadre d'aperçu confine le rail latéral (cf. PreviewFrame.scss, `.primary-header`).
+
+const CLICK_TEXT = { fr: 'Dernier élément cliqué : ', en: 'Last clicked item: ' };
+
+/**
+ * Cuts a navigation tree to a maximum number of levels.
+ *
+ * @param {Array<Object>} nodes - Navigation tree.
+ * @param {number} levels - Levels to keep.
+ * @returns {Array<Object>} A new tree; the input is left untouched.
+ */
+const pruneTree = (nodes, levels) => nodes.map(({ children, ...node }) => (
+  levels > 1 && children ? { ...node, children: pruneTree(children, levels - 1) } : node
+));
 
 export const controls = {
-    logClicks: { type: 'boolean', label: 'Journaliser les clics', default: true, row: 0 },
+    levels: {
+        type: 'radio',
+        options: ['2', '3'],
+        labels: { 2: { fr: '2 niveaux', en: '2 levels' }, 3: { fr: '3 niveaux', en: '3 levels' } },
+        label: { fr: 'Profondeur de l’arbre', en: 'Tree depth' },
+        default: '3',
+        row: 0,
+    },
+    navigationType: {
+        type: 'radio',
+        options: ['auto', 'topbar', 'sidebar'],
+        labels: {
+            auto: { fr: 'Automatique', en: 'Automatic' },
+            topbar: { fr: 'Barre', en: 'Top bar' },
+            sidebar: { fr: 'Rail', en: 'Sidebar' },
+        },
+        label: { fr: 'Disposition', en: 'Layout' },
+        default: 'auto',
+        row: 0,
+    },
+    logClicks: { type: 'boolean', label: { fr: 'Suivre les clics', en: 'Track clicks' }, default: true, row: 0 },
+};
+
+// Code collé : le manifeste est lu tel quel à trois niveaux, élagué à deux.
+const TREE_CODE = {
+    3: `const navigationData = resolveNavigationTree(
+  resolveLocalizedTree(siteConfig.navigation.tree, 'fr', 'fr'),
+);`,
+    2: `const prune = (nodes, levels) => nodes.map(({ children, ...node }) => (
+  levels > 1 && children ? { ...node, children: prune(children, levels - 1) } : node
+));
+const navigationData = resolveNavigationTree(
+  resolveLocalizedTree(prune(siteConfig.navigation.tree, 2), 'fr', 'fr'),
+);`,
 };
 
 export const scaffold = {
     component: 'Header',
-    imports: [
-        "import { useState } from 'react';",
+    imports: ({ logClicks }) => [
+        ...(logClicks ? ["import { useState } from 'react';"] : []),
         "import Header from '@/features/header/components/Header/Header';",
         "import { resolveNavigationTree } from '@/utils/navigation/resolveNavigationTree';",
-        "import siteConfig from '@config/site.config.json';",
         "import { resolveLocalizedTree } from '@/utils/i18n/resolveLocalized';",
-        "import { DEFAULT_LOCALE } from '@/i18n/config';",
+        "import siteConfig from '@config/site.config.json';",
     ],
-    // `setLastClicked` doit être DÉCLARÉ dans l'extrait : la règle 2 du sérialiseur (code
-    // autonome) interdit d'y référencer un identifiant qui n'existerait que dans ce
-    // fichier de playground. Même raisonnement que `useState(initialCriterion)` dans
-    // criterion-menu.jsx.
-    dataCode: `// Le manifeste porte des libellés traduits par langue :
-// resolveLocalizedTree les aplatit en chaînes avant que l'arbre n'atteigne le composant.
-const navigationData = resolveNavigationTree(
-    resolveLocalizedTree(siteConfig.navigation.tree, DEFAULT_LOCALE, DEFAULT_LOCALE),
-);
-const [lastClicked, setLastClicked] = useState(null);`,
-    // Molette de démonstration : ne pilote aucune prop de <Header>.
-    omit: ['logClicks'],
-    // navigationData et onNavigationItemClick (quand présent) sont des CONSTANTES du
-    // point de vue de toProps : leur code généré est fixe, donc toujours égal à son
-    // propre défaut. La règle 1 les supprimerait sans cette liste — exactement le
-    // raisonnement de `always` dans stat-card.jsx pour `icon`/`badge`.
+    dataCode: ({ levels, logClicks }) => [
+        TREE_CODE[levels],
+        ...(logClicks ? ['const [lastClicked, setLastClicked] = useState(null);'] : []),
+    ].join('\n'),
+    omit: ['levels', 'logClicks'],
+    // Constantes du point de vue de `toProps` : la règle « défaut omis » les retirerait.
     always: ['navigationData', 'onNavigationItemClick'],
 };
 
-export const hint = (
-    <>
-        Décocher <code>Journaliser les clics</code> retire la prop{' '}
-        <code>onNavigationItemClick</code> — le point d&apos;extension à brancher sur des
-        analytics ou des notifications, que la navigation du site de documentation
-        n&apos;utilise jamais elle-même (elle passe par <code>next/link</code>).
-    </>
-);
+export const hint = {
+    fr: (
+        <>
+            Le bouton à trois traits ouvre le rail. Sous 1150 px de large, la barre devient un
+            tiroir.
+        </>
+    ),
+    en: (
+        <>
+            The three-line button opens the sidebar. Below 1150 px wide, the top bar becomes a
+            drawer.
+        </>
+    ),
+};
 
 /**
  * Maps the control values onto real `<Header>` props.
  *
  * @param {Object} values - Current control values.
- * @param {boolean} values.logClicks - Demo-only knob toggling the click callback.
  * @returns {Object} Props handed to both the preview and the serializer.
  */
-export const toProps = ({ logClicks }) => ({
-    navigationData: expr(
-        'navigationData',
-        resolveNavigationTree(
-            resolveLocalizedTree(siteConfig.navigation.tree, DEFAULT_LOCALE, DEFAULT_LOCALE),
-        ),
-    ),
-    // expr() : le code doit lire une flèche vers `setLastClicked` (déclaré par
-    // `dataCode` ci-dessus) ; l'aperçu (cf. HeaderPlayground plus bas) gère ce câblage
-    // lui-même avec son PROPRE état local, la valeur réelle transmise ici n'a donc pas
-    // besoin d'être une fonction utilisable.
+export const toProps = ({ levels, navigationType, logClicks }) => ({
+    navigationData: expr('navigationData', undefined),
+    navigationType,
+    // L'aperçu câble son propre état : cette expression ne sert qu'au code affiché.
     onNavigationItemClick: logClicks
         ? expr('(item) => setLastClicked(item.name)', undefined)
         : undefined,
+    levels,
     logClicks,
 });
 
 /**
  * Live preview of the header playground.
  *
- * Ignore la valeur réelle de `onNavigationItemClick` fournie par `toProps` (elle sert
- * uniquement à produire le code affiché) et construit son propre callback relié à un
- * état local, pour que l'effet du clic reste VISIBLE dans l'aperçu — un `console.log`
- * serait invisible sur un site de docs.
- *
  * @param {Object} props - Props derived from the controls.
+ * @param {string} props.levels - Demo-only knob: depth of the navigation tree.
+ * @param {string} props.navigationType - `auto`, `topbar` or `sidebar`.
  * @param {boolean} props.logClicks - Demo-only knob toggling the click callback.
  * @returns {JSX.Element} The rendered header, with a click readout underneath.
  */
-const HeaderPlayground = ({ logClicks }) => {
+const HeaderPlayground = ({ levels, navigationType, logClicks }) => {
+    const { locale, defaultLocale } = useDocsLocale();
     const [lastClicked, setLastClicked] = useState(null);
-    // Le manifeste porte des libellés traduits (`{ fr, en }`) :
-// `resolveLocalizedTree` les aplatit en chaînes avant que l'arbre n'atteigne le
-// composant. Le site de documentation étant monolingue, il résout dans la langue
-// par défaut.
-const navigationData = resolveNavigationTree(
-    resolveLocalizedTree(siteConfig.navigation.tree, DEFAULT_LOCALE, DEFAULT_LOCALE),
-);
+    const navigationData = resolveNavigationTree(
+        resolveLocalizedTree(pruneTree(siteConfig.navigation.tree, Number(levels)), locale, defaultLocale ?? DEFAULT_LOCALE),
+    );
 
     return (
         <>
+            {/* `key` : un changement de disposition repart d'un état de navigation neuf. */}
             <Header
+                key={`${levels}-${navigationType}`}
                 navigationData={navigationData}
+                navigationType={navigationType}
                 onNavigationItemClick={logClicks ? (item) => setLastClicked(item.name) : undefined}
             />
-            <p>Dernier élément cliqué : {lastClicked ?? '—'}</p>
+            {logClicks && (
+                <p>{localizeText(CLICK_TEXT, locale, defaultLocale)}{lastClicked ?? '—'}</p>
+            )}
         </>
     );
 };

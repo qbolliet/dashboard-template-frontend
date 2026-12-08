@@ -62,19 +62,18 @@ const makeBlank = (id) => ({
  * @param {'horizontal'|'vertical'} [orientation='horizontal'] - Layout direction.
  * @param {boolean} [wrap=false] - Horizontal only: wrap cards instead of scrolling.
  * @param {boolean} [parentheses=true] - Enables the grouping brackets on cards.
- * @param {{value: string, label: string}[]} [connectorOptions=DEFAULT_CONNECTORS] -
- *   Options of the connector select. A single option renders the connectors as static
+ * @param {Object[]} [connectorOptions=DEFAULT_CONNECTORS] -
+ *   `{ value, label }` options of the connector select. A single option renders the connectors as static
  *   labels (the way to impose one connector between every card).
  * @param {boolean} [showConnectors=true] - Renders the connector between cards.
- * @param {{value: string, label: string, typeFamily: string, isCategorical: boolean,
- *   filterOperations: string[]}[]} [variables=[]] - Variable metadata list.
+ * @param {Object[]} [variables=[]] - Variable metadata list, each `{ value, label,
+ *   typeFamily, isCategorical, filterOperations }`.
  * @param {Object<string, string>} [operationLabels={}] - Operation labels keyed by
  *   `FilterOperation` enum value (see CriterionMenu).
  * @param {string} [catalog] - API catalog forwarded to the cards' value primitives.
- * @param {?Array<{variable: ?string, operation: ?string, value: *, typeFamily: ?string,
- *   isCategorical: ?boolean, bracketLeft: ?boolean, bracketRight: ?boolean,
- *   connectorBefore: ?string}>} [defaultCriteria=null] - Initial criteria seeding the
- *   builder (e.g. a persisted filter, same shape as the `criteria` emitted by
+ * @param {?Object[]} [defaultCriteria=null] - Initial criteria, each `{ variable,
+ *   operation, value, typeFamily, isCategorical, bracketLeft, bracketRight,
+ *   connectorBefore }`, seeding the builder (e.g. a persisted filter, same shape as the `criteria` emitted by
  *   `onChange`). Uncontrolled: read once at mount (and on lock reset); ignored when
  *   `lockedVariables` is set.
  * @param {?string[]} [lockedVariables=null] - Variable ids freezing each card (fixed
@@ -111,9 +110,8 @@ const makeBlank = (id) => ({
  *   `connector` field (`AND` by default, or `OR`, `AND_NOT`, `OR_NOT`) joins it to the
  *   cards: `base <connector> cards` — e.g. `{ ...outputOfA, connector: 'OR' }`. A change
  *   (filter or connector) re-emits immediately, without user action.
- * @param {function({criteria: Array, tree: object, balanced: boolean, serial: object,
- *   structuredFilters: ?Object}): void} [onChange] -
- *   Receives the structured value whenever it changes; `criteria` is the flat list
+ * @param {Function} [onChange] - Receives `{ criteria, tree, balanced, serial,
+ *   structuredFilters }` whenever it changes; `criteria` is the flat list
  *   (reusable as `defaultCriteria` to rehydrate the builder). `criteria`, `tree` and
  *   `serial` only describe the displayed cards: the latent filter is not persisted through
  *   `defaultCriteria`. `structuredFilters` is the FilterNode to send to the API:

@@ -1,0 +1,109 @@
+---
+title: CriterionMenu
+description: Saisit un critère de filtre en trois lignes, la variable, l'opération et la valeur. Le champ de saisie s'adapte au type de la colonne choisie.
+order: 3
+registryItem: filter
+---
+
+## Aperçu
+
+<ComponentPlayground name="criterion-menu" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Saisie adaptée au type">
+
+Une colonne catégorielle ouvre un menu de valeurs, un nombre un champ numérique, une date un sélecteur de date. Les autres colonnes reçoivent un champ de texte.
+
+</Behavior>
+<Behavior icon="ResetIcon" title="Remise à zéro en cascade">
+
+Changer de variable réinitialise l'opération et la valeur. Changer d'opération réinitialise la valeur. L'opération reste désactivée tant qu'aucune variable n'est choisie.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Validation">
+
+Avec `validate`, la carte signale si le critère est valide ou non. Ajoutez `footer` pour l'écrire en toutes lettres sous la carte.
+
+</Behavior>
+<Behavior icon="TooltipIcon" title="Lignes compactes">
+
+Les trois lignes n'ont pas de libellé visible par défaut, et une infobulle les décrit. `showLabels` affiche les libellés.
+
+</Behavior>
+<Behavior icon="BracketLeftIcon" title="Boutons de parenthèse">
+
+Avec `parentheses`, deux boutons encadrent la carte. Ils renseignent `bracketLeft` et `bracketRight` dans le critère.
+
+</Behavior>
+<Behavior icon="CrossIcon" title="Retrait">
+
+Une croix apparaît dès que vous passez `onRemove`. La carte vous signale le clic, et c'est vous qui la retirez.
+
+</Behavior>
+</Behaviors>
+
+### Opérations par type de colonne
+
+Une carte propose les opérations que l'API accepte sur la colonne et que son champ sait saisir.
+
+| Colonne | Champ de saisie | Opérations |
+|---|---|---|
+| Catégorielle | menu de valeurs | `IN`, `NOT_IN`, `EQ` |
+| Nombre (`INTEGER`, `NUMBER`) | champ numérique, avec curseur si `showSlider` | `EQ`, `GT`, `GTE`, `LT`, `LTE`, `BETWEEN` |
+| Date (`DATE`, `TIMESTAMP`) | sélecteur de date, avec curseur si `showSlider` | `EQ`, `BEFORE`, `AFTER`, `BETWEEN` |
+| Texte (`TEXT`) | champ de texte | `EQ`, `CONTAINS`, `STARTS` |
+| Booléen (`BOOLEAN`) | champ de texte | `EQ` |
+| Autre (`OTHER`) | champ de texte | aucune |
+
+L'opération détermine la forme de `value` : un tableau pour `IN` et `NOT_IN`, une seule valeur le plus souvent. Pour `BETWEEN`, un nombre prend la forme `{ min, max }` et une date celle d'une chaîne `début → fin`.
+
+## Usages
+
+<UseCase title="Filtrer une colonne numérique" example="criterion-menu-basic">
+
+Gardez le critère dans un état et passez `setCriterion` à `onChange`. La liste `variables` est réduite ici aux colonnes numériques.
+
+</UseCase>
+
+<UseCase title="Fixer la colonne filtrée" example="criterion-menu-locked">
+
+`lockedVariable` désactive le choix de la variable. Le lecteur règle encore l'opération et la valeur.
+
+</UseCase>
+
+<UseCase title="Marquer les bornes d'un groupe" example="criterion-menu-brackets">
+
+`parentheses` ajoute les deux boutons autour de la carte. Le bloc sous la carte montre ce que chaque clic change dans le critère.
+
+</UseCase>
+
+## API
+
+### Données attendues
+
+Le composant est contrôlé : passez le critère courant à `criterion`, et `onChange` vous renvoie l'objet complet. `useVariableMetadata` lit le schéma du catalogue, et `metadataToVariables` le met à la forme de `variables`.
+
+```jsx
+const [criterion, setCriterion] = useState({
+  variable: null,
+  operation: null,
+  value: null,
+});
+const { fields } = useVariableMetadata();
+
+<CriterionMenu
+  criterion={criterion}
+  onChange={setCriterion}
+  variables={metadataToVariables(fields)}
+  operationLabels={resolveOperationLabels(operations, 'fr', 'fr')} />
+```
+
+Les libellés des opérations viennent de `config/filter/operations.json`, indexé par valeur de l'enum `FilterOperation` de l'API. Un libellé est une chaîne, ou un objet `{ fr, en }` que `resolveOperationLabels` résout. Une opération sans libellé s'affiche sous sa valeur d'enum.
+
+Le menu de valeurs est un [SelectMenu](/components/select-menu), et le champ numérique ou date un [ConstraintField](/components/constraint-field). Leurs pages décrivent le chargement des options et des bornes. Pour combiner plusieurs critères, utilisez [MultiCriterionMenu](/features/multi-criterion-menu).
+
+### Props
+
+<PropsTable name="CriterionMenu" />

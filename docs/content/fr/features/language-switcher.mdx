@@ -1,80 +1,108 @@
 ---
 title: LanguageSwitcher
-description: Bouton drapeau ouvrant un menu déroulant des langues, navigable au clavier.
+description: Affiche la langue active sous forme de drapeau et ouvre la liste des autres langues. Le menu se pilote entièrement au clavier.
 order: 7
+registryItem: language-switcher
 ---
 
-`<LanguageSwitcher>` est un bouton drapeau qui ouvre un menu déroulant des langues,
-selon le motif ARIA *Collapsible Dropdown Listbox* : les flèches parcourent la liste,
-`Début` et `Fin` sautent aux extrémités, `Échap` referme le menu en rendant le focus au
-bouton. Il ignore tout de l'internationalisation du site — ni `src/i18n/`, ni le
-routage, ni `LocaleProvider` — et reçoit ses langues, sa valeur et ses libellés en
-props. C'est cette ignorance qui le rend installable seul depuis le registry, dans un
-projet qui n'a ni manifeste ni dictionnaire.
-
-Le header du template ne monte pas `<LanguageSwitcher>` directement, mais
-`<LocaleSwitcher>` : un adaptateur sans rendu propre qui traduit `site.locales`, le
-dictionnaire courant et une navigation qui préserve le chemin en props pour la
-présentation. Cette frontière — la présentation d'un côté, le branchement de l'autre —
-est ce qui permet de faire évoluer le routage sans toucher au composant, et de
-réutiliser le composant sans le routage.
-
-## Explorer les paramètres
+## Aperçu
 
 <ComponentPlayground name="language-switcher" />
 
-## Cas d'usage
+## Comportements
 
-<ComponentPreview name="language-switcher-basic" />
+<Behaviors>
+<Behavior icon="ChevronDownIcon" title="Ouverture au clavier">
 
-<ComponentPreview name="language-switcher-compact" />
+Les flèches, `Entrée` et `Espace` ouvrent le menu, curseur sur la langue active. `Début` et `Fin` sautent ensuite aux extrémités de la liste.
 
-<ComponentPreview name="language-switcher-controlled" />
+</Behavior>
+<Behavior icon="CloseIcon" title="Fermeture">
 
-<ComponentPreview name="language-switcher-custom" />
+`Échap` ferme le menu et rend le focus au bouton. `Tab` et un clic en dehors le ferment aussi.
 
-<ComponentPreview name="language-switcher-local-flags" />
+</Behavior>
+<Behavior icon="InfoIcon" title="Noms prononcés dans leur langue">
 
-## Ajouter ou retirer une langue
+Chaque option porte son code de langue dans l'attribut `lang`. Un lecteur d'écran prononce ainsi « Español » à l'espagnole.
 
-En autonome, la liste est une prop : passez `languages` avec les langues voulues,
-chacune un `{ code, country, name }` — c'est ce que montre l'exemple *Liste
-personnalisée* ci-dessus.
+</Behavior>
+<Behavior icon="LayersIcon" title="Repli des drapeaux">
 
-Branché sur le site via `<LocaleSwitcher>`, la liste vient de la configuration :
-ajoutez le code dans `site.locales` et son pays dans `site.localeCountries`
-(`config/site.config.json`), puis complétez le dictionnaire de la nouvelle langue sous
-`src/i18n/dictionaries/`. `npm run check:i18n` liste ce qu'il reste à faire — la
-procédure complète est dans [Internationalisation](/tutorials/internationalization).
+Chaque drapeau est cherché dans `public/flags/`, puis sur flagcdn.com. Si les deux échouent, le code du pays s'affiche, dans une pastille de même taille.
 
-## Drapeaux
+</Behavior>
+<Behavior icon="CogIcon" title="Indépendant du site">
 
-Chaque drapeau passe par une fonction `flagSrc`, qui résout un code pays en une URL
-d'image, ou en une liste d'URL (`string | string[] | null`). Le défaut, `defaultFlagSrc`,
-renvoie `[/flags/<iso2>.svg, https://flagcdn.com/<iso2>.svg]`, et `<FlagChip>` les essaie
-dans l'ordre :
+Le composant reçoit ses langues, sa valeur et ses libellés en props. Il ne lit ni la configuration ni le routage, et ne détecte pas la langue du navigateur.
 
-1. le fichier local `public/flags/<iso2>.svg` (préfixé par le `basePath` du déploiement) ;
-2. à défaut, le SVG de flagcdn.com ;
-3. si les deux échouent, le code pays en texte.
+</Behavior>
+</Behaviors>
 
-Une chaîne seule garde son comportement d'avant : `flagSrc={flagCdnSrc}` ne garde que le
-CDN, comme le montre l'exemple *Drapeaux distants uniquement* ci-dessus, et une fonction
-sur mesure peut renvoyer son propre tableau. Un fichier local absent coûte une requête
-404 avant le repli CDN : aucune liste de drapeaux disponibles n'est tenue en dur. Pour
-ajouter un drapeau, déposez simplement `public/flags/<iso2>.svg`. Les huit drapeaux des
-langues par défaut (`{de,es,fr,gb,it,jp,nl,pt}.svg`) sont livrés avec le composant et
-s'installent avec lui depuis le registry.
+## Usages
 
-Le code pays est toujours rendu en texte, sous l'image, dans la même cellule de grille :
-la pastille garde donc exactement la même boîte que le drapeau soit chargé, en attente
-ou en échec. Le repli n'est pourtant pas du CSS pur : un `<img alt="">` qui échoue n'est
-**pas** invisible — dès que le CSS lui impose une taille, Chromium y peint l'icône
-d'image cassée, par-dessus le texte. `<FlagChip>` garde donc un état local minimal :
-l'image reste cachée jusqu'à son `onLoad`, et elle est retirée du DOM sur `onError`
-(ou n'est jamais rendue si `flagSrc` renvoie `null`) une fois tous les candidats épuisés. Tant que le drapeau n'est pas
-arrivé, ou s'il n'arrive jamais, c'est le code pays qui s'affiche.
+<UseCase title="Essayer le sélecteur sans réglage" example="language-switcher-basic">
 
-## Props
+Sans props, le composant propose huit langues et retient lui-même votre choix.
+
+</UseCase>
+
+<UseCase title="Limiter la liste aux langues du site" example="language-switcher-custom">
+
+Passez à `languages` vos seules langues. `menuAlign="right"` convient à un bouton placé au bord droit de l'écran.
+
+</UseCase>
+
+<UseCase title="Tenir dans une barre étroite" example="language-switcher-compact">
+
+`compact` ne garde que le drapeau, sans code de pays ni chevron.
+
+</UseCase>
+
+<UseCase title="Piloter la langue depuis la page" example="language-switcher-controlled">
+
+Passez `value` et `onChange` : la page décide alors de la langue active.
+
+</UseCase>
+
+<UseCase title="Servir les drapeaux depuis le CDN" example="language-switcher-local-flags">
+
+`flagSrc={flagCdnSrc}` ignore les fichiers locaux. Votre propre fonction peut aussi renvoyer une URL, une liste d'URL ou `null`.
+
+</UseCase>
+
+## API
+
+### Données attendues
+
+`languages` est un tableau d'objets `{ code, country, name }` : le code de langue, le code de pays du drapeau et le nom affiché. Les huit langues par défaut sont `fr`, `en`, `es`, `de`, `it`, `pt`, `nl` et `ja`.
+
+Le registry livre les drapeaux de ces huit langues. Pour un autre pays, déposez `public/flags/<iso2>.svg`, sans quoi une requête en erreur précède le repli sur flagcdn.com.
+
+### Brancher le sélecteur sur le site
+
+Le header du template monte `<LocaleSwitcher>`, un adaptateur qui tire les props de la configuration et conserve la page courante au changement de langue. Pour ajouter une langue, suivez ces étapes.
+
+<Steps>
+<Step title="Déclarer la langue">
+
+Ajoutez son code à `site.locales` et son pays à `site.localeCountries`, dans `config/site.config.json`.
+
+</Step>
+<Step title="Traduire">
+
+Complétez le dictionnaire de la langue sous `src/i18n/dictionaries/`.
+
+</Step>
+<Step title="Vérifier">
+
+Lancez `npm run check:i18n`, qui liste ce qu'il reste à faire.
+
+</Step>
+</Steps>
+
+Le tutoriel [Internationalisation](/tutorials/internationalization) détaille la procédure.
+
+### Props
 
 <PropsTable name="LanguageSwitcher" />

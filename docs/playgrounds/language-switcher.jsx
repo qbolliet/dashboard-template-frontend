@@ -13,9 +13,9 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 // reproduit toujours l'aperçu (`languages={[…]}` dès que le compte s'écarte du défaut,
 // rien tant que la liste est celle du composant : règle « défaut omis »).
 //
-// Le composant accepte n'importe quelle liste : la borne n'est plus celle des huit
-// langues par défaut. Au-delà, on puise dans EXTRA_LANGUAGES, et le menu défile
-// (`max-height: 280px`), ce qui permet de vérifier ce comportement d'un coup d'œil.
+// Le composant accepte n’importe quelle liste. Au-delà de huit, on puise dans
+// EXTRA_LANGUAGES, et le menu défile (`max-height: 280px`), ce qui permet de vérifier ce
+// comportement d’un coup d’œil.
 
 /** Langues proposées au-delà des huit par défaut, pour tester un menu qui défile. */
 const EXTRA_LANGUAGES = [
@@ -28,19 +28,19 @@ const EXTRA_LANGUAGES = [
 const LANGUAGE_POOL = [...DEFAULT_LANGUAGES, ...EXTRA_LANGUAGES];
 
 export const controls = {
-    size: { type: 'radio', options: ['sm', 'md', 'lg'], label: 'Taille', default: 'md', row: 0 },
+    size: { type: 'radio', options: ['sm', 'md', 'lg'], label: { fr: 'Taille', en: 'Size' }, default: 'md', row: 0 },
     menuAlign: {
         type: 'radio',
         options: ['left', 'right'],
-        labels: { left: 'Gauche', right: 'Droite' },
-        label: 'Alignement du menu',
+        labels: { left: { fr: 'Gauche', en: 'Left' }, right: { fr: 'Droite', en: 'Right' } },
+        label: { fr: 'Alignement du menu', en: 'Menu alignment' },
         default: 'left',
         row: 0,
     },
-    compact: { type: 'boolean', label: 'Compact (drapeau seul)', default: false, row: 1 },
+    compact: { type: 'boolean', label: { fr: 'Compact (drapeau seul)', en: 'Compact (flag only)' }, default: false, row: 1 },
     languageCount: {
         type: 'number',
-        label: 'Nombre de langues',
+        label: { fr: 'Nombre de langues', en: 'Number of languages' },
         default: DEFAULT_LANGUAGES.length,
         min: 1,
         max: LANGUAGE_POOL.length,
@@ -87,13 +87,22 @@ export const frame = {
         'calc(2 * var(--docs-demo-padding) + var(--lang-switch-flag-size-lg) + var(--spacing-md) + var(--lang-switch-menu-offset) + var(--lang-switch-menu-max-height) + var(--spacing-xs))',
 };
 
-export const hint = (
-    <>
-        Le menu se navigue au clavier : <code>↓</code> <code>↑</code> parcourent les langues,{' '}
-        <code>Début</code> et <code>Fin</code> sautent aux extrémités, <code>Échap</code> referme le
-        menu en rendant le focus au bouton.
-    </>
-);
+export const hint = {
+    fr: (
+        <>
+            Le menu se navigue au clavier : <code>↓</code> <code>↑</code> parcourent les
+            langues, <code>Début</code> et <code>Fin</code> sautent aux extrémités.{' '}
+            <code>Échap</code> referme le menu et rend le focus au bouton.
+        </>
+    ),
+    en: (
+        <>
+            The menu works with the keyboard: <code>↓</code> <code>↑</code> move through the
+            languages, <code>Home</code> and <code>End</code> jump to either end.{' '}
+            <code>Escape</code> closes the menu and returns focus to the button.
+        </>
+    ),
+};
 
 /**
  * Live preview of the language-switcher playground.

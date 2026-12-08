@@ -219,8 +219,9 @@ const indent = (source, depth) => source
  *   emitted verbatim; a function receives the current props, for imports that depend on a
  *   control (e.g. icons only imported when shown).
  * @param {string} [scaffold.data] - Expression passed to the data prop, e.g. `'demoData'`.
- * @param {string} [scaffold.dataCode] - Declarations emitted at the top of the demo
- *   component's body, before its `return`.
+ * @param {string|function(Object): string} [scaffold.dataCode] - Declarations emitted at
+ *   the top of the demo component's body, before its `return`; a function receives the
+ *   current props, for data that depends on a control (e.g. the seeded value type).
  * @param {string} [scaffold.dataProp] - Name of the data prop (defaults to `'data'`).
  * @param {string|function(Object): string} [scaffold.children] - Children source; makes the
  *   element non-self-closing. A function receives the current props, so that a demonstration
@@ -241,7 +242,7 @@ const indent = (source, depth) => source
  */
 export const serializeJsx = (scaffold, props, defaults = {}) => {
     const {
-        component, data, dataCode, dataProp = 'data',
+        component, data, dataProp = 'data',
         omit = [], always = [],
     } = scaffold;
 
@@ -249,6 +250,7 @@ export const serializeJsx = (scaffold, props, defaults = {}) => {
     // changer les enfants ou les imports : sans cela le code ne reproduirait plus l'aperçu.
     const imports = typeof scaffold.imports === 'function' ? scaffold.imports(props) : (scaffold.imports ?? []);
     const children = typeof scaffold.children === 'function' ? scaffold.children(props) : scaffold.children;
+    const dataCode = typeof scaffold.dataCode === 'function' ? scaffold.dataCode(props) : scaffold.dataCode;
 
     const attributes = [];
     // La donnée vient du scaffold et non des contrôles : elle n'est jamais « à sa valeur

@@ -35,19 +35,18 @@ const DEFAULT_LABELS = {
  * and numeric/date bounds are loaded by the primitives themselves via `fieldName`
  * (their internal mock/GraphQL hooks) — no data-loading prop here.
  *
- * @param {{variable: ?string, operation: ?string, value: *, typeFamily: ?string,
- *   isCategorical: ?boolean, bracketLeft: boolean, bracketRight: boolean}} criterion -
- *   Controlled criterion state.
- * @param {function(object, {debounce: boolean}=): void} onChange - Receives the updated
+ * @param {Object} criterion - Controlled criterion state: `{ variable, operation, value,
+ *   typeFamily, isCategorical, bracketLeft, bracketRight }`.
+ * @param {Function} onChange - Called as `(next, meta)`. Receives the updated
  *   criterion. The optional meta forwards the emission intent: absent for structural
  *   changes (variable/operation/bracket → immediate), `{ debounce }` for value edits.
  * @param {function(): void} [onCommit] - Value input blur signal, forwarded upstream so a
  *   debounced parent can flush its pending emission.
  * @param {function(): void} [onRemove] - Removes the criterion; its presence renders
  *   the removal button.
- * @param {{value: string, label: string, typeFamily: string, isCategorical: boolean,
- *   filterOperations: string[]}[]} variables - Variable metadata list (from
- *   useVariableMetadata → metadataToVariables). `filterOperations` is the set the API
+ * @param {Object[]} variables - Variable metadata list (from useVariableMetadata →
+ *   metadataToVariables), each `{ value, label, typeFamily, isCategorical,
+ *   filterOperations }`. `filterOperations` is the set the API
  *   accepts on the column; the offered operations are its subset the value field can edit.
  * @param {Object<string, string>} [operationLabels] - Operation labels keyed by
  *   `FilterOperation` enum value (config/filter/operations.json, flattened by

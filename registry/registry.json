@@ -4090,6 +4090,28 @@
       }
     },
     {
+      "name": "footer-basic",
+      "type": "registry:block",
+      "title": "Pied de page d'un site",
+      "description": "`copyrightText` porte la mention affichée à côté du logo, et `homeHref` la destination du logo.",
+      "dependencies": [],
+      "registryDependencies": [
+        "footer",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/footer-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/footer-basic.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "footer"
+      }
+    },
+    {
       "name": "globe-arc-hue",
       "type": "registry:block",
       "title": "Flux encodés par hue",
@@ -4377,6 +4399,30 @@
       }
     },
     {
+      "name": "header-with-actions",
+      "type": "registry:block",
+      "title": "En-tête avec sélecteur de langue",
+      "description": "`actions` reçoit des éléments que `Header` place à côté du bouton de thème. Ici un `LanguageSwitcher` compact, dont le menu s'aligne à droite pour rester à l'écran.",
+      "dependencies": [],
+      "registryDependencies": [
+        "header",
+        "language-switcher",
+        "tokens-global",
+        "utils-navigation"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/header-with-actions.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/header-with-actions.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "header"
+      }
+    },
+    {
       "name": "header-with-click-handler",
       "type": "registry:block",
       "title": "En-tête avec callback de clic sur la navigation",
@@ -4608,7 +4654,7 @@
       "name": "language-switcher-local-flags",
       "type": "registry:block",
       "title": "Drapeaux distants uniquement",
-      "description": "Par défaut, chaque drapeau est cherché dans `public/flags/<iso2>.svg` puis, à défaut, sur flagcdn.com (`defaultFlagSrc`). Passer `flagSrc={flagCdnSrc}` court-circuite le fichier local et ne garde que le CDN, avec le code pays en texte si celui-ci est injoignable : la couture dans l'autre sens, utile pour un site qui ne veut pas embarquer de SVG. `flagSrc` accepte aussi une liste d'URL, essayées dans l'ordre.",
+      "description": "Par défaut, chaque drapeau est cherché dans `public/flags/<iso2>.svg` puis, à défaut, sur flagcdn.com (`defaultFlagSrc`). Passer `flagSrc={flagCdnSrc}` court-circuite le fichier local et ne garde que le CDN, avec le code pays en texte si celui-ci est injoignable. C’est utile pour un site qui ne veut pas embarquer de SVG. `flagSrc` accepte aussi une liste d'URL, essayées dans l'ordre.",
       "dependencies": [],
       "registryDependencies": [
         "language-switcher",
@@ -4761,7 +4807,7 @@
       "name": "multi-criterion-menu-basic",
       "type": "registry:block",
       "title": "Filtre composé et clause SQL",
-      "description": "`MultiCriterionMenu` combine plusieurs critères par connecteurs logiques et parenthèses. Son `onChange` renvoie `{ criteria, tree, balanced, serial }` ; `treeToSQL` transforme l'arbre en clause `WHERE`.",
+      "description": "`MultiCriterionMenu` combine plusieurs critères par connecteurs logiques et parenthèses. Son `onChange` renvoie `{ criteria, tree, balanced, serial, structuredFilters }` : `structuredFilters` part à l'API, et `treeToSQL` transforme l'arbre en clause `WHERE` à afficher.",
       "dependencies": [],
       "registryDependencies": [
         "filter",
@@ -4794,6 +4840,28 @@
           "path": "registry/examples/multi-criterion-menu-independent-values.jsx",
           "type": "registry:file",
           "target": "~/src/examples/multi-criterion-menu-independent-values.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "filter"
+      }
+    },
+    {
+      "name": "multi-criterion-menu-locked-variables",
+      "type": "registry:block",
+      "title": "Colonnes fixées d'avance",
+      "description": "`lockedVariables` donne au menu une carte par colonne : la variable n'est plus modifiable, et les cartes ne s'ajoutent ni ne se retirent. Le lecteur règle l'opération, la valeur et le connecteur.",
+      "dependencies": [],
+      "registryDependencies": [
+        "filter",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/multi-criterion-menu-locked-variables.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/multi-criterion-menu-locked-variables.jsx"
         }
       ],
       "meta": {
@@ -5422,6 +5490,72 @@
       "meta": {
         "example": true,
         "of": "tabs"
+      }
+    },
+    {
+      "name": "theme-toggle-basic",
+      "type": "registry:block",
+      "title": "Bouton de thème dans une barre d'outils",
+      "description": "`ThemeToggleButton` bascule le thème du fournisseur qui l'entoure. Dans une application, `ThemeProvider` se place une seule fois, à la racine : le bouton se pose ensuite n'importe où.",
+      "dependencies": [],
+      "registryDependencies": [
+        "theme",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/theme-toggle-basic.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/theme-toggle-basic.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "theme"
+      }
+    },
+    {
+      "name": "theme-toggle-scope",
+      "type": "registry:block",
+      "title": "Thème limité à une zone",
+      "description": "`ThemeScope` donne à une partie de la page son propre thème, sans toucher à `<html>` ni au choix mémorisé. La zone porte elle-même `data-theme`, pour que les variables CSS suivent.",
+      "dependencies": [],
+      "registryDependencies": [
+        "theme",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/theme-toggle-scope.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/theme-toggle-scope.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "theme"
+      }
+    },
+    {
+      "name": "theme-toggle-use-theme",
+      "type": "registry:block",
+      "title": "Lire le thème dans un composant",
+      "description": "`useTheme` donne le thème actif et les actions qui le changent. Utile pour un composant qui dessine sur un canvas et ne peut pas se contenter des variables CSS.",
+      "dependencies": [],
+      "registryDependencies": [
+        "theme",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/theme-toggle-use-theme.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/theme-toggle-use-theme.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "theme"
       }
     },
     {

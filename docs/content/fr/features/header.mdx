@@ -1,27 +1,100 @@
 ---
 title: Header
-description: En-tête, navigation en barre ou en rail latéral, et barre de recherche.
+description: Affiche l'en-tête d'un site avec la navigation, la barre de recherche et le bouton de thème. La disposition suit la profondeur de l'arbre de navigation.
 order: 6
+registryItem: header
 ---
 
-## Explorer les paramètres
-
-`Header` choisit seul entre barre horizontale et rail latéral repliable selon
-la profondeur de l'arbre de navigation — la surface de contrôle est donc
-volontairement mince. Ce playground démontre `onNavigationItemClick`, le seul
-point d'extension qui n'est pas déjà exercé par le `<Header>` du site de
-documentation lui-même.
+## Aperçu
 
 <ComponentPlayground name="header" />
 
-## Barre ou rail latéral
+## Comportements
 
-_À rédiger._
+<Behaviors>
+<Behavior icon="LayersIcon" title="Barre ou rail">
 
-## Barre de recherche
+Jusqu'à deux niveaux d'arbre, la navigation est une barre horizontale. À partir de trois niveaux, elle devient un rail latéral repliable.
 
-_À rédiger._
+</Behavior>
+<Behavior icon="ExpandIcon" title="Rail latéral">
 
-## Cas d'usage
+Un bouton ouvre le rail, et un clic en dehors le referme. Sa largeur se règle à la souris ou au clavier, sauf sur mobile.
 
-<ComponentPreview name="header-with-click-handler" />
+</Behavior>
+<Behavior icon="HamburgerIcon" title="Tiroir sur petit écran">
+
+Sous 1150 px de large, la barre horizontale devient un tiroir ouvert par un bouton. Sur mobile, le rail ouvert retient le focus et bloque le défilement.
+
+</Behavior>
+<Behavior icon="SearchIcon" title="Recherche">
+
+La barre de recherche s'active avec `Ctrl+K` ou `⌘K`. Les flèches parcourent les suggestions, `Entrée` ouvre la page et `Échap` referme la liste.
+
+</Behavior>
+<Behavior icon="SunMoonIcon" title="Bouton de thème">
+
+Le bouton bascule entre les thèmes clair et sombre. Il demande un `ThemeProvider` autour du header.
+
+</Behavior>
+<Behavior icon="ChevronIcon" title="Nœuds cliquables">
+
+Un nœud qui porte un `path` est un lien. Avec `linkedNodes="leaves"`, seules les feuilles le restent, et les autres nœuds ne font qu'ouvrir leurs enfants.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Accès au contenu">
+
+Un lien d'évitement mène à l'élément `#main-content` de la page. Donnez cet identifiant à votre contenu principal.
+
+</Behavior>
+</Behaviors>
+
+### Barre horizontale ou rail latéral
+
+La prop `navigationType` vaut `auto` par défaut : le header compte alors les niveaux de l'arbre.
+
+| Arbre | Niveaux | Disposition avec `auto` |
+|---|---|---|
+| Pages à plat | 1 | barre horizontale |
+| Rubriques et pages | 2 | barre horizontale, avec menus déroulants |
+| Rubriques, sous-rubriques et pages | 3 ou plus | rail latéral |
+
+`navigationType="topbar"` ou `"sidebar"` impose la disposition. Dans le rail, `useSwitcher` place les rubriques de premier niveau dans un sélecteur et n'affiche que la rubrique choisie.
+
+### Barre de recherche
+
+La barre propose les pages du site à partir d'un index statique, `search-index.<langue>.json`. Elle le charge à la première prise de focus, et `locale` choisit la langue de l'index. Le tutoriel [Barre de recherche](/tutorials/search-bar) explique comment construire l'index et comment les résultats sont classés.
+
+### Bouton de thème
+
+Le header monte le [ThemeToggleButton](/features/theme-toggle). Traduisez-le par la clé `theme` de la prop `labels`.
+
+## Usages
+
+<UseCase title="Brancher le header sur le manifeste" example="header-basic">
+
+Passez l'arbre de `config/site.config.json` à `navigationData`. `resolveNavigationTree` transforme ses chemins relatifs en chemins absolus.
+
+</UseCase>
+
+<UseCase title="Suivre les clics de navigation" example="header-with-click-handler">
+
+`onNavigationItemClick` reçoit l'élément cliqué, par exemple pour vos mesures d'audience. La navigation elle-même reste assurée par les liens.
+
+</UseCase>
+
+<UseCase title="Ajouter un sélecteur de langue" example="header-with-actions">
+
+Passez à `actions` les éléments à placer à côté du bouton de thème.
+
+</UseCase>
+
+## API
+
+### Données attendues
+
+`navigationData` est un tableau de nœuds `{ name, path, children }`. Les libellés sont des chaînes : `resolveLocalizedTree` résout ceux du manifeste, et la page [Des pages à partir du JSON](/tutorials/pages-from-json) décrit le manifeste.
+
+### Props
+
+<PropsTable name="Header" />

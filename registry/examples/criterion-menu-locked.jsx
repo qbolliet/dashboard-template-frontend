@@ -22,8 +22,8 @@ import { DEFAULT_LOCALE } from '@/i18n/config';
 // l'enum FilterOperation de l'API (EQ, BETWEEN…) ; il ne dit pas lesquelles proposer, c'est
 // le rôle de `filterOperations` dans les métadonnées de la colonne. Un libellé peut être une
 // chaîne ou un objet `{ fr, en }` : on l'aplatit avant de le passer au composant, qui
-// n'attend que des chaînes. Le site de documentation étant monolingue, il résout dans la
-// langue par défaut.
+// n'attend que des chaînes. L’exemple résout dans
+// la langue par défaut.
 const operationLabels = resolveOperationLabels(operations, DEFAULT_LOCALE, DEFAULT_LOCALE);
 
 // Une seule variable proposée : le select est désactivé, mais reste cohérent avec les
@@ -42,7 +42,7 @@ const VARIABLES = [
 const INITIAL = {
   variable: 'gdp',
   operation: 'BETWEEN',
-  value: { min: -2, max: 5 },
+  value: { min: 100, max: 110 },
   typeFamily: 'NUMBER',
   isCategorical: false,
 };

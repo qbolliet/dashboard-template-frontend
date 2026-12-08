@@ -1,0 +1,110 @@
+---
+title: ThemeToggleButton
+description: Bascule le site entre le thème clair et le thème sombre. Le choix est mémorisé dans le navigateur.
+order: 8
+registryItem: theme
+---
+
+## Aperçu
+
+<ComponentPlayground name="theme-toggle" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="SunMoonIcon" title="Icône animée">
+
+Le bouton passe du soleil à la lune selon le thème qui l'entoure.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Préférence du système">
+
+Sans choix de votre part, le thème suit celui du système, y compris quand il change.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Choix mémorisé">
+
+Un clic enregistre le thème dans `localStorage`, et la visite suivante le reprend.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Accessibilité">
+
+Le bouton annonce le thème actif et celui qu'il propose, et expose son état par `aria-pressed`. `Entrée` et `Espace` l'actionnent.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Thème local">
+
+Sous un `ThemeScope`, le bouton ne change que cette zone, et rien n'est mémorisé. La zone reprend le thème de la page dès que celle-ci change.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Poser le bouton dans une barre d'outils" example="theme-toggle-basic">
+
+Le bouton n'a rien à recevoir. Il lit et change le thème du fournisseur qui l'entoure.
+
+</UseCase>
+
+<UseCase title="Adapter un composant au thème actif" example="theme-toggle-use-theme">
+
+Appelez `useTheme` pour lire `theme`, `isDark` ou `isLight`, et pour agir avec `toggleTheme` ou `setTheme`. Le serveur rend toujours `light` : attendez l'hydratation avant d'écrire le thème dans la page.
+
+</UseCase>
+
+<UseCase title="Donner son propre thème à une zone" example="theme-toggle-scope">
+
+Entourez la zone de `ThemeScope`, puis posez `data-theme` sur son conteneur, une fois la zone hydratée.
+
+</UseCase>
+
+## API
+
+### Installer le thème
+
+<Steps>
+<Step title="Monter le fournisseur">
+
+Placez `ThemeProvider` à la racine de l'application. Sans lui, `useTheme` lève une erreur.
+
+</Step>
+<Step title="Poser le thème avant le premier affichage">
+
+Ajoutez ce script dans le `<head>` du document. Il évite qu'une page sombre s'affiche d'abord en clair.
+
+```jsx
+const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+
+<html lang="fr" suppressHydrationWarning>
+  <head>
+    <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+  </head>
+  <body>
+    <ThemeProvider>{children}</ThemeProvider>
+  </body>
+</html>
+```
+
+</Step>
+</Steps>
+
+<Callout tone="warning">
+
+L'item `theme` du registry n'installe pas ce script. Copiez-le dans votre mise en page racine.
+
+</Callout>
+
+### ThemeToggleButton
+
+La prop `labels` traduit les textes du bouton : `light`, `dark`, `toggle`, `switchTo` et `current`.
+
+<PropsTable name="ThemeToggleButton" />
+
+### ThemeProvider
+
+<PropsTable name="ThemeProvider" />
+
+### ThemeScope
+
+<PropsTable name="ThemeScope" />

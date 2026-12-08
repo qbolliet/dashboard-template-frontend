@@ -49,6 +49,31 @@
   overflow: visible;
 }
 
+// Un <Header> rendu dans un cadre y reste confiné. Son rail latéral et son tiroir mobile
+// sont en `position: fixed` : sans `contain: layout`, ils s'ancreraient à la fenêtre et
+// recouvriraient la page de documentation. La hauteur laisse la place de les ouvrir, et
+// `overflow: hidden` coupe le rail, haut comme la fenêtre.
+//
+// Sans marge intérieure : le header occupe toute la largeur et partage son bord haut avec
+// le rail, comme sur une page. Le bouton de thème du cadre passe alors en bas, pour ne pas
+// recouvrir celui du header.
+.doc-preview-frame:has(.primary-header) {
+  contain: layout;
+  min-height: var(--docs-demo-header-min-height);
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 0;
+
+  > .doc-preview-frame__theme {
+    top: auto;
+    bottom: var(--spacing-sm);
+  }
+
+  > p {
+    padding-inline: var(--docs-demo-padding);
+  }
+}
+
 // Largeur du composant rendu, surchargeable par le schéma d'un playground (`frame`) : une
 // carte étirée sur toute la colonne ne ressemble plus à une carte. Sans surcharge, `auto`
 // et `auto` laissent l'étirement par défaut du flex, inchangé pour les autres playgrounds.

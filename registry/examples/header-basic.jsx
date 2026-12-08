@@ -18,8 +18,8 @@ import { DEFAULT_LOCALE } from '@/i18n/config';
 
 // Le manifeste porte des libellés traduits (`{ fr, en }`) :
 // `resolveLocalizedTree` les aplatit en chaînes avant que l'arbre n'atteigne le
-// composant. Le site de documentation étant monolingue, il résout dans la langue
-// par défaut.
+// composant. L’exemple résout dans
+// la langue par défaut.
 const navigationData = resolveNavigationTree(
     resolveLocalizedTree(siteConfig.navigation.tree, DEFAULT_LOCALE, DEFAULT_LOCALE),
 );

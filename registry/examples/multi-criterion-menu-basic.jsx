@@ -4,8 +4,9 @@
  * Filtre composé et clause SQL
  *
  * `MultiCriterionMenu` combine plusieurs critères par connecteurs logiques et
- * parenthèses. Son `onChange` renvoie `{ criteria, tree, balanced, serial }` ;
- * `treeToSQL` transforme l'arbre en clause `WHERE`.
+ * parenthèses. Son `onChange` renvoie
+ * `{ criteria, tree, balanced, serial, structuredFilters }` : `structuredFilters` part à
+ * l'API, et `treeToSQL` transforme l'arbre en clause `WHERE` à afficher.
  *
  * @item filter
  */
@@ -23,8 +24,8 @@ import { DEFAULT_LOCALE } from '@/i18n/config';
 // l'enum FilterOperation de l'API (EQ, BETWEEN…) ; il ne dit pas lesquelles proposer, c'est
 // le rôle de `filterOperations` dans les métadonnées de la colonne. Un libellé peut être une
 // chaîne ou un objet `{ fr, en }` : on l'aplatit avant de le passer au composant, qui
-// n'attend que des chaînes. Le site de documentation étant monolingue, il résout dans la
-// langue par défaut.
+// n'attend que des chaînes. L’exemple résout dans
+// la langue par défaut.
 const operationLabels = resolveOperationLabels(operations, DEFAULT_LOCALE, DEFAULT_LOCALE);
 
 // Chaque feuille de l'arbre porte un drapeau `complete` : un critère auquel il

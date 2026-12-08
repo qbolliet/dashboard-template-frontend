@@ -1,0 +1,48 @@
+---
+title: Footer
+description: Ferme la page avec le logo du site et une mention de droits. Le logo ramène à l'accueil.
+order: 9
+registryItem: footer
+---
+
+## Aperçu
+
+<ComponentPlayground name="footer" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="ChevronIcon" title="Retour à l'accueil">
+
+Le logo est un lien vers `homeHref`, la racine du site par défaut.
+
+</Behavior>
+<Behavior icon="SunMoonIcon" title="Logo adapté au thème">
+
+La variable `--logo-filter` ajuste le logo au thème clair ou sombre.
+
+</Behavior>
+<Behavior icon="CompressIcon" title="Petit écran">
+
+Le logo et la mention occupent deux colonnes. Sur un écran étroit, ils s'empilent.
+
+</Behavior>
+</Behaviors>
+
+## Usages
+
+<UseCase title="Signer les pages d'un site" example="footer-basic">
+
+Passez votre mention à `copyrightText`. Sur un site à plusieurs langues, donnez à `homeHref` l'accueil de la langue courante.
+
+</UseCase>
+
+## API
+
+### Logo
+
+Le composant affiche `public/logo.svg`, livré avec l'item. Remplacez ce fichier par votre logo.
+
+### Props
+
+<PropsTable name="Footer" />

@@ -6,54 +6,55 @@ import CriterionMenu from '@/features/filter/components/CriterionMenu/CriterionM
 import { useVariableMetadata, metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
 import operations from '@config/filter/operations.json';
 import { isDateFamily, isNumericFamily, resolveOperationLabels } from '@/features/filter/utils/filterTypes';
-import { DEFAULT_LOCALE } from '@/i18n/config';
 import { expr } from '@/features/docs/utils/serializeJsx';
-
-// Les libellés d'opérateurs de config/filter/operations.json (indexés par valeur
-// d'enum de l'API) acceptent la forme `{ fr, en }` : on les aplatit avant de les passer au composant, qui
-// n'attend que des chaînes. Le site de documentation étant monolingue, il résout dans
-// la langue par défaut.
-const operationLabels = resolveOperationLabels(operations, DEFAULT_LOCALE, DEFAULT_LOCALE);
+import { useDocsLocale } from '@/features/docs/providers/DocsLocaleProvider';
 
 // =================================================================
 // PLAYGROUND — CriterionMenu
 // =================================================================
-// UNE CARTE, PAS LA GRILLE DES CINQ TYPES : la grille (numérique / date / catégoriel /
-// texte / parenthèses) montre cinq combinaisons FIGÉES, ce qui relève de l'exemple de
-// registry (`criterion-menu-basic`) et non du playground. Ici on répond à « que fait
-// cette prop ». Le type de variable est lui-même un contrôle, ce qui couvre la
-// même matière de façon interactive.
+// Une seule carte, et un contrôle qui choisit le TYPE de la variable : le champ de saisie
+// et les opérations changent avec lui. Les combinaisons figées (colonne verrouillée,
+// parenthèses) sont des exemples de registry.
 //
-// `hideOperationWhenSet` n'est PAS une prop du composant : `toProps` la traduit
-// en `showOperation`, et le contrôle
-// est nommé d'après ce qu'il fait, pas d'après une prop qui n'existe pas.
+// `kind` n'est pas une prop du composant : il choisit le critère de départ, dans l'aperçu
+// comme dans le code généré (`scaffold.dataCode` est une fonction des props).
 
-// Critères initiaux par type.
+// Critères de départ par type : la valeur réelle (aperçu) et son écriture (code généré).
 const SEEDS = {
-    numérique: { variable: 'gdp', operation: 'BETWEEN', value: { min: -2, max: 5 }, typeFamily: 'NUMBER', isCategorical: false, bracketLeft: false, bracketRight: false },
-    date: { variable: 'date_obs', operation: 'BETWEEN', value: '', typeFamily: 'DATE', isCategorical: false, bracketLeft: false, bracketRight: false },
-    catégoriel: { variable: 'indicator', operation: 'IN', value: [], typeFamily: 'TEXT', isCategorical: true, bracketLeft: false, bracketRight: false },
-    texte: { variable: 'libelle', operation: 'EQ', value: '', typeFamily: 'TEXT', isCategorical: false, bracketLeft: false, bracketRight: false },
+    number: { variable: 'gdp', operation: 'BETWEEN', value: { min: 100, max: 110 }, typeFamily: 'NUMBER', isCategorical: false },
+    date: { variable: 'date_obs', operation: 'BETWEEN', value: '', typeFamily: 'DATE', isCategorical: false },
+    category: { variable: 'indicator', operation: 'IN', value: [], typeFamily: 'TEXT', isCategorical: true },
+    text: { variable: 'libelle', operation: 'EQ', value: '', typeFamily: 'TEXT', isCategorical: false },
+};
+
+const SEED_CODE = {
+    number: "{ variable: 'gdp', operation: 'BETWEEN', value: { min: 100, max: 110 }, typeFamily: 'NUMBER', isCategorical: false }",
+    date: "{ variable: 'date_obs', operation: 'BETWEEN', value: '', typeFamily: 'DATE', isCategorical: false }",
+    category: "{ variable: 'indicator', operation: 'IN', value: [], typeFamily: 'TEXT', isCategorical: true }",
+    text: "{ variable: 'libelle', operation: 'EQ', value: '', typeFamily: 'TEXT', isCategorical: false }",
 };
 
 export const controls = {
     kind: {
         type: 'radio',
-        options: ['numérique', 'date', 'catégoriel', 'texte'],
-        label: 'Type de variable',
-        default: 'numérique',
+        options: ['number', 'date', 'category', 'text'],
+        labels: {
+            number: { fr: 'Nombre', en: 'Number' },
+            date: { fr: 'Date', en: 'Date' },
+            category: { fr: 'Catégorie', en: 'Category' },
+            text: { fr: 'Texte', en: 'Text' },
+        },
+        label: { fr: 'Type de variable', en: 'Variable type' },
+        default: 'number',
         row: 0,
     },
-    validate: { type: 'boolean', label: 'validate', default: false, row: 1 },
-    footer: { type: 'boolean', label: 'footer', default: false, row: 1 },
-    showLabels: { type: 'boolean', label: 'showLabels', default: false, row: 1 },
-    showSlider: { type: 'boolean', label: 'showSlider', default: true, row: 1 },
-    parentheses: { type: 'boolean', label: 'parentheses', default: false, row: 1 },
-    hideOperationWhenSet: { type: 'boolean', label: 'Masquer l’opération une fois choisie', default: false, row: 2 },
-    // Démonstration du figeage « filtre de dashboard fixé sur une colonne » : la variable
-    // n'est plus qu'une seule option (celle du seed) et le select se désactive via
-    // `lockedVariable`, plutôt que de laisser l'utilisateur en changer.
-    locked: { type: 'boolean', label: 'locked (variable figée)', default: false, row: 2 },
+    validate: { type: 'boolean', label: { fr: 'Validation', en: 'Validation' }, default: false, row: 1 },
+    footer: { type: 'boolean', label: { fr: 'Pastille de validité', en: 'Validity badge' }, default: false, row: 1 },
+    showLabels: { type: 'boolean', label: { fr: 'Libellés des lignes', en: 'Row labels' }, default: false, row: 1 },
+    showSlider: { type: 'boolean', label: { fr: 'Curseur', en: 'Slider' }, default: true, row: 1 },
+    parentheses: { type: 'boolean', label: { fr: 'Parenthèses', en: 'Brackets' }, default: false, row: 2 },
+    showOperation: { type: 'boolean', label: { fr: 'Ligne Opération', en: 'Operation row' }, default: true, row: 2 },
+    lockedVariable: { type: 'boolean', label: { fr: 'Variable figée', en: 'Locked variable' }, default: false, row: 2 },
 };
 
 export const scaffold = {
@@ -61,23 +62,37 @@ export const scaffold = {
     imports: [
         "import { useState } from 'react';",
         "import CriterionMenu from '@/features/filter/components/CriterionMenu/CriterionMenu';",
+        "import { useVariableMetadata, metadataToVariables } from '@/features/filter/sources/useVariableMetadata';",
+        "import { resolveOperationLabels } from '@/features/filter/utils/filterTypes';",
         "import operations from '@config/filter/operations.json';",
     ],
-    dataCode: `// \`criterion\` est un état contrôlé ; \`variables\` vient des métadonnées de l'API.
-const [criterion, setCriterion] = useState(initialCriterion);`,
-    // Molettes de démonstration : elles n'existent que dans le playground.
+    dataCode: ({ kind }) => [
+        `const [criterion, setCriterion] = useState(${SEED_CODE[kind]});`,
+        'const { fields } = useVariableMetadata();',
+        'const variables = metadataToVariables(fields);',
+        "const operationLabels = resolveOperationLabels(operations, 'fr', 'fr');",
+    ].join('\n'),
+    // Molette de démonstration : elle n'existe que dans le playground.
     omit: ['kind'],
-    always: ['criterion', 'onChange', 'variables', 'operationLabels'],
+    // `showSlider` part allumé dans le playground, alors que le composant l'éteint par
+    // défaut : la règle « défaut omis » le retirerait du code.
+    always: ['criterion', 'onChange', 'variables', 'operationLabels', 'showSlider'],
 };
 
-export const hint = (
-    <>
-        <code>showSlider</code> n&apos;a d&apos;effet que sur les types numériques et date.
-        Le critère porte son <code>typeFamily</code> et son <code>isCategorical</code>
-        {' '}(métadonnées de l&apos;API) ; les opérations proposées sont celles que l&apos;API
-        {' '}accepte sur la colonne (<code>filterOperations</code>).
-    </>
-);
+export const hint = {
+    fr: (
+        <>
+            Le curseur ne concerne que les nombres et les dates. La pastille de validité
+            demande aussi <code>validate</code>.
+        </>
+    ),
+    en: (
+        <>
+            The slider only applies to numbers and dates. The validity badge also requires{' '}
+            <code>validate</code>.
+        </>
+    ),
+};
 
 /**
  * Maps the control values onto real `<CriterionMenu>` props.
@@ -85,16 +100,11 @@ export const hint = (
  * @param {Object} values - Current control values.
  * @returns {Object} Props handed to both the preview and the serializer.
  */
-export const toProps = ({ kind, hideOperationWhenSet, locked, ...rest }) => ({
+export const toProps = ({ kind, ...rest }) => ({
     criterion: expr('criterion', SEEDS[kind]),
     onChange: expr('setCriterion', undefined),
     variables: expr('variables', undefined),
-    operationLabels: expr('operations', operationLabels),
-    // `showOperation` masque l'opération une fois qu'elle est renseignée.
-    showOperation: !hideOperationWhenSet || !SEEDS[kind].operation,
-    // `locked` est le nom du contrôle (parle du scénario) ; `lockedVariable` est le nom
-    // réel de la prop du composant (désactive le select Variable).
-    lockedVariable: locked,
+    operationLabels: expr('operationLabels', undefined),
     kind,
     ...rest,
 });
@@ -108,20 +118,12 @@ export const toProps = ({ kind, hideOperationWhenSet, locked, ...rest }) => ({
  *
  * @param {Object} props - Component props.
  * @param {Object} props.seed - Initial criterion.
- * @param {Array<Object>} props.variables - Selectable variables.
  * @returns {JSX.Element} The rendered card.
  */
-const CriterionCard = ({ seed, variables, ...rest }) => {
+const CriterionCard = ({ seed, ...rest }) => {
     const [criterion, setCriterion] = useState(seed);
 
-    return (
-        <CriterionMenu
-            criterion={criterion}
-            onChange={setCriterion}
-            variables={variables}
-            operationLabels={operationLabels}
-            {...rest} />
-    );
+    return <CriterionMenu criterion={criterion} onChange={setCriterion} {...rest} />;
 };
 
 /**
@@ -129,28 +131,27 @@ const CriterionCard = ({ seed, variables, ...rest }) => {
  *
  * @param {Object} props - Props derived from the controls.
  * @param {string} props.kind - Demo-only knob selecting the seeded variable type.
- * @param {boolean} props.lockedVariable - Demo-only knob restricting `variables` to the
- *   seeded variable and disabling the Variable select (dashboard filter fixed to one
- *   column).
+ * @param {boolean} props.lockedVariable - Disables the variable select; the preview then
+ *   offers the seeded variable alone.
  * @returns {JSX.Element} The rendered criterion card.
  */
 const CriterionMenuPlayground = ({
     kind, validate, footer, showLabels, showSlider, parentheses, showOperation, lockedVariable,
 }) => {
+    const { locale, defaultLocale } = useDocsLocale();
     const { fields } = useVariableMetadata();
     const allVars = metadataToVariables(fields);
 
     // Sous-ensemble de variables cohérent avec le type sélectionné : proposer une date
     // dans une carte numérique n'apprendrait rien sur la prop qu'on manipule.
     const kindVars = allVars.filter((variable) => {
-        if (kind === 'catégoriel') return variable.isCategorical;
+        if (kind === 'category') return variable.isCategorical;
         if (kind === 'date') return !variable.isCategorical && isDateFamily(variable.typeFamily);
-        if (kind === 'numérique') return !variable.isCategorical && isNumericFamily(variable.typeFamily);
+        if (kind === 'number') return !variable.isCategorical && isNumericFamily(variable.typeFamily);
         return !variable.isCategorical && !isNumericFamily(variable.typeFamily) && !isDateFamily(variable.typeFamily);
     });
 
-    // `locked` (« filtre de dashboard fixé sur une colonne ») : plus qu'une seule variable
-    // sélectionnable — celle déjà semée pour ce type — en plus de désactiver le select.
+    // Variable figée : une seule variable sélectionnable, celle déjà posée pour ce type.
     const variables = lockedVariable
         ? kindVars.filter((variable) => variable.value === SEEDS[kind].variable)
         : kindVars;
@@ -160,6 +161,7 @@ const CriterionMenuPlayground = ({
             key={kind}
             seed={SEEDS[kind]}
             variables={variables}
+            operationLabels={resolveOperationLabels(operations, locale, defaultLocale)}
             validate={validate}
             footer={footer}
             showLabels={showLabels}

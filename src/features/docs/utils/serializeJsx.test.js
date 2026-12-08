@@ -123,6 +123,15 @@ describe('enveloppe du code généré', () => {
         expect(code).toContain('  const a = 1;\n\n  const b = 2;');
     });
 
+    it('accepte des données calculées à partir des props', () => {
+        const code = serializeJsx(
+            { ...scaffold, dataCode: ({ value }) => `const seed = '${value}';` },
+            { value: 'y' },
+        );
+
+        expect(code).toContain("const seed = 'y';");
+    });
+
     it('ajoute « use client » au playground select-menu, qui tient un état', () => {
         expect(generate(selectMenu).code.startsWith("'use client';")).toBe(true);
     });

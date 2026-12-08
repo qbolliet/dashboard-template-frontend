@@ -1,0 +1,190 @@
+---
+title: MultiCriterionMenu
+description: Combine plusieurs critères par des connecteurs logiques et des parenthèses. Renvoie un filtre prêt à envoyer à l'API.
+order: 4
+registryItem: filter
+---
+
+## Aperçu
+
+<ComponentPlayground name="multi-criterion-menu" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="BracketLeftIcon" title="Parenthèses et connecteurs">
+
+Les cartes sont reliées par `ET` ou `OU`, et chacune peut ouvrir ou fermer une parenthèse. Le connecteur placé avant une parenthèse ouvrante s'applique à tout le groupe.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Précédence">
+
+Dans un même groupe, l'API applique `ET` avant `OU`. `A ET B OU C` se lit donc `(A ET B) OU C`.
+
+</Behavior>
+<Behavior icon="FilterIcon" title="Valeurs dépendantes">
+
+Chaque carte propose les valeurs encore atteignables compte tenu des autres critères. `dependentValues={false}` lui rend les valeurs de toute la colonne.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Filtre latent">
+
+`baseFilter` ajoute au menu un filtre qu'aucune carte n'affiche. Passez-lui la sortie d'un autre menu pour les chaîner.
+
+</Behavior>
+<Behavior icon="CopyIcon" title="Sortie structurée">
+
+`onChange` renvoie `structuredFilters`, le filtre que les requêtes de l'API acceptent. Les critères incomplets en sont absents.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Clause lisible">
+
+`treeToSQL` convertit l'arbre du filtre en une clause `WHERE` à afficher. L'API ne reçoit jamais ce texte.
+
+</Behavior>
+<Behavior icon="PlusIcon" title="Ajout et retrait">
+
+Un bouton ajoute une carte, ou le menu le fait seul avec `addMode="auto"` quand la dernière est complète. `maxCriteria` plafonne leur nombre, et une carte unique ne se retire pas.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Émission">
+
+Le menu émet au montage, puis aussitôt à chaque changement de structure. Pendant la frappe, il attend 300 ms ou la sortie du champ.
+
+</Behavior>
+</Behaviors>
+
+### Sortie du menu
+
+`onChange` reçoit un seul objet, qui contient cinq clés.
+
+| Clé | Contenu |
+|---|---|
+| `structuredFilters` | le filtre à passer à l'API, ou `null` si aucun critère n'est exploitable |
+| `criteria` | la liste à plat des cartes, à repasser en `defaultCriteria` pour les restaurer |
+| `tree` | l'arbre des cartes, groupé selon les parenthèses |
+| `balanced` | `false` tant qu'une parenthèse reste ouverte ou orpheline |
+| `serial` | l'arbre sans ses champs internes, pour l'affichage |
+
+`structuredFilters` omet un critère incomplet avec son connecteur. Des parenthèses déséquilibrées ne donnent aucun filtre venant des cartes. Les dates saisies dans l'ordre de la langue (`dateOrder`) partent au format ISO 8601.
+
+Passez ce filtre à `getFactTableWithMetadata`, `getAggregates` ou `getFieldStats`. `andNodes` le combine aux filtres de colonne d'un tableau, et `columnCriteria` convertit ces derniers.
+
+```jsx
+const menuNode = result?.structuredFilters ?? null;
+const structuredFilters = andNodes(menuNode, columnCriteria(columnFilters, columns));
+```
+
+### Valeurs proposées
+
+Le périmètre d'une carte est l'ensemble des lignes dont ses valeurs sont tirées. Le menu l'obtient en remplaçant la carte par « vrai » dans l'expression, puis en simplifiant. Voici le périmètre de la carte A.
+
+| Expression | Périmètre de A |
+|---|---|
+| `A ET B` | `B` |
+| `A OU B` | toute la colonne |
+| `(A OU B) ET D` | `D` |
+| `A ET B OU D` | `B OU D` |
+
+Un critère incomplet ne restreint rien, et une parenthèse non fermée laisse toute la colonne. Le périmètre suit les critères émis, et non chaque frappe.
+
+Le périmètre agit différemment selon le champ :
+
+- Un menu de valeurs ne liste que les valeurs présentes dans le périmètre, et la recherche s'y limite.
+- Une valeur déjà choisie reste sélectionnée et listée, même hors périmètre, pour que vous puissiez la décocher.
+- Un périmètre vide affiche « Aucun résultat » dans le menu.
+- Un curseur ajuste sa piste au périmètre, sans jamais perdre la valeur courante.
+- La validation d'un champ numérique ou date porte toujours sur toute la colonne.
+
+Au-delà de 50 valeurs, une liste plate ne montre une valeur hors périmètre que dans ses étiquettes.
+
+### Filtre latent et menus chaînés
+
+Le filtre latent est un filtre que le menu applique sans l'afficher. Par défaut, il est joint aux cartes par un `ET`, et chaque côté reste un sous-groupe. Voici le résultat quand un menu A contient `A1 OU A2` et qu'un menu B, qui le reçoit, contient `B1 ET B2`.
+
+```
+structuredFilters de B
+└─ ET
+   ├─ ( A1 OU A2 )      ← filtre latent (sortie de A)
+   └─ ( B1 ET B2 )      ← cartes de B
+```
+
+| Menu A | Cartes de B | `structuredFilters` de B |
+|---|---|---|
+| `A1 OU A2` | `B1 ET B2` | `(A1 OU A2) ET (B1 ET B2)` |
+| `A1 OU A2` | aucune carte complète | `A1 OU A2` |
+| aucun filtre | `B1 ET B2` | `B1 ET B2` |
+| aucun filtre | aucune carte complète | `null` |
+
+`baseFilter` accepte plusieurs formes :
+
+| Valeur de `baseFilter` | Filtre appliqué |
+|---|---|
+| `null` (défaut) | aucun |
+| la sortie d'un `MultiCriterionMenu` | son `structuredFilters` |
+| un groupe `{ children }` | le groupe tel quel |
+| une feuille `{ criterion }` | le seul critère |
+
+Une feuille suffit à imposer le périmètre d'une page, sans carte que le lecteur pourrait retirer.
+
+```jsx
+<MultiCriterionMenu
+  variables={variables}
+  baseFilter={{ criterion: { variable: 'country', operation: 'IN', value: ['France'] } }} />
+```
+
+La clé `connector` change la jointure : `AND` par défaut, `OR`, `AND_NOT` ou `OR_NOT`. Écrivez par exemple `{ ...filterA, connector: 'OR' }`. Le périmètre des cartes en tient compte.
+
+| `connector` | Expression | Périmètre de la carte A |
+|---|---|---|
+| `AND` | `base ET (A ET B)` | `base ET B` |
+| `OR` | `base OU (A ET B)` | `base OU B` |
+| `OR` | `base OU A` | toute la colonne |
+| `AND_NOT` | `base ET NON (A OU B)` | `base ET NON B` |
+| `AND_NOT` | `base ET NON (A ET B)` | `base` |
+
+Avec `dependentValues={false}`, les cartes ne se restreignent plus entre elles. Elles restent bornées par le filtre latent sous `AND` et `AND_NOT`, mais pas sous `OR` et `OR_NOT`.
+
+<Callout tone="warning">
+
+`criteria`, `tree` et `serial` ne décrivent que les cartes affichées. Pour restaurer un menu, repassez `baseFilter` en plus de `defaultCriteria`.
+
+</Callout>
+
+## Usages
+
+<UseCase title="Composer un filtre et l'afficher en clair" example="multi-criterion-menu-basic">
+
+Gardez la sortie de `onChange` dans un état. `treeToSQL` écrit la clause dès que les parenthèses se referment et que chaque critère est complet.
+
+</UseCase>
+
+<UseCase title="Faire dépendre un menu d'un autre" example="multi-criterion-menu-base-filter">
+
+Passez la sortie du premier menu au `baseFilter` du second. Le second réémet dès que le premier change, et vous pouvez en chaîner d'autres.
+
+</UseCase>
+
+<UseCase title="Proposer toutes les valeurs de chaque colonne" example="multi-criterion-menu-independent-values">
+
+Passez `dependentValues={false}` quand les critères se choisissent indépendamment les uns des autres.
+
+</UseCase>
+
+<UseCase title="Fixer les colonnes d'un filtre" example="multi-criterion-menu-locked-variables">
+
+`lockedVariables` crée une carte par colonne, sans ajout ni retrait. Montez le menu une fois les variables chargées, car il construit ses cartes au montage.
+
+</UseCase>
+
+## API
+
+### Données attendues
+
+Passez à `variables` le résultat de `metadataToVariables`, et à `operationLabels` celui de `resolveOperationLabels`. La page [CriterionMenu](/features/criterion-menu) décrit leur forme et les opérations proposées par type de colonne.
+
+`defaultCriteria` est lu au montage. Chaque élément reprend la forme de `criteria`, et `connectorBefore` le relie au précédent.
+
+### Props
+
+<PropsTable name="MultiCriterionMenu" />
