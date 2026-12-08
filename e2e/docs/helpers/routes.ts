@@ -54,7 +54,7 @@ function isDraft(source: string): boolean {
   return /^draft\s*:\s*true\s*$/m.test(match[1]);
 }
 
-/** `index.mdx` → '/', `design-system/tokens.mdx` → '/design-system/tokens'. */
+/** `index.mdx` → '/', `design-system/colors.mdx` → '/design-system/colors'. */
 function toPagePath(relative: string): string {
   const withoutExtension = relative.replace(/\.mdx$/, '');
   const withoutIndex = withoutExtension.replace(/(^|\/)index$/, '');

@@ -1,0 +1,17 @@
+// ===== TOKENS DES PLANCHES DU DESIGN SYSTEM =====
+// Métriques partagées par les planches de components/foundations/ (<ColorRoles>,
+// <TypeScale>, <SpacingScale>…). Un seul fichier pour toutes : elles composent une même
+// famille d'objets (cartes, tables, rampes) et doivent s'aligner d'une page à l'autre.
+// Importées par Foundations.scss.
+
+:root {
+  // Écart entre les cartes d'une grille, et marge intérieure d'une carte ou d'une cellule.
+  --docs-foundation-gap: var(--spacing-md);
+  --docs-foundation-padding: var(--spacing-lg);
+  // Pastille de couleur d'une ligne de rôle (40 px).
+  --docs-foundation-swatch-size: var(--spacing-4xl);
+  // Petit corps des en-têtes de colonnes, des légendes et des valeurs d'une rampe (10 px).
+  --docs-foundation-caption-size: calc(var(--font-size-xs) - var(--spacing-2px));
+  // Hauteur d'un aperçu (rayon, ombre) : de quoi montrer la forme sans écraser la carte.
+  --docs-foundation-demo-height: calc(2 * var(--spacing-4xl) + var(--spacing-sm));
+}

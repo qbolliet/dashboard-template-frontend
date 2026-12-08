@@ -432,7 +432,7 @@ ce tableau), jamais dans une page.
 | `<PropsTable name="…">` | Table des props générée. | existant |
 | `<IconGallery>` | Grille de toutes les icônes de `src/components/icons`, import copiable au clic, couleur héritée au choix. | P7 |
 | `<TokenCascade>`, `<TokenPlayground …>` | Démonstrations de la cascade et de la surcharge de tokens. | existant |
-| `<FontFamilies>`, `<TypeScale>`, `<FontWeights>`, `<LineHeights>`, `<ColorRoles>`, `<ColorScale>`, `<ThemeComparison>`, `<SpacingScale>`, `<RadiusScale>`, `<ShadowScale>`, `<TransitionScale>`, `<ZIndexScale>` | Planches du design system (§9). | P10 |
+| `<FontFamilies>`, `<TypeScale>`, `<FontWeights>`, `<LineHeights>`, `<TypeInContext>`, `<ColorRoles>`, `<ColorScale>`, `<ThemeComparison>`, `<SpacingScale>`, `<RadiusScale>`, `<ShadowScale>`, `<TransitionScale>`, `<ZIndexScale>`, `<TokenComposition>` | Planches du design system (§9), dans `src/features/docs/components/foundations/`. | P10 |
 | `<PagePreview example="…">` | Aperçu pleine largeur d'une page complète, avec code (§10). | P12 |
 
 `<TokenReference>` et la page « Tokens » disparaissent (P10).
@@ -580,8 +580,9 @@ vérifie l'inventaire dans `registry/registry.json` et signale tout item oublié
   `src/styles/globals/tokens/`, `src/styles/globals/typography.scss`. Aucun token de
   feature ni de composant.
 - Les valeurs ne sont **pas recopiées** dans les pages. `scripts/build-tokens-doc.js`
-  émet, en plus de `public/tokens.json`, un module `docs/__tokens-global__.json` restreint
-  aux trois sources ci-dessus, avec les valeurs claire et sombre. Les planches (Server
+  émet `docs/__tokens-global__.json` (commité), restreint aux trois sources ci-dessus, avec
+  les valeurs claire et sombre. `public/tokens.json`, qui ne servait qu'à `<TokenReference>`,
+  n'est plus produit. Les planches (Server
   Components) l'importent. Les échantillons de couleur affichent `hsl(var(--token))`, ce
   qui les rend justes dans un cadre au thème local.
 - Les textes d'usage (« Corps de texte par défaut », « Légendes, badges ») sont des

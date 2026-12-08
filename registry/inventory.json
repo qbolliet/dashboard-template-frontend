@@ -1,8 +1,8 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-06T19:20:27.420Z",
+  "generatedAt": "2026-12-08T18:33:32.920Z",
   "unitCount": 62,
-  "fileCount": 545,
+  "fileCount": 594,
   "fanoutThreshold": 3,
   "units": {
     "accessible-icon": {
@@ -1018,7 +1018,7 @@
         "src/features/docs"
       ],
       "clientBoundary": true,
-      "fileCount": 51,
+      "fileCount": 100,
       "files": [
         {
           "path": "src/features/docs/_colors.scss",
@@ -1027,6 +1027,62 @@
         {
           "path": "src/features/docs/_tokens.scss",
           "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/Behaviors/_colors.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/Behaviors/_tokens.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/Behaviors/Behavior.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/Behaviors/Behaviors.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/Behaviors/Behaviors.scss",
+          "kind": "style"
+        },
+        {
+          "path": "src/features/docs/components/Callout/_colors.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/Callout/_tokens.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/Callout/Callout.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/Callout/Callout.scss",
+          "kind": "style"
+        },
+        {
+          "path": "src/features/docs/components/CardLinks/_colors.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/CardLinks/_tokens.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/CardLinks/CardLink.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/CardLinks/CardLinks.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/CardLinks/CardLinks.scss",
+          "kind": "style"
         },
         {
           "path": "src/features/docs/components/ComponentPlayground/ComponentPlayground.jsx",
@@ -1069,10 +1125,6 @@
           "kind": "style"
         },
         {
-          "path": "src/features/docs/components/DocsCodeBlock/_colors.scss",
-          "kind": "tokens"
-        },
-        {
           "path": "src/features/docs/components/DocsCodeBlock/DocsCodeBlock.jsx",
           "kind": "component"
         },
@@ -1089,11 +1141,23 @@
           "kind": "style"
         },
         {
+          "path": "src/features/docs/components/DocsLocaleSwitcher/DocsLocaleSwitcher.jsx",
+          "kind": "component"
+        },
+        {
           "path": "src/features/docs/components/DocsMissing/DocsMissing.jsx",
           "kind": "component"
         },
         {
           "path": "src/features/docs/components/DocsMissing/DocsMissing.scss",
+          "kind": "style"
+        },
+        {
+          "path": "src/features/docs/components/DocsPage/DocsPage.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/DocsPage/DocsPage.scss",
           "kind": "style"
         },
         {
@@ -1129,6 +1193,102 @@
           "kind": "style"
         },
         {
+          "path": "src/features/docs/components/foundations/_colors.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/foundations/_tokens.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/foundations/ColorRoles.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/ColorScale.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/FontFamilies.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/FontWeights.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/Foundations.scss",
+          "kind": "style"
+        },
+        {
+          "path": "src/features/docs/components/foundations/FoundationSource.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/LineHeights.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/RadiusScale.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/ShadowScale.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/SpacingScale.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/ThemeComparison.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/TokenComposition.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/TransitionScale.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/TypeInContext.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/TypeScale.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/foundations/ZIndexScale.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/IconGallery/_colors.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/IconGallery/_tokens.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/IconGallery/IconGallery.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/IconGallery/IconGallery.scss",
+          "kind": "style"
+        },
+        {
+          "path": "src/features/docs/components/PlaygroundControls/_colors.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/PlaygroundControls/_tokens.scss",
+          "kind": "tokens"
+        },
+        {
           "path": "src/features/docs/components/PlaygroundControls/PlaygroundControlPanel.jsx",
           "kind": "component"
         },
@@ -1161,6 +1321,26 @@
           "kind": "style"
         },
         {
+          "path": "src/features/docs/components/Steps/_colors.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/Steps/_tokens.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/Steps/Step.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/Steps/Steps.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/Steps/Steps.scss",
+          "kind": "style"
+        },
+        {
           "path": "src/features/docs/components/TokenCascade/_tokens.scss",
           "kind": "tokens"
         },
@@ -1185,28 +1365,20 @@
           "kind": "style"
         },
         {
-          "path": "src/features/docs/components/TokenReference/_colors.scss",
+          "path": "src/features/docs/components/UseCase/_colors.scss",
           "kind": "tokens"
         },
         {
-          "path": "src/features/docs/components/TokenReference/_tokens.scss",
+          "path": "src/features/docs/components/UseCase/_tokens.scss",
           "kind": "tokens"
         },
         {
-          "path": "src/features/docs/components/TokenReference/TokenChain.jsx",
+          "path": "src/features/docs/components/UseCase/UseCase.jsx",
           "kind": "component"
         },
         {
-          "path": "src/features/docs/components/TokenReference/TokenReference.jsx",
-          "kind": "component"
-        },
-        {
-          "path": "src/features/docs/components/TokenReference/TokenReference.scss",
+          "path": "src/features/docs/components/UseCase/UseCase.scss",
           "kind": "style"
-        },
-        {
-          "path": "src/features/docs/components/TokenReference/TokenSwatch.jsx",
-          "kind": "component"
         },
         {
           "path": "src/features/docs/constants.js",
@@ -1215,6 +1387,30 @@
         {
           "path": "src/features/docs/index.js",
           "kind": "barrel"
+        },
+        {
+          "path": "src/features/docs/providers/DocsLocaleProvider.jsx",
+          "kind": "provider"
+        },
+        {
+          "path": "src/features/docs/utils/docsLinks.js",
+          "kind": "util"
+        },
+        {
+          "path": "src/features/docs/utils/docsPath.js",
+          "kind": "util"
+        },
+        {
+          "path": "src/features/docs/utils/globalTokens.js",
+          "kind": "util"
+        },
+        {
+          "path": "src/features/docs/utils/installCommand.js",
+          "kind": "util"
+        },
+        {
+          "path": "src/features/docs/utils/localizeText.js",
+          "kind": "util"
         },
         {
           "path": "src/features/docs/utils/serializeJsx.js",
@@ -1230,23 +1426,25 @@
       "asyncOnlyFiles": [],
       "internal": [
         "common",
-        "hooks-debounce",
         "icons",
+        "language-switcher",
         "skip-link",
         "styles-app",
         "theme",
         "tokens-global",
         "ui",
+        "utils-format",
         "utils-i18n",
         "utils-url"
       ],
       "internalCode": [
         "common",
-        "hooks-debounce",
         "icons",
+        "language-switcher",
         "skip-link",
         "theme",
         "ui",
+        "utils-format",
         "utils-i18n",
         "utils-url"
       ],
@@ -1260,9 +1458,9 @@
         "card-grid",
         "common",
         "hero",
-        "hooks-debounce",
         "hooks-layout-effect",
         "icons",
+        "language-switcher",
         "large-button",
         "link-card",
         "link-cards-section",
@@ -1286,9 +1484,7 @@
       "assets": [
         "/logo.svg"
       ],
-      "externalConfig": [
-        "config/site.config.json"
-      ],
+      "externalConfig": [],
       "warnings": []
     },
     "filter": {
@@ -4552,6 +4748,21 @@
         ]
       },
       {
+        "unit": "docs",
+        "count": 9,
+        "dependencies": [
+          "common",
+          "icons",
+          "language-switcher",
+          "skip-link",
+          "theme",
+          "ui",
+          "utils-format",
+          "utils-i18n",
+          "utils-url"
+        ]
+      },
+      {
         "unit": "pages",
         "count": 9,
         "dependencies": [
@@ -4579,20 +4790,6 @@
           "select-menu",
           "utils-format",
           "utils-i18n"
-        ]
-      },
-      {
-        "unit": "docs",
-        "count": 8,
-        "dependencies": [
-          "common",
-          "hooks-debounce",
-          "icons",
-          "skip-link",
-          "theme",
-          "ui",
-          "utils-i18n",
-          "utils-url"
         ]
       },
       {
@@ -4725,11 +4922,6 @@
       }
     ],
     "externalConfig": [
-      {
-        "unit": "docs",
-        "file": "src/features/docs/components/DocsHeader/DocsHeader.jsx",
-        "target": "config/site.config.json"
-      },
       {
         "unit": "pages",
         "file": "src/page-templates/components/HomePage/homeConfig.js",

@@ -1,0 +1,1222 @@
+{
+  "sources": [
+    "src/styles/globals/primitives/",
+    "src/styles/globals/tokens/",
+    "src/styles/globals/typography.scss"
+  ],
+  "tokens": {
+    "--color-white": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "0 0% 100%",
+      "light": "0 0% 100%",
+      "chain": []
+    },
+    "--color-gray-50": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "210 40% 98%",
+      "light": "210 40% 98%",
+      "chain": [],
+      "darkValue": "222 20% 7%",
+      "dark": "222 20% 7%"
+    },
+    "--color-gray-100": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "210 40% 96%",
+      "light": "210 40% 96%",
+      "chain": [],
+      "darkValue": "220 39% 11%",
+      "dark": "220 39% 11%"
+    },
+    "--color-gray-200": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "212 33% 89%",
+      "light": "212 33% 89%",
+      "chain": [],
+      "darkValue": "215 25% 17%",
+      "dark": "215 25% 17%"
+    },
+    "--color-gray-300": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "213 27% 84%",
+      "light": "213 27% 84%",
+      "chain": [],
+      "darkValue": "215 16% 25%",
+      "dark": "215 16% 25%"
+    },
+    "--color-gray-400": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "218 11% 65%",
+      "light": "218 11% 65%",
+      "chain": [],
+      "darkValue": "218 11% 58%",
+      "dark": "218 11% 58%"
+    },
+    "--color-gray-500": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "220 13% 46%",
+      "light": "220 13% 46%",
+      "chain": [],
+      "darkValue": "220 13% 65%",
+      "dark": "220 13% 65%"
+    },
+    "--color-gray-600": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "215 16% 37%",
+      "light": "215 16% 37%",
+      "chain": [],
+      "darkValue": "213 27% 77%",
+      "dark": "213 27% 77%"
+    },
+    "--color-gray-700": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "217 19% 27%",
+      "light": "217 19% 27%",
+      "chain": [],
+      "darkValue": "212 33% 83%",
+      "dark": "212 33% 83%"
+    },
+    "--color-gray-800": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "215 25% 17%",
+      "light": "215 25% 17%",
+      "chain": [],
+      "darkValue": "210 40% 89%",
+      "dark": "210 40% 89%"
+    },
+    "--color-gray-900": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "220 39% 11%",
+      "light": "220 39% 11%",
+      "chain": [],
+      "darkValue": "210 40% 96%",
+      "dark": "210 40% 96%"
+    },
+    "--color-black": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "0 0% 0%",
+      "light": "0 0% 0%",
+      "chain": []
+    },
+    "--color-primary-50": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "213 100% 97%",
+      "light": "213 100% 97%",
+      "chain": []
+    },
+    "--color-primary-100": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "212 100% 91%",
+      "light": "212 100% 91%",
+      "chain": []
+    },
+    "--color-primary-200": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "212 100% 82%",
+      "light": "212 100% 82%",
+      "chain": []
+    },
+    "--color-primary-300": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "211 100% 73%",
+      "light": "211 100% 73%",
+      "chain": []
+    },
+    "--color-primary-400": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "210 100% 64%",
+      "light": "210 100% 64%",
+      "chain": []
+    },
+    "--color-primary-500": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "209 79% 24%",
+      "light": "209 79% 24%",
+      "chain": [],
+      "darkValue": "211 100% 73%",
+      "dark": "211 100% 73%"
+    },
+    "--color-primary-600": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "208 100% 43%",
+      "light": "208 100% 43%",
+      "chain": []
+    },
+    "--color-primary-700": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "207 100% 36%",
+      "light": "207 100% 36%",
+      "chain": []
+    },
+    "--color-primary-800": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "206 100% 29%",
+      "light": "206 100% 29%",
+      "chain": []
+    },
+    "--color-primary-900": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "205 100% 22%",
+      "light": "205 100% 22%",
+      "chain": []
+    },
+    "--color-success-50": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "138 76% 97%",
+      "light": "138 76% 97%",
+      "chain": []
+    },
+    "--color-success-500": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "138 76% 47%",
+      "light": "138 76% 47%",
+      "chain": []
+    },
+    "--color-success-600": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "138 76% 40%",
+      "light": "138 76% 40%",
+      "chain": []
+    },
+    "--color-success-700": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "138 76% 27%",
+      "light": "138 76% 27%",
+      "chain": []
+    },
+    "--color-error-50": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "0 86% 97%",
+      "light": "0 86% 97%",
+      "chain": []
+    },
+    "--color-error-500": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "0 84% 60%",
+      "light": "0 84% 60%",
+      "chain": []
+    },
+    "--color-error-600": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "0 84% 53%",
+      "light": "0 84% 53%",
+      "chain": []
+    },
+    "--color-error-700": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "0 84% 42%",
+      "light": "0 84% 42%",
+      "chain": []
+    },
+    "--color-warning-50": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "48 100% 96%",
+      "light": "48 100% 96%",
+      "chain": []
+    },
+    "--color-warning-500": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "38 92% 50%",
+      "light": "38 92% 50%",
+      "chain": []
+    },
+    "--color-warning-600": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "32 95% 44%",
+      "light": "32 95% 44%",
+      "chain": []
+    },
+    "--color-warning-700": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "38 92% 28%",
+      "light": "38 92% 28%",
+      "chain": []
+    },
+    "--color-info-50": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "204 100% 97%",
+      "light": "204 100% 97%",
+      "chain": []
+    },
+    "--color-info-500": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "204 94% 59%",
+      "light": "204 94% 59%",
+      "chain": []
+    },
+    "--color-info-600": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "204 94% 52%",
+      "light": "204 94% 52%",
+      "chain": []
+    },
+    "--color-navy": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "207 74.4% 22.9%",
+      "light": "207 74.4% 22.9%",
+      "chain": []
+    },
+    "--color-brick": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "2 65.1% 44.9%",
+      "light": "2 65.1% 44.9%",
+      "chain": []
+    },
+    "--color-amber": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "29 79% 53.3%",
+      "light": "29 79% 53.3%",
+      "chain": []
+    },
+    "--color-teal": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "183 74.1% 28.8%",
+      "light": "183 74.1% 28.8%",
+      "chain": []
+    },
+    "--color-sage": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "86 18.7% 42.9%",
+      "light": "86 18.7% 42.9%",
+      "chain": []
+    },
+    "--color-mauve": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "307 13.6% 49%",
+      "light": "307 13.6% 49%",
+      "chain": []
+    },
+    "--color-steel-blue": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "207 36.8% 37.3%",
+      "light": "207 36.8% 37.3%",
+      "chain": []
+    },
+    "--color-indigo": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "251 100% 68.6%",
+      "light": "251 100% 68.6%",
+      "chain": []
+    },
+    "--color-umber": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "30 41.9% 42.5%",
+      "light": "30 41.9% 42.5%",
+      "chain": []
+    },
+    "--color-forest": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "125 33.9% 45.1%",
+      "light": "125 33.9% 45.1%",
+      "chain": []
+    },
+    "--color-magenta": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "327 50% 53.7%",
+      "light": "327 50% 53.7%",
+      "chain": []
+    },
+    "--color-slate": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "220 21.2% 45.3%",
+      "light": "220 21.2% 45.3%",
+      "chain": []
+    },
+    "--color-frost": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "210 55.6% 96.5%",
+      "light": "210 55.6% 96.5%",
+      "chain": []
+    },
+    "--color-powder-blue": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "212 52.8% 85.9%",
+      "light": "212 52.8% 85.9%",
+      "chain": []
+    },
+    "--color-sky": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "210 43% 64.9%",
+      "light": "210 43% 64.9%",
+      "chain": []
+    },
+    "--color-azure": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "210 45.7% 43.3%",
+      "light": "210 45.7% 43.3%",
+      "chain": []
+    },
+    "--color-violet": {
+      "file": "src/styles/globals/primitives/colors.scss",
+      "kind": "color",
+      "value": "280 45% 48%",
+      "light": "280 45% 48%",
+      "chain": [],
+      "darkValue": "280 40% 68%",
+      "dark": "280 40% 68%"
+    },
+    "--color-background": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-gray-50)",
+      "light": "210 40% 98%",
+      "chain": [
+        {
+          "name": "--color-gray-50",
+          "value": "210 40% 98%"
+        }
+      ],
+      "darkValue": "var(--color-gray-100)",
+      "dark": "220 39% 11%",
+      "darkChain": [
+        {
+          "name": "--color-gray-100",
+          "value": "220 39% 11%"
+        }
+      ]
+    },
+    "--color-surface": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-white)",
+      "light": "0 0% 100%",
+      "chain": [
+        {
+          "name": "--color-white",
+          "value": "0 0% 100%"
+        }
+      ],
+      "darkValue": "var(--color-gray-50)",
+      "dark": "222 20% 7%",
+      "darkChain": [
+        {
+          "name": "--color-gray-50",
+          "value": "222 20% 7%"
+        }
+      ]
+    },
+    "--color-border": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-gray-200)",
+      "light": "212 33% 89%",
+      "chain": [
+        {
+          "name": "--color-gray-200",
+          "value": "212 33% 89%"
+        }
+      ],
+      "darkValue": "var(--color-gray-300)",
+      "dark": "215 16% 25%",
+      "darkChain": [
+        {
+          "name": "--color-gray-300",
+          "value": "215 16% 25%"
+        }
+      ]
+    },
+    "--color-border-hover": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-gray-300)",
+      "light": "213 27% 84%",
+      "chain": [
+        {
+          "name": "--color-gray-300",
+          "value": "213 27% 84%"
+        }
+      ],
+      "darkValue": "var(--color-gray-400)",
+      "dark": "218 11% 58%",
+      "darkChain": [
+        {
+          "name": "--color-gray-400",
+          "value": "218 11% 58%"
+        }
+      ]
+    },
+    "--color-surface-muted": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-gray-100)",
+      "light": "210 40% 96%",
+      "chain": [
+        {
+          "name": "--color-gray-100",
+          "value": "210 40% 96%"
+        }
+      ],
+      "darkValue": "var(--color-gray-200)",
+      "dark": "215 25% 17%",
+      "darkChain": [
+        {
+          "name": "--color-gray-200",
+          "value": "215 25% 17%"
+        }
+      ]
+    },
+    "--color-surface-muted-hover": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-gray-200)",
+      "light": "212 33% 89%",
+      "chain": [
+        {
+          "name": "--color-gray-200",
+          "value": "212 33% 89%"
+        }
+      ],
+      "darkValue": "var(--color-gray-300)",
+      "dark": "215 16% 25%",
+      "darkChain": [
+        {
+          "name": "--color-gray-300",
+          "value": "215 16% 25%"
+        }
+      ]
+    },
+    "--color-surface-inverted": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-gray-900)",
+      "light": "220 39% 11%",
+      "chain": [
+        {
+          "name": "--color-gray-900",
+          "value": "220 39% 11%"
+        }
+      ],
+      "darkValue": "var(--color-gray-200)",
+      "dark": "215 25% 17%",
+      "darkChain": [
+        {
+          "name": "--color-gray-200",
+          "value": "215 25% 17%"
+        }
+      ]
+    },
+    "--color-text-inverted": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-white)",
+      "light": "0 0% 100%",
+      "chain": [
+        {
+          "name": "--color-white",
+          "value": "0 0% 100%"
+        }
+      ],
+      "darkValue": "var(--color-gray-900)",
+      "dark": "210 40% 96%",
+      "darkChain": [
+        {
+          "name": "--color-gray-900",
+          "value": "210 40% 96%"
+        }
+      ]
+    },
+    "--color-hero-bg": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "0 0% 99%",
+      "light": "0 0% 99%",
+      "chain": [],
+      "darkValue": "0 0% 20%",
+      "dark": "0 0% 20%"
+    },
+    "--color-text-primary": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-gray-900)",
+      "light": "220 39% 11%",
+      "chain": [
+        {
+          "name": "--color-gray-900",
+          "value": "220 39% 11%"
+        }
+      ],
+      "darkValue": "var(--color-white)",
+      "dark": "0 0% 100%",
+      "darkChain": [
+        {
+          "name": "--color-white",
+          "value": "0 0% 100%"
+        }
+      ]
+    },
+    "--color-text-secondary": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-gray-600)",
+      "light": "215 16% 37%",
+      "chain": [
+        {
+          "name": "--color-gray-600",
+          "value": "215 16% 37%"
+        }
+      ],
+      "darkValue": "var(--color-gray-500)",
+      "dark": "220 13% 65%",
+      "darkChain": [
+        {
+          "name": "--color-gray-500",
+          "value": "220 13% 65%"
+        }
+      ]
+    },
+    "--color-text-tertiary": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-gray-500)",
+      "light": "220 13% 46%",
+      "chain": [
+        {
+          "name": "--color-gray-500",
+          "value": "220 13% 46%"
+        }
+      ],
+      "darkValue": "var(--color-gray-400)",
+      "dark": "218 11% 58%",
+      "darkChain": [
+        {
+          "name": "--color-gray-400",
+          "value": "218 11% 58%"
+        }
+      ]
+    },
+    "--color-text-disabled": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-gray-400)",
+      "light": "218 11% 65%",
+      "chain": [
+        {
+          "name": "--color-gray-400",
+          "value": "218 11% 65%"
+        }
+      ],
+      "darkValue": "var(--color-gray-300)",
+      "dark": "215 16% 25%",
+      "darkChain": [
+        {
+          "name": "--color-gray-300",
+          "value": "215 16% 25%"
+        }
+      ]
+    },
+    "--color-text-on-primary": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-white)",
+      "light": "0 0% 100%",
+      "chain": [
+        {
+          "name": "--color-white",
+          "value": "0 0% 100%"
+        }
+      ]
+    },
+    "--color-primary": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-primary-500)",
+      "light": "209 79% 24%",
+      "chain": [
+        {
+          "name": "--color-primary-500",
+          "value": "209 79% 24%"
+        }
+      ],
+      "dark": "211 100% 73%",
+      "darkChain": [
+        {
+          "name": "--color-primary-500",
+          "value": "211 100% 73%"
+        }
+      ]
+    },
+    "--color-primary-hover": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-primary-900)",
+      "light": "205 100% 22%",
+      "chain": [
+        {
+          "name": "--color-primary-900",
+          "value": "205 100% 22%"
+        }
+      ],
+      "darkValue": "var(--color-primary-200)",
+      "dark": "212 100% 82%",
+      "darkChain": [
+        {
+          "name": "--color-primary-200",
+          "value": "212 100% 82%"
+        }
+      ]
+    },
+    "--color-primary-contrast": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-white)",
+      "light": "0 0% 100%",
+      "chain": [
+        {
+          "name": "--color-white",
+          "value": "0 0% 100%"
+        }
+      ],
+      "darkValue": "var(--color-gray-50)",
+      "dark": "222 20% 7%",
+      "darkChain": [
+        {
+          "name": "--color-gray-50",
+          "value": "222 20% 7%"
+        }
+      ]
+    },
+    "--color-primary-subtle": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-primary-50)",
+      "light": "213 100% 97%",
+      "chain": [
+        {
+          "name": "--color-primary-50",
+          "value": "213 100% 97%"
+        }
+      ],
+      "darkValue": "211 80% 20%",
+      "dark": "211 80% 20%",
+      "darkChain": []
+    },
+    "--color-focus": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-primary-500)",
+      "light": "209 79% 24%",
+      "chain": [
+        {
+          "name": "--color-primary-500",
+          "value": "209 79% 24%"
+        }
+      ],
+      "dark": "211 100% 73%",
+      "darkChain": [
+        {
+          "name": "--color-primary-500",
+          "value": "211 100% 73%"
+        }
+      ]
+    },
+    "--color-focus-shadow": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "color",
+      "value": "var(--color-primary-200)",
+      "light": "212 100% 82%",
+      "chain": [
+        {
+          "name": "--color-primary-200",
+          "value": "212 100% 82%"
+        }
+      ]
+    },
+    "--logo-filter": {
+      "file": "src/styles/globals/tokens/semantic-colors.scss",
+      "kind": "other",
+      "value": "invert(100%)",
+      "light": "invert(100%)",
+      "chain": [],
+      "darkValue": "none",
+      "dark": "none"
+    },
+    "--breakpoint-small": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "639px",
+      "light": "639px",
+      "px": "639px",
+      "chain": [],
+      "generated": true
+    },
+    "--breakpoint-medium": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1149px",
+      "light": "1149px",
+      "px": "1149px",
+      "chain": [],
+      "generated": true
+    },
+    "--breakpoint-large": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1399px",
+      "light": "1399px",
+      "px": "1399px",
+      "chain": [],
+      "generated": true
+    },
+    "--font-size-xs": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "0.75rem",
+      "light": "0.75rem",
+      "px": "12px",
+      "chain": []
+    },
+    "--font-size-sm": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "0.875rem",
+      "light": "0.875rem",
+      "px": "14px",
+      "chain": []
+    },
+    "--font-size-base": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1rem",
+      "light": "1rem",
+      "px": "16px",
+      "chain": []
+    },
+    "--font-size-lg": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1.125rem",
+      "light": "1.125rem",
+      "px": "18px",
+      "chain": []
+    },
+    "--font-size-xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1.25rem",
+      "light": "1.25rem",
+      "px": "20px",
+      "chain": []
+    },
+    "--font-size-2xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1.5rem",
+      "light": "1.5rem",
+      "px": "24px",
+      "chain": []
+    },
+    "--font-size-3xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1.75rem",
+      "light": "1.75rem",
+      "px": "28px",
+      "chain": []
+    },
+    "--font-size-4xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "2rem",
+      "light": "2rem",
+      "px": "32px",
+      "chain": []
+    },
+    "--font-size-5xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "2.25rem",
+      "light": "2.25rem",
+      "px": "36px",
+      "chain": []
+    },
+    "--font-size-6xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "2.5rem",
+      "light": "2.5rem",
+      "px": "40px",
+      "chain": []
+    },
+    "--line-height-tight": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1.25",
+      "light": "1.25",
+      "chain": []
+    },
+    "--line-height-normal": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1.5",
+      "light": "1.5",
+      "chain": []
+    },
+    "--line-height-relaxed": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1.75",
+      "light": "1.75",
+      "chain": []
+    },
+    "--spacing-0": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "0",
+      "light": "0",
+      "chain": []
+    },
+    "--spacing-px": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1px",
+      "light": "1px",
+      "px": "1px",
+      "chain": []
+    },
+    "--spacing-2px": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "2px",
+      "light": "2px",
+      "px": "2px",
+      "chain": []
+    },
+    "--spacing-xs": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "0.25rem",
+      "light": "0.25rem",
+      "px": "4px",
+      "chain": []
+    },
+    "--spacing-sm": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "0.5rem",
+      "light": "0.5rem",
+      "px": "8px",
+      "chain": []
+    },
+    "--spacing-md": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "0.75rem",
+      "light": "0.75rem",
+      "px": "12px",
+      "chain": []
+    },
+    "--spacing-lg": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1rem",
+      "light": "1rem",
+      "px": "16px",
+      "chain": []
+    },
+    "--spacing-xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1.25rem",
+      "light": "1.25rem",
+      "px": "20px",
+      "chain": []
+    },
+    "--spacing-2xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1.5rem",
+      "light": "1.5rem",
+      "px": "24px",
+      "chain": []
+    },
+    "--spacing-3xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "2rem",
+      "light": "2rem",
+      "px": "32px",
+      "chain": []
+    },
+    "--spacing-4xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "2.5rem",
+      "light": "2.5rem",
+      "px": "40px",
+      "chain": []
+    },
+    "--spacing-5xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "3rem",
+      "light": "3rem",
+      "px": "48px",
+      "chain": []
+    },
+    "--spacing-6xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "3.5rem",
+      "light": "3.5rem",
+      "px": "56px",
+      "chain": []
+    },
+    "--spacing-7xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "4rem",
+      "light": "4rem",
+      "px": "64px",
+      "chain": []
+    },
+    "--spacing-8xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "4.5rem",
+      "light": "4.5rem",
+      "px": "72px",
+      "chain": []
+    },
+    "--spacing-9xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "5rem",
+      "light": "5rem",
+      "px": "80px",
+      "chain": []
+    },
+    "--border-radius-none": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "0",
+      "light": "0",
+      "chain": []
+    },
+    "--border-radius-sm": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "0.25rem",
+      "light": "0.25rem",
+      "px": "4px",
+      "chain": []
+    },
+    "--border-radius-md": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "0.375rem",
+      "light": "0.375rem",
+      "px": "6px",
+      "chain": []
+    },
+    "--border-radius-lg": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "0.5rem",
+      "light": "0.5rem",
+      "px": "8px",
+      "chain": []
+    },
+    "--border-radius-xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "0.75rem",
+      "light": "0.75rem",
+      "px": "12px",
+      "chain": []
+    },
+    "--border-radius-2xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "1rem",
+      "light": "1rem",
+      "px": "16px",
+      "chain": []
+    },
+    "--border-radius-full": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "50%",
+      "light": "50%",
+      "chain": []
+    },
+    "--border-radius-pill": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "length",
+      "value": "999px",
+      "light": "999px",
+      "px": "999px",
+      "chain": []
+    },
+    "--shadow-sm": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "shadow",
+      "value": "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+      "light": "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+      "chain": []
+    },
+    "--shadow-md": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "shadow",
+      "value": "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+      "light": "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+      "chain": []
+    },
+    "--shadow-lg": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "shadow",
+      "value": "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+      "light": "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+      "chain": []
+    },
+    "--shadow-xl": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "shadow",
+      "value": "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+      "light": "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+      "chain": []
+    },
+    "--transition-fast": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "duration",
+      "value": "0.15s",
+      "light": "0.15s",
+      "chain": []
+    },
+    "--transition-normal": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "duration",
+      "value": "0.2s",
+      "light": "0.2s",
+      "chain": []
+    },
+    "--transition-slow": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "duration",
+      "value": "0.3s",
+      "light": "0.3s",
+      "chain": []
+    },
+    "--ease-collapse": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "easing",
+      "value": "cubic-bezier(0.37, 0, 0.63, 1)",
+      "light": "cubic-bezier(0.37, 0, 0.63, 1)",
+      "chain": []
+    },
+    "--z-behind": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "-1000",
+      "light": "-1000",
+      "chain": []
+    },
+    "--z-dropdown": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1000",
+      "light": "1000",
+      "chain": []
+    },
+    "--z-sticky": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1020",
+      "light": "1020",
+      "chain": []
+    },
+    "--z-fixed": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1030",
+      "light": "1030",
+      "chain": []
+    },
+    "--z-modal-backdrop": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1040",
+      "light": "1040",
+      "chain": []
+    },
+    "--z-modal": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1050",
+      "light": "1050",
+      "chain": []
+    },
+    "--z-popover": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1060",
+      "light": "1060",
+      "chain": []
+    },
+    "--z-tooltip": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1070",
+      "light": "1070",
+      "chain": []
+    },
+    "--z-toast": {
+      "file": "src/styles/globals/typography.scss",
+      "kind": "number",
+      "value": "1080",
+      "light": "1080",
+      "chain": []
+    }
+  }
+}

@@ -13,7 +13,7 @@ import './PropsTable.scss';
 // apparaît sans que personne ait à y penser.
 //
 // SERVER COMPONENT, et c'est ce qui justifie l'`import` du JSON plutôt qu'un `fetch`
-// (le montage retenu par <TokenReference>). Le fichier fait ~185 Ko pour 87 composants,
+// (même montage que les planches de components/foundations/). Le fichier fait ~185 Ko pour 87 composants,
 // mais il est lu à la GÉNÉRATION de la page : seules les quelques lignes réellement
 // affichées traversent la frontière serveur → client. Un import équivalent depuis un
 // composant CLIENT, lui, embarquerait les 87 tables dans le bundle de chaque page.

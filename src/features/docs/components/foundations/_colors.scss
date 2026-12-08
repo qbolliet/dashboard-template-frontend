@@ -1,0 +1,25 @@
+// ===== TOKENS DE COULEURS DES PLANCHES DU DESIGN SYSTEM =====
+// Dérivés des rôles sémantiques globaux. `:root, [data-theme]` pour suivre un thème local :
+// une planche posée dans un cadre au thème fixé (<ThemeComparison>) se redessine seule.
+
+:root, [data-theme] {
+  --docs-foundation-border: var(--color-border);
+  --docs-foundation-bg: var(--color-surface);
+  // Bandeau d'en-tête des cartes et des tables : le fond ambiant, un cran sous la surface.
+  --docs-foundation-head-bg: var(--color-background);
+  --docs-foundation-accent: var(--color-primary);
+
+  // ===== FACE DE RAMPE SELON LE THÈME =====
+  // Une marche de rampe affiche la valeur de SON thème. Le composant rend les deux faces
+  // (claire et sombre) et ce couple de tokens n'en montre qu'une. Redéclaré sur l'élément
+  // `[data-theme]` le plus proche et hérité, il suit le thème local sans sélecteur
+  // d'ancêtre `[data-theme="dark"] .descendant`, qui se tromperait dans un cadre clair posé
+  // sur une page sombre.
+  --docs-foundation-face-light: block;
+  --docs-foundation-face-dark: none;
+}
+
+[data-theme="dark"] {
+  --docs-foundation-face-light: none;
+  --docs-foundation-face-dark: block;
+}

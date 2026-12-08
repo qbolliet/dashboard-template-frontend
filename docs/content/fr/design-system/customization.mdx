@@ -75,8 +75,8 @@ sombre. Vous ne touchez pas aux couleurs, vous changez ce que chaque rôle dési
 
 Un rôle peut pointer vers une primitive existante — c'est le cas le plus courant — ou
 recevoir une valeur propre. La liste complète des rôles est dans
-`src/styles/globals/tokens/semantic-colors.scss`, et dans la
-[référence des tokens](/design-system/tokens) filtrée sur le niveau 2.
+`src/styles/globals/tokens/semantic-colors.scss`, et sur la page
+[Couleurs & tokens](/design-system/colors#tokens-semantiques).
 
 ## Niveau C — Personnalisation locale
 
@@ -227,6 +227,6 @@ déclarés dans `typography.scss` et relus en JavaScript par
 | Une disposition ou un comportement différents | D | le fichier du composant, installé chez vous |
 | Changer les couleurs des graphiques | — | `primitives/colors.scss` **et** `utils/encoding/scales.js` |
 
-En cas de doute sur le niveau où porter une surcharge, la colonne « chaîne de dérivation »
-de la [référence des tokens](/design-system/tokens) répond directement : elle montre de quoi
-chaque token descend, donc ce que vous déplacerez en le changeant.
+En cas de doute sur le niveau où porter une surcharge, suivez les `var()` du token jusqu'à
+sa primitive. Chaque maillon de cette chaîne est un point de surcharge possible, et la page
+[Couleurs & tokens](/design-system/colors) affiche le premier maillon de chaque rôle.

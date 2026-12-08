@@ -18,11 +18,9 @@ const SRC = path.resolve(__dirname, '..');
 // documentation est bilingue, son chrome lit le namespace `docs` du dictionnaire.
 const ALLOWED_PREFIXES = [];
 // Fichiers individuels tolérés, avec le motif. Ajouter ici est une décision.
-//   • TokenCascade : schéma de CONTENU de la doc, traduit avec la prose ;
-//   • TokenReference : référence générée à partir de public/tokens.json.
+//   • TokenCascade : schéma de CONTENU de la doc, traduit avec la prose.
 const ALLOWED_FILES = [
     'features/docs/components/TokenCascade/TokenCascade.jsx',
-    'features/docs/components/TokenReference/TokenReference.jsx',
 ];
 
 // aria-label="…", aria-label='…', ariaLabel="…" — la valeur doit être une chaîne non

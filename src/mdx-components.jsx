@@ -19,7 +19,20 @@ import DocsCodeBlock from '@/features/docs/components/DocsCodeBlock/DocsCodeBloc
 import PropsTable from '@/features/docs/components/PropsTable/PropsTable';
 import TokenCascade from '@/features/docs/components/TokenCascade/TokenCascade';
 import TokenPlayground from '@/features/docs/components/TokenPlayground/TokenPlayground';
-import TokenReference from '@/features/docs/components/TokenReference/TokenReference';
+import ColorRoles from '@/features/docs/components/foundations/ColorRoles';
+import ColorScale from '@/features/docs/components/foundations/ColorScale';
+import ThemeComparison from '@/features/docs/components/foundations/ThemeComparison';
+import FontFamilies from '@/features/docs/components/foundations/FontFamilies';
+import TypeScale from '@/features/docs/components/foundations/TypeScale';
+import FontWeights from '@/features/docs/components/foundations/FontWeights';
+import LineHeights from '@/features/docs/components/foundations/LineHeights';
+import TypeInContext from '@/features/docs/components/foundations/TypeInContext';
+import SpacingScale from '@/features/docs/components/foundations/SpacingScale';
+import RadiusScale from '@/features/docs/components/foundations/RadiusScale';
+import ShadowScale from '@/features/docs/components/foundations/ShadowScale';
+import TransitionScale from '@/features/docs/components/foundations/TransitionScale';
+import ZIndexScale from '@/features/docs/components/foundations/ZIndexScale';
+import TokenComposition from '@/features/docs/components/foundations/TokenComposition';
 
 // =================================================================
 // MDX COMPONENTS — correspondance balises MDX → composants du projet
@@ -61,7 +74,13 @@ import TokenReference from '@/features/docs/components/TokenReference/TokenRefer
 //   | <IconGallery>                               | Toutes les icônes, import copiable au clic.  | client  |
 //   | <TokenCascade>                              | Schéma de la cascade des tokens.             | serveur |
 //   | <TokenPlayground …>                         | Surcharge de tokens en direct.               | client  |
-//   | <TokenReference>                            | Référence des tokens.                        | client  |
+//   | <ColorRoles>, <ColorScale>,                 | Planches du design system : valeurs lues     | serveur |
+//   |   <ThemeComparison>, <FontFamilies>,        |   dans docs/__tokens-global__.json, textes   |         |
+//   |   <TypeScale>, <FontWeights>,               |   d'usage et libellés passés en props par    |         |
+//   |   <LineHeights>, <TypeInContext>,           |   la page.                                   |         |
+//   |   <SpacingScale>, <RadiusScale>,            |                                              |         |
+//   |   <ShadowScale>, <TransitionScale>,         |                                              |         |
+//   |   <ZIndexScale>, <TokenComposition>         |                                              |         |
 //
 // GABARIT DES PAGES COMPOSANTS ET FEATURES : docs/content/_TEMPLATE.component.mdx montre,
 // commentée, la structure attendue (en-tête, Aperçu, Comportements, Usages, API).
@@ -214,12 +233,26 @@ export function useMDXComponents(components) {
         // Ses libellés lui sont liés par `mdxComponentsFor` (ci-dessous).
         PropsTable,
 
-        // ===== SURFACES DE LA SECTION « FONDATIONS » =====
-        // TokenCascade est un Server Component ; les deux autres sont des composants
-        // clients, référencés ici comme les surfaces de démonstration ci-dessus.
+        // ===== SURFACES DE LA SECTION « DESIGN SYSTEM » =====
+        // TokenCascade est un Server Component, TokenPlayground un composant client.
         TokenCascade,
         TokenPlayground,
-        TokenReference,
+        // Planches : Server Components qui lisent docs/__tokens-global__.json à la
+        // génération de la page. Les textes d'usage arrivent en props depuis le MDX.
+        ColorRoles,
+        ColorScale,
+        ThemeComparison,
+        FontFamilies,
+        TypeScale,
+        FontWeights,
+        LineHeights,
+        TypeInContext,
+        SpacingScale,
+        RadiusScale,
+        ShadowScale,
+        TransitionScale,
+        ZIndexScale,
+        TokenComposition,
 
         // En DERNIER : les surcharges par fichier l'emportent.
         ...components,

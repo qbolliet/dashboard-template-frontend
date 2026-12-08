@@ -215,6 +215,15 @@ since the copy they took.
   new `locale` prop. New token `--globe-marker-dot-size` (10 px, default diameter of a dot),
   new registry example `globe-sober-points`.
 
+- **Documentation — Colors, Typography and Spacing pages that read the global tokens.**
+  `/design-system/colors`, `/design-system/typography` and `/design-system/spacing` show
+  the semantic colour roles, the neutral, primary, status and data-viz ramps, a light/dark
+  comparison, the type scale, weights and line heights, then spacing, radii, shadows,
+  durations and easing, z-index and a composed card. No value is written in the pages:
+  the plates (`src/features/docs/components/foundations/`, Server Components) import
+  `docs/__tokens-global__.json`, and their colour swatches are `hsl(var(--token))`, so
+  they stay right inside a frame with its own `data-theme`.
+
 ### Changed
 
 - **The site and the documentation are two surfaces, served one at a time.** Both live
@@ -364,6 +373,12 @@ since the copy they took.
   the `language-switcher` registry unit; the `language-switcher-local-flags` example became
   "remote flags only" (`flagSrc={flagCdnSrc}`).
 
+- **`npm run build:tokens` writes `docs/__tokens-global__.json`** — committed, no
+  timestamp — limited to `src/styles/globals/primitives/`, `src/styles/globals/tokens/`
+  and `typography.scss`: each token with its file, kind, declared value, light and dark
+  literals (dark only when it differs) and derivation chain for each theme. The script
+  still scans every token file of `src/` for conflicts, and `--strict` still fails on one.
+
 ### Removed
 
 - **The `/demo` URL prefix.** The site is served at the root of its own surface; the
@@ -378,6 +393,11 @@ since the copy they took.
   styles read `var(--font-mono)` to get a monospace font, declare the token yourself; the
   template's own fonts moved to `src/app/` (not distributed). The `geist` package is
   uninstalled, and with it `--font-geist-sans` / `--font-geist-mono`.
+
+- **The documentation's Tokens reference page**, its `<TokenReference>` component and
+  `public/tokens.json`, which only that page read. The Colors, Typography and Spacing pages
+  replace it for the global tokens; feature and component tokens are read in their
+  `_tokens.scss` / `_colors.scss` files.
 
 ### Fixed
 

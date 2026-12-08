@@ -1,0 +1,979 @@
+// =================================================================
+// FOUNDATIONS — planches de la section Design system
+// =================================================================
+// Une feuille pour toutes les planches de ce dossier : elles partagent cartes, tables,
+// bandeaux d'en-tête et petits corps. Mise en page reprise de design-system/project/ds/
+// (foundations.html, typography.html, spacing.html) ; les VALEURS, elles, sont celles du
+// site, lues dans docs/__tokens-global__.json par chaque composant.
+//
+// Toute valeur affichée (rem, px, HSL, durée) est en --docs-font-mono. Les aperçus de texte
+// (échelle, graisses, interlignes, exemple en contexte) gardent la police HÉRITÉE : c'est
+// celle que les composants affichent.
+//
+// Tokens : ./_tokens.scss. Couleurs : ./_colors.scss.
+
+@use '../../tokens' as *;
+@use '../../colors' as *;
+@use './tokens' as *;
+@use './colors' as *;
+@use '@/styles/utils/breakpoints' as *;
+
+// =================================================================
+// BRIQUES COMMUNES
+// =================================================================
+
+// Racine d'une planche qui affiche sa source : la ligne de source puis le contenu.
+.docs-foundation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+// Fichier d'origine des valeurs, aligné à droite comme la méta du prototype.
+.docs-foundation__source {
+  margin: 0;
+  color: hsl(var(--color-text-tertiary));
+  font-family: var(--docs-font-mono);
+  font-size: var(--font-size-xs);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.docs-foundation__mono {
+  font-family: var(--docs-font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.docs-foundation__strong {
+  color: hsl(var(--color-text-primary));
+  font-weight: 500;
+}
+
+.docs-foundation__muted {
+  color: hsl(var(--color-text-tertiary));
+}
+
+// Valeur longue (ombre, courbe) : petit corps, coupée où il faut.
+.docs-foundation__fine {
+  margin: 0;
+  font-size: var(--docs-foundation-caption-size);
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+.docs-foundation__usage {
+  margin: 0;
+  color: hsl(var(--color-text-secondary));
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+}
+
+// Ligne « nom … valeur » d'une carte.
+.docs-foundation__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin: 0;
+  font-size: var(--font-size-xs);
+}
+
+// Petite étiquette en capitales (« sombre » devant une valeur redéclarée).
+.docs-foundation__tag {
+  margin-right: var(--spacing-xs);
+  font-size: var(--docs-foundation-caption-size);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+// Bandeau d'en-tête de carte et de table : petites capitales, corps de légende.
+.docs-foundation__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid hsl(var(--docs-foundation-border));
+  background: hsl(var(--docs-foundation-head-bg));
+  color: hsl(var(--color-text-tertiary));
+  font-family: var(--docs-font-mono);
+  font-size: var(--docs-foundation-caption-size);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+// Carte bordée, fond en surface : la brique de toutes les grilles.
+.docs-foundation-card {
+  margin: 0;
+  border: 1px solid hsl(var(--docs-foundation-border));
+  border-radius: var(--border-radius-lg);
+  background: hsl(var(--docs-foundation-bg));
+}
+
+// Grille de cartes. Le nombre de colonnes est porté par chaque planche.
+.docs-foundation-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--docs-foundation-grid-columns, 3), minmax(0, 1fr));
+  gap: var(--docs-foundation-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include breakpoint-down('small') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Pastille de couleur. Fond posé en style par le composant (`hsl(var(--token))`).
+.docs-foundation__swatch {
+  display: block;
+  width: var(--docs-foundation-swatch-size);
+  height: var(--docs-foundation-swatch-size);
+  border: 1px solid hsl(var(--docs-foundation-border));
+  border-radius: var(--border-radius-md);
+}
+
+// =================================================================
+// TABLE — rôles de couleur, échelles de taille et d'espacement, z-index
+// =================================================================
+// Une vraie <table> : les lecteurs d'écran annoncent ligne et colonne. Les bordures sont
+// posées cellule par cellule (`border-collapse: separate`) pour que le rayon du cadre
+// s'applique.
+.docs-foundation-table {
+  width: 100%;
+  border: 1px solid hsl(var(--docs-foundation-border));
+  border-radius: var(--border-radius-lg);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: hsl(var(--docs-foundation-bg));
+  font-size: var(--font-size-sm);
+
+  :is(th, td) {
+    padding: var(--spacing-md) var(--docs-foundation-padding);
+    border-top: 1px solid hsl(var(--docs-foundation-border));
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  // En-têtes de colonnes : bandeau en petites capitales, sans filet au-dessus.
+  thead :is(th, td) {
+    padding-top: var(--spacing-sm);
+    padding-bottom: var(--spacing-sm);
+    border-top: none;
+    background: hsl(var(--docs-foundation-head-bg));
+    color: hsl(var(--color-text-tertiary));
+    font-family: var(--docs-font-mono);
+    font-size: var(--docs-foundation-caption-size);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  // En-tête de ligne (palier) : même graisse qu'une cellule, ce n'est qu'un nom.
+  tbody th {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  // Intertitre d'un groupe de lignes (rôle « Texte », « Surface »…).
+  .docs-foundation-table__group th {
+    padding-top: var(--spacing-sm);
+    padding-bottom: var(--spacing-sm);
+    background: hsl(var(--docs-foundation-head-bg));
+    color: hsl(var(--color-text-tertiary));
+    font-family: var(--docs-font-mono);
+    font-size: var(--docs-foundation-caption-size);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+// =================================================================
+// COLOR ROLES
+// =================================================================
+.docs-foundation-roles {
+  .docs-foundation-roles__swatch-cell {
+    width: var(--docs-foundation-swatch-size);
+    padding-right: 0;
+  }
+
+  .docs-foundation-roles__usage {
+    color: hsl(var(--color-text-secondary));
+  }
+
+  // Petit écran : la pastille, le nom et la valeur suffisent.
+  @include breakpoint-down('small') {
+    .docs-foundation-roles__usage,
+    thead :is(th, td):nth-child(3) {
+      display: none;
+    }
+  }
+}
+
+.docs-foundation-roles__ref {
+  display: block;
+  white-space: nowrap;
+}
+
+// Petit écran : nom et valeur se coupent où il faut, plutôt que d'élargir la table au-delà
+// de la colonne.
+@include breakpoint-down('small') {
+  .docs-foundation-roles :is(th, td) {
+    padding-inline: var(--spacing-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .docs-foundation-roles__ref {
+    white-space: normal;
+  }
+}
+
+// =================================================================
+// COLOR SCALE
+// =================================================================
+.docs-foundation-scale {
+  gap: var(--spacing-md);
+}
+
+.docs-foundation-scale__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.docs-foundation-scale__label {
+  margin: 0;
+  color: hsl(var(--color-text-tertiary));
+  font-family: var(--docs-font-mono);
+  font-size: var(--docs-foundation-caption-size);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+// Rampe : une ligne de marches à colonnes égales, séparées d'un trait de 2 px. Le nombre
+// de colonnes vient du composant (--docs-foundation-columns), commun à toutes ses rampes.
+.docs-foundation-scale__ramp {
+  display: grid;
+  grid-template-columns: repeat(var(--docs-foundation-columns), minmax(0, 1fr));
+  gap: var(--spacing-2px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include breakpoint-down('small') {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.docs-foundation-scale__swatch {
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(2 * var(--spacing-4xl) + var(--spacing-lg));
+  padding: var(--spacing-sm);
+  // Le contour reste visible sur une marche proche du fond (blanc, gray-50).
+  box-shadow: inset 0 0 0 1px hsl(var(--docs-foundation-border));
+  font-family: var(--docs-font-mono);
+  font-size: var(--docs-foundation-caption-size);
+  line-height: var(--line-height-tight);
+
+  // Coins extérieurs de la rampe seulement.
+  &:first-child {
+    border-start-start-radius: var(--border-radius-lg);
+    border-end-start-radius: var(--border-radius-lg);
+  }
+
+  &:last-child {
+    border-start-end-radius: var(--border-radius-lg);
+    border-end-end-radius: var(--border-radius-lg);
+  }
+}
+
+// Une face par thème quand la primitive bascule : ./_colors.scss n'en montre qu'une, celle
+// du `[data-theme]` le plus proche. Une face sans `data-face` est la même dans les deux.
+.docs-foundation-scale__face {
+  display: block;
+  overflow-wrap: anywhere;
+
+  &[data-face='light'] {
+    display: var(--docs-foundation-face-light);
+  }
+
+  &[data-face='dark'] {
+    display: var(--docs-foundation-face-dark);
+  }
+
+  // Encre choisie au rendu d'après la luminance du triplet : noir ou blanc, des primitives
+  // qui ne basculent pas avec le thème.
+  &[data-ink='dark'] {
+    color: hsl(var(--color-black));
+  }
+
+  &[data-ink='light'] {
+    color: hsl(var(--color-white));
+  }
+}
+
+.docs-foundation-scale__step {
+  display: block;
+  font-weight: 600;
+}
+
+.docs-foundation-scale__value {
+  display: block;
+  opacity: 0.85;
+}
+
+// =================================================================
+// THEME COMPARISON
+// =================================================================
+.docs-foundation-themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--docs-foundation-padding);
+
+  @include breakpoint-down('small') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.docs-foundation-themes__card {
+  overflow: hidden;
+}
+
+// La scène porte `data-theme` : tous les rôles y sont redéclarés, et tout ce qu'elle
+// contient se résout dans SON thème. Fond et couleur sont donc reposés ici, sans quoi ils
+// resteraient hérités de la page.
+.docs-foundation-themes__stage {
+  padding: var(--spacing-xl);
+  background: hsl(var(--color-background));
+  color: hsl(var(--color-text-primary));
+}
+
+.docs-foundation-themes__sample {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  padding: var(--docs-foundation-padding);
+  border: 1px solid hsl(var(--color-border));
+  border-radius: var(--border-radius-md);
+  background: hsl(var(--color-surface));
+
+  p {
+    margin: 0;
+  }
+}
+
+.docs-foundation-themes__title {
+  color: hsl(var(--color-text-primary));
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.docs-foundation-themes__text {
+  color: hsl(var(--color-text-secondary));
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
+.docs-foundation-themes__chip {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: hsl(var(--color-text-tertiary));
+  font-family: var(--docs-font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.docs-foundation-themes__dot {
+  width: calc(var(--spacing-md) + var(--spacing-2px));
+  height: calc(var(--spacing-md) + var(--spacing-2px));
+  border-radius: var(--border-radius-sm);
+  background: hsl(var(--color-primary));
+}
+
+.docs-foundation-themes__action {
+  padding: calc(var(--spacing-xs) + var(--spacing-2px)) var(--spacing-md);
+  border-radius: var(--border-radius-md);
+  background: hsl(var(--color-primary));
+  color: hsl(var(--color-primary-contrast));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+// =================================================================
+// FONT FAMILIES
+// =================================================================
+.docs-foundation-families {
+  --docs-foundation-grid-columns: 2;
+}
+
+.docs-foundation-family {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.docs-foundation-family__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--docs-foundation-padding);
+  padding: var(--spacing-3xl) var(--spacing-xl) var(--spacing-xl);
+
+  > p {
+    margin: 0;
+  }
+}
+
+.docs-foundation-family__glyph {
+  color: hsl(var(--color-text-primary));
+  font-size: calc(2 * var(--font-size-6xl));
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.docs-foundation-family__name {
+  color: hsl(var(--color-text-primary));
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.docs-foundation-family__weights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: var(--spacing-2px) calc(var(--spacing-xs) + var(--spacing-2px));
+    border-radius: var(--border-radius-sm);
+    background: hsl(var(--color-surface-muted));
+    color: hsl(var(--color-text-tertiary));
+    font-family: var(--docs-font-mono);
+    font-size: var(--font-size-xs);
+  }
+}
+
+.docs-foundation-family__sample {
+  padding-top: var(--spacing-md);
+  border-top: 1px dashed hsl(var(--docs-foundation-border));
+  color: hsl(var(--color-text-secondary));
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+}
+
+// Famille du code de la documentation : seul endroit des planches où la police n'est pas
+// héritée. Le glyphe perd un cran de graisse, comme dans le prototype.
+.docs-foundation-family[data-mono] {
+  .docs-foundation-family__glyph,
+  .docs-foundation-family__name,
+  .docs-foundation-family__sample {
+    font-family: var(--docs-font-mono);
+  }
+
+  .docs-foundation-family__glyph {
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .docs-foundation-family__name {
+    font-size: var(--font-size-lg);
+  }
+
+  .docs-foundation-family__sample {
+    font-size: var(--font-size-sm);
+  }
+}
+
+// =================================================================
+// TYPE SCALE
+// =================================================================
+.docs-foundation-type-scale {
+  // Palier et valeur gardent leur largeur ; l'aperçu prend le reste.
+  :is(th, td):is(:nth-child(1), :nth-child(2)) {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  @include breakpoint-down('small') {
+    :is(th, td):nth-child(2) {
+      display: none;
+    }
+  }
+}
+
+.docs-foundation-type-scale__preview {
+  // La cellule borne l'aperçu : un grand corps s'ellipse au lieu d'élargir la table
+  // (`max-width: 0` + `width: 100%` est la forme qui y oblige une table en mise en page auto).
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.docs-foundation-type-scale__sample {
+  color: hsl(var(--color-text-primary));
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.docs-foundation-type-scale__usage {
+  margin-left: var(--spacing-md);
+  color: hsl(var(--color-text-tertiary));
+  font-family: var(--docs-font-mono);
+  font-size: var(--docs-foundation-caption-size);
+}
+
+// =================================================================
+// FONT WEIGHTS
+// =================================================================
+.docs-foundation-weights {
+  --docs-foundation-grid-columns: 4;
+
+  @include breakpoint-down('small') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.docs-foundation-weight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xl) var(--docs-foundation-padding) var(--docs-foundation-padding);
+}
+
+.docs-foundation-weight__glyph {
+  margin: 0;
+  color: hsl(var(--color-text-primary));
+  font-size: var(--font-size-6xl);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+// =================================================================
+// LINE HEIGHTS
+// =================================================================
+.docs-foundation-line-height {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--docs-foundation-padding);
+}
+
+// Filet primaire à gauche du paragraphe : sa hauteur est celle du bloc, il rend
+// l'interligne visible d'une carte à l'autre.
+.docs-foundation-line-height__sample {
+  margin: 0;
+  padding-left: var(--spacing-sm);
+  border-left: var(--spacing-2px) solid hsl(var(--docs-foundation-accent) / 0.4);
+  color: hsl(var(--color-text-secondary));
+  font-size: var(--font-size-sm);
+}
+
+// =================================================================
+// TYPE IN CONTEXT
+// =================================================================
+.docs-foundation-context {
+  padding: var(--spacing-3xl);
+
+  p {
+    margin: 0;
+  }
+
+  @include breakpoint-down('small') {
+    padding: var(--spacing-xl);
+  }
+}
+
+.docs-foundation-context__eyebrow {
+  color: hsl(var(--docs-foundation-accent));
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.docs-foundation-context .docs-foundation-context__eyebrow {
+  margin-bottom: var(--spacing-md);
+}
+
+.docs-foundation-context .docs-foundation-context__title {
+  margin-bottom: var(--spacing-md);
+  color: hsl(var(--color-text-primary));
+  font-size: var(--font-size-5xl);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+}
+
+.docs-foundation-context .docs-foundation-context__lede {
+  max-width: 58ch;
+  margin-bottom: var(--spacing-xl);
+  color: hsl(var(--color-text-secondary));
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-relaxed);
+  text-wrap: pretty;
+}
+
+.docs-foundation-context .docs-foundation-context__heading {
+  margin-bottom: var(--spacing-sm);
+  color: hsl(var(--color-text-primary));
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.docs-foundation-context__body {
+  max-width: 62ch;
+  color: hsl(var(--color-text-secondary));
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-relaxed);
+}
+
+// =================================================================
+// SPACING SCALE
+// =================================================================
+.docs-foundation-spacing {
+  :is(th, td):is(:nth-child(1), :nth-child(2)) {
+    width: 1%;
+    white-space: nowrap;
+  }
+}
+
+.docs-foundation-spacing__preview {
+  // Barre et usage sur une ligne ; l'usage passe dessous si la place manque.
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-md);
+}
+
+// La barre mesure EXACTEMENT le token (largeur posée en style par le composant).
+.docs-foundation-spacing__bar {
+  flex-shrink: 0;
+  height: calc(var(--spacing-lg) + var(--spacing-2px));
+  border-radius: var(--spacing-2px);
+  background: hsl(var(--docs-foundation-accent));
+}
+
+// =================================================================
+// RADIUS SCALE
+// =================================================================
+.docs-foundation-radii {
+  --docs-foundation-grid-columns: 4;
+
+  @include breakpoint-down('small') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.docs-foundation-radius {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--docs-foundation-padding);
+}
+
+// Rectangle plus large que haut : c'est sur lui que `full` (ellipse) et `pill` (gélule)
+// se distinguent.
+.docs-foundation-radius__demo {
+  display: grid;
+  place-items: center;
+  height: var(--docs-foundation-demo-height);
+  border: 1px solid hsl(var(--docs-foundation-accent) / 0.22);
+  background: linear-gradient(
+    135deg,
+    hsl(var(--docs-foundation-accent) / 0.12),
+    hsl(var(--docs-foundation-accent) / 0.04)
+  );
+}
+
+.docs-foundation-radius__inner {
+  width: var(--spacing-4xl);
+  height: var(--spacing-4xl);
+  background: hsl(var(--docs-foundation-accent) / 0.85);
+}
+
+// =================================================================
+// SHADOW SCALE
+// =================================================================
+.docs-foundation-shadows {
+  --docs-foundation-grid-columns: 4;
+
+  @include breakpoint-down('small') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.docs-foundation-shadow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--docs-foundation-padding);
+  background: hsl(var(--docs-foundation-head-bg));
+}
+
+.docs-foundation-shadow__stage {
+  display: grid;
+  place-items: center;
+  height: calc(var(--docs-foundation-demo-height) + var(--spacing-3xl));
+}
+
+.docs-foundation-shadow__chip {
+  width: calc(2 * var(--spacing-4xl));
+  height: calc(2 * var(--spacing-4xl));
+  border-radius: var(--border-radius-md);
+  background: hsl(var(--color-surface));
+}
+
+// =================================================================
+// TRANSITION SCALE
+// =================================================================
+// Quatre colonnes : les trois durées et la courbe tiennent sur une ligne.
+.docs-foundation-transitions__grid {
+  --docs-foundation-grid-columns: 4;
+
+  @include breakpoint-down('small') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.docs-foundation-transitions__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+// Case à cocher habillée en bouton : la case reste visible (elle dit l'état), le libellé
+// entier est cliquable.
+.docs-foundation-transitions__play {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border: 1px solid hsl(var(--docs-foundation-border));
+  border-radius: var(--border-radius-md);
+  background: hsl(var(--docs-foundation-bg));
+  color: hsl(var(--color-text-primary));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  cursor: pointer;
+
+  input {
+    margin: 0;
+    accent-color: hsl(var(--docs-foundation-accent));
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid hsl(var(--color-focus));
+    outline-offset: var(--spacing-2px);
+  }
+}
+
+.docs-foundation-transition {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--docs-foundation-padding);
+}
+
+.docs-foundation-transition__track {
+  position: relative;
+  display: block;
+  height: calc(var(--spacing-2xl) + var(--spacing-xs));
+  border-radius: var(--border-radius-pill);
+  background: hsl(var(--color-surface-muted));
+}
+
+// Pastille : sa durée (et pour une courbe, sa fonction) est posée en style par le
+// composant. Seule la propriété animée est déclarée ici.
+.docs-foundation-transition__dot {
+  position: absolute;
+  top: var(--spacing-xs);
+  left: var(--spacing-xs);
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+  border-radius: var(--border-radius-full);
+  background: hsl(var(--docs-foundation-accent));
+  transition-property: left;
+}
+
+// Case cochée : toutes les pastilles partent ensemble vers la droite.
+.docs-foundation-transitions:has(.docs-foundation-transitions__play :checked) .docs-foundation-transition__dot {
+  left: calc(100% - var(--spacing-xl) - var(--spacing-xs));
+}
+
+.docs-foundation-transition__curve {
+  width: calc(2 * var(--spacing-4xl));
+  height: calc(2 * var(--spacing-4xl));
+  overflow: visible;
+  fill: none;
+}
+
+.docs-foundation-transition__axis {
+  stroke: hsl(var(--docs-foundation-border));
+  stroke-width: 1;
+}
+
+.docs-foundation-transition__handle {
+  stroke: hsl(var(--color-text-tertiary));
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+
+.docs-foundation-transition__path {
+  stroke: hsl(var(--docs-foundation-accent));
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+// =================================================================
+// TOKEN COMPOSITION
+// =================================================================
+.docs-foundation-composition {
+  display: flex;
+  align-items: stretch;
+  gap: var(--spacing-2xl);
+
+  @include breakpoint-down('small') {
+    flex-direction: column;
+  }
+}
+
+.docs-foundation-composition__side {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  // Largeur de la plus longue ligne : une paire « propriété : token · valeur » ne se coupe pas.
+  width: max-content;
+  padding: var(--docs-foundation-padding);
+  border-radius: var(--border-radius-md);
+  background: hsl(var(--docs-foundation-head-bg));
+
+  @include breakpoint-down('small') {
+    width: auto;
+  }
+}
+
+.docs-foundation-composition__label {
+  margin: 0;
+  color: hsl(var(--color-text-tertiary));
+  font-family: var(--docs-font-mono);
+  font-size: var(--docs-foundation-caption-size);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.docs-foundation-composition__list {
+  margin: 0;
+  color: hsl(var(--color-text-secondary));
+  font-family: var(--docs-font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 1.7;
+
+  > div {
+    display: flex;
+    gap: var(--spacing-sm);
+  }
+
+  dt {
+    white-space: nowrap;
+
+    &::after {
+      content: ':';
+    }
+  }
+
+  dd {
+    margin: 0;
+    color: hsl(var(--color-text-primary));
+    white-space: nowrap;
+  }
+}
+
+// Les tokens de mise en page (padding, gap, rayon, ombre, durée) sont posés en style par
+// le composant, depuis la même liste que celle affichée à côté.
+.docs-foundation-composition__card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid hsl(var(--docs-foundation-border));
+  background: hsl(var(--docs-foundation-bg));
+  // La durée (--transition-fast) vient du style posé par le composant.
+  transition-property: transform;
+
+  &:hover {
+    transform: translateY(calc(-1 * var(--spacing-2px)));
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.docs-foundation-composition__title {
+  color: hsl(var(--color-text-primary));
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.docs-foundation-composition__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: var(--spacing-2px) var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    background: hsl(var(--color-surface-muted));
+    color: hsl(var(--color-text-tertiary));
+    font-family: var(--docs-font-mono);
+    font-size: var(--font-size-xs);
+  }
+}
+
+.docs-foundation-composition__body {
+  color: hsl(var(--color-text-secondary));
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
+.docs-foundation-composition__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.docs-foundation-composition__action {
+  padding: calc(var(--spacing-xs) + var(--spacing-2px)) var(--spacing-md);
+  border: 1px solid hsl(var(--docs-foundation-border));
+  border-radius: var(--border-radius-md);
+  background: hsl(var(--docs-foundation-bg));
+  color: hsl(var(--color-text-primary));
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+
+  &[data-primary] {
+    border-color: transparent;
+    background: hsl(var(--color-primary));
+    color: hsl(var(--color-primary-contrast));
+  }
+}

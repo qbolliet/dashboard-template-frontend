@@ -1,18 +1,25 @@
 #!/usr/bin/env node
 
 // =================================================================
-// RÉFÉRENCE DES TOKENS — src/**/*.scss → public/tokens.json
+// TOKENS GLOBAUX — src/styles/globals/**/*.scss → docs/__tokens-global__.json
 // =================================================================
-// Balaye la cascade de propriétés personnalisées du dépôt et émet le JSON consommé par
-// <TokenReference> (docs/content/fr/design-system/tokens.mdx). Même famille que
-// scripts/build-docs-index.js et scripts/build-search-index.js : CommonJS, sans
+// Lit les tokens GLOBAUX du design system et émet le JSON que les planches de la section
+// Design system importent (<ColorRoles>, <TypeScale>, <SpacingScale>…, dans
+// src/features/docs/components/foundations/). Les pages Couleurs, Typographie et
+// Espacements n'écrivent donc aucune valeur : elles affichent celles du code. Même famille
+// que scripts/build-docs-index.js et scripts/build-props-doc.js : CommonJS, sans
 // dépendance, câblé dans `generate` (donc `dev:docs` et `build:docs`) et `verify`.
 //
-// SORTIE DANS public/ ET NON DANS UN MODULE JS : la page charge le fichier par `fetch`
-// (via withBasePath, comme useSearchIndex), donc ces ~900 entrées et leurs chaînes de
-// dérivation ne pèsent dans aucun bundle. Le fichier est COMMITÉ, comme
-// public/search-index.json — d'où l'absence de tout horodatage dans la sortie, qui
-// produirait un diff à chaque build.
+// DEUX RÔLES, DEUX PÉRIMÈTRES :
+//   • la SORTIE se limite aux trois sources globales (GLOBAL_SOURCES) : aucun token de
+//     feature ni de composant n'apparaît dans les planches ;
+//   • le CONTRÔLE DE CONFLITS balaye tout src/ : une propriété déclarée dans plusieurs
+//     fichiers de tokens est une erreur de conception, et `--strict` (câblé dans `verify`)
+//     sort en 1 dans ce cas.
+//
+// Le fichier est COMMITÉ : les pages le lisent par `import`, il doit exister sans
+// génération préalable. D'où l'absence de tout horodatage dans la sortie, qui produirait
+// un diff à chaque exécution.
 //
 // ⚠️ CE PARSEUR LIT DU SCSS, PAS DU CSS. Trois pièges, tous rencontrés pour de vrai :
 //
@@ -22,9 +29,8 @@
 //      retirés AVANT toute analyse — même précaution, et même raison, que dans
 //      scripts/check-palette-sync.js.
 //   2. LES BLOCS SONT IMBRIQUÉS. `@include breakpoint-down('medium') { :root { … } }`
-//      redéclare des tokens à un palier d'écran. Les ignorer fausserait l'exemple phare
-//      de la documentation : --header-control-size vaut 2.25rem au-dessus de 1149px et
-//      var(--spacing-3xl) en dessous.
+//      redéclare des tokens à un palier d'écran. Ces variantes sont relevées à part
+//      (`responsive`), jamais confondues avec la valeur de base.
 //   3. LES NOMS PEUVENT ÊTRE INTERPOLÉS. typography.scss génère --breakpoint-* par
 //      `@each` sur $breakpoints-down-px. La boucle est dépliée en lisant le map à sa
 //      source ; toute AUTRE interpolation est émise avec `generated: true` et un
@@ -35,8 +41,18 @@ const path = require('path');
 
 const PROJECT_ROOT = path.join(__dirname, '..');
 const SRC_DIR = path.join(PROJECT_ROOT, 'src');
-const OUTPUT_PATH = path.join(PROJECT_ROOT, 'public/tokens.json');
+const OUTPUT_PATH = path.join(PROJECT_ROOT, 'docs/__tokens-global__.json');
 const BREAKPOINTS_PATH = path.join(SRC_DIR, 'styles/utils/breakpoints.scss');
+
+// Les trois sources de la couche globale, dans l'ordre de la cascade : primitives, puis
+// rôles sémantiques, puis échelles de typographie et de mise en page. Un chemin finissant
+// par '/' désigne un dossier entier. Les autres fichiers de src/styles/globals/
+// (resets.scss, accessibility.scss) règlent des balises, ils ne publient pas de tokens.
+const GLOBAL_SOURCES = [
+    'src/styles/globals/primitives/',
+    'src/styles/globals/tokens/',
+    'src/styles/globals/typography.scss',
+];
 
 // `--strict` fait sortir en 1 dès qu'un conflit est détecté. Câblé dans `verify`
 // seulement : `dev:docs` et `build:docs` ne doivent pas casser sur un point de documentation.
@@ -67,7 +83,10 @@ const warn = (message) => { warnings.push(message); };
  * @returns {string[]} Slash-separated paths relative to the walk root.
  */
 const listScss = (dir, prefix = '') => {
-    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    // Tri explicite : l'ordre de readdir dépend du système de fichiers, et c'est lui qui
+    // fixe l'ordre des tokens dans un fichier commité.
+    const entries = fs.readdirSync(dir, { withFileTypes: true })
+        .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
     return entries.flatMap((entry) => {
         // Séparateur normalisé sur '/' dès la construction : tout le script raisonne en
@@ -220,8 +239,7 @@ const parseFile = (file, source) => {
 
         const rawName = match[1];
         // Espaces normalisés : un calc() long est écrit sur plusieurs lignes dans le
-        // SCSS (cf. --nav-row-padding-y), et ces retours à la ligne n'ont aucun sens
-        // dans une cellule de tableau.
+        // SCSS, et ces retours à la ligne n'ont aucun sens dans une valeur affichée.
         const rawValue = match[2].replace(/\s+/g, ' ').trim();
 
         // Contexte : le sélecteur le plus proche, et toutes les media queries traversées.
@@ -280,63 +298,31 @@ const parseFile = (file, source) => {
 };
 
 // =================================================================
-// 3. NIVEAU, FEATURE, COMPOSANT — déduits du chemin
+// 3. PÉRIMÈTRES — tokens publiés, tokens globaux
 // =================================================================
 
 /**
- * Classifies a declaring file into a cascade level and its owning scope.
- *
- * @param {string} file - Project-relative path of the file.
- * @returns {{level: number, feature: (string|null), component: (string|null)}} Its place
- *   in the four-level cascade.
- */
-const classify = (file) => {
-    if (file.startsWith('src/styles/globals/primitives/')) return { level: 1, feature: null, component: null };
-    if (file.startsWith('src/styles/globals/')) return { level: 2, feature: null, component: null };
-
-    const feature = /^src\/features\/([\w-]+)\//.exec(file);
-    const component = /\/([\w-]+)\/_(tokens|colors)\.scss$/.exec(file);
-
-    if (feature) {
-        // Niveau 3 = _tokens/_colors À LA RACINE de la feature ; tout ce qui est sous
-        // components/ appartient à un composant, donc au niveau 4.
-        const atRoot = new RegExp(`^src/features/${feature[1]}/_(tokens|colors)\\.scss$`).test(file);
-        return {
-            level: atRoot ? 3 : 4,
-            feature: feature[1],
-            component: atRoot ? null : (component ? component[1] : null),
-        };
-    }
-
-    // src/page-templates/ : même cascade que src/features/*, mais à plat (pas de
-    // segment de nom de feature entre src/ et _tokens.scss).
-    if (file.startsWith('src/page-templates/')) {
-        const atRoot = /^src\/page-templates\/_(tokens|colors)\.scss$/.test(file);
-        return {
-            level: atRoot ? 3 : 4,
-            feature: 'page-templates',
-            component: atRoot ? null : (component ? component[1] : null),
-        };
-    }
-
-    // src/components/** : la cascade y saute le niveau feature.
-    const shared = /^src\/components\/(?:[\w-]+\/)*([\w-]+)\/_(tokens|colors)\.scss$/.exec(file);
-    return { level: 4, feature: 'components', component: shared ? shared[1] : null };
-};
-
-/**
- * Tells whether a file belongs to the PUBLISHED token surface.
+ * Tells whether a file belongs to the published token surface, checked for conflicts.
  *
  * The other `.scss` files also declare custom properties (≈190 of them, e.g.
  * `--nav-parent-pad-x-left` in SidebarGroup.scss), but those are local to a rule rather
- * than part of the cascade a third party overrides. They are read anyway — silently —
- * so that derivation chains do not dead-end on them.
+ * than part of the cascade a third party overrides: redeclaring one is not a conflict.
  *
  * @param {string} file - Project-relative path of the file.
- * @returns {boolean} True when the file's tokens are listed in the reference.
+ * @returns {boolean} True when the file declares cascade tokens.
  */
 const isPublished = (file) => file.startsWith('src/styles/globals/')
     || /\/_(tokens|colors)\.scss$/.test(file);
+
+/**
+ * Tells whether a file is one of the global token sources emitted for the docs.
+ *
+ * @param {string} file - Project-relative path of the file.
+ * @returns {boolean} True for the primitives, the semantic tokens and typography.scss.
+ */
+const isGlobal = (file) => GLOBAL_SOURCES.some((source) => (
+    source.endsWith('/') ? file.startsWith(source) : file === source
+));
 
 // =================================================================
 // 4. VALEURS — références, calcul, nature
@@ -346,9 +332,7 @@ const isPublished = (file) => file.startsWith('src/styles/globals/')
  * Extracts the top-level `var()` references of a value.
  *
  * Hand-rolled rather than done with a regex: `var(--a, var(--b))` nests, and the
- * fallback form is deliberate in the navigation tokens — the desktop value of
- * `--sidebar-toggle-size` comes from the fallback, so losing it would empty the chain
- * of its point.
+ * fallback is the value actually applied while the referenced token is undefined.
  *
  * @param {string} value - A declaration value.
  * @returns {Array<{name: string, fallback: (string|null)}>} The references, in order.
@@ -551,7 +535,7 @@ const inferKind = (name, literal, quantity) => {
 // =================================================================
 
 /**
- * Builds the whole reference and writes it out.
+ * Checks every token file for conflicts, then writes the global tokens out.
  *
  * @returns {void}
  */
@@ -562,75 +546,71 @@ const main = () => {
     }
 
     // ---------------------------------------------------------------
-    // Lecture et regroupement par nom de propriété
+    // Lecture : fichiers déclarants de chaque token, déclarations globales
     // ---------------------------------------------------------------
-    const entries = new Map();
+    // Nom → fichiers publiés qui le déclarent. Plus d'un fichier = conflit.
+    const declaringFiles = new Map();
+    // Nom → déclarations de la couche globale, dans l'ordre des sources : c'est cet ordre
+    // (xs → 6xl, 50 → 900) que les planches affichent, jamais l'ordre alphabétique.
+    const globals = new Map();
 
     for (const relative of listScss(SRC_DIR)) {
         const file = `src/${relative}`;
-        const published = isPublished(file);
+        if (!isPublished(file)) continue;
+        const global = isGlobal(file);
 
         for (const declaration of parseFile(file, fs.readFileSync(path.join(SRC_DIR, relative), 'utf8'))) {
-            if (!entries.has(declaration.name)) {
-                entries.set(declaration.name, {
-                    name: declaration.name,
-                    light: null,
-                    dark: null,
-                    responsive: [],
-                    scoped: [],
-                    files: new Set(),
-                    published: false,
-                    generated: false,
-                });
+            const { name, selector, medias, value } = declaration;
+
+            if (!declaringFiles.has(name)) declaringFiles.set(name, new Set());
+            declaringFiles.get(name).add(file);
+
+            if (!global) continue;
+
+            if (!globals.has(name)) {
+                globals.set(name, { file, light: null, dark: null, responsive: [], generated: false });
             }
+            const entry = globals.get(name);
+            if (declaration.generated) entry.generated = true;
 
-            const entry = entries.get(declaration.name);
-            const { selector, medias, value } = declaration;
-
-            if (published) {
-                entry.published = true;
-                entry.files.add(declaration.file);
-                if (declaration.generated) entry.generated = true;
-            }
-
-            if (medias.length > 0 && isRootSelector(selector)) {
-                entry.responsive.push({ query: medias.map((m) => m.label).join(' et '), value, file: declaration.file });
-            } else if (medias.length > 0 && isDarkSelector(selector)) {
-                entry.responsive.push({ query: `${medias.map((m) => m.label).join(' et ')} — thème sombre`, value, file: declaration.file });
+            if (medias.length > 0) {
+                // Variante d'écran : relevée à part, elle ne remplace jamais la valeur de base.
+                const query = medias.map((media) => media.label).join(' et ');
+                entry.responsive.push({ query: isDarkSelector(selector) ? `${query} — thème sombre` : query, value });
             } else if (isDarkSelector(selector)) {
-                entry.dark = { value, file: declaration.file };
+                entry.dark = value;
             } else if (isRootSelector(selector)) {
-                // Première déclaration gagnante : les fichiers publiés sont lus avant
-                // qu'une redéclaration locale ne puisse l'écraser (cf. `scoped`).
-                if (!entry.light) entry.light = { value, file: declaration.file };
+                // Première déclaration gagnante, comme dans la feuille compilée où les
+                // sources globales sont importées dans cet ordre.
+                if (entry.light === null) entry.light = value;
             } else {
-                entry.scoped.push({ selector, value, file: declaration.file });
+                warn(`${file} : ${name} déclaré sous « ${selector} », hors des formes :root / [data-theme] — ignoré.`);
             }
         }
     }
 
     // ---------------------------------------------------------------
-    // Résolution des chaînes de dérivation
+    // Résolution, dans un thème donné
     // ---------------------------------------------------------------
 
     /**
-     * Reads the effective declaration of a token, for a given theme.
+     * Reads the value a global token is declared with, for a given theme.
      *
-     * The theme matters all the way down the chain, not just at the first step:
-     * `--color-surface: var(--color-gray-50)` is declared ONCE, and it is
-     * `--color-gray-50` that flips under `[data-theme="dark"]`. Resolving the dark value
-     * of `--color-surface` against the light `--color-gray-50` would report the light
-     * colour as the dark one — plausible enough to go unnoticed, and wrong.
+     * The theme matters all the way down a chain, not just at its first step:
+     * `--color-text-primary: var(--color-gray-900)` is declared once in the light block,
+     * and it is `--color-gray-900` that flips under `[data-theme="dark"]`. Resolving the
+     * dark side against the light primitive would report the light colour as the dark
+     * one — plausible enough to go unnoticed, and wrong.
      *
      * @param {string} name - Token name.
-     * @param {'light'|'dark'} [theme='light'] - Which side of the cascade to read.
-     * @returns {{value: string, file: string}|null} Its declaration.
+     * @param {'light'|'dark'} theme - Which side of the cascade to read.
+     * @returns {string|null} The declared value, or null for a non-global token.
      */
-    const declarationOf = (name, theme = 'light') => {
-        const entry = entries.get(name);
+    const declaredValue = (name, theme) => {
+        const entry = globals.get(name);
         if (!entry) return null;
-        if (theme === 'dark' && entry.dark) return entry.dark;
-        return entry.light ?? entry.scoped[0] ?? entry.responsive[0] ?? null;
+        if (theme === 'dark' && entry.dark !== null) return entry.dark;
+        return entry.light;
     };
 
     /**
@@ -639,10 +619,10 @@ const main = () => {
      * @param {string} value - The value to resolve.
      * @param {number} depth - Current recursion depth.
      * @param {Set<string>} seen - Names already visited, to break reference cycles.
-     * @param {'light'|'dark'} [theme='light'] - Which side of the cascade to follow.
+     * @param {'light'|'dark'} theme - Which side of the cascade to follow.
      * @returns {string|null} The literal value, or null when it cannot be resolved.
      */
-    const resolveLiteral = (value, depth, seen, theme = 'light') => {
+    const resolveLiteral = (value, depth, seen, theme) => {
         if (depth > MAX_DEPTH) return null;
 
         const refs = parseVarRefs(value);
@@ -652,10 +632,9 @@ const main = () => {
         for (const ref of refs) {
             if (seen.has(ref.name)) return null;
 
-            const declaration = declarationOf(ref.name, theme);
             // Repli de `var(--x, y)` : c'est la valeur réellement appliquée tant que le
-            // token n'est pas défini, et c'est le cas au desktop pour les tokens de nav.
-            const next = declaration ? declaration.value : ref.fallback;
+            // token n'est pas défini.
+            const next = declaredValue(ref.name, theme) ?? ref.fallback;
             if (next === null || next === undefined) return null;
 
             const literal = resolveLiteral(next, depth + 1, new Set([...seen, ref.name]), theme);
@@ -671,147 +650,85 @@ const main = () => {
     };
 
     /**
-     * Builds the derivation chain of a token, as a spine with branches.
+     * Builds the derivation chain of a value: the tokens it goes through, in order.
      *
-     * A single-reference value continues the spine — that is the linear reading the
-     * documentation shows: `--sidebar-toggle-size → --nav-toggle-size → calc(…) → 24px`.
-     * A value holding SEVERAL references stops the spine and opens one branch per
-     * reference, rather than silently picking one of them.
+     * A value holding SEVERAL references stops the chain on one step listing them all,
+     * rather than silently following one of them.
      *
      * @param {string} value - Value to walk.
-     * @param {number} depth - Current recursion depth.
+     * @param {'light'|'dark'} theme - Which side of the cascade to follow.
      * @param {Set<string>} seen - Names already visited.
-     * @returns {Array<Object>} Ordered steps of the chain.
+     * @param {number} [depth=0] - Current recursion depth.
+     * @returns {Array<Object>} Steps `{ name, value }`, ending before the literal.
      */
-    const buildChain = (value, depth, seen) => {
-        if (depth > MAX_DEPTH) return [];
-
+    const chainOf = (value, theme, seen, depth = 0) => {
         const refs = parseVarRefs(value);
-        if (refs.length === 0) return [];
+        if (refs.length === 0 || depth > MAX_DEPTH) return [];
+        if (refs.length > 1) return [{ refs: refs.map((ref) => ref.name) }];
 
-        if (refs.length === 1) {
-            const ref = refs[0];
-            if (seen.has(ref.name)) return [{ name: ref.name, cycle: true }];
+        const [ref] = refs;
+        if (seen.has(ref.name)) return [{ name: ref.name, cycle: true }];
 
-            const declaration = declarationOf(ref.name);
-            const next = declaration ? declaration.value : ref.fallback;
+        const declared = declaredValue(ref.name, theme);
+        const next = declared ?? ref.fallback;
+        if (next === null || next === undefined) return [{ name: ref.name, unresolved: true }];
 
-            if (next === null || next === undefined) {
-                return [{ name: ref.name, unresolved: true, fallback: ref.fallback }];
-            }
+        const step = declared === null
+            ? { name: ref.name, value: next, fromFallback: true }
+            : { name: ref.name, value: next };
 
-            const classified = declaration ? classify(declaration.file) : null;
-            const step = {
-                name: ref.name,
-                value: next,
-                file: declaration ? declaration.file : null,
-                level: classified ? classified.level : null,
-                // Valeur venue du repli de var() : le token n'est pas déclaré à ce palier,
-                // et c'est ce repli qui s'applique réellement.
-                fromFallback: declaration ? undefined : true,
-            };
-
-            return [step, ...buildChain(next, depth + 1, new Set([...seen, ref.name]))];
-        }
-
-        return [{
-            branches: refs.map((ref) => {
-                const declaration = declarationOf(ref.name);
-                const next = declaration ? declaration.value : ref.fallback;
-                const classified = declaration ? classify(declaration.file) : null;
-
-                return {
-                    name: ref.name,
-                    value: next ?? null,
-                    file: declaration ? declaration.file : null,
-                    level: classified ? classified.level : null,
-                    chain: next === null || next === undefined || seen.has(ref.name)
-                        ? []
-                        : buildChain(next, depth + 1, new Set([...seen, ref.name])),
-                };
-            }),
-        }];
+        return [step, ...chainOf(next, theme, new Set([...seen, ref.name]), depth + 1)];
     };
 
     // ---------------------------------------------------------------
     // Émission
     // ---------------------------------------------------------------
-    const tokens = [];
-    const conflicts = [];
-    const darkOverridesBelowLevel2 = [];
+    const tokens = {};
 
-    for (const entry of [...entries.values()].sort((a, b) => a.name.localeCompare(b.name))) {
-        if (!entry.published) continue;
-
-        const declaration = entry.light ?? entry.responsive[0] ?? entry.dark;
-        if (!declaration) continue;
-
-        const { level, feature, component } = classify(declaration.file);
-        const files = [...entry.files];
-
-        if (files.length > 1) conflicts.push({ name: entry.name, files });
-
-        const literal = resolveLiteral(declaration.value, 0, new Set([entry.name]));
-        const quantity = literal === null ? null : evaluate(literal);
-        // Le token peut n'avoir aucune déclaration sombre PROPRE et basculer quand même,
-        // parce qu'une primitive plus bas dans sa chaîne bascule (c'est le cas normal, et
-        // le but recherché). On résout donc toujours la branche sombre, qu'il y ait ou
-        // non une redéclaration locale — c'est elle qui alimente la pastille « sombre ».
-        const darkSource = entry.dark ? entry.dark.value : declaration.value;
-        const darkLiteral = resolveLiteral(darkSource, 0, new Set([entry.name]), 'dark');
-
-        if (entry.dark && level >= 3) {
-            darkOverridesBelowLevel2.push({ name: entry.name, file: entry.dark.file, level, feature });
+    for (const [name, entry] of globals) {
+        const base = entry.light ?? entry.dark;
+        if (base === null) {
+            warn(`${entry.file} : ${name} n'a qu'une variante d'écran, sans valeur de base — ignoré.`);
+            continue;
         }
 
-        tokens.push({
-            name: entry.name,
-            level,
-            scope: declaration.file,
-            feature,
-            component,
-            kind: inferKind(entry.name, literal, quantity),
-            light: entry.light ? entry.light.value : null,
-            lightLiteral: literal,
-            dark: entry.dark ? entry.dark.value : null,
-            darkLiteral,
-            computed: formatQuantity(quantity),
-            responsive: entry.responsive,
-            scoped: entry.scoped.length > 0 ? entry.scoped : undefined,
-            chain: buildChain(declaration.value, 0, new Set([entry.name])),
-            generated: entry.generated || undefined,
-        });
+        const darkSource = entry.dark ?? base;
+        const light = resolveLiteral(base, 0, new Set([name]), 'light');
+        const dark = resolveLiteral(darkSource, 0, new Set([name]), 'dark');
+        const quantity = light === null ? null : evaluate(light);
+        const chain = chainOf(base, 'light', new Set([name]));
+        const darkChain = chainOf(darkSource, 'dark', new Set([name]));
+
+        if (light === null) warn(`${entry.file} : ${name} ne se résout pas jusqu'à une valeur littérale.`);
+
+        // Champs sombres émis seulement quand ils diffèrent : leur absence se lit
+        // « identique en thème sombre », et le JSON reste lisible en revue.
+        tokens[name] = {
+            file: entry.file,
+            kind: inferKind(name, light, quantity),
+            value: base,
+            light,
+            ...(quantity && quantity.unit === 'px' ? { px: formatQuantity(quantity) } : {}),
+            chain,
+            ...(entry.dark !== null && entry.dark !== base ? { darkValue: entry.dark } : {}),
+            ...(dark !== light ? { dark } : {}),
+            ...(JSON.stringify(darkChain) !== JSON.stringify(chain) ? { darkChain } : {}),
+            ...(entry.responsive.length > 0 ? { responsive: entry.responsive } : {}),
+            ...(entry.generated ? { generated: true } : {}),
+        };
     }
 
-    const byLevel = tokens.reduce((counts, token) => {
-        counts[token.level] = (counts[token.level] ?? 0) + 1;
-        return counts;
-    }, {});
+    const conflicts = [...declaringFiles]
+        .filter(([, files]) => files.size > 1)
+        .map(([name, files]) => ({ name, files: [...files] }))
+        .sort((a, b) => a.name.localeCompare(b.name));
 
-    const features = [...new Set(tokens.map((token) => token.feature).filter(Boolean))].sort();
-
-    const payload = {
-        // Pas d'horodatage : ce fichier est commité, un champ variable produirait un diff
-        // à chaque exécution du script.
-        counts: {
-            tokens: tokens.length,
-            files: new Set(tokens.map((token) => token.scope)).size,
-            byLevel,
-        },
-        levels: [
-            { level: 1, label: 'Primitive', hint: 'Triplets HSL bruts. Aucun var(), aucun alias.' },
-            { level: 2, label: 'Sémantique', hint: 'Rôles, tailles, espacements, rayons, ombres, z-index.' },
-            { level: 3, label: 'Feature', hint: 'Préfixe --[feature]-*, mutualisé entre les composants d’une feature.' },
-            { level: 4, label: 'Composant', hint: 'Préfixe --[composant]-*, valeur par défaut = token de feature.' },
-        ],
-        features,
-        conflicts,
-        darkOverridesBelowLevel2,
-        tokens,
-    };
+    // Pas d'horodatage : ce fichier est commité, un champ variable produirait un diff à
+    // chaque exécution du script.
+    const payload = { sources: GLOBAL_SOURCES, tokens };
 
     fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
-    fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(payload, null, 0)}\n`, 'utf8');
+    fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
 
     // ---------------------------------------------------------------
     // Rapport
@@ -824,12 +741,13 @@ const main = () => {
     }
 
     console.log(
-        `build:tokens : ${tokens.length} token(s) sur ${payload.counts.files} fichier(s) `
-        + `(niveaux ${JSON.stringify(byLevel)}), ${conflicts.length} conflit(s) → public/tokens.json`,
+        `build:tokens : ${Object.keys(tokens).length} token(s) globaux → `
+        + `${path.relative(PROJECT_ROOT, OUTPUT_PATH).replace(/\\/g, '/')}, `
+        + `${conflicts.length} conflit(s) sur ${declaringFiles.size} propriété(s) publiées`,
     );
 
-    // Le compte de conflits est un test de non-régression de l'unification des deux systèmes
-    // de couleurs : il doit rester à zéro. Il ne casse la boucle de dev pour autant.
+    // Le compte de conflits est un test de non-régression : il doit rester à zéro. Il ne
+    // casse pas pour autant la boucle de développement, seulement `verify`.
     if (STRICT && conflicts.length > 0) process.exit(1);
 };
 

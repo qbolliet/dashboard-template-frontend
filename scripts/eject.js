@@ -808,7 +808,6 @@ function removeDocsSurface() {
     removeExisting('docs');
     removeExisting('registry');
     remove('public/r');
-    remove('public/tokens.json');
 
     // Générateurs devenus sans objet.
     remove('scripts/build-docs-index.js');

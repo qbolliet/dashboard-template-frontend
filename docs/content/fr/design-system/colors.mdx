@@ -1,0 +1,139 @@
+---
+title: Couleurs & tokens
+description: Présente les couleurs du template, des rôles sémantiques aux échelles de primitives, dans les deux thèmes.
+order: 2
+---
+
+Cette page affiche les couleurs réellement déclarées dans `src/styles/globals/`. Les
+valeurs sont lues dans le code au build : modifiez un fichier SCSS, et la page suit.
+Les pastilles suivent le thème choisi avec le bouton du header.
+
+Les couleurs s'organisent en deux couches. Les **primitives** sont des triplets HSL bruts,
+rangés en échelles. Les **tokens sémantiques** leur donnent un rôle : texte, surface,
+bordure. Les composants ne lisent que les rôles, jamais une primitive de l'échelle de gris.
+
+## Tokens sémantiques
+
+Chaque token décrit une intention et pointe vers une primitive. Changer de thème revient à
+réaffecter ces tokens, sans toucher au code des composants. La colonne « Valeur » indique
+la primitive visée, et celle du thème sombre quand le token y est redéclaré.
+
+<ColorRoles
+  labels={{ token: 'Token', usage: 'Usage', value: 'Valeur', dark: 'sombre', other: 'Autres rôles' }}
+  groups={[
+    { title: 'Texte', match: ['--color-text-'] },
+    { title: 'Fond', match: ['--color-background', '--color-hero-bg'] },
+    { title: 'Surface', match: ['--color-surface'] },
+    { title: 'Bordure', match: ['--color-border'] },
+    { title: 'Primaire et focus', match: ['--color-primary', '--color-focus'] },
+  ]}
+  usage={{
+    '--color-text-primary': 'Titres et texte principal',
+    '--color-text-secondary': 'Paragraphes, descriptions',
+    '--color-text-tertiary': 'Légendes, métadonnées',
+    '--color-text-disabled': 'Libellés désactivés',
+    '--color-text-on-primary': 'Texte blanc, identique dans les deux thèmes',
+    '--color-text-inverted': 'Texte d’une surface inversée',
+    '--color-background': 'Fond de page',
+    '--color-hero-bg': 'Bandeau d’accueil',
+    '--color-surface': 'Cartes, panneaux, cadres',
+    '--color-surface-muted': 'Survol, champ au repos, panneau secondaire',
+    '--color-surface-muted-hover': 'Survol dans une surface atténuée',
+    '--color-surface-inverted': 'Bulles d’aide, pastilles contrastées',
+    '--color-border': 'Trait par défaut, séparateurs',
+    '--color-border-hover': 'Trait au survol',
+    '--color-primary': 'Actions, liens, éléments actifs',
+    '--color-primary-hover': 'Action primaire au survol',
+    '--color-primary-contrast': 'Texte posé sur le primaire',
+    '--color-primary-subtle': 'Fond teinté d’un élément sélectionné',
+    '--color-focus': 'Anneau de focus',
+    '--color-focus-shadow': 'Halo autour de l’anneau de focus',
+  }} />
+
+Le fichier déclare aussi `--logo-filter`, qui n'est pas une couleur. Il inverse les logos
+sombres en thème clair et vaut `none` en thème sombre.
+
+## Échelle neutre
+
+L'échelle de gris porte les fonds, les bordures et le texte. Elle **s'inverse** en thème
+sombre : `--color-gray-50` y devient le gris le plus foncé. Chaque marche affiche la valeur
+du thème courant.
+
+<ColorScale match={['--color-white', '--color-gray-', '--color-black']} />
+
+## Échelle primaire
+
+Le bleu primaire marque les actions, les liens et le focus. Les composants le lisent par
+`--color-primary`, qui vaut le palier `500` dans les deux thèmes. Seul ce palier change en
+thème sombre, où il s'éclaircit pour garder son contraste.
+
+<ColorScale match="--color-primary-" />
+
+<Callout tone="warning">
+L'échelle primaire n'est pas monotone : le palier `500` est plus sombre que les paliers `600`
+à `800`. Le survol descend donc jusqu'au palier `900` en thème clair.
+</Callout>
+
+## Couleurs de statut
+
+Les statuts signalent un succès, une erreur, un avertissement ou une information. Le
+palier `500` colore les pastilles et les icônes. Les paliers `700` servent au texte coloré
+sur fond clair, où ils atteignent un contraste de 5:1.
+
+<ColorScale
+  rows={[
+    { label: 'Succès', match: '--color-success-' },
+    { label: 'Erreur', match: '--color-error-' },
+    { label: 'Avertissement', match: '--color-warning-' },
+    { label: 'Information', match: '--color-info-' },
+  ]} />
+
+## Palette de visualisation
+
+Les graphiques et le globe tirent leurs couleurs de cette palette. Les teintes
+catégorielles identifient une série et ne changent pas avec le thème. La rampe
+séquentielle encode une intensité, du plus clair au plus foncé.
+
+<ColorScale
+  rows={[
+    { label: 'Catégorielle', match: ['--color-navy', '--color-brick', '--color-amber', '--color-teal', '--color-sage', '--color-mauve', '--color-steel-blue', '--color-indigo', '--color-umber', '--color-forest', '--color-magenta', '--color-slate'] },
+    { label: 'Séquentielle', match: ['--color-frost', '--color-powder-blue', '--color-sky', '--color-azure'] },
+    { label: 'Repère', match: ['--color-violet'] },
+  ]} />
+
+## Thèmes clair et sombre
+
+Le même bloc s'affiche ci-dessous dans les deux thèmes. Il n'écrit que des tokens
+sémantiques : chaque cadre porte son propre `data-theme`, et la cascade fait le reste.
+
+<ThemeComparison
+  labels={{ light: 'Clair', dark: 'Sombre' }}
+  title="Indicateur économique"
+  text="PIB en volume, croissance annualisée, France métropolitaine."
+  chip="--color-primary"
+  action="Consulter le rapport" />
+
+## Règles d'utilisation
+
+<Behaviors>
+<Behavior icon="CheckIcon" title="Référencer un rôle">
+
+Écrivez `hsl(var(--color-text-secondary))`. L'intention reste lisible et le thème sombre fonctionne sans modification.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Composer avec l'opacité">
+
+Écrivez `hsl(var(--color-primary) / 0.1)` pour un fond teinté. La teinte suit le thème, puisque le token reste un triplet HSL.
+
+</Behavior>
+<Behavior icon="CrossIcon" title="Pas de primitive de gris dans un composant">
+
+`--color-gray-100` ne désigne pas le même rôle dans les deux thèmes. Passez par `--color-surface-muted`, qui bascule au bon palier.
+
+</Behavior>
+<Behavior icon="CrossIcon" title="Pas de couleur en dur">
+
+Un `#fff` ou un `rgb()` dans un composant ignore le thème sombre et toute surcharge. Ajoutez plutôt un token à la [cascade](/design-system/overview).
+
+</Behavior>
+</Behaviors>

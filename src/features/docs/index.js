@@ -45,10 +45,23 @@ export { default as ComponentPreviewSource } from './components/ComponentPreview
 export { default as PreviewFrame } from './components/PreviewFrame/PreviewFrame';
 export { default as DocsCodeBlock } from './components/DocsCodeBlock/DocsCodeBlock';
 
-// ===== SURFACES DE LA SECTION « FONDATIONS » =====
-// TokenCascade dessine la cascade, TokenPlayground la met en œuvre en direct, et
-// TokenReference expose les 880 propriétés du dépôt, générées par
-// scripts/build-tokens-doc.js dans public/tokens.json.
+// ===== SURFACES DE LA SECTION « DESIGN SYSTEM » =====
+// TokenCascade dessine la cascade, TokenPlayground la met en œuvre en direct. Les planches
+// de components/foundations/ affichent les tokens globaux, lus dans
+// docs/__tokens-global__.json (généré par scripts/build-tokens-doc.js).
 export { default as TokenCascade } from './components/TokenCascade/TokenCascade';
 export { default as TokenPlayground } from './components/TokenPlayground/TokenPlayground';
-export { default as TokenReference } from './components/TokenReference/TokenReference';
+export { default as ColorRoles } from './components/foundations/ColorRoles';
+export { default as ColorScale } from './components/foundations/ColorScale';
+export { default as ThemeComparison } from './components/foundations/ThemeComparison';
+export { default as FontFamilies } from './components/foundations/FontFamilies';
+export { default as TypeScale } from './components/foundations/TypeScale';
+export { default as FontWeights } from './components/foundations/FontWeights';
+export { default as LineHeights } from './components/foundations/LineHeights';
+export { default as TypeInContext } from './components/foundations/TypeInContext';
+export { default as SpacingScale } from './components/foundations/SpacingScale';
+export { default as RadiusScale } from './components/foundations/RadiusScale';
+export { default as ShadowScale } from './components/foundations/ShadowScale';
+export { default as TransitionScale } from './components/foundations/TransitionScale';
+export { default as ZIndexScale } from './components/foundations/ZIndexScale';
+export { default as TokenComposition } from './components/foundations/TokenComposition';

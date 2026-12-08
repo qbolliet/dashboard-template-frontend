@@ -1,0 +1,120 @@
+---
+title: Espacements & ombres
+description: Présente les tokens de mise en page du template, des espacements aux z-index.
+order: 4
+---
+
+Cette page montre les tokens qui règlent la mise en page : espacements, rayons, ombres,
+transitions et ordre d'empilement. Les valeurs sont lues dans
+`src/styles/globals/typography.scss` au build. Pour composer une interface, piochez dans ces
+échelles plutôt que d'inventer une valeur.
+
+## Espacements
+
+L'échelle suit une grille de 4 px, de `xs` à `9xl`. Trois paliers fins (`0`, `px`, `2px`)
+servent aux filets et aux remises à zéro. Chaque barre mesure exactement la valeur du token.
+
+<SpacingScale
+  labels={{ token: 'Palier', value: 'Valeur', preview: 'Aperçu et usage' }}
+  usage={{
+    '0': 'Remise à zéro',
+    px: 'Filets, décalages d’un pixel',
+    '2px': 'Rails, soulignements',
+    xs: 'Écart entre une icône et son libellé',
+    sm: 'Écart entre étiquettes, padding de pastille',
+    md: 'Padding compact, écart entre champs',
+    lg: 'Padding de carte, écart par défaut',
+    xl: 'Padding confortable',
+    '2xl': 'Écart entre cartes',
+    '3xl': 'Padding de panneau, marge de bloc',
+    '4xl': 'Séparation entre blocs majeurs',
+    '5xl': 'Marge de section',
+    '6xl': 'Écart entre sections de page',
+    '7xl': 'Dégagement de bas de page',
+    '8xl': 'Grands dégagements',
+    '9xl': 'Hero',
+  }} />
+
+## Rayons
+
+Plus une surface est grande, plus son rayon peut l'être. `md` est le réglage des contrôles,
+`lg` celui des cartes.
+
+<RadiusScale
+  usage={{
+    none: 'Angles droits',
+    sm: 'Badges, étiquettes, code en ligne',
+    md: 'Boutons, champs, contrôles',
+    lg: 'Cartes, panneaux, menus',
+    xl: 'Modales, surfaces flottantes',
+    '2xl': 'Grands conteneurs',
+    full: 'Formes carrées : bouton rond, pastille',
+    pill: 'Éléments qui s’allongent : compteurs, badges',
+  }} />
+
+<Callout tone="tip" title="full ou pill">
+`full` vaut 50 % des deux côtés : il dessine un cercle sur un carré, mais une ellipse sur un rectangle. Pour un élément qui s'allonge avec son contenu, prenez `pill`, dont le rayon reste la moitié de la hauteur.
+</Callout>
+
+## Ombres
+
+L'ombre traduit l'élévation d'une surface au-dessus du fond. Réservez les niveaux hauts aux
+éléments qui flottent, pour préserver la hiérarchie.
+
+<ShadowScale
+  usage={{
+    sm: 'Élévation discrète : boutons, en-têtes',
+    md: 'Cartes au survol, menus proches',
+    lg: 'Menus déroulants, panneaux détachés',
+    xl: 'Modales, calendriers ouverts',
+  }} />
+
+## Transitions
+
+Trois durées couvrent les animations de l'interface. La courbe `--ease-collapse` règle
+l'ouverture et la fermeture des menus de navigation. Cochez la case pour lancer toutes les
+pastilles ensemble.
+
+<TransitionScale
+  labels={{ play: 'Lancer l’animation' }}
+  usage={{
+    fast: 'Survol, focus, bascule',
+    normal: 'Ouverture de menu, changement de couleur',
+    slow: 'Sidebar, changements de structure',
+    collapse: 'Dropdowns de la sidebar et de la barre de navigation',
+  }} />
+
+Le template respecte `prefers-reduced-motion` : quand le système le demande, toutes les
+durées tombent à presque zéro.
+
+## Z-index
+
+Les z-index rangent les couches de l'interface, du décor aux notifications. Un composant
+qui doit passer au-dessus d'un autre ajoute `1` au token de sa couche plutôt qu'un nombre
+arbitraire.
+
+<ZIndexScale
+  labels={{ token: 'Couche', value: 'Valeur', usage: 'Usage' }}
+  usage={{
+    behind: 'Décor placé sous le contenu',
+    dropdown: 'Listes déroulantes',
+    sticky: 'Bandeau collant',
+    fixed: 'Header et sidebar fixes',
+    'modal-backdrop': 'Voile d’une modale',
+    modal: 'Modale',
+    popover: 'Popovers',
+    tooltip: 'Bulles d’aide',
+    toast: 'Notifications',
+  }} />
+
+## Composition
+
+Une carte typique combine plusieurs de ces tokens. La liste de gauche donne ceux que la carte
+applique, avec leur valeur.
+
+<TokenComposition
+  labels={{ tokens: 'Tokens utilisés' }}
+  title="Taux d’inflation harmonisé"
+  tags={['IPCH', 'Mensuel', 'Eurostat']}
+  body="Indice des prix à la consommation harmonisé, base 100 en 2015. L’estimation rapide paraît à M+1, les chiffres définitifs à M+2."
+  actions={['Consulter la série', 'Exporter']} />

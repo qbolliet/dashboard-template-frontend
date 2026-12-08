@@ -1,0 +1,88 @@
+---
+title: Typographie
+description: Présente la police du template, l'échelle des tailles, les graisses et les interlignes.
+order: 3
+---
+
+Cette page montre la police du template et les tokens qui règlent le texte. Les tailles et
+les interlignes sont lus dans `src/styles/globals/typography.scss` au build. Le contraste de
+taille et de graisse porte la hiérarchie, jamais la couleur seule.
+
+## Police
+
+Le template affiche **Inter** par défaut. Les composants ne nomment aucune police : ils
+héritent de celle du site. La documentation ajoute **JetBrains Mono** pour son code et ses
+valeurs de tokens, et seulement pour eux.
+
+<FontFamilies
+  families={[
+    { name: 'Inter', category: 'Sans-serif · interface', token: '--font-sans', weights: [400, 500, 600, 700], sample: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis.' },
+    { name: 'JetBrains Mono', category: 'Monospace · code de la doc', token: '--docs-font-mono', weights: [400, 500], sample: 'const pib = 2938.27; // en milliards d’euros', mono: true },
+  ]} />
+
+<Callout tone="info" title="Une police héritée, des chiffres alignés">
+`typography.scss` ne déclare aucune famille, pour ne jamais remplacer la police d'un site qui installe les composants. Les chiffres s'alignent par `font-variant-numeric: tabular-nums`, sans police à chasse fixe.
+</Callout>
+
+Pour changer de police, modifiez `--font-sans` dans `src/app/globals.scss` et son chargement
+dans `src/app/layout.tsx`. Ces deux fichiers ne sont pas distribués par le registry.
+
+## Échelle des tailles
+
+L'échelle compte dix paliers en `rem`, ancrés sur `1rem = 16px`. Les paliers `xs` à `base`
+couvrent l'essentiel de l'interface. Les paliers `3xl` à `6xl` servent aux titres et aux
+valeurs mises en avant.
+
+<TypeScale
+  labels={{ token: 'Palier', value: 'Valeur', preview: 'Aperçu et usage' }}
+  sample="Indicateur économique"
+  usage={{
+    xs: 'Légendes, badges, métadonnées',
+    sm: 'Texte secondaire, contrôles, boutons',
+    base: 'Corps de texte',
+    lg: 'Chapeaux, sous-titres',
+    xl: 'Titres de carte et de section',
+    '2xl': 'Titres de section de l’accueil',
+    '3xl': 'Valeur compacte d’un indicateur',
+    '4xl': 'Titres de page, titre du hero',
+    '5xl': 'Valeur d’un indicateur',
+    '6xl': 'Code de la page d’erreur',
+  }} />
+
+## Graisses
+
+Quatre graisses suffisent. Elles ne sont pas des tokens : les composants écrivent la valeur
+numérique, et la police variable les fournit toutes.
+
+<FontWeights
+  weights={[
+    { value: 400, name: 'Regular', usage: 'Corps de texte' },
+    { value: 500, name: 'Medium', usage: 'Libellés, navigation' },
+    { value: 600, name: 'Semibold', usage: 'Titres' },
+    { value: 700, name: 'Bold', usage: 'Accents forts, rares' },
+  ]} />
+
+## Interlignes
+
+L'interligne suit la fonction du texte. Resserrez-le pour les titres et aérez-le pour la
+lecture longue.
+
+<LineHeights
+  samples={{
+    tight: 'Titres et grands corps. L’interligne resserré donne du poids aux titres.',
+    normal: 'Réglage par défaut de l’interface. Il convient aux libellés et aux paragraphes courts de la plupart des composants.',
+    relaxed: 'Lecture continue : descriptions, pages de contenu, prose de la documentation. L’espace entre les lignes guide l’œil d’une ligne à la suivante.',
+  }} />
+
+## Exemple en contexte
+
+Le bloc suivant reproduit l'en-tête d'une page d'indicateur. Chaque niveau prend un palier de
+l'échelle : `xs` pour le surtitre, `5xl` pour le titre, `lg` pour le chapeau, `xl` pour
+l'intertitre et `base` pour le corps.
+
+<TypeInContext
+  eyebrow="Comptabilité nationale · France"
+  title="Produit intérieur brut"
+  lede="Évolution trimestrielle du PIB en volume, corrigée des variations saisonnières et des effets de calendrier. Les valeurs sont exprimées en milliards d’euros."
+  heading="Méthodologie"
+  body="Les chiffres reprennent la deuxième estimation publiée, consolidée trois mois après la fin du trimestre. Les révisions ultérieures s’appliquent à toute la série." />
