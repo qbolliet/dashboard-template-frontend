@@ -52,6 +52,24 @@
   padding: var(--docs-content-padding-top) var(--docs-content-padding-x) 0 0;
 }
 
+// ===== PAGE LARGE (`layout: wide`) =====
+// Les pages de la section Pages montrent une page complète en aperçu : elles ont besoin
+// de largeur, pas d'un sommaire. Ce shell est un layout qui ne connaît pas la page rendue :
+// il lit donc l'attribut que <DocsPage> pose sur l'<article>. Deux colonnes, et la colonne
+// de contenu s'élargit de la place du sommaire. La prose garde sa mesure (68ch) : seuls les
+// blocs (aperçus, tableaux, code) profitent de la largeur.
+.docs-shell__body:has(.docs-prose[data-layout='wide']) {
+  grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr);
+
+  > .docs-shell__main {
+    max-width: var(--docs-content-wide-max-width);
+  }
+
+  > .docs-shell__toc {
+    display: none;
+  }
+}
+
 // =================================================================
 // PROSE — typographie du contenu rédigé
 // =================================================================
@@ -215,7 +233,10 @@
 // Puis la sidebar cesse d'être une colonne : elle devient un bandeau horizontal
 // défilant sous l'en-tête (cf. DocsSidebar.scss).
 @include breakpoint-down('medium') {
-  .docs-shell__body {
+  // La règle de la page large est plus spécifique (`:has()`) : elle est reprise ici, sans
+  // quoi elle garderait la colonne de sidebar sur mobile.
+  .docs-shell__body,
+  .docs-shell__body:has(.docs-prose[data-layout='wide']) {
     grid-template-columns: minmax(0, 1fr);
   }
 

@@ -1,0 +1,77 @@
+---
+title: Page d'accueil de section
+description: Ouvre une rubrique sur un globe qui situe ses pages, puis mène à chacune par une carte de lien.
+order: 3
+layout: wide
+---
+
+Cette page sert d'entrée à une rubrique du site, par exemple « Comptabilité nationale ». Un [globe](/features/globe) situe les pages de la section, puis des [cartes de lien](/components/link-cards) mènent à chacune. Reprenez-la quand les pages d'une rubrique correspondent à des lieux.
+
+## Aperçu
+
+<PagePreview example="page-section" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Une liste, deux vues">
+
+Le globe et les cartes lisent la même liste `SECTION.pages`. Une page ajoutée à la liste reçoit à la fois son point sur le globe et sa carte.
+
+</Behavior>
+<Behavior icon="SunMoonIcon" title="Globe décoratif">
+
+`toolbar={[]}` retire la barre d'outils, et les flux lumineux s'animent seuls. Le globe reste survolable : chaque point affiche le nom et la description de sa page.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Scène nommée">
+
+Sans titre visible, `ariaLabel` donne au globe un nom lu par les technologies d'assistance. Les cartes restent le chemin principal, au clavier comme à la souris.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Grille de cartes">
+
+`CardGrid` partage la largeur entre `perRow` cartes, puis passe à une colonne sur mobile. Avec `auto`, le nombre de colonnes suit la largeur disponible et `minWidth`.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Navigation nommée">
+
+Les cartes sont regroupées dans un `<nav>` étiqueté. Un lecteur d'écran le liste parmi les régions de la page, sous le nom de la section.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Dans le site">
+
+Le gabarit `IndicatorGroupPage` rend la même grille de cartes depuis les enfants du nœud, sans globe. Ajouter un nœud enfant dans le manifeste ajoute donc sa carte.
+
+</Behavior>
+</Behaviors>
+
+## Adapter la page
+
+<Steps>
+<Step title="Installer l'exemple">
+
+Dépliez « Code de la page » sous l'aperçu et lancez la commande d'installation. Le fichier arrive dans `src/examples/page-section.jsx`, avec les images des cartes.
+
+</Step>
+<Step title="Décrire la section">
+
+Remplacez le nom, la description et les pages de `SECTION`. Donnez à chaque page un `id` unique, un lien, une image et ses coordonnées `lat` et `lon`.
+
+</Step>
+<Step title="Relier les pages">
+
+Les entrées de `ARCS` relient deux points par leur `id`. Videz la liste si vos pages n'ont aucun lien entre elles : le globe n'affiche alors que les points.
+
+</Step>
+<Step title="Rendre le globe interactif">
+
+Retirez `toolbar={[]}` pour retrouver la rotation, le zoom et le passage en planisphère. La page [Globe](/features/globe) décrit chaque outil.
+
+</Step>
+<Step title="Servir la page depuis le manifeste">
+
+Pour remplacer la grille d'`IndicatorGroupPage` par ce gabarit, enregistrez-le comme type de page. Suivez [Ajouter un type de page](/tutorials/pages-from-json#ajouter-un-type-de-page).
+
+</Step>
+</Steps>

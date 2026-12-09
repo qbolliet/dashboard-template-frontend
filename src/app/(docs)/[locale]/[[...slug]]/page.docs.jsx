@@ -126,6 +126,8 @@ const DocsRoutePage = async ({ params }) => {
             // la description dès que le frontmatter déclare l'item du registry.
             install={page.registryItem && installCommand(REGISTRY_BASE_URL, page.registryItem)}
             installLabels={labels.install}
+            // Section Pages : sommaire masqué et colonne élargie (cf. DocsShell.scss).
+            layout={page.layout}
         >
             <Content components={mdxComponentsFor(locale, labels)} />
         </DocsPage>

@@ -15,6 +15,7 @@ import ComponentPlayground from '@/features/docs/components/ComponentPlayground/
 import ComponentPreview from '@/features/docs/components/ComponentPreview/ComponentPreview';
 import ComponentPreviewSource from '@/features/docs/components/ComponentPreview/ComponentPreviewSource';
 import IconGallery from '@/features/docs/components/IconGallery/IconGallery';
+import PagePreview from '@/features/docs/components/PagePreview/PagePreview';
 import DocsCodeBlock from '@/features/docs/components/DocsCodeBlock/DocsCodeBlock';
 import PropsTable from '@/features/docs/components/PropsTable/PropsTable';
 import TokenCascade from '@/features/docs/components/TokenCascade/TokenCascade';
@@ -72,6 +73,7 @@ import TokenComposition from '@/features/docs/components/foundations/TokenCompos
 //   | <ComponentPreviewSource name="…">           | Code seul d'un exemple du registry.          | client  |
 //   | <PropsTable name="…">                       | Table des props, générée.                    | serveur |
 //   | <IconGallery>                               | Toutes les icônes, import copiable au clic.  | client  |
+//   | <PagePreview example="…" height?>           | Page complète, défilante, code replié.       | client  |
 //   | <TokenCascade>                              | Schéma de la cascade des tokens.             | serveur |
 //   | <TokenPlayground …>                         | Surcharge de tokens en direct.               | client  |
 //   | <ColorRoles>, <ColorScale>,                 | Planches du design system : valeurs lues     | serveur |
@@ -226,9 +228,11 @@ export function useMDXComponents(components) {
         ComponentPreviewSource,
         // Liste lue dans le baril des icônes : rien à tenir à jour dans la page.
         IconGallery,
+        // Section Pages : un exemple du registry qui assemble une page entière.
+        PagePreview,
 
         // ===== SURFACES GÉNÉRÉES DES PAGES DE COMPOSANTS =====
-        // Server Component, contrairement aux trois surfaces ci-dessus : la table est
+        // Server Component, contrairement aux surfaces ci-dessus : la table est
         // lue dans docs/__props__.json à la génération de la page et n'a aucun état.
         // Ses libellés lui sont liés par `mdxComponentsFor` (ci-dessous).
         PropsTable,

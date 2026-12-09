@@ -29,6 +29,9 @@
   // blocs de code la place de respirer ; la PROSE, elle, est bornée plus court par
   // --docs-prose-measure.
   --docs-content-max-width: 57.5rem;
+  // Colonne d'une page `layout: wide` (section Pages) : elle absorbe la colonne du
+  // sommaire, masqué sur ces pages, sans valeur arbitraire de plus.
+  --docs-content-wide-max-width: calc(var(--docs-content-max-width) + var(--docs-toc-width));
   --docs-content-padding-x: var(--spacing-3xl);
   // Haut de la colonne : le fil d'Ariane se pose juste sous le bandeau, au lieu de flotter
   // 86 px plus bas. Partagé avec le sommaire, dont le titre s'aligne sur le fil d'Ariane.

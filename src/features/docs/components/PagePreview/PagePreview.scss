@@ -1,0 +1,87 @@
+// =================================================================
+// PAGE PREVIEW — aperçu d'une page complète, code replié dessous
+// =================================================================
+// Structure : section.docs-page-preview
+//             > figure.doc-preview-frame > .docs-page-preview__viewport > (page d'exemple)
+//             + details.docs-page-preview__code > summary + .docs-page-preview__code-body
+//
+// Rôle : borner la hauteur de l'aperçu et faire défiler la page montrée DANS le cadre.
+// Le cadre lui-même (bordure, fond, bascule de thème) est entièrement celui de
+// <PreviewFrame> : seule la zone intérieure est réglée ici.
+//
+// Tokens : ./_tokens.scss. Couleurs : ./_colors.scss (aucune en propre).
+
+@use '../../tokens' as *;
+@use '../../colors' as *;
+@use './tokens' as *;
+@use './colors' as *;
+
+.docs-page-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+// Le cadre ne se centre pas verticalement ici : la zone intérieure le remplit.
+.docs-page-preview > .doc-preview-frame {
+  justify-content: flex-start;
+  gap: 0;
+
+  // La barre de défilement de la zone longe le bord droit : le bouton de thème s'en écarte
+  // d'une largeur de barre (~16 px sous Windows), pour ne pas en masquer la flèche haute.
+  > .doc-preview-frame__theme {
+    right: calc(var(--spacing-sm) + var(--spacing-lg));
+  }
+}
+
+// Zone qui défile. Ni `contain` ni `transform` : les infobulles des graphiques et des
+// tableaux se positionnent par rapport à la fenêtre, un bloc conteneur ici les décalerait.
+.docs-page-preview__viewport {
+  height: var(--docs-page-preview-height);
+  overflow: auto;
+  // La page montrée défile seule : la molette ne fait pas défiler la doc en arrivant au
+  // bout de l'aperçu.
+  overscroll-behavior: contain;
+  // Les arrondis du cadre coupent le contenu qui défile, comme sur une fenêtre.
+  border-radius: inherit;
+  // La zone joue le rôle de la fenêtre du navigateur. Un héro remplit l'écran sur le site
+  // (`100vh`) : ici, il remplit la zone. Sans cela, il dépasserait le cadre et cacherait
+  // la suite de la page. `--hero-min-height` est la surcharge que le héro prévoit sur un ancêtre.
+  --hero-min-height: var(--docs-page-preview-height);
+}
+
+.docs-page-preview__loading {
+  margin: 0;
+  padding: var(--docs-demo-padding);
+  font-size: var(--docs-demo-font-size);
+  color: hsl(var(--color-text-tertiary));
+}
+
+// ===== CODE REPLIÉ =====
+.docs-page-preview__summary {
+  width: fit-content;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: hsl(var(--docs-demo-label-color));
+  cursor: pointer;
+  transition: color var(--transition-fast) ease;
+
+  &:hover {
+    color: hsl(var(--color-text-primary));
+  }
+
+  &:focus-visible {
+    outline: 2px solid hsl(var(--color-focus) / 0.45);
+    outline-offset: 1px;
+  }
+}
+
+.docs-page-preview__code-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-sm);
+}

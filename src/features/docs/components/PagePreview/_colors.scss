@@ -1,0 +1,6 @@
+// ===== TOKENS DE COULEURS DU PAGE PREVIEW =====
+// Aucune couleur propre : le cadre porte celles de <PreviewFrame>, le code celles de
+// <DocsCodeBlock>, et la ligne qui déplie le code reprend les tokens des surfaces de
+// démonstration (--docs-demo-*, src/features/docs/_colors.scss). Le fichier existe pour la
+// structure de dossier commune des composants (CLAUDE.md) ; une teinte propre viendrait
+// ici, sous `:root, [data-theme]`.

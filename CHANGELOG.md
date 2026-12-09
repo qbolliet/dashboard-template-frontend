@@ -80,6 +80,21 @@ since the copy they took.
 
 ### Added
 
+- **Whole-page registry examples — `page-home`, `page-summary`, `page-section`,
+  `page-detail`.** Four installable examples that assemble a complete page on the mock
+  transport, with no configuration: a hero and link cards; a row of `StatCard` fed by one
+  `getAggregates` request, then a `Table`; a `Globe` and link cards to a section's pages;
+  a `MultiCriterionMenu` driving both a `Chart` (through `useAggregatedChart`) and a
+  remote-mode `Table`, in `Tabs`. They are listed under the `pages` item. Only
+  `page-detail` depends on it, since it uses `deriveEncoding`.
+- **Registry examples — `@of <item>` header tag.** It attaches an example to an item's
+  documentation (`meta.of`) without adding that item to its dependencies. Without it,
+  the first `@item` still plays that role.
+- **Documentation — Pages section and `<PagePreview>`.** Four pages (home, summary,
+  section landing, detail) show the examples above full width, in a fixed-height frame
+  that scrolls internally and keeps its own light/dark theme, with the code and install
+  command folded below. A page whose frontmatter declares `layout: wide` hides the table
+  of contents and widens the content column (`--docs-content-wide-max-width`).
 - **`content` page type — written prose in Markdown or MDX.** A manifest node
   `{ "type": "content", "source": "pages/methodologie.md" }` renders the file at
   `config/content/pages/methodologie.md` under the node's `name` and `description`; a

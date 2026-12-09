@@ -1,71 +1,82 @@
 ---
 title: Page de détail
-description: Une page d'indicateur complète : en-tête, filtres, graphique et table câblés.
+description: Explore un indicateur par un filtre unique qui pilote un graphique et un tableau, présentés en onglets.
 order: 4
+layout: wide
 ---
 
-Une page d'indicateur assemble, pour un nœud `indicator` du manifeste, un en-tête, trois
-indicateurs de cadrage, un menu de filtres, un graphique et un tableau. Ce n'est pas un
-composant de plus à maintenir : c'est le montage de référence des features `filter`, `chart`
-et `table` sur le contrat de l'API, et le plus court chemin pour voir comment elles se
-branchent ensemble. Il vit dans `src/page-templates/` : `IndicatorPage` (côté serveur,
-la structure) et `IndicatorExplorer` (l'îlot client, l'interactif).
+Cette page montre comment [MultiCriterionMenu](/features/multi-criterion-menu), [Chart](/features/chart) et [Table](/features/table) se branchent ensemble sur l'API. Un menu de filtres pilote deux onglets : le graphique et les données. Reprenez-la pour toute page qui explore un jeu de données.
 
-## Composition
+## Aperçu
 
-**Un seul filtre pour tout.** Le menu de critères produit un arbre, `toFilterNode` le convertit
-en `FilterNode`, et les filtres de colonne du tableau s'y ajoutent en `ET`. Le résultat,
-`structuredFilters`, part tel quel vers l'API pour les lignes du tableau, les agrégats du
-graphique, les bornes des champs et les indicateurs. Rien n'est filtré sur les lignes
-chargées : graphique, tableau et cartes montrent le même jeu filtré, pas la première page.
+<PagePreview example="page-detail" height="48rem" />
 
-**Le schéma décide de ce qui est tracé.** Un nœud du manifeste ne décrit aucun jeu de données :
-le gabarit déduit l'encodage des seules métadonnées de colonnes — la première date en `x`, la
-première mesure continue en `y`, la première dimension catégorielle en `hue` — en lisant la
-famille de type (`typeFamily`), jamais le type SQL. Sans mesure continue, le graphique est
-omis et le tableau reste.
+## Comportements
 
-**Qui agrège.** Les tracés qui regroupent (lignes, barres, heatmap) sont dessinés depuis
-`getAggregates`, sur tout le jeu filtré et avec l'agrégation déclarée de chaque mesure — la
-somme d'un stock, la moyenne d'un taux — et non depuis la page de 100 lignes du tableau
-(`useAggregatedChart`). Un sélecteur de mesures, affiché dès qu'il y a un choix, permet d'en
-tracer une ou plusieurs ; plusieurs mesures donnent une série chacune. Vider le sélecteur
-revient à la mesure déduite du schéma.
+<Behaviors>
+<Behavior icon="FilterIcon" title="Un seul filtre pour tout">
 
-**Les trois indicateurs** suivent le filtre. « Observations » est `metadata.total`, le nombre de
-lignes retenues (et non la taille de la page) ; quand un filtre est actif, le total d'origine
-passe en note. « Période » et « Amplitude » sont les `MIN` / `MAX` de l'abscisse et de la
-mesure principale, sous le même filtre, et seulement pour les colonnes numériques ou dates :
-les quatre bornes tiennent dans **un seul** `getAggregates` sans `groupBy`, plutôt que deux
-`getFieldStats`.
+Le menu produit un `FilterNode`, et les filtres de colonne du tableau s'y ajoutent en ET. Le résultat part tel quel à l'API, en `structuredFilters`, pour les lignes du tableau comme pour les agrégats du graphique. Les deux onglets montrent donc le même jeu filtré.
 
-**Une requête de moins à chaque filtre.** Un changement de filtre relance trois requêtes :
-les lignes du tableau, les agrégats du graphique et les bornes des indicateurs. Les sliders des
-critères numériques ou dates lisent les bornes de **toute** la colonne (en cache pour la
-session) : sous le filtre courant, qui contient leur propre critère, ils se refermeraient sur
-la sélection. Les menus de valeurs connaissent leur mode (plat ou groupé) par la variable, sans
-redemander le schéma, et cherchent localement dans une liste complète.
+</Behavior>
+<Behavior icon="CogIcon" title="Le schéma décide du tracé">
 
-**Le tri du tableau est fait par l'API** (`onSortChange` → `sort`), sur tout le jeu filtré :
-trier la page chargée n'ordonnerait que ses 100 lignes, et contredirait l'export.
+`deriveEncoding` lit les métadonnées des colonnes : la première date va en `x`, la première mesure continue en `y`, la première dimension catégorielle en `hue`. Il se fonde sur la famille de type (`typeFamily`), jamais sur le type SQL. Sans mesure continue, une phrase remplace le graphique.
 
-**Le rendu serveur reste tolérant.** Les valeurs sont chargées côté client pour ne pas figer
-les chiffres dans le HTML prérendu ; le serveur ne fournit que le schéma, via `requestSafe`, qui
-renvoie `null` plutôt que de faire échouer le build quand l'API est injoignable. L'îlot refait
-alors la requête au montage.
+</Behavior>
+<Behavior icon="ChartIcon" title="L'API agrège">
 
-## Adapter le block
+`useAggregatedChart` trace les lignes depuis `getAggregates`, sur tout le jeu filtré. Chaque mesure y reçoit son agrégation déclarée : la moyenne d'un taux, la somme d'un stock. Le graphique ne dépend donc pas des 100 lignes chargées par le tableau.
 
-- **Choisir ce qui est tracé** — `deriveEncoding` est la seule fonction à remplacer pour
-  imposer vos colonnes de `x`, `y` et `hue`. Tant que le manifeste ne porte pas de descripteur
-  de jeu de données, tous les nœuds `indicator` affichent le même graphique.
-- **Changer les libellés d'opérations** — `config/filter/operations.json`, indexé par valeur de
-  l'enum `FilterOperation` (voir [CriterionMenu](/features/criterion-menu)).
-- **Pointer un autre catalogue** — `catalog` et `schema` sont de simples arguments de requête
-  que les hooks transmettent ; aucun en-tête n'est à poser (voir [Brancher l'API
-  GraphQL](/tutorials/graphql-api)).
-- **Changer d'indicateurs de cadrage** — `IndicatorExplorer` les calcule depuis `metadata.total`
-  et `useFieldStats` ; ajouter une carte, c'est ajouter un appel à ce hook sur une autre
-  colonne.
-- **Exports** — l'export du jeu complet n'apparaît qu'adossé à l'API ; sur fixtures, le
-  tableau n'exporte que les lignes chargées, en CSV.
+</Behavior>
+<Behavior icon="SortAscIcon" title="L'API trie">
+
+Le tableau est en mode distant : `onSortChange` transmet le tri à l'API, qui ordonne tout le jeu filtré. Trier la page chargée n'ordonnerait que ses 100 lignes.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="État au-dessus des onglets">
+
+Le filtre, les filtres de colonne et le tri vivent dans la page, au-dessus de `Tabs`. Changer d'onglet démonte le panneau quitté sans perdre aucun réglage.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Dans le site">
+
+Le gabarit `IndicatorPage` ajoute trois cartes de cadrage, un sélecteur de mesures et un schéma chargé côté serveur. Son îlot client, `IndicatorExplorer`, repose sur le même câblage que cet exemple.
+
+</Behavior>
+</Behaviors>
+
+## Adapter la page
+
+<Steps>
+<Step title="Installer l'exemple">
+
+Dépliez « Code de la page » sous l'aperçu et lancez la commande d'installation. L'exemple installe aussi les gabarits de page, dont il utilise `deriveEncoding`.
+
+</Step>
+<Step title="Choisir ce qui est tracé">
+
+Remplacez l'appel à `deriveEncoding` par vos colonnes de `x`, `y` et `hue`. Le manifeste ne décrit aucun jeu de données : avec `deriveEncoding`, tous les nœuds `indicator` du site affichent donc le même graphique.
+
+</Step>
+<Step title="Renommer les opérations">
+
+Les libellés du menu viennent de `config/filter/operations.json`, indexé par valeur de l'enum `FilterOperation`. La page [CriterionMenu](/features/criterion-menu) détaille ce fichier.
+
+</Step>
+<Step title="Pointer un autre catalogue">
+
+Passez `catalog` et `schema` aux hooks, qui les transmettent comme arguments de requête. Aucun en-tête n'est à poser : voir [Connecter le dashboard à son API GraphQL](/tutorials/graphql-api).
+
+</Step>
+<Step title="Activer l'export complet">
+
+Adossé à l'API, le tableau exporte le jeu filtré entier en CSV ou en Parquet. Sur les fixtures, il n'exporte que les lignes chargées, en CSV.
+
+</Step>
+<Step title="Servir la page depuis le manifeste">
+
+Dans le site, chaque nœud `indicator` du manifeste est rendu par `IndicatorPage`. Le tutoriel [Ajouter des pages depuis le manifeste JSON](/tutorials/pages-from-json) explique comment en ajouter.
+
+</Step>
+</Steps>

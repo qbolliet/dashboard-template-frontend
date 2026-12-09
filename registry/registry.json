@@ -4870,6 +4870,139 @@
       }
     },
     {
+      "name": "page-detail",
+      "type": "registry:block",
+      "title": "Page de détail",
+      "description": "Un menu de filtres, puis deux onglets : « Graphique » et « Données ». Un seul filtre pilote les deux. Le `FilterNode` du menu et les filtres de colonne du tableau sont réunis en ET, puis envoyés à l'API en `structuredFilters` : le graphique est tracé depuis les agrégats de tout le jeu filtré (`useAggregatedChart`), le tableau affiche ses lignes en mode distant et fait trier l'API. L'encodage du graphique est déduit du schéma de colonnes (`deriveEncoding`). Tout l'état vit au-dessus des onglets : il survit au changement d'onglet.",
+      "dependencies": [],
+      "registryDependencies": [
+        "chart",
+        "filter",
+        "pages",
+        "table",
+        "tabs",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/page-detail.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/page-detail.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "pages"
+      }
+    },
+    {
+      "name": "page-home",
+      "type": "registry:block",
+      "title": "Page d'accueil",
+      "description": "La page d'accueil du site de démonstration : un héro avec son bouton d'appel, puis une section de cartes de lien vers les pages les plus consultées. Le gabarit `HomePage` du site lit ces mêmes données dans `config/content/home.json` ; ici, elles sont écrites en dur pour que l'exemple tienne en un fichier.",
+      "dependencies": [],
+      "registryDependencies": [
+        "hero",
+        "link-cards-section",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/page-home.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/page-home.jsx"
+        },
+        {
+          "path": "public/images/hero/hero-background.svg",
+          "type": "registry:file",
+          "target": "~/public/images/hero/hero-background.svg"
+        },
+        {
+          "path": "public/images/cards/data-visualization.svg",
+          "type": "registry:file",
+          "target": "~/public/images/cards/data-visualization.svg"
+        },
+        {
+          "path": "public/images/cards/geometric-pattern.svg",
+          "type": "registry:file",
+          "target": "~/public/images/cards/geometric-pattern.svg"
+        },
+        {
+          "path": "public/images/cards/network-nodes.svg",
+          "type": "registry:file",
+          "target": "~/public/images/cards/network-nodes.svg"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "pages"
+      }
+    },
+    {
+      "name": "page-section",
+      "type": "registry:block",
+      "title": "Page d'accueil de section",
+      "description": "L'entrée d'une rubrique : un globe situe les pages de la section, puis une carte de lien mène à chacune. Les deux vues lisent la même liste `SECTION.pages` : une page ajoutée à la liste reçoit à la fois son point sur le globe et sa carte. Le globe est décoratif (aucune barre d'outils) et `ariaLabel` le nomme pour les technologies d'assistance.",
+      "dependencies": [],
+      "registryDependencies": [
+        "card-grid",
+        "globe",
+        "link-card",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/page-section.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/page-section.jsx"
+        },
+        {
+          "path": "public/images/cards/data-visualization.svg",
+          "type": "registry:file",
+          "target": "~/public/images/cards/data-visualization.svg"
+        },
+        {
+          "path": "public/images/cards/network-nodes.svg",
+          "type": "registry:file",
+          "target": "~/public/images/cards/network-nodes.svg"
+        },
+        {
+          "path": "public/images/cards/geometric-pattern.svg",
+          "type": "registry:file",
+          "target": "~/public/images/cards/geometric-pattern.svg"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "pages"
+      }
+    },
+    {
+      "name": "page-summary",
+      "type": "registry:block",
+      "title": "Page de synthèse",
+      "description": "Une rangée d'indicateurs, puis le tableau des données. Les quatre chiffres viennent d'UNE requête `getAggregates` sans `groupBy` : elle rend une seule ligne, qui porte chaque agrégat de la mesure sous son alias et le nombre de lignes (`row_count`). Les valeurs sont formatées d'après les métadonnées de la colonne (unité, `displayFormat`), comme dans le tableau. Le tableau est en mode statique : il trie et filtre les lignes chargées.",
+      "dependencies": [],
+      "registryDependencies": [
+        "card-grid",
+        "chart",
+        "stat-card",
+        "table",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/page-summary.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/page-summary.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "pages"
+      }
+    },
+    {
       "name": "select-menu-basic",
       "type": "registry:block",
       "title": "Sélection unique sur une liste statique",

@@ -1,0 +1,9 @@
+// ===== TOKENS DU PAGE PREVIEW =====
+// Métriques propres à <PagePreview>. Importées par PagePreview.scss.
+
+:root {
+  // Hauteur de la zone d'aperçu : de quoi voir le haut d'une page et le premier bloc qui
+  // suit, sans que le cadre dépasse l'écran d'un portable. La prop `height` la surcharge
+  // pour une page plus dense (filtre + onglets).
+  --docs-page-preview-height: 40rem;
+}

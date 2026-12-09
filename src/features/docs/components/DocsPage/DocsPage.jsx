@@ -28,6 +28,11 @@ import './DocsPage.scss';
 // de code copiable que le reste de la doc : c'est la première chose qu'un lecteur convaincu
 // par la description veut faire. Elle ne porte pas `lang` : une commande n'a pas de langue.
 //
+// MISE EN PAGE LARGE. Une page qui déclare `layout: wide` dans son frontmatter (section
+// Pages : aperçus de pages complètes) porte `data-layout="wide"` sur son <article>. Le
+// chrome est un layout qui ne connaît pas la page : c'est DocsShell.scss qui lit cet
+// attribut par `:has()` pour masquer le sommaire et élargir la colonne de contenu.
+//
 // Mise en forme de l'en-tête : voir DocsPage.scss.
 
 /**
@@ -45,6 +50,8 @@ import './DocsPage.scss';
  *   under the description. Absent on pages that document no item.
  * @param {{copy: string}} [props.installLabels] - Wording of the install line, in the page's
  *   language.
+ * @param {'wide'} [props.layout] - Page layout, from the frontmatter. `wide` hides the
+ *   table of contents and widens the content column.
  * @param {React.ReactNode} props.children - The rendered MDX body.
  * @returns {JSX.Element} The rendered page.
  */
@@ -56,6 +63,7 @@ const DocsPage = ({
     fallbackLabels,
     install,
     installLabels,
+    layout,
     children,
 }) => {
     // Langue du texte servi, quand elle diffère de celle de la page.
@@ -80,7 +88,7 @@ const DocsPage = ({
                 )}
             </header>
 
-            <article className="docs-prose" lang={servedLang}>
+            <article className="docs-prose" lang={servedLang} data-layout={layout}>
                 {children}
             </article>
         </>

@@ -1,0 +1,72 @@
+---
+title: Page d'accueil
+description: Présente le site en un héro et guide le visiteur vers ses pages clés par des cartes de lien.
+order: 1
+layout: wide
+---
+
+Cette page reproduit l'accueil du site de démonstration, servi par `npm run dev` sous `/fr`. Elle assemble deux composants : un [héro](/components/hero) avec son bouton d'appel, puis une [section de cartes de lien](/components/link-cards). Reprenez-la pour ouvrir votre propre tableau de bord.
+
+## Aperçu
+
+<PagePreview example="page-home" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="DocIcon" title="Contenu dans un fichier JSON">
+
+Dans le site, le gabarit `HomePage` lit ses textes, ses images et ses liens dans `config/content/home.json`. Le nœud `home` du manifeste ne fait que placer la page dans l'arbre. Vous changez donc l'accueil sans toucher au code.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Textes bilingues">
+
+Chaque texte de `home.json` accepte une chaîne ou un objet `{ fr, en }`. `homeConfig.js` résout la langue de la page avant de passer des chaînes simples à `Hero` et à `LinkCardsSection`.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Liens vérifiés">
+
+Les liens s'écrivent comme les chemins du manifeste, sans préfixe de langue. `homeConfig.js` ajoute la langue courante, et `npm run validate:config` échoue si un lien ne désigne aucun nœud.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Grille réglable">
+
+`cardsPerRow` fixe le nombre de cartes par ligne sur grand écran. La grille passe à une colonne sur mobile.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Héro pleine largeur">
+
+L'accueil n'utilise pas la colonne bornée des autres gabarits : le héro occupe toute la largeur de la fenêtre. Son image de fond est facultative. Sans `backgroundImage`, il garde un fond uni.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Rendu serveur">
+
+`HomePage`, `Hero` et `LinkCardsSection` n'utilisent aucun hook. Dans le site, la page se rend donc entièrement côté serveur, sans composant client propre.
+
+</Behavior>
+</Behaviors>
+
+## Adapter la page
+
+<Steps>
+<Step title="Installer l'exemple">
+
+Dépliez « Code de la page » sous l'aperçu et lancez la commande d'installation. Le fichier arrive dans `src/examples/page-home.jsx`, avec les images qu'il affiche.
+
+</Step>
+<Step title="Réécrire le héro">
+
+Remplacez le titre, la phrase de présentation et le bouton d'appel dans `HERO`. Gardez une seule action principale : c'est elle que le visiteur doit voir en premier.
+
+</Step>
+<Step title="Décrire les destinations">
+
+Ajoutez une entrée à `CARDS` par page à mettre en avant, avec une image, un titre, une phrase et un lien. Réglez `cardsPerRow` selon leur nombre.
+
+</Step>
+<Step title="Brancher le manifeste">
+
+Dans un site issu du template, éditez plutôt `config/content/home.json` : `HomePage` le lit déjà. Le tutoriel [Ajouter des pages depuis le manifeste JSON](/tutorials/pages-from-json) explique comment placer la page dans l'arbre.
+
+</Step>
+</Steps>

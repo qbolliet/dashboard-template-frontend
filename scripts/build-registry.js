@@ -206,6 +206,11 @@ const deriveUnitItem = (name, unit, warnings) => {
  * `@asset /chemin/depuis/public.svg` pour les fichiers de `public/` que l'exemple
  * sert lui-même (ils sont installés avec lui, sous le même chemin) :
  *
+ * Chaque `@item` devient une dépendance de l'exemple, et le PREMIER désigne l'item dont
+ * l'exemple illustre la documentation (`meta.of`). Une balise `@of <item>` fixe ce
+ * rattachement sans ajouter de dépendance : les exemples de la section Pages se
+ * rattachent ainsi à l'item `pages` sans tirer, à l'installation, tous ses gabarits.
+ *
  * ```
  * /**
  *  * Courbe simple
@@ -221,11 +226,12 @@ const deriveUnitItem = (name, unit, warnings) => {
  * à tenir synchronisé.
  *
  * @param {string} source - Contenu brut du fichier d'exemple.
- * @returns {{title: string, description: string, items: string[], assets: string[]}}
+ * @returns {{title: string, description: string, items: string[], assets: string[],
+ *   of: (string|null)}}
  */
 const parseExampleHeader = (source) => {
   const match = source.match(/\/\*\*([\s\S]*?)\*\//);
-  if (!match) return { title: '', description: '', items: [], assets: [] };
+  if (!match) return { title: '', description: '', items: [], assets: [], of: null };
 
   // Retrait de l'indentation et de l'astérisque de gouttière de chaque ligne.
   const gutter = /^\s*\*? ?/;
@@ -234,11 +240,14 @@ const parseExampleHeader = (source) => {
   const items = [];
   const assets = [];
   const prose = [];
+  let of = null;
   for (const line of lines) {
     const tag = line.match(/^@item\s+(\S+)/);
     const asset = line.match(/^@asset\s+(\S+)/);
+    const owner = line.match(/^@of\s+(\S+)/);
     if (tag) items.push(tag[1]);
     else if (asset) assets.push(asset[1]);
+    else if (owner) of = owner[1];
     else if (!line.startsWith('@')) prose.push(line);
   }
 
@@ -249,7 +258,7 @@ const parseExampleHeader = (source) => {
     .map((block) => block.trim().replace(/\s*\n\s*/g, ' '))
     .filter(Boolean);
 
-  return { title: paragraphs[0] || '', description: paragraphs[1] || '', items, assets };
+  return { title: paragraphs[0] || '', description: paragraphs[1] || '', items, assets, of };
 };
 
 /**
@@ -293,7 +302,8 @@ const deriveExampleItems = (warnings) => {
         registryDependencies: sortedUnique([...header.items, TOKENS_ITEM]),
         dependencies: [],
         files: [{ path: repoPath, type: 'registry:file', target: `~/src/examples/${entry}` }, ...assetFiles],
-        meta: { example: true, of: header.items[0] || null },
+        // `@of` l'emporte : rattachement sans dépendance (cf. parseExampleHeader).
+        meta: { example: true, of: header.of || header.items[0] || null },
       };
     });
 };

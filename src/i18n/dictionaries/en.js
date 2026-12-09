@@ -363,6 +363,11 @@ const en = {
             frame: 'Preview — {title}',
             loading: 'Loading the preview…',
         },
+        pagePreview: {
+            frame: 'Page preview — {title}',
+            code: 'Page code',
+            install: 'Install the example',
+        },
         frame: {
             label: 'Component preview',
             theme: 'Preview theme: {theme}. Switch to {next}.',

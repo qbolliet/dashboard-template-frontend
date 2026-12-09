@@ -1,0 +1,72 @@
+---
+title: Page de synthèse
+description: Résume un jeu de données en une rangée d'indicateurs, puis en détaille les observations dans un tableau.
+order: 2
+layout: wide
+---
+
+Cette page donne la vue d'ensemble d'un jeu de données : quelques chiffres clés en tête, puis les lignes elles-mêmes. Elle assemble une rangée de [StatCard](/components/stat-card) et un [tableau](/features/table), alimentés par les fixtures du transport mock. Reprenez-la pour un tableau de bord d'entrée ou un rapport périodique.
+
+## Aperçu
+
+<PagePreview example="page-summary" />
+
+## Comportements
+
+<Behaviors>
+<Behavior icon="PulseIcon" title="Une requête pour tous les chiffres">
+
+Les quatre cartes lisent une seule ligne de `getAggregates`. Sans `groupBy`, l'API agrège tout le jeu en une ligne, où chaque agrégat porte l'alias que vous lui donnez. `includeRowCount` y ajoute le nombre de lignes, `row_count`.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Agrégation choisie par mesure">
+
+Chaque entrée d'`aggregates` nomme sa mesure et son agrégation. Moyennez un taux et sommez un stock : additionner des pourcentages ne donnerait aucun chiffre lisible.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Format tiré des métadonnées">
+
+`formatValue` applique le `displayFormat` et l'unité déclarés pour la colonne. Les cartes affichent donc les mêmes décimales et le même symbole que le tableau.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Deux portées">
+
+Les cartes résument tout le jeu, car l'API calcule les agrégats. Le tableau, lui, affiche la première page de 100 lignes. Dites-le au lecteur si l'écart peut le surprendre.
+
+</Behavior>
+<Behavior icon="TableIcon" title="Tableau statique">
+
+Sans `onColumnFiltersChange`, le tableau trie et filtre lui-même les lignes chargées. Passez au [mode distant](/features/table#comportements) pour filtrer tout le jeu côté API.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Chargement et erreur">
+
+Une carte sans valeur affiche un tiret cadratin pendant le chargement. Une requête refusée affiche un message d'erreur au-dessus des cartes, sans masquer la page.
+
+</Behavior>
+</Behaviors>
+
+## Adapter la page
+
+<Steps>
+<Step title="Installer l'exemple">
+
+Dépliez « Code de la page » sous l'aperçu et lancez la commande d'installation. Le fichier arrive dans `src/examples/page-summary.jsx`.
+
+</Step>
+<Step title="Choisir les chiffres clés">
+
+Nommez dans `MEASURE` la colonne à résumer, puis listez ses agrégats dans `STATS` : `SUM`, `AVG`, `MEDIAN`, `MIN`, `MAX`, `MODE` ou `COUNT`. Pour résumer plusieurs mesures, ajoutez leurs entrées à `AGGREGATES`, chacune sous son alias. Ajustez `perRow` de `CardGrid` au nombre de cartes.
+
+</Step>
+<Step title="Restreindre le jeu">
+
+Passez un même `structuredFilters` à `useAggregates` et à `useFactTableWithMetadata` pour résumer un sous-ensemble. Les cartes et le tableau portent alors sur les mêmes lignes.
+
+</Step>
+<Step title="Servir la page depuis le manifeste">
+
+Ce gabarit n'a pas encore de type de nœud dans le site. Enregistrez-le dans `src/config/pageTypes.js`, comme l'explique [Ajouter un type de page](/tutorials/pages-from-json#ajouter-un-type-de-page).
+
+</Step>
+</Steps>

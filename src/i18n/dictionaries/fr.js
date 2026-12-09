@@ -404,6 +404,12 @@ const fr = {
             frame: 'Aperçu — {title}',
             loading: "Chargement de l'aperçu…",
         },
+        // Aperçu d'une page complète (section Pages) : {title} reçoit le titre de l'exemple.
+        pagePreview: {
+            frame: 'Aperçu de la page — {title}',
+            code: 'Code de la page',
+            install: "Installer l'exemple",
+        },
         // Cadre d'aperçu : {theme} et {next} reçoivent les valeurs brutes `light` / `dark`
         // de data-theme, que les tests e2e lisent dans le nom accessible.
         frame: {
