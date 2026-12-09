@@ -42,6 +42,7 @@ Chaque anomalie a été vérifiée dans le code le 9 décembre 2026, sur la bran
 | A21 | Compteur de Table en dur | `Table.jsx:338-340` écrit « n lignes » alors que `labels.rowCount` existe. | Corriger | 8 |
 | A22 | Trois textes des filtres en français | `CriterionCard.jsx:70`, `ValueField.jsx:77`, `MultiCriterionMenu.jsx:481`. | Corriger | 8 |
 | A23 | `lockedVariables` exige un montage tardif | `buildCards` lit `variables` au montage. `lockSig` ne change pas quand les métadonnées arrivent. L'exemple et la page contournent avec un `return null`. | Corriger dans le composant | 9 |
+| A24 | Libellés de ConstraintField absents du site | `IndicatorExplorer` passe `dictionary.filter` seul au menu : le namespace `constraintField` (« Hors de … », « Doit être ≤ max »…) n'atteint pas ConstraintField. Relevé pendant le prompt 2. | Corriger | 8 |
 
 Le prompt 7 ajoute un garde-fou. Il détecte la famille de défauts A15, A16 et A18 : un
 item du registry qui lit une variable CSS ou une classe qu'il n'installe pas.

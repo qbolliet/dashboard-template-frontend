@@ -22,7 +22,7 @@ prompts : aucune session ne commite. Une fois le prompt 9 commité, reprenez
 | 5 | Primitives : Tooltip, ChannelLegend, ToolbarButton, LinkCard, VisuallyHidden, SkipLink | A11 à A14 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
 | 6 | Items installés seuls : SizeLegend, SunMoonIcon, theme, footer, logo du header | A15 à A20 | Opus 5.5 | high | non | dashboard-template-frontend |
 | 7 | Garde-fou du registry (facultatif, recommandé) | famille A15-A18 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
-| 8 | Libellés : compteur de Table, trois textes des filtres | A21, A22 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
+| 8 | Libellés : compteur de Table, trois textes des filtres, libellés de ConstraintField sur le site | A21, A22, A24 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
 | 9 | MultiCriterionMenu : `lockedVariables` avant les métadonnées | A23 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
 
 A3 (PropsTable) est déjà corrigé : aucun prompt.
@@ -498,6 +498,12 @@ Constat (vérifié, ne pas re-déduire) :
   « Choisir d'abord une variable ».
 - src/features/filter/components/MultiCriterionMenu/MultiCriterionMenu.jsx:481 :
   « Nombre maximum de critères atteint ({maxCriteria}). »
+- Le namespace `constraintField` des dictionnaires n'atteint jamais ConstraintField sur
+  le site : IndicatorExplorer.jsx (l. 282) passe `labels={dictionary.filter}` à
+  MultiCriterionMenu, et ValueField transmet ce même objet à ConstraintField
+  (ValueField.jsx, l. 133 et 164). Le site anglais affiche donc « Hors de 0 – 10,000 »,
+  « Doit être ≤ max », « Début après la fin », etc. Le namespace `calendar` est
+  probablement dans le même cas pour le calendrier de TypeAwareInput : à vérifier.
 
 À faire :
 1. Table : compteur via pluralize et rowCount, plus une clé pour la forme filtrée
@@ -508,17 +514,24 @@ Constat (vérifié, ne pas re-déduire) :
   (`{max}`), dans les DEFAULT_LABELS des composants qui les rendent et dans le namespace
   filter des dictionnaires. Vérifier que CriterionMenu et MultiCriterionMenu transmettent
   bien leurs labels jusqu'à CriterionCard et ValueField.
-3. Dictionnaires fr et en. `npm run check:i18n -- --strict`.
-4. Balayage borné : chercher dans src/components/ et src/features/ (hors
+3. Acheminer les namespaces `constraintField` (et `calendar` si le constat se confirme)
+  jusqu'à ConstraintField / TypeAwareInput sur le site. Choisir le point de fusion le
+  plus étroit (côté appelant, IndicatorExplorer, plutôt qu'un import de src/i18n/ dans un
+  composant, interdit par §1.1), et vérifier que les clés de `filter` ne masquent pas
+  celles de `constraintField` (ex. `valueLabel`).
+4. Dictionnaires fr et en. `npm run check:i18n -- --strict`.
+5. Balayage borné : chercher dans src/components/ et src/features/ (hors
   src/features/docs/) les autres textes visibles en français écrits en dur dans le JSX
   (texte entre balises, title, placeholder, aria-label). Corriger ceux des filtres et de
   la table. Lister les autres dans le résumé, sans les corriger.
-5. Tests : Table en anglais (« 1 row », « 3 / 20 rows », séparateur anglais) ; les trois
-  textes des filtres en anglais.
-6. CHANGELOG [Unreleased] › Fixed. `npm run build:registry`.
+6. Tests : Table en anglais (« 1 row », « 3 / 20 rows », séparateur anglais) ; les trois
+  textes des filtres en anglais ; ConstraintField rendu par MultiCriterionMenu avec les
+  libellés anglais du site affiche « Out of … ».
+7. CHANGELOG [Unreleased] › Fixed. `npm run build:registry`.
 
 Vérifications : §3 de l'architecture. Contrôle visuel du site en anglais
-(`npm run dev`, /en/…) sur une page avec table et filtres, puis arrêt du serveur.
+(`npm run dev`, /en/…) sur une page avec table et filtres, puis arrêt du serveur :
+saisir une valeur hors bornes dans un critère numérique et lire « Out of … ».
 ```
 
 ---
