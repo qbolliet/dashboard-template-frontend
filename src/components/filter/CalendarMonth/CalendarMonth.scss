@@ -61,6 +61,13 @@
     color: hsl(var(--color-text-primary));
   }
   svg { width: 14px; height: 14px; }
+
+  // Mois cible entièrement hors bornes : bouton conservé mais atténué et inerte
+  &:disabled {
+    color: hsl(var(--color-text-tertiary));
+    background: transparent;
+    cursor: not-allowed;
+  }
 }
 
 // Réserve l'espace d'un chevron masqué (alignement des deux mois en mode plage)

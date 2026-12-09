@@ -39,12 +39,12 @@ En mode `date`, vous saisissez la date ou la choisissez dans un calendrier. En m
 </Behavior>
 <Behavior icon="GridIcon" title="Calendrier au clavier">
 
-Le focus entre dans le calendrier et y reste, puis `Échap` le ferme et rend le focus au bouton. Dans la grille, les flèches changent de jour ou de semaine. `Page précédente` et `Page suivante` changent de mois, `Entrée` ou `Espace` choisit le jour.
+Le focus entre dans le calendrier et y reste, puis `Échap` le ferme et rend le focus au bouton. Dans la grille, les flèches changent de jour ou de semaine. `Début` et `Fin` vont au premier et au dernier jour de la semaine, selon `firstDayOfWeek`, sans quitter le mois. `Page précédente` et `Page suivante` changent de mois, `Entrée` ou `Espace` choisit le jour.
 
 </Behavior>
 <Behavior icon="FilterIcon" title="Dates limites">
 
-`minDate` et `maxDate` rendent les autres jours du calendrier inertes. Ils ne contrôlent pas une date saisie à la main : utilisez [ConstraintField](/components/constraint-field) pour cela.
+`minDate` et `maxDate` rendent les autres jours du calendrier inertes. Le calendrier ne mène jamais à un mois entièrement hors bornes : les boutons de mois sont désactivés au dernier mois permis, `Page précédente` et `Page suivante` n'ont alors aucun effet, et les mois interdits du sélecteur sont grisés. Une flèche qui atteint un jour hors bornes laisse le focus où il est. Le point d'arrêt du `Tab` reste toujours sur un jour sélectionnable du mois affiché. `minDate` et `maxDate` ne contrôlent pas une date saisie à la main : utilisez [ConstraintField](/components/constraint-field) pour cela.
 
 </Behavior>
 <Behavior icon="InfoIcon" title="Langue">
@@ -82,7 +82,9 @@ Réglez ensemble le masque et l'ordre de lecture : `dateMask` s'affiche, `dateOr
 
 <UseCase title="Afficher un calendrier sans champ" example="calendar-month-basic">
 
-Utilisez `CalendarMonth` seul quand le calendrier doit rester visible. Vous détenez alors le mois affiché et la date choisie.
+Utilisez `CalendarMonth` seul quand le calendrier doit rester visible. Vous détenez alors le mois affiché et la date choisie. L'exemple limite les dates de mars à juin : essayez `Page suivante` jusqu'à juin, puis `Début` et `Fin`.
+
+Si vous affichez malgré tout un mois sans aucun jour sélectionnable, la grille ne contient aucun bouton de jour et prend elle-même le point d'arrêt du `Tab` ; `Page précédente` et `Page suivante` permettent d'en sortir.
 
 </UseCase>
 

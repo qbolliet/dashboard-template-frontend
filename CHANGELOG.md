@@ -416,6 +416,25 @@ since the copy they took.
 
 ### Fixed
 
+- **`<CalendarMonth>` — Home/End follow `firstDayOfWeek`.** The column of the focused day
+  is counted from the first day of the week of the locale, so with the default Monday
+  start Home goes to Monday and End to Sunday (they went to Sunday and Saturday). Both
+  stay within the displayed month and its selectable days.
+- **`<CalendarMonth>` — the focus no longer gets lost past `maxDate` (or before
+  `minDate`).** The tab stop of the grid is always a selectable day of the displayed
+  month, so Page Down into a month that ends at `maxDate` no longer leaves a grid with no
+  tabbable button. A month entirely out of bounds can no longer be reached: the
+  previous/next buttons are `disabled` (still rendered), Page Up/Page Down do nothing
+  there, an arrow key that reaches an out-of-bounds day keeps the focus in place, and
+  the out-of-bounds months of the month selector are `disabled`. Choosing a year in
+  which the displayed month is out of bounds moves it to the nearest allowed month. A
+  parent that displays a month with no selectable day anyway gets a grid that takes the
+  tab stop itself, so Page Up/Page Down can still lead out of it.
+- **`<TypeAwareInput>` — the two months of a date range stay consecutive.** Going back
+  from January with the left chevron left the right calendar on the wrong month, and
+  changing the right calendar's month or year did not move the left one. Only the first
+  month is stored now and the second is derived (+1), kept inside `minDate`/`maxDate`
+  when they allow two months.
 - **Documentation: Markdown tables rendered as plain text.** The MDX loader of the
   documentation had no `remark-gfm`, so every `| a | b |` table of `docs/content/` came
   out as a paragraph of pipes (installation commands, page types, tokens, API guides…).

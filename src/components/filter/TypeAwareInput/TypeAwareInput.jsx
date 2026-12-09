@@ -137,12 +137,12 @@ const TypeAwareInput = ({
   // État du popover calendrier
   const [calOpen, setCalOpen] = useState(false);
 
-  // Mois affichés : le second (mode plage) suit toujours le premier (+1 mois)
-  const now = new Date();
-  const [calYear, setCalYear] = useState(now.getFullYear());
-  const [calMonth, setCalMonth] = useState(now.getMonth());
-  const [calYear2, setCalYear2] = useState(now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear());
-  const [calMonth2, setCalMonth2] = useState(now.getMonth() === 11 ? 0 : now.getMonth() + 1);
+  // Mois affiché : on ne mémorise que le premier (index absolu année × 12 + mois). En
+  // mode plage le second en est dérivé (+1 mois), il ne peut donc jamais s'en écarter.
+  const [calIndex, setCalIndex] = useState(() => {
+    const now = new Date();
+    return now.getFullYear() * 12 + now.getMonth();
+  });
 
   // Bornes de la plage en cours de construction (mode range)
   const [rangeStart, setRangeStart] = useState(null);
@@ -263,7 +263,8 @@ const TypeAwareInput = ({
   // Mois d'ouverture : date déjà saisie si valide, sinon aujourd'hui, le tout clampé
   // dans [minDate, maxDate] (sans quoi le popover peut s'ouvrir sur un mois entièrement
   // hors bornes, donc inerte). En plage, on recule d'un mois quand la base est le mois
-  // de maxDate, pour que le calendrier de droite (base + 1) reste dans les bornes.
+  // de maxDate, pour que le calendrier de droite (base + 1) reste dans les bornes ; on ne
+  // le fait pas si ce mois précède minDate.
   const seedCalDate = () => {
     // Première date de la valeur saisie (« A », « A → B » ou « A → … »)
     const firstTyped = (value || '').split('→')[0].trim();
@@ -274,39 +275,43 @@ const TypeAwareInput = ({
     if (dateMode === 'range' && maxDate
         && base.getFullYear() === maxDate.getFullYear()
         && base.getMonth() === maxDate.getMonth()) {
-      base = new Date(base.getFullYear(), base.getMonth() - 1, 1);
+      const previous = new Date(base.getFullYear(), base.getMonth() - 1, 1);
+      if (!minDate || new Date(base.getFullYear(), base.getMonth(), 0) >= minDate) base = previous;
     }
     return base;
   };
 
-  // Bascule du popover ; à l'ouverture, les mois affichés sont recalés sur la graine.
+  // Bascule du popover ; à l'ouverture, le mois affiché est recalé sur la graine.
   const toggleCalendar = () => {
     if (!calOpen) {
-      const s = seedCalDate();
-      setCalYear(s.getFullYear());
-      setCalMonth(s.getMonth());
-      setCalYear2(s.getMonth() === 11 ? s.getFullYear() + 1 : s.getFullYear());
-      setCalMonth2(s.getMonth() === 11 ? 0 : s.getMonth() + 1);
+      const seed = seedCalDate();
+      setCalIndex(seed.getFullYear() * 12 + seed.getMonth());
     }
     setCalOpen(!calOpen);
   };
 
-  // ── Synchronisation des deux mois (mode plage) ──────────────────
-  // Changer le mois/année de gauche recale automatiquement le mois de droite à +1.
-  const handleMonth1 = (m) => {
-    setCalMonth(m);
-    if (dateMode === 'range') {
-      setCalMonth2(m === 11 ? 0 : m + 1);
-      setCalYear2(m === 11 ? calYear + 1 : calYear);
-    }
-  };
-  const handleYear1 = (y) => {
-    setCalYear(y);
-    if (dateMode === 'range') {
-      setCalMonth2(calMonth === 11 ? 0 : calMonth + 1);
-      setCalYear2(calMonth === 11 ? y + 1 : y);
-    }
-  };
+  // ── Mois affichés ───────────────────────────────────────────────
+  // En plage, le mois de gauche est ramené entre le mois de minDate et celui qui précède
+  // maxDate : le mois de droite (+1) reste ainsi dans les bornes quand elles le permettent.
+  // Le minimum prime si les bornes sont trop serrées pour deux mois.
+  const monthIndex = (date) => date.getFullYear() * 12 + date.getMonth();
+  let leftIndex = calIndex;
+  if (dateMode === 'range') {
+    if (maxDate) leftIndex = Math.min(leftIndex, monthIndex(maxDate) - 1);
+    if (minDate) leftIndex = Math.max(leftIndex, monthIndex(minDate));
+  }
+  const rightIndex = leftIndex + 1;
+  const yearOf = (index) => Math.floor(index / 12);
+  const monthOf = (index) => ((index % 12) + 12) % 12;
+
+  // Les composants calendrier signalent un changement de mois et un changement d'année
+  // par deux appels successifs (ex. décembre → janvier) : chacun part de l'état le plus
+  // récent (forme fonctionnelle) et ne modifie que sa moitié de l'index.
+  const setLeftMonth = (m) => setCalIndex((i) => yearOf(i) * 12 + m);
+  const setLeftYear = (y) => setCalIndex((i) => y * 12 + monthOf(i));
+  // Le mois de droite pilote le mois de gauche : gauche = droite − 1
+  const setRightMonth = (m) => setCalIndex((i) => yearOf(i + 1) * 12 + m - 1);
+  const setRightYear = (y) => setCalIndex((i) => y * 12 + monthOf(i + 1) - 1);
 
   // ── Fermeture au click extérieur ────────────────────────────────
   useEffect(() => {
@@ -389,10 +394,10 @@ const TypeAwareInput = ({
             intlLocale={intlLocale}
             firstDayOfWeek={firstDayOfWeek}
             labels={labelOverrides}
-            year={calYear}
-            month={calMonth}
-            onMonthChange={handleMonth1}
-            onYearChange={handleYear1}
+            year={yearOf(leftIndex)}
+            month={monthOf(leftIndex)}
+            onMonthChange={setLeftMonth}
+            onYearChange={setLeftYear}
             minDate={minDate}
             maxDate={maxDate}
             selected={selectedDate}
@@ -407,13 +412,13 @@ const TypeAwareInput = ({
 
           {dateMode === 'range' && (
             <CalendarMonth
-            intlLocale={intlLocale}
-            firstDayOfWeek={firstDayOfWeek}
-            labels={labelOverrides}
-              year={calYear2}
-              month={calMonth2}
-              onMonthChange={setCalMonth2}
-              onYearChange={setCalYear2}
+              intlLocale={intlLocale}
+              firstDayOfWeek={firstDayOfWeek}
+              labels={labelOverrides}
+              year={yearOf(rightIndex)}
+              month={monthOf(rightIndex)}
+              onMonthChange={setRightMonth}
+              onYearChange={setRightYear}
               minDate={minDate}
               maxDate={maxDate}
               rangeStart={rangeStart}

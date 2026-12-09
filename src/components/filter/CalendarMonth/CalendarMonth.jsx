@@ -91,7 +91,17 @@ const sameDay = (a, b) => a && b && a.toDateString() === b.toDateString();
  * which feeds `selected`, `rangeStart`, `rangeEnd` and `hoverDate` and reacts to
  * `onSelect`/`onHover`. Day cells from adjacent months are shown but inert.
  *
- * @param {number}        year
+ * Bounds: a day outside [`minDate`, `maxDate`] is inert (no button), and the month
+ * view never leads to a month with no selectable day. The previous/next buttons are
+ * `disabled` when their target month is entirely out of bounds, PageUp/PageDown do
+ * nothing in that case, an arrow key that reaches an out-of-bounds day leaves the focus
+ * where it is, and the out-of-bounds months of the month selector are `disabled`.
+ * The single tab stop of the grid (roving tabindex) is always a selectable day: it is
+ * brought back to the first or last selectable day of the displayed month when needed.
+ * A parent that displays a month with no selectable day anyway gets a grid with no day
+ * button: the grid itself then takes the tab stop, so PageUp/PageDown can still lead
+ * out of it, and the header controls stay reachable.
+ *
  * @param {number}        year          - Displayed year.
  * @param {number}        month         - 0-indexed (January = 0).
  * @param {Function}      onMonthChange - (newMonth: number) => void.
@@ -153,6 +163,19 @@ const CalendarMonth = ({
   // Initialisation des semaines d'intérêt
   const weeks = buildWeeks(year, month, firstDayOfWeek);
 
+  // ── Bornes de sélection ────────────────────────────────────────────
+  // Normalisées au jour près (l'heure des Date fournies est ignorée)
+  const boundMin = minDate ? new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate()) : null;
+  const boundMax = maxDate ? new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate()) : null;
+  // Jour hors de [minDate, maxDate] → rendu inerte (non sélectionnable)
+  const isOutOfBounds = (date) => (boundMin && date < boundMin) || (boundMax && date > boundMax);
+  // Un mois contient au moins un jour sélectionnable s'il n'est ni entièrement avant
+  // minDate (son dernier jour précède la borne) ni entièrement après maxDate (son
+  // premier jour la suit). Le mois est repéré par (y, m), m pouvant déborder de 0-11.
+  const monthHasSelectable = (y, m) => !(
+    (boundMin && new Date(y, m + 1, 0) < boundMin) || (boundMax && new Date(y, m, 1) > boundMax)
+  );
+
   // ── Roving tabindex : un seul jour focusable à la fois ─────────────
   // Nombre de jours du mois affiché (borne le jour focalisable).
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -166,8 +189,17 @@ const CalendarMonth = ({
     return 1;
   };
   const [focusedDay, setFocusedDay] = useState(initialFocusDay);
-  // Le jour focusable est borné au mois courant (le parent peut changer de mois).
-  const tabbableDay = Math.min(Math.max(focusedDay, 1), daysInMonth);
+  // Premier et dernier jours sélectionnables du mois affiché. Si une borne tombe dans
+  // un autre mois, elle ne restreint pas celui-ci.
+  const hasSelectable = monthHasSelectable(year, month);
+  const firstSelectable = boundMin && boundMin > new Date(year, month, 1) ? boundMin.getDate() : 1;
+  const lastSelectable = boundMax && boundMax < new Date(year, month, daysInMonth) ? boundMax.getDate() : daysInMonth;
+  // Le jour focusable est toujours un jour sélectionnable du mois affiché (le parent peut
+  // changer de mois, et le jour mémorisé peut tomber hors bornes). Un mois sans aucun jour
+  // sélectionnable n'en a pas : la grille elle-même porte alors le tabIndex (cf. rendu).
+  const tabbableDay = hasSelectable
+    ? Math.min(Math.max(focusedDay, firstSelectable), lastSelectable)
+    : null;
 
   // Réf de la grille + drapeau « déplacer réellement le focus » : posé par la
   // navigation clavier uniquement, pour ne pas voler le focus aux rendus normaux.
@@ -179,12 +211,6 @@ const CalendarMonth = ({
     shouldFocusRef.current = false;
     gridRef.current?.querySelector('button.calendar__day[tabindex="0"]')?.focus();
   });
-
-  // Bornes de sélection normalisées au jour près (l'heure des Date fournies est ignorée)
-  const boundMin = minDate ? new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate()) : null;
-  const boundMax = maxDate ? new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate()) : null;
-  // Jour hors de [minDate, maxDate] → rendu inerte (non sélectionnable)
-  const isOutOfBounds = (date) => (boundMin && date < boundMin) || (boundMax && date > boundMax);
 
   // Plage d'années du sélecteur : dérivée des bornes de sélection minDate/maxDate ;
   // repli année courante −30 à +5 lorsqu'une borne est absente.
@@ -246,25 +272,49 @@ const CalendarMonth = ({
     return classes.join(' ');
   };
 
+  // Mois voisins (report d'année aux bornes de janvier/décembre)
+  const prevYear = month === 0 ? year - 1 : year;
+  const prevMonth = month === 0 ? 11 : month - 1;
+  const nextYear = month === 11 ? year + 1 : year;
+  const nextMonth = month === 11 ? 0 : month + 1;
+  // Un mois entièrement hors bornes n'est jamais atteint : ni par les boutons, ni au clavier
+  const canGoPrev = monthHasSelectable(prevYear, prevMonth);
+  const canGoNext = monthHasSelectable(nextYear, nextMonth);
+
   // Navigation mois précédent / suivant (avec report d'année aux bornes)
   const goPrev = () => {
+    if (!canGoPrev) return;
     if (month === 0) { onMonthChange(11); onYearChange(year - 1); }
     else onMonthChange(month - 1);
   };
   const goNext = () => {
+    if (!canGoNext) return;
     if (month === 11) { onMonthChange(0); onYearChange(year + 1); }
     else onMonthChange(month + 1);
+  };
+
+  // Changement d'année depuis le sélecteur : si le mois affiché n'existe pas dans
+  // l'année choisie (hors bornes), on le ramène au mois de la borne la plus proche.
+  const handleYearSelect = (e) => {
+    const y = Number(e.target.value);
+    onYearChange(y);
+    if (monthHasSelectable(y, month)) return;
+    onMonthChange(boundMin && new Date(y, month + 1, 0) < boundMin ? boundMin.getMonth() : boundMax.getMonth());
   };
 
   // Bascule vers le jour `day` du mois courant et demande le focus impératif.
   const focusDay = (day) => { setFocusedDay(day); shouldFocusRef.current = true; };
 
-  // Applique un jour cible : si `target` déborde du mois, on bascule de mois et
-  // on recale le jour relatif ; sinon on reste dans le mois courant.
-  const navigate = (target, daysInPrev) => {
-    if (target < 1) { goPrev(); focusDay(daysInPrev + target); }
-    else if (target > daysInMonth) { goNext(); focusDay(target - daysInMonth); }
-    else focusDay(target);
+  // Déplace le focus de `delta` jours depuis le jour focusable. La date visée est
+  // calculée par Date (qui reporte le débordement sur le mois voisin) : si elle est hors
+  // bornes, rien ne bouge ; si elle déborde du mois, on bascule de mois et on recale le
+  // jour relatif.
+  const moveBy = (delta) => {
+    const target = new Date(year, month, tabbableDay + delta);
+    if (isOutOfBounds(target)) return;
+    if (target.getMonth() === month) focusDay(target.getDate());
+    else if (target < new Date(year, month, 1)) { goPrev(); focusDay(target.getDate()); }
+    else { goNext(); focusDay(target.getDate()); }
   };
 
   // ── Navigation clavier dans la grille (pattern grille WAI-ARIA) ─────
@@ -272,27 +322,43 @@ const CalendarMonth = ({
   // PageUp/PageDown = mois précédent/suivant ; Enter/Espace = sélection.
   // Le franchissement d'une borne de mois recale le mois via onMonthChange.
   const handleGridKeyDown = (e) => {
-    const daysInPrev = new Date(year, month, 0).getDate();
-    const daysInNext = new Date(year, month + 2, 0).getDate();
-    const weekday = new Date(year, month, tabbableDay).getDay();
+    const daysInPrev = new Date(prevYear, prevMonth + 1, 0).getDate();
+    const daysInNext = new Date(nextYear, nextMonth + 1, 0).getDate();
+
+    // Mois sans jour sélectionnable (imposé par le parent) : seules les touches de page
+    // restent actives, pour permettre de quitter ce mois.
+    if (tabbableDay === null) {
+      if (e.key === 'PageUp') { e.preventDefault(); if (canGoPrev) { goPrev(); focusDay(daysInPrev); } }
+      if (e.key === 'PageDown') { e.preventDefault(); if (canGoNext) { goNext(); focusDay(1); } }
+      return;
+    }
+
+    // Colonne du jour focusable dans la semaine de la locale (0 = premier jour de la semaine)
+    const column = (new Date(year, month, tabbableDay).getDay() - firstDayOfWeek + 7) % 7;
 
     switch (e.key) {
-      case 'ArrowLeft': e.preventDefault(); navigate(tabbableDay - 1, daysInPrev); break;
-      case 'ArrowRight': e.preventDefault(); navigate(tabbableDay + 1, daysInPrev); break;
-      case 'ArrowUp': e.preventDefault(); navigate(tabbableDay - 7, daysInPrev); break;
-      case 'ArrowDown': e.preventDefault(); navigate(tabbableDay + 7, daysInPrev); break;
-      // Début/fin de semaine, bornés au mois affiché
-      case 'Home': e.preventDefault(); focusDay(Math.max(1, tabbableDay - weekday)); break;
-      case 'End': e.preventDefault(); focusDay(Math.min(daysInMonth, tabbableDay + (6 - weekday))); break;
-      // Mois précédent/suivant en conservant le jour (clampé sur la longueur du mois)
-      case 'PageUp': e.preventDefault(); goPrev(); focusDay(Math.min(tabbableDay, daysInPrev)); break;
-      case 'PageDown': e.preventDefault(); goNext(); focusDay(Math.min(tabbableDay, daysInNext)); break;
+      case 'ArrowLeft': e.preventDefault(); moveBy(-1); break;
+      case 'ArrowRight': e.preventDefault(); moveBy(1); break;
+      case 'ArrowUp': e.preventDefault(); moveBy(-7); break;
+      case 'ArrowDown': e.preventDefault(); moveBy(7); break;
+      // Début/fin de semaine, bornés aux jours sélectionnables du mois affiché
+      case 'Home': e.preventDefault(); focusDay(Math.max(firstSelectable, tabbableDay - column)); break;
+      case 'End': e.preventDefault(); focusDay(Math.min(lastSelectable, tabbableDay + (6 - column))); break;
+      // Mois précédent/suivant en conservant le jour (clampé sur la longueur du mois, puis
+      // sur les jours sélectionnables au rendu). Sans effet si le mois cible est hors bornes.
+      case 'PageUp':
+        e.preventDefault();
+        if (canGoPrev) { goPrev(); focusDay(Math.min(tabbableDay, daysInPrev)); }
+        break;
+      case 'PageDown':
+        e.preventDefault();
+        if (canGoNext) { goNext(); focusDay(Math.min(tabbableDay, daysInNext)); }
+        break;
       case 'Enter':
       case ' ': {
         e.preventDefault();
-        // Sélection refusée hors des bornes (le jour est inerte, sans bouton focusable)
-        const date = new Date(year, month, tabbableDay);
-        if (!isOutOfBounds(date)) onSelect(date);
+        // tabbableDay est sélectionnable par construction
+        onSelect(new Date(year, month, tabbableDay));
         break;
       }
       default:
@@ -303,7 +369,7 @@ const CalendarMonth = ({
     <div className="calendar">
       <header className="calendar__header">
         {navLeft ? (
-          <button type="button" className="calendar__nav" onClick={goPrev}>
+          <button type="button" className="calendar__nav" onClick={goPrev} disabled={!canGoPrev}>
             <ChevronIcon direction="left" />
             <VisuallyHidden>{labels.previousMonth}</VisuallyHidden>
           </button>
@@ -317,12 +383,14 @@ const CalendarMonth = ({
             value={month}
             onChange={(e) => onMonthChange(Number(e.target.value))}
             aria-label={labels.month}>
-            {monthNames.map((label, i) => <option key={label} value={i}>{label}</option>)}
+            {monthNames.map((label, i) => (
+              <option key={label} value={i} disabled={!monthHasSelectable(year, i)}>{label}</option>
+            ))}
           </select>
           <select
             className="calendar__select"
             value={year}
-            onChange={(e) => onYearChange(Number(e.target.value))}
+            onChange={handleYearSelect}
             disabled={minY === maxY}
             aria-label={labels.year}>
             {years.map((y) => <option key={y} value={y}>{y}</option>)}
@@ -330,7 +398,7 @@ const CalendarMonth = ({
         </span>
 
         {navRight ? (
-          <button type="button" className="calendar__nav" onClick={goNext}>
+          <button type="button" className="calendar__nav" onClick={goNext} disabled={!canGoNext}>
             <ChevronIcon direction="right" />
             <VisuallyHidden>{labels.nextMonth}</VisuallyHidden>
           </button>
@@ -339,7 +407,13 @@ const CalendarMonth = ({
         )}
       </header>
 
-      <table className="calendar__grid" role="grid" onKeyDown={handleGridKeyDown} ref={gridRef}>
+      <table
+        className="calendar__grid"
+        role="grid"
+        // Sans jour sélectionnable, la grille prend elle-même le point d'arrêt du Tab
+        tabIndex={hasSelectable ? undefined : 0}
+        onKeyDown={handleGridKeyDown}
+        ref={gridRef}>
         <thead>
           <tr>
             {weekdayNames.map((label) => <th key={label} scope="col" className="calendar__weekday">{label}</th>)}
