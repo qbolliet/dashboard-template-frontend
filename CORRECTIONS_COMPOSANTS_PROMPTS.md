@@ -22,7 +22,7 @@ prompts : aucune session ne commite. Une fois le prompt 9 commité, reprenez
 | 5 | Primitives : Tooltip, ChannelLegend, ToolbarButton, LinkCard, VisuallyHidden, SkipLink | A11 à A14 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
 | 6 | Items installés seuls : SizeLegend, SunMoonIcon, theme, footer, logo du header | A15 à A20 | Opus 5.5 | high | non | dashboard-template-frontend |
 | 7 | Garde-fou du registry (facultatif, recommandé) | famille A15-A18 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
-| 8 | Libellés : compteur de Table, trois textes des filtres, libellés de ConstraintField sur le site | A21, A22, A24 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
+| 8 | Libellés : compteur de Table, trois textes des filtres, libellés de ConstraintField et de SelectMenu sur le site | A21, A22, A24, A25 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
 | 9 | MultiCriterionMenu : `lockedVariables` avant les métadonnées | A23 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
 
 A3 (PropsTable) est déjà corrigé : aucun prompt.
@@ -504,6 +504,14 @@ Constat (vérifié, ne pas re-déduire) :
   (ValueField.jsx, l. 133 et 164). Le site anglais affiche donc « Hors de 0 – 10,000 »,
   « Doit être ≤ max », « Début après la fin », etc. Le namespace `calendar` est
   probablement dans le même cas pour le calendrier de TypeAwareInput : à vérifier.
+- Même défaut pour le namespace `selectMenu` (A25). Dans CriterionMenu.jsx, les
+  SelectMenu de la variable et de l'opération ne reçoivent aucun `labels` ; dans
+  Connector.jsx (MultiCriterionMenu), le select du connecteur non plus ; ValueField passe
+  au menu de valeurs les libellés de `filter`, sans clé de SelectMenu. Sur /en, ces
+  menus affichent « Chargement… », « Aucun résultat », « Impossible de charger les
+  options. », « Tout sélectionner », « Ouvrir la liste » / « Fermer la liste »,
+  « Retirer {value} » et « Hors périmètre ». Les noms accessibles ne sont pas en cause :
+  ils viennent des clés `variable`, `operation`, `value` et `connector` de `filter`.
 
 À faire :
 1. Table : compteur via pluralize et rowCount, plus une clé pour la forme filtrée
@@ -515,10 +523,13 @@ Constat (vérifié, ne pas re-déduire) :
   filter des dictionnaires. Vérifier que CriterionMenu et MultiCriterionMenu transmettent
   bien leurs labels jusqu'à CriterionCard et ValueField.
 3. Acheminer les namespaces `constraintField` (et `calendar` si le constat se confirme)
-  jusqu'à ConstraintField / TypeAwareInput sur le site. Choisir le point de fusion le
-  plus étroit (côté appelant, IndicatorExplorer, plutôt qu'un import de src/i18n/ dans un
-  composant, interdit par §1.1), et vérifier que les clés de `filter` ne masquent pas
-  celles de `constraintField` (ex. `valueLabel`).
+  jusqu'à ConstraintField / TypeAwareInput, et `selectMenu` jusqu'aux quatre SelectMenu
+  des filtres (variable, opération, valeur, connecteur), sur le site. Choisir le point de
+  fusion le plus étroit (côté appelant, IndicatorExplorer, plutôt qu'un import de
+  src/i18n/ dans un composant, interdit par §1.1), le même pour les trois namespaces, et
+  vérifier que les clés de `filter` ne masquent pas celles de `constraintField` ou de
+  `selectMenu` (ex. `valueLabel`, `placeholder`). Les placeholders propres aux filtres
+  (`variablePlaceholder`, `valuePlaceholder`…) restent passés en prop `placeholder`.
 4. Dictionnaires fr et en. `npm run check:i18n -- --strict`.
 5. Balayage borné : chercher dans src/components/ et src/features/ (hors
   src/features/docs/) les autres textes visibles en français écrits en dur dans le JSX
@@ -526,12 +537,16 @@ Constat (vérifié, ne pas re-déduire) :
   la table. Lister les autres dans le résumé, sans les corriger.
 6. Tests : Table en anglais (« 1 row », « 3 / 20 rows », séparateur anglais) ; les trois
   textes des filtres en anglais ; ConstraintField rendu par MultiCriterionMenu avec les
-  libellés anglais du site affiche « Out of … ».
+  libellés anglais du site affiche « Out of … » ; avec ces mêmes libellés, le menu des
+  variables en chargement affiche « Loading… » et le menu de valeurs sans résultat
+  « No results ».
 7. CHANGELOG [Unreleased] › Fixed. `npm run build:registry`.
 
 Vérifications : §3 de l'architecture. Contrôle visuel du site en anglais
 (`npm run dev`, /en/…) sur une page avec table et filtres, puis arrêt du serveur :
-saisir une valeur hors bornes dans un critère numérique et lire « Out of … ».
+saisir une valeur hors bornes dans un critère numérique et lire « Out of … », puis
+ouvrir le menu de valeurs d'un critère catégoriel, chercher un texte absent et lire
+« No results ».
 ```
 
 ---
