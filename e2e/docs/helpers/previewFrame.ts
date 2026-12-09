@@ -1,6 +1,10 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page, PageAssertionsToHaveScreenshotOptions } from '@playwright/test';
 import { expect } from '@playwright/test';
+import path from 'node:path';
 import { clickUntil } from '../../helpers/interaction';
+
+// Masque le bandeau collant de la doc pendant les captures — cf. le fichier CSS.
+const STICKY_HEADER_CSS = path.join(__dirname, 'screenshot.css');
 
 // Réexporté pour les specs de la documentation, qui l'importent d'ici avec les autres
 // helpers de cadre.
@@ -91,4 +95,53 @@ export async function expectStyled(
       timeout: 20_000,
     })
     .toBe(expected);
+}
+
+/**
+ * Brings a frame to the top of the page content, so that its capture depends on the frame alone.
+ *
+ * Un cadre de la doc suit de la prose dont les hauteurs de ligne sont fractionnaires
+ * (`1.6 × 16 px`…) : son origine tombe entre deux pixels (`top: 681.32`), et le
+ * défilement qui l'amène à l'écran peut lui-même s'arrêter entre deux pixels. La capture
+ * arrondit alors sa boîte et rastérise le texte à une phase sous-pixel qui dépend de TOUT
+ * ce qui précède le cadre : réécrire un paragraphe au-dessus suffit à changer la hauteur
+ * de l'image d'un pixel (échec immédiat, quelle que soit la tolérance) ou l'anticrénelage
+ * de toute une colonne de chiffres. Recaler le cadre au pixel près (`translate`,
+ * `top`/`left`) ne suffit pas : la mise en page interne garde la phase d'origine.
+ *
+ * On retire donc du flux (`display: none`) tout ce qui précède le cadre dans la colonne
+ * de contenu (`<main>`) — à chaque niveau d'ancêtre, les frères précédents — puis on
+ * remonte en haut de la page. Le cadre se place alors juste sous le chrome de la doc, à
+ * une position fixée par ce seul chrome, sans défilement : la prose au-dessus n'a plus
+ * d'effet sur l'image. La largeur du cadre ne change pas (même colonne). À appeler juste
+ * avant la capture, une fois le contenu prêt et le thème basculé.
+ *
+ * @param frame - Frame locator, as returned by `playgroundFrame`/`previewFrame`.
+ */
+export async function isolateFrame(frame: Locator): Promise<void> {
+  await frame.evaluate((el: HTMLElement) => {
+    for (let node: HTMLElement | null = el; node && node.tagName !== 'MAIN'; node = node.parentElement) {
+      for (let sibling = node.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
+        (sibling as HTMLElement).style.setProperty('display', 'none', 'important');
+      }
+    }
+    window.scrollTo(0, 0);
+  });
+}
+
+/**
+ * Captures a preview frame against its reference image, isolated at the top of the page
+ * (cf. `isolateFrame`) and with the sticky docs header hidden.
+ *
+ * @param frame - Frame locator, as returned by `playgroundFrame`/`previewFrame`.
+ * @param name - Reference image name.
+ * @param options - Extra `toHaveScreenshot` options (merged over `stylePath`).
+ */
+export async function expectFrameScreenshot(
+  frame: Locator,
+  name: string,
+  options: PageAssertionsToHaveScreenshotOptions = {},
+): Promise<void> {
+  await isolateFrame(frame);
+  await expect(frame).toHaveScreenshot(name, { stylePath: STICKY_HEADER_CSS, ...options });
 }

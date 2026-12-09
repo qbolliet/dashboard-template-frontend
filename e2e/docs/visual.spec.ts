@@ -1,9 +1,5 @@
 import { test, expect, type Locator } from '@playwright/test';
-import { expectStyled, playgroundFrame, toggleFrameTheme } from './helpers/previewFrame';
-import path from 'node:path';
-
-// Masque le bandeau collant de la doc dans les captures de playground — cf. le fichier CSS.
-const STICKY_HEADER_CSS = path.join(__dirname, 'helpers', 'screenshot.css');
+import { expectFrameScreenshot, expectStyled, playgroundFrame, toggleFrameTheme } from './helpers/previewFrame';
 
 // =================================================================
 // RÉGRESSION VISUELLE — composants clés, clair et sombre
@@ -30,7 +26,7 @@ test.describe('Header (playground)', () => {
     await page.goto('/fr/features/header');
     const frame = playgroundFrame(page, 'Header');
     await expectStyled(frame, '.primary-header', 'display', 'flex');
-    await expect(frame).toHaveScreenshot('header-playground-light.png', { stylePath: STICKY_HEADER_CSS });
+    await expectFrameScreenshot(frame, 'header-playground-light.png');
   });
 
   test('sombre', async ({ page }) => {
@@ -38,7 +34,7 @@ test.describe('Header (playground)', () => {
     const frame = playgroundFrame(page, 'Header');
     await expectStyled(frame, '.primary-header', 'display', 'flex');
     await toggleFrameTheme(frame);
-    await expect(frame).toHaveScreenshot('header-playground-dark.png', { stylePath: STICKY_HEADER_CSS });
+    await expectFrameScreenshot(frame, 'header-playground-dark.png');
   });
 });
 
@@ -47,7 +43,7 @@ test.describe('Chart (playground)', () => {
     await page.goto('/fr/features/chart');
     const frame = playgroundFrame(page, 'Chart');
     await expectChartMarks(frame);
-    await expect(frame).toHaveScreenshot('chart-playground-light.png', { stylePath: STICKY_HEADER_CSS });
+    await expectFrameScreenshot(frame, 'chart-playground-light.png');
   });
 
   test('sombre', async ({ page }) => {
@@ -55,7 +51,7 @@ test.describe('Chart (playground)', () => {
     const frame = playgroundFrame(page, 'Chart');
     await expectChartMarks(frame);
     await toggleFrameTheme(frame);
-    await expect(frame).toHaveScreenshot('chart-playground-dark.png', { stylePath: STICKY_HEADER_CSS });
+    await expectFrameScreenshot(frame, 'chart-playground-dark.png');
   });
 });
 
@@ -64,7 +60,7 @@ test.describe('Table (playground)', () => {
     await page.goto('/fr/features/table');
     const frame = playgroundFrame(page, 'Table');
     await expectStyled(frame, '.data-table', 'position', 'relative');
-    await expect(frame).toHaveScreenshot('table-playground-light.png', { stylePath: STICKY_HEADER_CSS });
+    await expectFrameScreenshot(frame, 'table-playground-light.png');
   });
 
   test('sombre', async ({ page }) => {
@@ -72,7 +68,7 @@ test.describe('Table (playground)', () => {
     const frame = playgroundFrame(page, 'Table');
     await expectStyled(frame, '.data-table', 'position', 'relative');
     await toggleFrameTheme(frame);
-    await expect(frame).toHaveScreenshot('table-playground-dark.png', { stylePath: STICKY_HEADER_CSS });
+    await expectFrameScreenshot(frame, 'table-playground-dark.png');
   });
 });
 
@@ -80,14 +76,14 @@ test.describe('StatCard (playground)', () => {
   test('clair', async ({ page }) => {
     await page.goto('/fr/components/stat-card');
     const frame = playgroundFrame(page, 'StatCard');
-    await expect(frame).toHaveScreenshot('stat-card-playground-light.png', { stylePath: STICKY_HEADER_CSS });
+    await expectFrameScreenshot(frame, 'stat-card-playground-light.png');
   });
 
   test('sombre', async ({ page }) => {
     await page.goto('/fr/components/stat-card');
     const frame = playgroundFrame(page, 'StatCard');
     await toggleFrameTheme(frame);
-    await expect(frame).toHaveScreenshot('stat-card-playground-dark.png', { stylePath: STICKY_HEADER_CSS });
+    await expectFrameScreenshot(frame, 'stat-card-playground-dark.png');
   });
 });
 
@@ -102,7 +98,7 @@ test.describe('CriterionMenu (playground)', () => {
     await page.goto('/fr/features/criterion-menu');
     const frame = playgroundFrame(page, 'CriterionMenu');
     await expectCriterionReady(frame);
-    await expect(frame).toHaveScreenshot('criterion-menu-playground-light.png', { stylePath: STICKY_HEADER_CSS });
+    await expectFrameScreenshot(frame, 'criterion-menu-playground-light.png');
   });
 
   test('sombre', async ({ page }) => {
@@ -110,6 +106,6 @@ test.describe('CriterionMenu (playground)', () => {
     const frame = playgroundFrame(page, 'CriterionMenu');
     await expectCriterionReady(frame);
     await toggleFrameTheme(frame);
-    await expect(frame).toHaveScreenshot('criterion-menu-playground-dark.png', { stylePath: STICKY_HEADER_CSS });
+    await expectFrameScreenshot(frame, 'criterion-menu-playground-dark.png');
   });
 });

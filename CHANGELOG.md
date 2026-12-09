@@ -467,6 +467,15 @@ since the copy they took.
   hard-coded in French and printed raw numbers. It is the new `outOfBounds` label
   (`'Hors de {range}'`, in the `constraintField` namespace of both dictionaries); numbers
   in `{range}` follow `intlLocale` (`Out of 0 – 10,000` in English), dates `dateOrder`.
+- **End-to-end: docs frame captures independent of the prose above them.** A preview
+  frame sat at a fractional offset set by every paragraph before it, so editing the text
+  of a page could change its reference image by one pixel of height or by the
+  anti-aliasing of a whole column, and fail the visual test of a component that had not
+  changed. Frame captures now go through `expectFrameScreenshot`
+  (`e2e/docs/helpers/previewFrame.ts`), which takes the content preceding the frame out of
+  the flow and scrolls back to the top before capturing: the frame sits right under the
+  docs chrome, at the same position on every page. The references of the docs frames are
+  regenerated.
 
 ## [0.2.0] - 2026-10-20
 

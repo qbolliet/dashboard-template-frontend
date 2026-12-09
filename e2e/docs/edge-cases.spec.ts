@@ -1,11 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Locator } from '@playwright/test';
-import { playgroundFrame, previewFrame, clickTab, expectStyled } from './helpers/previewFrame';
-import path from 'node:path';
-
-// Masque le bandeau collant de la doc dans les captures — cf. le fichier CSS et
-// e2e/docs/visual.spec.ts, qui l'utilise déjà pour les cadres de playground.
-const STICKY_HEADER_CSS = path.join(__dirname, 'helpers', 'screenshot.css');
+import { playgroundFrame, previewFrame, clickTab, expectStyled, expectFrameScreenshot } from './helpers/previewFrame';
 
 // =================================================================
 // CAS LIMITES DES COMPOSANTS
@@ -67,18 +62,10 @@ test.describe('Chart — heatmap, deux layouts de légende', () => {
             () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
           ),
       );
-      // Tolérance plus large que le défaut du projet (0,02) : ce SVG est dense en texte
-      // (étiquettes de mois/pays, valeurs de légende) et sensible, sous charge CPU
-      // partagée, à des écarts de rastérisation sous-pixel des polices — constaté en
-      // pratique (jusqu'à ~15 % de pixels différents entre deux exécutions par ailleurs
-      // visuellement identiques). Ce que ce test vérifie — PRÉSENCE de la disposition
-      // repliée vs pleine largeur de la légende — reste couvert malgré cette tolérance.
-      // `stylePath` : à 480 px, le cadre est photographié après un défilement qui le glisse
-      // sous le bandeau collant, dont une hauteur variable entrait alors dans la capture.
-      await expect(frame).toHaveScreenshot(`chart-heatmap-legend-${label}.png`, {
-        maxDiffPixelRatio: 0.02,
-        stylePath: STICKY_HEADER_CSS,
-      });
+      // Cadre isolé en haut de la page et bandeau collant masqué (cf. expectFrameScreenshot) :
+      // ce SVG dense en texte ne dépend plus de la phase sous-pixel que lui donnait la prose
+      // au-dessus de lui. Tolérance par défaut du projet (0,02).
+      await expectFrameScreenshot(frame, `chart-heatmap-legend-${label}.png`);
     });
   }
 });
