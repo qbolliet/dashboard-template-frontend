@@ -1,170 +1,160 @@
 ---
 title: Créer son dashboard à partir du template
-description: Ce que l'eject garde, ce qu'il retire, comment le lancer et comment revenir en arrière.
+description: Lance le template, éjecte la documentation et repart d'un site vierge prêt à recevoir vos pages et vos données.
 order: 1
 ---
 
-Vous venez de cloner le dépôt. Il porte deux surfaces, servies chacune par son propre
-serveur : un site de démonstration piloté par le manifeste (`npm run dev`, sous `/fr/…` et
-`/en/…`) et cette documentation (`npm run dev:docs`). C'est le bon partage pour le dépôt
-modèle, pas pour votre projet — votre site n'y est qu'un exemple, à côté de la
-documentation de quelqu'un d'autre. **`npm run eject`** repart d'un site vierge une fois
-pour toutes : un manifeste minimal à la place de l'arbre de démonstration, et la
-documentation du template retirée.
+À la fin de ce tutoriel, vous possédez un dépôt à vous qui sert un site vierge. Son manifeste ne compte que deux pages, l'accueil et « À propos », et la documentation du template a disparu. Vous savez aussi ce que l'éjection change, ce que seul git peut défaire et ce qu'il faut vérifier avant de publier.
 
-Le texte que votre projet veut publier — méthodologie, sources, mentions légales — ne
-demande pas de seconde surface : il s'écrit dans le site lui-même, en pages de type
-`content` (Markdown ou MDX), avec la même navigation, la même recherche et les mêmes
-langues que le reste. Voir [Ajouter des pages depuis le manifeste JSON](/tutorials/pages-from-json#fichiers-de-contenu).
+Le dépôt template porte deux **surfaces**, c'est-à-dire deux applications Next.js qui partagent le même code. Un seul serveur sert une surface à la fois, et chacune a sa commande.
 
-La page répond à trois questions : qu'est-ce que je garde, qu'est-ce qui disparaît, et
-comment je reviens en arrière.
+| Surface | Commande | Adresse | Contenu |
+|---|---|---|---|
+| Site | `npm run dev` | `http://localhost:3000/fr` | Le site de démonstration, piloté par le manifeste `config/site.config.json`. |
+| Documentation | `npm run dev:docs` | `http://localhost:3001/fr` | Cette documentation. |
 
-## Ce que l'eject change
+Cet arrangement convient au dépôt modèle. Il ne convient pas au vôtre, où votre site n'est pas un exemple posé à côté de la documentation de quelqu'un d'autre. **`npm run eject`** retire la surface documentation et remplace l'arbre de démonstration par un manifeste minimal.
 
-| | Après l'eject |
-|---|---|
-| **Site** | `npm run dev`, port 3000, `/fr/…` — inchangé |
-| **Documentation du template** | Retirée : `src/app/(docs)/`, `src/features/docs/`, `src/mdx-components.jsx` et `docs/` |
-| Routes `*.site.jsx` de `src/app/(site)/` | Renommées en `*.jsx` |
-| `next.config.ts` | Bloc `SURFACES` et chargeur MDX retirés |
-| `registry/` et `public/r/` | Supprimés |
-| `scripts/build-*.js` | Supprimés (index, props, tokens, registry, inventaire) et `scripts/lib` ; `build:search` reste |
-| Dépendances | Chargeur MDX et police de la documentation retirés ; `@mdx-js/mdx`, `remark-gfm` et `remark-frontmatter` restent, pour les pages `content` |
-| `package.json` | `dev`, `build` (serveur), `start`, `build:static` ; `verify` raccourci |
-| `.github/workflows/docs.yml` | Supprimé |
-| `e2e/` | `e2e/docs/`, `tsconfig.docs.json` et le projet Playwright `docs` retirés |
-| `CHANGELOG.md`, `CONTRIBUTING.md` et notes de chantier (`RECETTE_*`, `PROMPTS_*`, `DOCS_REFONTE_*`, `docs-internal/`) | Supprimés |
-| `scripts/eject.js` | Supprimé |
+## Prérequis
 
-Sur le manifeste et la configuration :
+- Node 22 ou plus récent, et git.
+- Un dépôt créé depuis le template, avec ses dépendances installées. Voir [Installation](/introduction/installation#partir-du-template).
+- Un arbre git propre : `git status` ne liste aucun fichier modifié ni non suivi.
 
-- `config/site.config.json` est remplacé par un manifeste minimal (Accueil, À propos) et
-  l'arbre de démonstration est conservé en `config/site.config.example.json` ;
-- la page « À propos » est une page `content` : ses deux fichiers,
-  `config/content/pages/a-propos.fr.md` et `a-propos.en.md`, remplacent ceux de la
-  démonstration et expliquent comment rédiger les suivantes ;
-- `config/content/home.json` est écrit pour que l'accueil minimal ait ses liens ;
-- la régression visuelle du site (`e2e/site/visual.spec.ts`) part avec ses instantanés, qui
-  montrent l'arbre de démonstration ; les autres specs de `e2e/site/` dérivent leurs routes
-  du manifeste et restent telles quelles ;
-- `README.md` est remplacé par un démarrage court ;
-- le job `eject` de `.github/workflows/verify.yml` est retiré, le workflow exécute
-  désormais `npm run verify` ;
-- `npm run build` devient un build serveur du site (servi par `npm run start`), l'export
-  statique passe sur `npm run build:static`, et `.env.example` est réécrit en conséquence ;
-- `tsconfig.json`, `vitest.config.mjs`, `eslint.config.mjs` et `.gitignore` perdent leurs
-  références aux dossiers retirés ;
-- `assets/` est supprimé s'il n'est référencé nulle part, conservé avec un avertissement
-  sinon.
+## Éjecter le template
 
-Les données de démonstration restent : sans `NEXT_PUBLIC_API_URL`, le site éjecté sert
-toujours les fixtures de `src/lib/api/fixtures/`. Aucun workflow ne déploie le site : la
-cible (serveur Node avec `npm run start`, hébergeur statique avec `npm run build:static`)
-est à votre main.
-
-{/* Ce tableau est tiré de `node scripts/eject.js --dry-run`. Si la sortie change, il
-     doit suivre. */}
-
-## Pas à pas
-
-**1 — Cloner.** Depuis le bouton « Use this template » ou en ligne de commande, comme
-décrit dans [Installation](/introduction/installation). Node 22 ou plus.
+<Steps>
+<Step title="Voir le site de démonstration">
 
 ```bash
-gh repo create mon-dashboard --template qbolliet/dashboard-template-frontend --private --clone
-cd mon-dashboard
+npm run dev
 ```
 
-**2 — Arbre propre.** Le script refuse de s'exécuter si `git status` n'est pas vide,
-fichiers non suivis compris. Committez ou remisez d'abord ce que vous avez touché.
+Ouvrez `http://localhost:3000/fr`. L'accueil et l'arbre de démonstration s'affichent, avec des indicateurs servis par les fixtures locales. Arrêtez le serveur avant de continuer.
 
-```bash
-git status
-```
-
-**3 — Dry-run.** Sur un clone, `npm install` n'est pas nécessaire : le script ne dépend de
-rien. Il déroule toute l'opération à blanc, motifs de remplacement compris, et liste chaque
-renommage, chaque réécriture et chaque suppression sans rien écrire.
+</Step>
+<Step title="Simuler l'éjection">
 
 ```bash
 node scripts/eject.js --dry-run
 ```
 
-Un motif périmé arrête le script ici, avec l'arbre intact. Une exécution réelle commence de
-toute façon par la même passe.
+Le script déroule toute l'opération sans rien écrire. Il liste chaque renommage, chaque réécriture et chaque suppression, puis affiche `Simulation : rien n'a été écrit.` Il ne dépend d'aucun paquet, donc `npm install` n'est pas nécessaire.
 
-**4 — Eject.** Il demande une confirmation, sauf avec `--yes`.
+</Step>
+<Step title="Éjecter">
 
 ```bash
 npm run eject
 ```
 
-**5 — Premier lancement.** Les dépendances retirées disparaissent du lock au passage.
+Le script commence par la même simulation, puis demande `Continuer ? [o/N]`. Répondez `o`. Avec `npm run eject -- --yes`, il n'attend aucune confirmation. À la fin, il se supprime lui-même.
+
+</Step>
+<Step title="Installer et lancer le site vierge">
 
 ```bash
 npm install
 npm run dev
 ```
 
-Votre site est servi sur `http://localhost:3000`. Sans configuration, il tourne sur les
-fixtures locales. Relisez `git diff` avant de committer.
+Ouvrez `http://localhost:3000/fr`. L'accueil « Mon tableau de bord » s'affiche, et la navigation liste « Accueil » et « À propos ». Sans `NEXT_PUBLIC_API_URL`, le site sert toujours les fixtures de `src/lib/api/fixtures/`.
 
-**6 — Les trois gestes.**
+</Step>
+<Step title="Relire le diff et committer">
 
-1. **Le manifeste** : décrivez vos pages dans `config/site.config.json`, et rédigez vos
-   pages de texte dans `config/content/pages/`. Voir
-   [Générer des pages depuis un JSON](/tutorials/pages-from-json).
-2. **L'API** : copiez `.env.example` vers `.env.local` et renseignez `NEXT_PUBLIC_API_URL`.
-   Voir [Brancher l'API GraphQL](/tutorials/graphql-api).
-3. **La marque** : surchargez les primitives de couleur. Voir
-   [Theming](/design-system/customization), niveau A.
+```bash
+git diff --stat
+git add -A
+git commit -m "chore: eject the template"
+```
 
-## Ce qu'on ne peut pas défaire sans git
+Une fois le commit fait, annuler l'éjection est un `git revert` ordinaire.
 
-L'opération renomme, réécrit et supprime des fichiers, puis le script se supprime lui-même. Il n'y a
-pas de commande `uneject`. C'est pourquoi l'arbre doit être propre : **`git diff` est le
-seul retour arrière.**
+</Step>
+</Steps>
+
+## Ce que l'éjection change
+
+| Élément | Effet |
+|---|---|
+| `config/site.config.json` | Remplacé par un manifeste minimal, bilingue. L'arbre de démonstration est conservé dans `config/site.config.example.json`. |
+| `config/content/home.json` | Réécrit : chaque lien de l'accueil désigne une page du manifeste minimal. |
+| `config/content/pages/` | `a-propos.fr.md` et `a-propos.en.md` remplacent les pages de démonstration. Ils expliquent comment rédiger les suivantes. |
+| Surface documentation | Supprimée : `src/app/(docs)/`, `src/features/docs/`, `src/mdx-components.jsx`, `src/utils/mdx/`, `docs/`, `registry/`, `public/r/`, `e2e/docs/` et `tsconfig.docs.json`. |
+| Routes `*.site.jsx` | Renommées en `*.jsx`. |
+| Fichiers de configuration | `next.config.ts`, `playwright.config.ts`, `tsconfig.json`, `vitest.config.mjs`, `eslint.config.mjs`, `.gitignore` et `.env.example` perdent ce qui concernait la documentation. |
+| Dictionnaires | Le bloc `docs` de `src/i18n/dictionaries/*.js` est retiré. |
+| `scripts/` | Les générateurs de la documentation et `scripts/lib/` sont supprimés. `build:search`, `sync:schema`, `check:gql` et `validate:config` restent. |
+| `package.json` | Les scripts de la documentation partent. `build` devient un build serveur, `start` et `build:static` apparaissent, et `verify` perd les contrôles des générateurs. |
+| Dépendances | Les paquets du chargeur MDX et la police de la documentation sont retirés. `@mdx-js/mdx`, `remark-gfm` et `remark-frontmatter` restent, pour les pages `content`. |
+| CI | `docs.yml` est supprimé. `verify.yml` perd le job `eject` et appelle `npm run verify`. |
+| `e2e/site/visual.spec.ts` | Supprimé avec ses instantanés, qui montrent l'arbre de démonstration. Les autres specs lisent leurs routes dans le manifeste. |
+| Prose du template | `CHANGELOG.md`, `CONTRIBUTING.md`, les notes de chantier à la racine et `docs-internal/` sont supprimés. `README.md` est remplacé par un démarrage court. |
+| `assets/` | Supprimé s'il n'est cité nulle part. Sinon il est conservé, et le script affiche un avertissement. |
+| `scripts/eject.js` | Supprimé. |
+
+Les composants, les features, les gabarits de page, le client API et ses fixtures restent intacts. Aucun workflow ne déploie le site : la cible reste à votre choix.
+
+## Écrire le texte de votre projet
+
+Votre méthodologie, vos sources et vos mentions légales ne demandent pas de seconde surface. Chaque texte est une page de type `content`, un fichier Markdown ou MDX rangé dans `config/content/pages/`. Elle partage la navigation, la recherche et les langues du reste du site.
+
+```json title="config/site.config.json"
+{
+  "path": "/methodologie",
+  "name": { "fr": "Méthodologie", "en": "Methodology" },
+  "type": "content",
+  "source": { "fr": "pages/methodologie.fr.md", "en": "pages/methodologie.en.md" }
+}
+```
+
+Lancez `npm run validate:config` : il refuse un `source` qui désigne un fichier introuvable. Voir [Fichiers de contenu](/tutorials/pages-from-json#fichiers-de-contenu) pour le détail.
+
+## Les trois premiers gestes
+
+| Geste | Où | Page à lire |
+|---|---|---|
+| Décrire vos pages | `config/site.config.json` | [Ajouter des pages depuis le manifeste JSON](/tutorials/pages-from-json) |
+| Brancher vos données | `.env.local`, variable `NEXT_PUBLIC_API_URL` | [Connecter le dashboard à son API GraphQL](/tutorials/graphql-api) |
+| Poser votre identité visuelle | `src/styles/globals/primitives/` | [Personnaliser le thème](/design-system/customization) |
+
+## Ce que seul git peut défaire
+
+L'éjection renomme, réécrit et supprime des fichiers. Il n'existe aucune commande inverse, et le script se supprime à la fin. C'est pourquoi il exige un arbre propre : `git diff` est votre seul retour arrière.
 
 ```bash
 git checkout . && git clean -fd
 ```
 
-Cela restaure les fichiers suivis et supprime ceux que l'eject a créés. Deux limites :
+La commande restaure les fichiers suivis et supprime ceux que l'éjection a créés. Trois limites s'appliquent.
 
-- **Ce que git ne suit pas ne revient pas.** `docs/__docs__.js`, `docs/__docs-pages__.js`,
-  `docs/__props__.json` et `public/r/` sont ignorés par git. Ils sont régénérés par
-  `npm run dev:docs` après un retour arrière, mais ne sont pas restaurés par `git checkout`.
-- **Sans dépôt git** (archive téléchargée), le script avertit et continue : il n'y a alors
-  aucun retour arrière possible. `--force` passe outre l'exigence d'un arbre propre ; ne
-  l'utilisez pas pour contourner des modifications que vous n'avez pas sauvegardées.
+- **Ce que git ne suit pas ne revient pas.** Les notes de chantier ignorées par git, à la racine, sont supprimées sans retour possible.
+- **Un échec en cours d'exécution laisse un arbre à moitié éjecté.** Les motifs sont tous vérifiés avant la première écriture, donc seul le système de fichiers peut échouer, par exemple sur un fichier verrouillé. Fermez les programmes qui ouvrent le dépôt, annulez avec la commande ci-dessus, puis relancez.
+- **Sans dépôt git** (archive téléchargée), le script avertit puis continue. Aucun retour arrière n'existe alors.
 
-Une fois les modifications committées, annuler un eject est un `git revert` ordinaire.
+<Callout tone="warning">
+Le script refuse de tourner deux fois : il échoue si `next.config.ts` ne choisit plus de surface. Il refuse aussi toute option inconnue.
+</Callout>
 
-## Et si je veux juste un composant ?
+| Option | Effet |
+|---|---|
+| `--dry-run` | Simule l'opération complète, motifs compris, sans rien écrire. N'exige pas d'arbre propre. |
+| `-y`, `--yes` | N'attend pas la confirmation. |
+| `--force` | N'exige pas d'arbre git propre. Ne l'utilisez pas pour passer outre des modifications non sauvegardées. |
+| `-h`, `--help` | Affiche l'aide. |
 
-Alors n'ejectez rien. Chaque composant, feature et gabarit de page est publié comme item de registry,
-et `npx shadcn@latest add <url>` copie les fichiers d'un seul item (et de ses dépendances
-internes) dans votre application Next.js existante. Voir
-[Installation](/introduction/installation), section « Projet existant ».
+## Avant de publier
 
-## Avant de publier mon dashboard
+- [ ] **`NEXT_PUBLIC_API_URL`** est posée dans l'environnement de build, et pas seulement dans `.env.local`. Sans elle, le site publié sert les fixtures sans lever d'erreur.
+- [ ] **Sous-chemin de déploiement.** Sur GitHub Pages, posez `NEXT_PUBLIC_BASE_PATH=/<dépôt>`, sans barre finale, et construisez avec `npm run build:static`. À la racine d'un domaine, ne posez rien.
+- [ ] **Langues.** Vérifiez `site.locales` et `site.defaultLocale`, puis lancez `npm run check:i18n`. Voir [Traduire l'interface et ajouter une langue](/tutorials/internationalization).
+- [ ] **Identité du site.** Réécrivez `site.title` et `site.description` dans le manifeste.
+- [ ] **Textes d'exemple.** Réécrivez `a-propos.*.md` et `config/content/home.json`, puis supprimez `config/site.config.example.json` quand vous n'en avez plus besoin.
+- [ ] **`assets/`.** Supprimez-le à la main si l'éjection l'a conservé et qu'il ne sert à rien.
+- [ ] **Régression visuelle.** Écrivez votre propre spec sur votre header, puis enregistrez ses instantanés avec `npm run test:e2e:update`.
+- [ ] **Barrière.** `npm run verify` et `npm run build` passent sur le dépôt tel qu'il sera publié.
 
-- [ ] **`NEXT_PUBLIC_API_URL`** renseignée dans l'environnement de build, et non seulement
-      dans `.env.local`. Sans elle, le site publié sert les fixtures et le fait sans
-      erreur.
-- [ ] **Sous-chemin de déploiement.** Sur GitHub Pages, le site est servi sous
-      `/<dépôt>/` : posez `NEXT_PUBLIC_BASE_PATH=/<dépôt>` (sans barre finale) et construisez
-      avec `npm run build:static`. À la racine d'un domaine, ne posez rien.
-- [ ] **Langues.** `site.locales` et `site.defaultLocale` du manifeste, les dictionnaires
-      de `src/i18n/dictionaries/`, puis `npm run check:i18n` pour lister ce qui manque.
-      Voir [Internationalisation](/tutorials/internationalization).
-- [ ] **Titre et description** du site dans `site`, et `localeCountries` si vous changez
-      les langues.
-- [ ] **Manifeste de démonstration.** Supprimez `config/site.config.example.json` quand
-      vous n'en avez plus besoin, réécrivez la page « À propos »
-      (`config/content/pages/a-propos.*.md`) et le contenu de `config/content/home.json`,
-      puis lancez `npm run validate:config`.
-- [ ] **`assets/`**, si l'eject l'a conservé avec un avertissement : supprimez-le à la
-      main s'il est inutile.
-- [ ] **`npm run verify && npm run build`** passent sur le dépôt tel qu'il sera publié.
+## Si vous voulez un seul composant
+
+N'éjectez rien. Chaque composant, feature et gabarit de page est un item du registry, et `npx shadcn@latest add <url>` copie ses fichiers dans votre application Next.js. Voir [Installer un composant](/introduction/installation#installer-un-composant).

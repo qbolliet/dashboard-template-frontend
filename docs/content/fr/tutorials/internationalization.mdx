@@ -1,143 +1,81 @@
 ---
 title: Traduire l'interface et ajouter une langue
-description: Servir plusieurs langues, et maintenir les traductions sans les laisser dériver.
+description: Ajoute une langue au site et à la documentation, puis maintient les traductions sans les laisser dériver.
 order: 4
 ---
 
-Le template sert **plusieurs langues simultanément**. Le site de démonstration
-(`npm run dev`) vit sous `/<langue>` — `/fr/…`, `/en/…` —, la langue d'un nouveau visiteur
-est déduite de son navigateur, et un sélecteur dans le header lui permet d'en changer sans
-quitter la page qu'il lit.
+À la fin de ce tutoriel, le site sert une langue de plus, avec ses libellés, ses formats de nombre et de date, et le contenu de son manifeste. Vous savez aussi ajouter une chaîne à un composant et une langue à cette documentation. L'exemple ajoute l'espagnol (`es`).
 
-Cette page décrit d'abord **le mécanisme**, puis les **trois gestes de maintenance** :
-ajouter une chaîne, ajouter une langue, traduire du contenu. Si vous ne lisez qu'une
-section, lisez celle-là.
+Chaque langue est un segment d'URL : `/fr/…`, `/en/…`, `/es/…`. La langue d'un nouveau visiteur se déduit de son navigateur, et le sélecteur du header lui permet d'en changer sans quitter la page.
 
-## Deux couches, et pourquoi elles sont séparées
+## Deux couches de libellés
 
-Le point de départ est une contrainte du mode de distribution. Un composant de ce dépôt
-peut arriver chez vous de deux façons : avec tout le projet (*Use this template*), ou
-**seul**, par `npx shadcn add`. Dans le second cas il n'y a ni manifeste, ni provider, ni
-dictionnaire — et il doit fonctionner quand même.
+Un composant du registry peut arriver chez vous sans manifeste, sans provider et sans dictionnaire. Il doit pourtant fonctionner. Le template sépare donc deux couches, dont une seule dépend de l'autre.
 
-D'où deux couches, dont une seule dépend de l'autre.
+| Couche | Où | Rôle |
+|---|---|---|
+| Composant | Constante `DEFAULT_LABELS` du composant, prop `labels` | Porte les libellés par défaut, en français, et accepte une surcharge partielle. |
+| Application | `src/i18n/dictionaries/<langue>.js` | Réunit les libellés de tous les composants, rangés par espace de noms, et remplit leur prop `labels`. |
 
-### Couche 1 — chaque composant porte ses libellés
+L'application remplit les props des composants, jamais l'inverse : aucun composant n'importe `src/i18n/`. Le layout de langue charge le dictionnaire une fois, avec `getDictionary(locale)`, et le passe en props.
 
-Un composant traduisible déclare une constante de module avec des défauts français, et
-accepte une prop `labels` fusionnée par-dessus :
+La fonction `mergeLabels` fusionne la surcharge sur les défauts. Elle ignore les valeurs `null`, vides ou blanches et les clés inconnues. Une traduction incomplète produit donc du français, jamais un `aria-label` vide. `getDictionary` applique la même règle à l'échelle du dictionnaire.
 
-```jsx
-const DEFAULT_LABELS = {
-  clear: 'Effacer la recherche',
-  suggestions: 'Suggestions de recherche',
-};
+<Callout tone="tip">
+Aucune bibliothèque d'internationalisation n'est imposée. Pour utiliser `next-intl` ou `react-i18next`, remplissez la prop `labels` depuis cette bibliothèque : les composants ne verront pas la différence.
+</Callout>
 
-const SearchBar = ({ labels: labelOverrides }) => {
-  const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);
-  // …
-};
-```
+## Prérequis
 
-Trois règles font tout le motif :
+- Le dépôt est installé et `npm run dev` démarre. Voir [Installation](/introduction/installation).
+- Vous connaissez le [manifeste](/tutorials/pages-from-json), `config/site.config.json`.
 
-1. **Un objet unique**, `labels`, et non une prop par chaîne. Sinon un composant qui
-   affiche six textes prend six props.
-2. **Les défauts dans une constante de MODULE**, pas dans la valeur par défaut de la
-   prop. C'est ce qui rend la fusion *partielle* possible : un appelant qui ne traduit que
-   deux libellés sur six garde les quatre autres.
-3. **Aucune clé sans usage.** Le dictionnaire décrit ce que le composant affiche.
+## Ajouter une langue au site
 
-`mergeLabels` n'est pas un simple `{ ...defaults, ...overrides }`. Il **refuse** les
-surcharges `null`, `undefined`, vides ou blanches, et les clés inconnues du composant.
-C'est la garantie d'accessibilité du template : **une traduction incomplète ne peut pas
-produire un `aria-label` vide**. Elle produit du français.
+<Steps>
+<Step title="Déclarer la langue">
 
-### Couche 2 — l'application remplit ces props
+Ajoutez son code à `site.locales`. L'ordre compte : face à un navigateur qui demande `pt` sans région, le site choisit la première variante déclarée (`pt-BR` avant `pt-PT`).
 
-Le dictionnaire de `src/i18n/dictionaries/` n'est rien d'autre que l'union des formes
-`DEFAULT_LABELS`, rangées par espace de noms :
-
-```js
-// src/i18n/dictionaries/fr.js
-const fr = {
-  header:  { skipToContent: 'Passer la navigation', /* … */ },
-  table:   { reset: 'Réinitialiser', /* … */ },
-  filter:  { addCriterion: 'Ajouter un critère', /* … */ },
-};
-```
-
-Le layout de langue le charge une fois et le distribue :
-
-```jsx
-// src/app/(site)/[locale]/layout.site.jsx
-const dictionary = await getDictionary(locale);
-
-<Header labels={dictionary} locale={locale} />
-```
-
-La couche 2 remplit les props de la couche 1, **jamais l'inverse** : aucun composant ne
-lit le dictionnaire, aucun n'importe `src/i18n/`.
-
-> **Pourquoi pas `next-intl` ou `react-i18next` ?** Parce qu'ils imposeraient un provider
-> et un runtime à **tout** consommateur du registry — y compris à celui qui installe un
-> seul bouton — et leur format de messages à celui qui a déjà sa propre chaîne i18n. Pour
-> 190 libellés, le coût n'est pas justifié. Rien ne vous empêche d'en brancher une :
-> remplissez la prop `labels` depuis votre librairie, les composants ne verront pas la
-> différence.
-
-## Les trois gestes de maintenance
-
-### 1. Ajouter une chaîne à un composant
-
-Trois éditions, dans cet ordre :
-
-```jsx
-// 1. la clé et son défaut français, dans le composant
-const DEFAULT_LABELS = {
-  clear: 'Effacer la recherche',
-  export: 'Exporter la sélection',   // ← nouvelle clé
-};
-```
-
-```js
-// 2. la même clé dans src/i18n/dictionaries/fr.js, sous le bon espace de noms
-searchBar: {
-  clear: 'Effacer la recherche',
-  export: 'Exporter la sélection',
-},
-```
-
-```bash
-# 3. le script vous dit ce qu'il reste à faire
-npm run check:i18n
-#   en.js → searchBar.export : clé manquante
-```
-
-Vous n'avez rien à mémoriser : **`check:i18n` est la liste des choses à faire**. Il est
-dans la chaîne `verify` et dans la CI avec `--strict`, donc un oubli ne peut pas être
-fusionné.
-
-### 2. Ajouter une langue
-
-Cinq lignes, aucune dans un composant :
-
-```jsonc
-// config/site.config.json — l'ordre compte (voir plus bas)
+```json title="config/site.config.json"
 "locales": ["fr", "en", "es"],
 "defaultLocale": "fr"
 ```
 
-```js
-// src/i18n/getDictionary.js — l'import doit rester LITTÉRAL
+Le drapeau se déduit du code (`es` donne `ES`). Déclarez `site.localeCountries` seulement quand la langue et le pays diffèrent, comme pour `en` et `GB`.
+
+</Step>
+<Step title="Créer le dictionnaire">
+
+Copiez `src/i18n/dictionaries/en.js` en `es.js` et traduisez-le. Le fichier exporte un objet par défaut. Une clé absente ou vide retombe sur le français.
+
+```js title="src/i18n/dictionaries/es.js"
+const es = {
+  header: { skipToContent: 'Saltar al contenido' },
+  // …
+};
+
+export default es;
+```
+
+</Step>
+<Step title="Brancher le dictionnaire">
+
+L'import doit rester littéral : un chemin construit à partir de `locale` embarquerait tous les dictionnaires chez tous les visiteurs.
+
+```js title="src/i18n/getDictionary.js"
 case 'es': {
   const { default: es } = await import('./dictionaries/es');
   return deepMerge(fr, es);
 }
 ```
 
-```js
-// src/i18n/formats.js — les conventions, qui ne sont pas des traductions
+</Step>
+<Step title="Déclarer les formats">
+
+Les conventions de nombre, de date et de monnaie ne sont pas des traductions. Elles vivent dans `FORMATS` et pilotent `Intl` comme d3.
+
+```js title="src/i18n/formats.js"
 es: {
   intlLocale: 'es-ES', currency: 'EUR', percentSuffix: ' %',
   dateMask: 'DD/MM/AAAA', dateOrder: 'DMY', firstDayOfWeek: 1,
@@ -145,191 +83,214 @@ es: {
 },
 ```
 
-Plus le fichier `src/i18n/dictionaries/es.js` (copiez `fr.js` et traduisez), et les deux
-lignes d'import de locale d3 dans `src/i18n/d3Locale.js`.
+</Step>
+<Step title="Installer les locales d3">
 
-**Rien d'autre.** Les routes, l'index de recherche et la suite Playwright se déduisent :
-`generateStaticParams` fait le produit cartésien des langues et des pages, et
-`e2e/helpers/routes.ts` fait le même. Ajouter une langue double la couverture du test de
-fumée sans qu'une ligne de test ne bouge.
+Deux tables associent une langue à sa définition d3. Ajoutez l'import et l'entrée dans chacune.
 
-Tant que `es.js` est incomplet, les clés manquantes s'affichent **en français** — le site
-reste utilisable pendant la traduction.
-
-### 3. Traduire du contenu
-
-Le contenu n'est pas dans les dictionnaires : il est dans `config/`. Tout champ de texte y
-accepte **deux formes** :
-
-```jsonc
-{
-  "path": "/pib",
-  "name": "PIB",                                  // identique partout
-  "description": { "fr": "Produit intérieur…", "en": "Gross domestic…" }
-}
+```js title="src/i18n/d3Locale.js"
+import esFormat from 'd3-format/locale/es-ES';
+import esTime from 'd3-time-format/locale/es-ES';
+// …
+'es-ES': { format: esFormat, time: esTime },
 ```
 
-La forme chaîne n'est pas une tolérance héritée : c'est la forme **juste** pour un sigle,
-un symbole (`=`, `≥`) ou un nom propre. L'imposer sous forme d'objet à trois clés
-identiques serait du bruit, et inviterait à traduire ce qui ne doit pas l'être.
+```js title="src/utils/format/formatValue.js"
+import esFormat from 'd3-format/locale/es-ES';
+// …
+es: { locale: formatLocale(esFormat), percent: esFormat.percent },
+```
 
-Trois fichiers sont concernés — `config/site.config.json` (titre, description, arbre de
-navigation), `config/content/home.json` (page d'accueil) et
-`config/filter/operations.json` (libellés d'opérateurs).
+</Step>
+<Step title="Nommer la langue">
 
-Ce qui ne se traduit **jamais** : les `path` d'URL, les clés d'`operations.json` (les valeurs
-de l'enum `FilterOperation` de l'API : `EQ`, `BETWEEN`… — ce sont des identifiants envoyés
-tels quels à l'API), les `value` des connecteurs, les chemins d'images.
+Le sélecteur affiche chaque langue dans sa propre langue. Ajoutez `es` à `localeSwitcher.names` dans **tous** les dictionnaires, sans quoi `check:i18n` signale une clé en trop.
+
+```js title="src/i18n/dictionaries/fr.js"
+names: { fr: 'Français', en: 'English', es: 'Español' },
+```
+
+</Step>
+<Step title="Lister ce qui manque">
 
 ```bash
-npm run validate:config   # la langue par défaut est-elle présente partout ?
-npm run check:i18n        # une langue déclarée est-elle oubliée quelque part ?
+npm run check:i18n
 ```
 
-## Ce que la traduction ne couvre pas : les formats
+La commande liste les clés absentes de `es.js` et les champs du manifeste qui ne couvrent pas `es`. Elle est votre liste de tâches. Avec `--strict`, qui est aussi le réglage de `npm run verify`, elle échoue au lieu d'avertir.
 
-`1 234,5` contre `1,234.5`, `31/12/2026` contre `12/31/2026`, la semaine qui commence
-lundi ou dimanche, l'espace avant le signe pourcent. Ce ne sont pas des libellés : ils
-vivent dans `src/i18n/formats.js` et pilotent `Intl` **comme** d3.
-
-C'est le point qui mérite le plus d'attention si vous reprenez ce code, parce que le dépôt
-s'y est déjà trompé : `d3-format` et `d3-time-format` ont leur **propre** notion de locale,
-indépendante d'`Intl`, et leur défaut est `en-US`. Avant que ce mécanisme n'existe, les
-axes des graphiques affichaient `1,234.5` et des mois `Jan`/`Feb` à côté d'un tableau
-formaté `1 234,5` — sur le même écran.
-
-La règle qui l'empêche de revenir : **aucun `import { format } from 'd3-format'` dans le
-dépôt**. On passe par `d3LocaleFor(locale)`, qui renvoie des formateurs liés à une langue
-sans toucher à l'état global de d3 — indispensable au build, où les pages françaises et
-anglaises sont rendues dans le même processus Node.
-
-## Le routage
-
-```
-npm run dev        /        porte d'entrée du site : négocie la langue et redirige
-                   /fr/…    site, en français
-                   /en/…    le même, en anglais
-npm run dev:docs   /        site de documentation (celui que vous lisez) — monolingue
-```
-
-Les deux surfaces ont la même forme d'URL et ne sont jamais servies par le même serveur :
-c'est la variable `SURFACE` qui choisit (cf. `next.config.ts`).
-
-La langue est un **segment d'URL**, donc une dimension de build : chaque paire
-(langue, page) est un fichier écrit par `generateStaticParams`. Ce n'est pas un détail
-d'implémentation — c'est ce qui rend chaque page partageable, indexable, et servie
-directement dans la bonne langue sans clignotement.
-
-Le `localStorage` et le cookie ne mémorisent qu'une **préférence**, consultée uniquement
-par la porte d'entrée `/` pour choisir où envoyer un visiteur qui n'a pas précisé de langue. Ils ne
-décident jamais de ce qui est rendu.
-
-### La négociation, et pourquoi elle est côté client
-
-Le déploiement de référence est un **export statique** (GitHub Pages). Next refuse un
-`middleware.ts` sous `output: 'export'` : il n'y a ni serveur pour lire `Accept-Language`,
-ni redirection 30x. La porte d'entrée `/` est donc une page réelle qui choisit dans le
-navigateur :
-
-1. un choix explicite mémorisé (`localStorage`), qui prime — quelqu'un dont le navigateur
-   est en anglais mais qui a choisi le français veut le français ;
-2. `navigator.languages`, les préférences du système ;
-3. `site.defaultLocale`.
-
-L'ordre de `site.locales` compte à l'étape 2 : un navigateur qui demande `pt` sans région,
-face à `["pt-BR", "pt-PT"]`, obtient la **première** variante déclarée.
-
-Un `<noscript>` liste les langues en clair : sans lui, l'application serait inatteignable
-sans JavaScript.
-
-### Si vous déployez sur un serveur
-
-`examples/middleware.ts` fait la même négociation avec une vraie redirection 307. Il est
-livré **hors** de la racine du projet à dessein : à la racine, Next ferait échouer
-`npm run build:docs`.
+</Step>
+<Step title="Voir le résultat">
 
 ```bash
-cp examples/middleware.ts ./middleware.ts
-```
-
-Il appelle **la même** fonction `negotiateLocale` que le repli client : les deux chemins
-ne peuvent pas diverger.
-
-## Deux pièges à connaître
-
-### Les libellés dynamiques sont des gabarits, pas des fonctions
-
-```js
-sortBy: 'Trier par {column}',                    // ✅
-sortBy: (column) => `Trier par ${column}`,       // ❌
-```
-
-Le dictionnaire est chargé par un Server Component puis passé en prop à des composants
-clients. **Une fonction ne traverse pas cette frontière** — React lève « Functions cannot
-be passed directly to Client Components ». D'où `interpolate(labels.sortBy, { column })`.
-
-Les trous sont **nommés** et non positionnels parce que l'ordre des mots n'est pas
-universel : c'est précisément ce qu'une concaténation en JSX empêche de traduire.
-
-Quand le trou porte du balisage — un `<code>`, un lien — utilisez `interpolateNodes`, qui
-substitue des éléments React au lieu de texte. La phrase reste entière dans le
-dictionnaire, donc réordonnable.
-
-### Les pluriels passent par `Intl.PluralRules`
-
-```js
-rowCount: { one: '{count} ligne', other: '{count} lignes' },
-```
-
-Le motif `n > 1 ? 's' : ''` qui traînait dans le dépôt est faux deux fois : l'anglais met
-zéro au pluriel (`0 rows`), et `1,5 ligne` est un singulier en français. `pluralize` lit
-les règles de la langue au lieu de coller un « s ».
-
-## Ce qui reste monolingue, et pourquoi
-
-**Ce site de documentation.** Il documente le template ; il n'est pas un livrable de votre
-projet, et vous le supprimerez sans doute. Le traduire aurait doublé un corpus de 29 pages
-sans rien apprendre à personne.
-
-Conséquence visible dans le code : `<html lang>` est écrit par le layout racine, qui est
-au-dessus du segment `[locale]` et ne peut donc pas le lire. Trois mécanismes se
-complètent pour que la langue soit malgré tout juste : le layout de langue pose `lang` sur
-sa propre racine (WCAG 3.1.2), un script inline corrige `<html lang>` avant le premier
-paint, et `LocaleProvider` le maintient lors des navigations clientes.
-
-**Le script inline lit le premier segment du chemin**, après le seul sous-chemin de
-déploiement : c'est la langue, dans le dépôt template comme après `npm run eject` (voir
-[Partir du template](/tutorials/start-from-template)). Un dépôt éjecté sans la documentation
-n'a plus que le site sous son layout racine, et rien ne vous oblige alors à garder ce
-montage : votre layout de langue étant juste sous la racine, vous pouvez promouvoir son
-contenu dans `src/app/layout.tsx` et écrire simplement `<html lang={locale}>`.
-
-Enfin, `src/features/chart/sources/demoData.js` reste en français : c'est un **jeu de
-démonstration**, pas de l'interface. Il ne sert qu'aux playgrounds et aux exemples du
-registry, et `npm run eject` le supprime avec eux.
-
-## Exemple complet : passer le template en anglais seul
-
-Vous ne voulez pas de site multilingue, juste un site anglais.
-
-```jsonc
-// config/site.config.json
-"site": {
-  "title": "Macroeconomic Observatory",
-  "description": "Macroeconomic series and projections.",
-  "locales": ["en"],
-  "defaultLocale": "en"
-}
-```
-
-```bash
-npm run validate:config
-npm run check:i18n        # signale fr.js présent mais non déclaré — sans gravité
 npm run dev
 ```
 
-Les libellés d'interface viennent désormais de `en.js`, les nombres et les dates des
-conventions `en-US`, et l'URL est `/en/…`. Supprimez `fr.js` et sa branche dans
-`getDictionary.js` si vous ne comptez jamais y revenir — mais gardez à l'esprit que la
-**référence** de `check:i18n` est la langue par défaut : c'est désormais `en.js` qui joue
-ce rôle.
+Ouvrez `http://localhost:3000/es`. L'attribut `lang` de la page vaut `es`, le lien d'évitement est traduit, et le sélecteur du header propose trois langues. Les routes, l'index de recherche et la suite Playwright se déduisent de `site.locales` : rien d'autre à déclarer.
+
+</Step>
+</Steps>
+
+## Traduire le contenu du manifeste
+
+Le contenu n'est pas dans les dictionnaires. Il vit dans `config/`, et tout champ de texte y accepte deux formes.
+
+| Forme | Exemple | Quand l'utiliser |
+|---|---|---|
+| Chaîne | `"name": "PIB"` | Un sigle, un symbole (`=`, `≥`) ou un nom propre, identiques partout. |
+| Objet par langue | `"name": { "fr": "PIB", "en": "GDP", "es": "PIB" }` | Un texte qui change d'une langue à l'autre. |
+
+Trois fichiers sont concernés : `config/site.config.json` (titre, description, arbre de navigation, `keywords`, `source`), `config/content/home.json` (accueil) et `config/filter/operations.json` (libellés d'opérateurs). Un texte absent dans la langue demandée retombe sur la langue par défaut.
+
+Ne traduisez jamais les `path` d'URL, les clés d'`operations.json` (`EQ`, `BETWEEN`… sont envoyées telles quelles à l'API), les `value` des connecteurs et les chemins d'images.
+
+```bash
+npm run validate:config
+npm run check:i18n
+```
+
+La première commande vérifie la langue par défaut partout. La seconde signale une langue déclarée mais oubliée quelque part.
+
+## Ajouter une chaîne à un composant
+
+<Steps>
+<Step title="Déclarer la clé et son défaut français">
+
+```jsx title="Dans le composant"
+const DEFAULT_LABELS = {
+  clear: 'Effacer la recherche',
+  export: 'Exporter la sélection',
+};
+```
+
+Gardez les défauts dans une constante de module, pas dans la valeur par défaut de la prop. C'est ce qui permet la fusion partielle.
+
+</Step>
+<Step title="Ajouter la clé au dictionnaire français">
+
+```js title="src/i18n/dictionaries/fr.js"
+searchBar: {
+  clear: 'Effacer la recherche',
+  export: 'Exporter la sélection',
+},
+```
+
+</Step>
+<Step title="Lister les traductions à faire">
+
+```bash
+npm run check:i18n
+```
+
+La commande répond par exemple `en.js → searchBar.export : clé manquante`. Traduisez la clé dans chaque dictionnaire. `npm run verify` et la CI lancent `check:i18n --strict` : un oubli ne peut pas être fusionné.
+
+</Step>
+</Steps>
+
+## Ajouter une langue à la documentation
+
+La documentation lit les mêmes langues que le site, dans `site.locales`. Déclarer `es` au site la déclare donc aussi à la documentation. Chaque page absente en espagnol s'affiche alors en français, avec un bandeau « Pas encore traduit ». Le français, langue par défaut, fixe la structure : sections, pages et ordre.
+
+<Steps>
+<Step title="Traduire le chrome">
+
+Les textes de l'interface de la documentation (sidebar, sommaire, pagination, bandeau de repli, boutons de copie) vivent dans l'espace de noms `docs` du dictionnaire. Traduisez-le dans `es.js`.
+
+</Step>
+<Step title="Traduire les titres de section">
+
+Créez un `_meta.json` par section dans `docs/content/es/`. Il porte le libellé de la section. L'ordre vient du français.
+
+```json title="docs/content/es/tutorials/_meta.json"
+{ "title": "Tutoriales", "order": 6 }
+```
+
+</Step>
+<Step title="Traduire les pages">
+
+Une page espagnole a le même chemin et le même nom de fichier que son original français : `docs/content/es/tutorials/graphql-api.mdx`. Traduisez le `title` et la `description` du frontmatter. Le corps ne contient pas de `# Titre`, la page l'affiche depuis le frontmatter. Les liens internes s'écrivent sans préfixe de langue.
+
+Une traduction sans original français est une erreur de build. Ajoutez `draft: true` au frontmatter d'une page en cours : elle reste servie en français tant que le brouillon n'est pas publié.
+
+</Step>
+<Step title="Contrôler la parité">
+
+```bash
+npm run build:docs-index -- --strict
+```
+
+La commande liste les pages servies en repli et les liens internes morts, ancres comprises. Sans `--strict`, elle avertit. Avec, elle échoue : c'est le contrôle de parité.
+
+</Step>
+</Steps>
+
+Les libellés des playgrounds (`docs/playgrounds/*.jsx`) acceptent une chaîne ou un objet par langue, résolu comme celui du manifeste. Les sources des exemples (`registry/examples/*.jsx`) ne sont pas traduites : ce sont les fichiers que la CLI installe. La documentation traduit tout ce qui les entoure.
+
+## Ce qui reste monolingue
+
+| Élément | Pourquoi |
+|---|---|
+| Sources des exemples du registry | Ce sont les fichiers installés tels quels chez vous. |
+| Jeux de démonstration (`src/features/chart/sources/demoData.js`) | Ce sont des données d'exemple, pas de l'interface. Ils ne servent qu'aux playgrounds et aux exemples, et `npm run eject` les supprime. |
+| Libellés de colonnes | Ils viennent de l'API (`Metadata.label`) et gardent la langue que l'API renvoie. |
+
+`<html lang>` est écrit par le layout racine, qui se trouve au-dessus du segment `[locale]` et ne peut pas lire la langue. Trois mécanismes la rendent juste malgré cela. Le layout de langue pose `lang` sur sa propre racine (WCAG 3.1.2), un script inline corrige `<html lang>` avant le premier rendu, et `LocaleProvider` le maintient pendant les navigations clientes.
+
+## Aller plus loin
+
+### Formater nombres et dates
+
+`1 234,5` contre `1,234.5`, `31/12/2026` contre `12/31/2026`, une semaine qui commence le lundi ou le dimanche : ces conventions vivent dans `src/i18n/formats.js`. `d3-format` et `d3-time-format` ont leur propre notion de locale, qui vaut `en-US` par défaut. Un axe de graphique afficherait sinon `1,234.5` à côté d'un tableau formaté `1 234,5`.
+
+Pour l'éviter, n'écrivez jamais `import { format } from 'd3-format'`. Passez par `d3LocaleFor(locale)`, qui renvoie des formateurs liés à une langue sans toucher à l'état global de d3. Cette garantie compte au build, où les pages de toutes les langues sont rendues dans le même processus Node.
+
+### Choisir la langue d'un visiteur
+
+Le déploiement de référence est un export statique : Next refuse un `middleware.ts` et aucun serveur ne lit `Accept-Language`. La porte d'entrée `/` est donc une page qui choisit dans le navigateur, dans cet ordre :
+
+1. le choix mémorisé dans `localStorage`, qui prime sur tout le reste ;
+2. `navigator.languages`, les préférences du système ;
+3. `site.defaultLocale`.
+
+Le `localStorage` ne mémorise qu'une préférence, lue seulement par `/`. Il ne décide jamais de ce qui est rendu : chaque paire (langue, page) est un fichier écrit par `generateStaticParams`. Un `<noscript>` liste les langues en clair pour les visiteurs sans JavaScript.
+
+### Écrire un libellé dynamique
+
+Le dictionnaire traverse la frontière entre Server Components et composants clients. Une fonction ne la traverse pas, donc un libellé dynamique est un gabarit à trous nommés.
+
+```js title="src/i18n/dictionaries/fr.js"
+sortBy: 'Trier par {column}',
+```
+
+```js title="Dans un composant"
+interpolate(labels.sortBy, { column })
+```
+
+Les trous sont nommés parce que l'ordre des mots varie d'une langue à l'autre. Quand un trou porte du balisage, un `<code>` ou un lien, utilisez `interpolateNodes` : la phrase reste entière dans le dictionnaire. Pour les pluriels, `pluralize` lit les règles de `Intl.PluralRules`.
+
+```js title="src/i18n/dictionaries/fr.js"
+rowCount: { one: '{count} ligne', other: '{count} lignes' },
+```
+
+### Servir une seule langue
+
+Pour un site anglais seul, réduisez `site.locales`.
+
+```json title="config/site.config.json"
+"locales": ["en"],
+"defaultLocale": "en"
+```
+
+Lancez `npm run validate:config` puis `npm run dev`. L'interface lit `en.js`, les formats suivent `en-US` et l'URL est `/en/…`. La référence de `check:i18n` est la langue par défaut : c'est désormais `en.js`. Supprimez `fr.js` et sa branche de `getDictionary.js` seulement si vous ne comptez jamais y revenir.
+
+<CardLinks>
+<CardLink href="/features/language-switcher" title="LanguageSwitcher">
+Décrit le sélecteur de langue du header.
+</CardLink>
+<CardLink href="/tutorials/pages-from-json" title="Ajouter des pages depuis le manifeste JSON">
+Décrit les champs traduisibles du manifeste.
+</CardLink>
+<CardLink href="/tutorials/search-bar" title="Configurer la barre de recherche">
+Explique les index de recherche, un par langue.
+</CardLink>
+</CardLinks>

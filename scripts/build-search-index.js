@@ -110,24 +110,26 @@ async function main() {
   // utilitaires importés plus haut, eux, sont explicitement écrits pour être
   // chargeables ici (cf. leur en-tête). D'où un fetch direct sur l'endpoint :
   //
-  //   const ENDPOINT = process.env.NEXT_PUBLIC_API_URL;
-  //   if (ENDPOINT) {
-  //     const target = entries.find((entry) => entry.type === 'indicator');
-  //     const response = await fetch(ENDPOINT, {
+  //   const endpoint = process.env.NEXT_PUBLIC_API_URL;
+  //   if (endpoint) {
+  //     const response = await fetch(endpoint, {
   //       method: 'POST',
   //       headers: { 'Content-Type': 'application/json' },
-  //       body: JSON.stringify({
-  //         query: 'query GetCatalogSchema { getCatalogSchema { name label sqlType } }',
-  //       }),
+  //       body: JSON.stringify({ query: '{ getCatalogSchema { name label } }' }),
   //     });
   //     const { data } = await response.json();
-  //     entries.push(...data.getCatalogSchema.map((field) => ({
-  //       title: field.label,
-  //       path: target.path,          // page qui expose ce champ
-  //       type: 'field',
-  //       description: `Variable du catalogue (${field.sqlType}).`,
-  //       keywords: [field.name],     // le nom technique, cherché tel quel
-  //     })));
+  //     for (const { entries } of indexes) {
+  //       const target = entries.find((entry) => entry.type === 'indicator');
+  //       if (!target) continue;
+  //       entries.push(...data.getCatalogSchema.map((field) => ({
+  //         title: field.label,
+  //         path: target.path,          // page qui expose ce champ
+  //         type: 'field',
+  //         description: '',
+  //         keywords: [field.name],     // le nom technique, cherché tel quel
+  //         breadcrumb: target.breadcrumb,
+  //       })));
+  //     }
   //   }
   //
   // Deux points à respecter, sans quoi l'ajout se paie ailleurs :
