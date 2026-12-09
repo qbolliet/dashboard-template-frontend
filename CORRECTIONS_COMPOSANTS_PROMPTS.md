@@ -1,0 +1,574 @@
+# Corrections des composants avant la traduction — prompts d'exécution
+
+Architecture de référence :
+[CORRECTIONS_COMPOSANTS_ARCHITECTURE.md](./CORRECTIONS_COMPOSANTS_ARCHITECTURE.md). Son
+§0 donne le verdict de chaque anomalie relevée.
+
+Chaque prompt se lance **dans une session neuve**, dans le dépôt
+`dashboard-template-frontend` (le seul concerné). Relisez le diff et commitez entre deux
+prompts : aucune session ne commite. Une fois le prompt 9 commité, reprenez
+[DOCS_REFONTE_PROMPTS.md](./DOCS_REFONTE_PROMPTS.md) au prompt 16.
+
+## Mode d'emploi
+
+### Tableau de bord
+
+| # | Sujet | Anomalies | Modèle | Effort | Plan mode | Dépôt |
+|---|---|---|---|---|---|---|
+| 1 | Test de la heatmap, sommaire de la doc | A1, A2 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
+| 2 | ConstraintField : plage vide, message « Hors de » | A4, A5 | Opus 5.5 | high | non | dashboard-template-frontend |
+| 3 | CalendarMonth : Début/Fin, bornes et focus | A6, A7 | Sonnet 5.5 | high | non | dashboard-template-frontend |
+| 4 | SelectMenu : Tab, chargement, erreur, nom accessible | A8, A9, A10 | Opus 5.5 | high | non | dashboard-template-frontend |
+| 5 | Primitives : Tooltip, ChannelLegend, ToolbarButton, LinkCard, VisuallyHidden, SkipLink | A11 à A14 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
+| 6 | Items installés seuls : SizeLegend, SunMoonIcon, theme, footer, logo du header | A15 à A20 | Opus 5.5 | high | non | dashboard-template-frontend |
+| 7 | Garde-fou du registry (facultatif, recommandé) | famille A15-A18 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
+| 8 | Libellés : compteur de Table, trois textes des filtres | A21, A22 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
+| 9 | MultiCriterionMenu : `lockedVariables` avant les métadonnées | A23 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
+
+A3 (PropsTable) est déjà corrigé : aucun prompt.
+
+Ordre : 1 → 2 → … → 9, sans parallélisme. Les prompts 2, 4, 6 et 8 modifient tous les
+dictionnaires, `registry/registry.json` ou `CHANGELOG.md`. Le prompt 7 peut être sauté.
+Dans ce cas, le prompt 6 reste suffisant pour les anomalies relevées.
+
+### Choix du modèle
+
+- **Opus 5.5** quand la correction touche un mécanisme subtil ou des appelants nombreux :
+  interaction de la piste et de la validation (2), sémantique ARIA d'un combobox partagé
+  par six appelants (4), cascade CSS entre items du registry et rendu serveur du `<head>`
+  (6), heuristiques d'un script d'analyse (7), état dérivé pendant le rendu (9).
+- **Sonnet 5.5** quand la solution est entièrement décrite et le périmètre étroit (1, 3,
+  5, 8).
+- **Haiku 5.5** n'est conseillé pour aucune session. Même les plus petites demandent de
+  lancer des tests e2e et de juger une capture (1), ou de suivre la convention de
+  libellés sur plusieurs fichiers (5, 8).
+
+### Plan mode
+
+Activé pour 7 (le script crée une règle que `verify` imposera ensuite) et 9 (l'état du
+menu se réinitialise à plusieurs endroits, et une mauvaise signature viderait les cartes
+de l'utilisateur). Relisez le plan avant de l'accepter. Ailleurs, l'architecture fixe
+déjà la conception.
+
+### Actions manuelles
+
+- **Avant chaque prompt** : la doc tourne dans un PowerShell sur `http://localhost:3001`
+  (`npm run dev:docs`), comme pour la refonte.
+- **Entre deux prompts** : relire le diff, puis commiter avec le message proposé.
+- **Après le prompt 1** : ouvrir les deux captures régénérées
+  (`e2e/docs/edge-cases.spec.ts-snapshots/chart-heatmap-legend-*.png`) et vérifier
+  qu'elles montrent les cellules colorées.
+- **Après le prompt 6** : redémarrer `npm run dev:docs` (le `<head>` du layout racine
+  change), puis recharger une page en thème sombre pour vérifier l'absence de flash
+  clair.
+- **Après le prompt 7** : si la session a ajouté une étape à
+  `.github/workflows/verify.yml`, elle s'exécutera au prochain push. Rien à configurer
+  sur GitHub.
+- **Aucune action GitHub n'est nécessaire** entre les prompts. Les captures de référence
+  sont propres à Windows (`*-win32.png`) : la CI Ubuntu ne les compare pas.
+
+---
+
+## Prompt 1 — Test de la heatmap et sommaire de la doc
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Sonnet 5.5 | medium | non | `test(e2e): wait for heatmap cells before the snapshot; strip inline markdown from TOC entries` |
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §0, §2.1, §2.2 et
+§3), puis CLAUDE.md. Ne commite pas. Termine par un résumé, le résultat des vérifications
+et le message de commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Partie A — Test de la heatmap.
+
+Constat (vérifié, ne pas re-déduire) :
+- e2e/docs/edge-cases.spec.ts, describe « Chart — heatmap, deux layouts de légende » :
+  le test attend un <svg> visible, document.fonts.ready et deux frames, puis capture avec
+  maxDiffPixelRatio: 0.2.
+- Les deux références (chart-heatmap-legend-etroit-docs-win32.png et
+  chart-heatmap-legend-large-docs-win32.png) montrent une grille SANS cellule.
+- Dans le navigateur, sur /fr/features/chart, l'aperçu « Heatmap » rend 120 <rect
+  class="chart-marks-heatmap-cell"> avec un fill inline. Les cellules n'ont pas besoin de
+  CSS pour leur couleur. Le défaut est donc dans le test, pas dans le graphique.
+
+À faire :
+1. Avant la capture, attendre les cellules dans le cadre : 120 éléments
+  `.chart-marks-heatmap-cell` (10 pays × 12 mois, cf. registry/examples/chart-heatmap.jsx
+  et makeHeatmapData), avec un fill non vide. Puis attendre que la légende séquentielle
+  ait sa mise en page (un état observable de SequentialLegend, pas un délai). Garder
+  fonts.ready et les deux frames.
+2. Régénérer les deux références (`npx playwright test e2e/docs/edge-cases.spec.ts
+  --update-snapshots -g heatmap`). Ouvrir les deux PNG et vérifier qu'ils montrent les
+  cellules colorées et la légende stylée.
+3. Réduire maxDiffPixelRatio. Viser 0,02 (défaut du projet). Valider avec la suite docs
+  complète en parallèle, répétée : `npx playwright test --project=docs --repeat-each=3`.
+  Garder la plus petite valeur qui passe à chaque fois, et réécrire le commentaire de
+  tolérance pour qu'il décrive l'état actuel.
+4. Chercher dans e2e/ les autres captures de graphiques ou de globe qui n'attendent que
+  le <svg> ou le <canvas>. Leur appliquer la même règle (attendre les marques), sans
+  toucher à celles qui attendent déjà un état observable. Lister ce qui a changé.
+
+Partie B — Sommaire.
+
+Constat : scripts/lib/docsIndex.js, extractHeadings, pousse `text: match[2]` brut. Un
+titre « ### Le champ `fields` » afficherait les accents graves dans DocsToc. Aucun titre
+actuel n'en contient, mais la traduction peut en introduire.
+
+À faire :
+1. Dans extractHeadings, calculer `text` sans la syntaxe Markdown en ligne : code
+  (`x` → x), emphase (**x**, *x*, _x_), liens ([x](url) → x). L'`id` reste
+  `slugify` du texte d'origine : vérifier qu'il est identique à celui que pose
+  src/mdx-components.jsx (toText des children rendus), titres avec code compris.
+2. Même traitement pour les `title` de <UseCase>.
+3. Tests unitaires de extractHeadings (créer le fichier de test à côté si absent) : code,
+  emphase, lien, et égalité de l'id avec le rendu.
+
+Vérifications : §3 de l'architecture, plus `npx playwright test e2e/docs/edge-cases.spec.ts`
+lancé trois fois de suite.
+```
+
+---
+
+## Prompt 2 — ConstraintField : plage vide et message « Hors de »
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Opus 5.5 | high | non | `fix(constraint-field): keep the untouched bound at the track end on first move; translatable out-of-bounds message` |
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §1, §2.3 et §3),
+puis CLAUDE.md. Ne commite pas. Termine par un résumé, le résultat des vérifications et
+le message de commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Fichier principal : src/components/filter/ConstraintField/ConstraintField.jsx.
+
+Constat (vérifié, ne pas re-déduire) :
+- applyThumb (l. 315-331), en plage : si l'autre borne n'est pas finie, writePair reçoit
+  deux fois la même valeur (`writePair(nv, nv)`). Sur une plage vide, le premier
+  mouvement d'une poignée donne donc la même valeur aux deux bornes. Les poignées sont
+  pourtant dessinées à 0 % et 100 % (positions de repli dans le rendu).
+- En plage de dates, dateRangeParts renvoie null dès qu'une partie manque : lowN et highN
+  valent NaN ensemble, même défaut.
+- handleRailPointer compare `Math.abs(v - lowN)` et `Math.abs(v - highN)` : avec NaN, le
+  choix de poignée est arbitraire.
+- handleThumbKey utilise déjà les extrémités de la piste comme base : bon modèle.
+- « Hors de ${boundLabel} » est écrit en dur aux l. 436, 441 et 453. boundLabel affiche
+  les nombres bruts (`${minN} – ${maxN}`), sans intlLocale.
+
+À faire :
+1. Une seule fonction donne les positions « effectives » des deux bornes : valeur saisie
+  si finie, sinon trackMinN (basse) ou trackMaxN (haute). Elle sert au rendu des
+  poignées, au clic sur le rail, au clavier et à applyThumb. Supprimer les replis
+  dupliqués.
+2. applyThumb en plage : la borne non touchée garde sa position effective. Le premier
+  mouvement émet une plage complète, valide au sens de validFor. Même chose en plage de
+  dates.
+3. Ne pas changer le comportement quand trackScope élargit ou réduit la piste (la valeur
+  courante reste contenue, cf. trackBounds). Vérifier le cas où une seule borne est
+  saisie au clavier puis la poignée de l'autre est déplacée.
+4. Nouveau libellé `outOfBounds: 'Hors de {range}'` dans DEFAULT_LABELS, via
+  interpolate. `{range}` : nombres formatés avec Intl.NumberFormat(intlLocale), dates
+  avec formatDate et dateOrder (comme aujourd'hui). Ajouter la clé aux dictionnaires fr
+  et en (namespace constraintField). `npm run check:i18n -- --strict`.
+5. Tests (ConstraintField.test.jsx) : plage numérique vide, flèche droite sur la poignée
+  basse → `{ min: <min+pas>, max: <max> }` ; même chose pour la poignée haute ; plage de
+  dates vide ; message hors bornes en anglais avec un séparateur de milliers anglais.
+6. docs/content/fr/components/constraint-field.mdx : si la page décrit le comportement
+  d'une plage vide, l'aligner. Sinon, une phrase dans le Behavior des poignées.
+7. CHANGELOG [Unreleased] › Fixed. `npm run build:registry` et `npm run build:props`.
+
+Vérifications : §3 de l'architecture. Contrôle visuel sur /fr/components/constraint-field,
+exemples « plage » et « plage de dates » : premier glissement de chaque poignée, en
+partant d'un champ vide.
+```
+
+---
+
+## Prompt 3 — CalendarMonth : Début/Fin, bornes et focus
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Sonnet 5.5 | high | non | `fix(calendar-month): honour firstDayOfWeek for Home/End and keep a focusable day within min/max` |
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §1, §2.4 et §3),
+puis CLAUDE.md. Ne commite pas. Termine par un résumé, le résultat des vérifications et
+le message de commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Fichier principal : src/components/filter/CalendarMonth/CalendarMonth.jsx. Lire aussi
+son appelant dans src/components/filter/TypeAwareInput/ (qui pilote month/year, navLeft,
+navRight et l'affichage de deux mois en plage).
+
+Constat (vérifié, ne pas re-déduire) :
+- handleGridKeyDown : `weekday = new Date(year, month, tabbableDay).getDay()`, puis
+  Home → `tabbableDay - weekday`, End → `tabbableDay + (6 - weekday)`. Avec
+  firstDayOfWeek = 1 (défaut), Début va au dimanche précédent et Fin au samedi.
+  buildWeeks, lui, applique bien le décalage.
+- Un jour hors [minDate, maxDate] est rendu en <span aria-hidden>, sans bouton. Le
+  roving tabindex (`cell.d === tabbableDay`) peut donc ne viser aucun bouton : après
+  Page suivante au-delà de maxDate, le focus est perdu et plus aucun jour n'est
+  atteignable par Tab.
+- Rien n'empêche d'afficher un mois entièrement hors bornes : boutons précédent/suivant,
+  PageUp/PageDown, flèches, sélecteur de mois.
+
+À faire :
+1. Home/End : colonne = (getDay() - firstDayOfWeek + 7) % 7. Toujours bornés au mois
+  affiché.
+2. Calculer le premier et le dernier jour sélectionnables du mois affiché. tabbableDay
+  est ramené dans cet intervalle. Si le mois n'en a aucun, il ne doit pas pouvoir être
+  affiché (point 3). Si le parent l'impose malgré tout, la grille reste atteignable :
+  documenter le choix dans la docstring.
+3. Navigation bornée :
+   - boutons mois précédent/suivant `disabled` quand le mois cible est entièrement hors
+     bornes (garder l'élément, ne pas le masquer) ;
+   - PageUp/PageDown et flèches : sans effet quand la cible est hors bornes (le focus
+     reste sur le jour courant). Une flèche qui atteint un jour hors bornes dans le mois
+     courant ne bouge pas ;
+   - options du sélecteur de mois hors bornes `disabled`.
+4. Vérifier que l'affichage double (plage) reste cohérent : le second mois suit le
+  premier.
+5. Tests Vitest avec user-event (créer CalendarMonth.test.jsx) : Home/End avec
+  firstDayOfWeek 0 et 1 ; PageDown au mois de maxDate → focus conservé, toujours un
+  bouton tabIndex=0 ; Tab depuis l'extérieur atteint un jour ; bouton suivant désactivé.
+6. Page qui documente le calendrier (chercher calendar-month-basic dans docs/content/fr) :
+  ajouter le comportement aux bornes s'il n'y figure pas.
+7. CHANGELOG [Unreleased] › Fixed. `npm run build:registry`.
+
+Vérifications : §3 de l'architecture. Contrôle au clavier dans le navigateur sur
+l'exemple constraint-field-date-range (bornes connues) : Tab, flèches, Page suivante
+jusqu'à maxDate, Début/Fin.
+```
+
+---
+
+## Prompt 4 — SelectMenu : Tab, chargement, erreur, nom accessible
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Opus 5.5 | high | non | `fix(select-menu): close on focus out, show loading and error states, defer to an external label` |
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §1, §2.5 et §3),
+puis CLAUDE.md. Ne commite pas. Termine par un résumé, le résultat des vérifications et
+le message de commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Fichier principal : src/components/filter/SelectMenu/SelectMenu.jsx. Appelants :
+CriterionMenu.jsx (2), CriterionMenu/ValueField/ValueField.jsx (2),
+MultiCriterionMenu/Connector/Connector.jsx, page-templates/components/IndicatorExplorer/
+IndicatorExplorer.jsx.
+
+Constat (vérifié, ne pas re-déduire) :
+- La liste se ferme au mousedown extérieur, à Échap et à la sélection simple. Tab laisse
+  la liste ouverte. Elle est portalée sur document.body (dropdownRef). Les options ne
+  prennent jamais le focus (aria-activedescendant sur l'input).
+- useSelectOptions renvoie `loading` et `error`, non lus. Pendant le chargement, la liste
+  affiche « Aucun résultat ». En mode `options` statique, le hook est désactivé.
+- L'input porte toujours `aria-label` (« Filtrer {field} » ou « Filtrer les options »).
+  Il prime sur un <label htmlFor={id}> externe.
+
+À faire :
+1. Fermeture : la liste se ferme quand le focus quitte le composant (Tab, Maj+Tab,
+  focus déplacé par script). Tester le relatedTarget contre containerRef ET dropdownRef.
+  Tab ne doit pas être empêché. Le clic dans la liste ne doit pas la fermer avant la
+  sélection (attention à l'ordre mousedown / blur / click).
+2. États :
+   - chargement : ligne `labels.loading` (« Chargement… ») et aria-busy="true" sur le
+     listbox ;
+   - erreur : ligne `labels.loadError` (« Impossible de charger les options. ») ;
+   - « Aucun résultat » seulement hors chargement et hors erreur, avec la liste vide ;
+   - pendant une recherche, SWR garde les options précédentes : les afficher, avec
+     aria-busy, plutôt que les remplacer par « Chargement… ».
+   Nouvelles props `loading` (boolean) et `error` (Error|boolean) pour le mode `options`
+   statique. Elles s'ajoutent à l'état du hook en mode API.
+3. Nom accessible, priorité : prop `aria-labelledby`, prop `aria-label`, aucun aria-label
+  quand `id` est fourni, libellé par défaut sinon. Docstring à jour.
+4. Appelants : chacun doit garder un nom accessible. Ceux qui passent un `id` sans
+  <label htmlFor> passent un `aria-label`. CriterionMenu passe `loading` et `error` du
+  chargement des variables. Vérifier dans l'arbre d'accessibilité (Playwright
+  browser_snapshot) sur les pages CriterionMenu, MultiCriterionMenu et SelectMenu.
+5. Libellés : ajouter loading et loadError aux dictionnaires fr et en (namespace
+  selectMenu). `npm run check:i18n -- --strict`.
+6. Tests (SelectMenu.test.jsx, user-event) : Tab ferme ; Maj+Tab ferme ; clic sur une
+  option sélectionne ; état chargement, état erreur, « Aucun résultat » ; <label
+  htmlFor> externe donne le nom accessible (getByLabelText) ; aria-label explicite.
+7. docs/content/fr/components/select-menu.mdx : Behaviors chargement/erreur et nom
+  accessible ; un exemple de registry « select-menu-states » seulement si la page n'a
+  aucun moyen de montrer les états (sinon, ne rien ajouter).
+8. CHANGELOG [Unreleased] › Added (props loading, error) et Fixed.
+  `npm run build:registry` et `npm run build:props`.
+
+Vérifications : §3 de l'architecture, plus `npm run test:e2e`. Contrôle au clavier sur
+/fr/components/select-menu et /fr/features/criterion-menu : ouvrir, Tab, Maj+Tab.
+```
+
+---
+
+## Prompt 5 — Primitives : composition des props et focus clavier
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Sonnet 5.5 | medium | non | `fix(a11y): compose caller props and react to keyboard focus in tooltip, legends, toolbar, link card and skip link` |
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §1.2, §1.5 et
+§3), puis CLAUDE.md. Ne commite pas. Termine par un résumé, le résultat des
+vérifications et le message de commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Constat (vérifié, ne pas re-déduire) et correction attendue :
+1. src/components/filter/Tooltip/Tooltip.jsx:50 : `cloneElement(children,
+  { 'aria-describedby': tooltipId })` écrase celui de l'enfant. Concaténer
+  (`[existant, tooltipId].filter(Boolean).join(' ')`).
+2. src/components/legend/ChannelLegend/ChannelLegend.jsx:45-49 : le <button> appelle
+  onHover à l'entrée et à la sortie de la souris seulement. Ajouter onFocus /
+  onBlur, avec la même sémantique. Vérifier que les consommateurs (légende du Chart,
+  du Globe) mettent bien la série en avant au focus.
+3. src/components/toolbar/ToolbarButton/ : l'infobulle .toolbar-tooltip ne s'affiche
+  qu'à `.toolbar-btn:hover` (scss l. 102). L'afficher aussi à `:focus-visible`.
+  Vérifier que `label` sert bien de nom accessible et que l'infobulle n'est pas lue
+  deux fois (aria-hidden sur l'infobulle si le bouton a déjà aria-label).
+4. src/components/ui/LinkCard/LinkCard.js:31 : `alt={title}` alors que le titre est
+  déjà dans le lien. Image décorative par défaut : `alt=""`. Ajouter une prop facultative
+  `imageAlt` pour une image informative. Vérifier LinkCardsSection et les exemples.
+5. src/components/common/VisuallyHidden/VisuallyHidden.jsx : `{...props}` après
+  `className="visually-hidden"`. Concaténer la className de l'appelant.
+6. src/components/common/SkipLink/SkipLink.jsx : `{...props}` après `onClick={handleClick}`.
+  Appeler l'onClick de l'appelant, puis handleClick sauf si event.defaultPrevented.
+7. Chercher le même motif ailleurs dans src/components/ : `{...props}` ou `{...rest}`
+  étalé après une className, un gestionnaire ou un attribut ARIA calculé. Corriger les
+  cas trouvés, et les lister dans le résumé.
+
+Pour chaque point, un test Vitest (créer le fichier s'il manque). Mettre à jour la page
+française concernée (tooltip.mdx, legends.mdx, toolbar.mdx, link-cards.mdx,
+accessibility-primitives.mdx) seulement si elle décrit un comportement qui change, ou
+pour documenter `imageAlt`. CHANGELOG [Unreleased] › Fixed (et Added pour imageAlt).
+`npm run build:registry` et `npm run build:props`.
+
+Vérifications : §3 de l'architecture. Au clavier dans le navigateur : légende du Chart
+(/fr/features/chart, exemple avec hue), barre d'outils du Chart, Tooltip
+(/fr/components/tooltip).
+```
+
+---
+
+## Prompt 6 — Items installés seuls
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Opus 5.5 | high | non | `fix(registry): make size-legend, icons and theme self-contained, ship the theme init script, fix footer copy and header logo shrink` |
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §1.3, §2.6, §2.7
+et §3), puis CLAUDE.md, puis l'en-tête de scripts/build-registry.js (champs éditoriaux
+préservés). Ne commite pas. Termine par un résumé, le résultat des vérifications et le
+message de commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Constat (vérifié, ne pas re-déduire) et correction attendue :
+
+1. SizeLegend (A15). src/components/legend/SizeLegend/SizeLegend.jsx:75 utilise
+  className="sr-only", définie dans styles/globals/accessibility.scss (unité styles-app,
+  non distribuée). Remplacer par une classe du composant qui applique le mixin
+  visually-hidden de src/styles/utils/visually-hidden.scss. Même traitement pour les
+  règles globales `.sr-only` de ThemeToggleButton.scss (l. 107) et de
+  TopbarToggleButton.scss (l. 67) : classe propre au composant + mixin, plus de règle
+  `.sr-only` émise par un composant. Chercher les autres usages de `sr-only` dans les
+  fichiers distribués (`grep -rn "sr-only" src --include=*.jsx --include=*.js`) et les
+  traiter de même. styles-app garde sa classe `.sr-only` pour l'application.
+
+2. SunMoonIcon (A16). SunMoonIcon.scss lit --theme-toggle-icon et
+  --theme-toggle-icon-hover (feature theme) et cible le parent `.theme-toggle`. L'item
+  icons ne dépend pas de theme. Faire peindre l'icône en currentColor (fill du soleil,
+  stroke des rayons) et supprimer les sélecteurs `.theme-toggle`. ThemeToggleButton et
+  PreviewFrame (src/features/docs/) posent `color` sur le bouton, au repos et au
+  survol/focus. Garder --sun-moon-progress et ses tokens dans l'item icons. Contrôle
+  visuel du bouton de thème du header ET de celui des cadres d'aperçu, clair et sombre,
+  survol compris.
+
+3. Script d'initialisation du thème (A17). Il est en dur dans src/app/layout.tsx
+  (`themeInitScript`, l. 103-112). La description de l'item theme promet un « script
+  anti-clignotement » ; la page docs/content/fr/features/theme-toggle.mdx (l. 74-94)
+  le fait copier et dit que l'item ne l'installe pas.
+  - Créer dans la feature theme un module qui construit le script à partir de
+    THEME_STORAGE_KEY (src/features/theme/utils/themeStore.js), et un composant serveur
+    ThemeInitScript qui rend le <script>. Exporter depuis l'index de la feature si elle
+    en a un.
+  - layout.tsx l'importe à la place du littéral. Le comportement reste identique (même
+    script, même position dans <head>, suppressHydrationWarning inchangé).
+  - Ajouter les fichiers à l'item theme (build:registry). Vérifier que
+    `node scripts/eject.js --dry-run` ne casse pas l'import.
+  - theme-toggle.mdx : remplacer le bloc à copier par l'import du composant.
+  - e2e/docs/theme-hydration.spec.ts doit passer sans modification.
+
+4. Taille du bouton de thème (A18). ThemeToggleButton/_tokens.scss l. 11 :
+  `--theme-toggle-size: calc(var(--header-control-size) - 0.5rem)`, token défini par la
+  feature header seulement. L'item theme définit sa propre taille avec des tokens de
+  typography.scss. La feature header (qui dépend de theme) la surcharge dans
+  src/features/header/_tokens.scss à partir de --header-control-size, pour garder
+  l'alignement actuel. Aucune différence visuelle dans le header : vérifier aux trois
+  points de rupture.
+
+5. Descriptions éditoriales (A17, A19), dans registry/registry.json :
+  - theme : décrire ce que l'item installe, script d'initialisation compris ;
+  - footer : le Footer n'a pas de colonnes de liens. Décrire ce qu'il affiche
+    réellement (lire Footer.js et sa docstring).
+  Puis `npm run build:registry` (public/r/ suit).
+
+6. Logo du header (A20). Header.scss : `.logo { height: var(--header-control-size);
+  width: auto; }` dans `.left-container` en flex. En barre horizontale étroite, le logo
+  tombe à une largeur nulle. Empêcher le logo et son lien de rétrécir ; c'est la
+  navigation qui doit céder la place. Reproduire d'abord : exemple header-basic sur
+  /fr/features/header, cadre réduit jusqu'à 360 px de large. Vérifier aussi le site
+  (`npm run dev` sur le port 3000, arrêté en fin de session).
+
+CHANGELOG [Unreleased] › Fixed (et Changed pour le déplacement du script).
+
+Vérifications : §3 de l'architecture, plus `npm run test:e2e` et
+`node scripts/eject.js --dry-run`.
+```
+
+---
+
+## Prompt 7 — Garde-fou du registry (facultatif, recommandé)
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Opus 5.5 | high | **oui** | `chore(registry): check that every item defines the custom properties and classes it uses` |
+
+Facultatif. Le prompt 6 corrige les cas relevés. Ce garde-fou empêche leur retour et en
+trouvera probablement d'autres : comptez une session de taille moyenne.
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §1.3 et §3), puis
+CLAUDE.md, puis scripts/check-palette-sync.js et scripts/check-fonts.js (style des
+scripts de contrôle), puis scripts/build-registry.js. Ne commite pas. Termine par un
+résumé, le résultat des vérifications et le message de commit proposé dans
+CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Objectif : scripts/check-registry-closure.js (CommonJS, sans dépendance) vérifie, pour
+chaque item de registry/registry.json de type composant, feature ou hook (pas les
+exemples) :
+1. Variables CSS : toute `var(--x)` SANS repli lue dans les .scss de l'item (et leurs
+  @use relatifs) est déclarée (`--x:`) dans l'item ou dans la fermeture transitive de
+  ses registryDependencies. Les variables posées en JavaScript (style={{ '--x': … }})
+  ou par le composant lui-même comptent comme déclarées.
+2. Classes globales : aucune className du JSX de l'item ne désigne une classe définie
+  seulement dans un fichier non distribué (unité styles-app).
+3. Imports : tout import @/… d'un fichier de l'item pointe vers un fichier de l'item ou
+  de sa fermeture (build-registry le vérifie peut-être déjà : ne pas dupliquer).
+
+Le plan doit trancher, avant d'écrire le code :
+- comment résoudre les @use et @forward SCSS ;
+- comment traiter les variables définies conditionnellement (sélecteurs [data-theme],
+  media queries) : déclarées si présentes dans l'un des blocs ;
+- la liste blanche minimale (variables fournies par le navigateur ou par l'hôte, comme
+  les polices), et où elle vit ;
+- le format des erreurs (item, fichier, ligne, variable, suggestion de dépendance).
+
+Ensuite :
+- ajouter `check:registry` à package.json et à `verify`, et une étape au job principal de
+  .github/workflows/verify.yml (il n'appelle pas `npm run verify`) ;
+- corriger ce que le script trouve quand la correction tient en une ligne (ajouter une
+  dépendance, un repli de token). Lister le reste dans le résumé, sans le corriger ;
+- tests du script sur deux items fictifs (un valide, un invalide).
+
+Vérifications : §3 de l'architecture, plus `npm run check:registry`.
+```
+
+---
+
+## Prompt 8 — Libellés : compteur de Table et textes des filtres
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Sonnet 5.5 | medium | non | `fix(i18n): route the table row counter and remaining filter texts through labels` |
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §1.1 et §3), puis
+CLAUDE.md, puis docs/content/fr/tutorials/internationalization.mdx. Ne commite pas.
+Termine par un résumé, le résultat des vérifications et le message de commit proposé dans
+CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Constat (vérifié, ne pas re-déduire) :
+- src/features/table/components/Table.jsx:337-340 : « n lignes » et « n / total
+  lignes » en dur, nombres non formatés. DEFAULT_LABELS a déjà
+  `rowCount: { one: '{count} ligne', other: '{count} lignes' }` (l. 83).
+- src/features/filter/components/CriterionMenu/CriterionCard/CriterionCard.jsx:70 :
+  `{valid ? 'Valide' : 'Non valide'}`.
+- src/features/filter/components/CriterionMenu/ValueField/ValueField.jsx:77 :
+  « Choisir d'abord une variable ».
+- src/features/filter/components/MultiCriterionMenu/MultiCriterionMenu.jsx:481 :
+  « Nombre maximum de critères atteint ({maxCriteria}). »
+
+À faire :
+1. Table : compteur via pluralize et rowCount, plus une clé pour la forme filtrée
+  (`{shown} / {count} lignes`, pluriel sur count). Nombres formatés selon la locale
+  du composant (prop existante, ou intlLocaleFor côté appelant si Table n'en a pas :
+  lire comment Table formate déjà ses cellules).
+2. Filtres : clés `valid`, `invalid`, `chooseVariableFirst`, `maxCriteriaReached`
+  (`{max}`), dans les DEFAULT_LABELS des composants qui les rendent et dans le namespace
+  filter des dictionnaires. Vérifier que CriterionMenu et MultiCriterionMenu transmettent
+  bien leurs labels jusqu'à CriterionCard et ValueField.
+3. Dictionnaires fr et en. `npm run check:i18n -- --strict`.
+4. Balayage borné : chercher dans src/components/ et src/features/ (hors
+  src/features/docs/) les autres textes visibles en français écrits en dur dans le JSX
+  (texte entre balises, title, placeholder, aria-label). Corriger ceux des filtres et de
+  la table. Lister les autres dans le résumé, sans les corriger.
+5. Tests : Table en anglais (« 1 row », « 3 / 20 rows », séparateur anglais) ; les trois
+  textes des filtres en anglais.
+6. CHANGELOG [Unreleased] › Fixed. `npm run build:registry`.
+
+Vérifications : §3 de l'architecture. Contrôle visuel du site en anglais
+(`npm run dev`, /en/…) sur une page avec table et filtres, puis arrêt du serveur.
+```
+
+---
+
+## Prompt 9 — MultiCriterionMenu : `lockedVariables` avant les métadonnées
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Opus 5.5 | high | **oui** | `fix(multi-criterion-menu): complete locked cards when variable metadata arrives after mount` |
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §2.8 et §3), puis
+CLAUDE.md. Ne commite pas. Termine par un résumé, le résultat des vérifications et le
+message de commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Fichier principal : src/features/filter/components/MultiCriterionMenu/MultiCriterionMenu.jsx.
+
+Constat (vérifié, ne pas re-déduire) :
+- makeLocked (l. 175) lit `variables` pour le type, le caractère catégoriel, les
+  opérations et la valeur par défaut. buildCards l'appelle à l'initialisation de l'état.
+- La reconstruction pendant le rendu ne se déclenche que sur lockSig (l. 297-304), qui
+  ne contient que les identifiants des variables et des opérations figées. Quand les
+  métadonnées arrivent après le montage, les cartes restent sans type ni opération.
+- configSig (l. 385) mêle lockSig à d'autres déclencheurs de réinitialisation : lire
+  ce qu'il réinitialise et ce qu'il émet avant de toucher à lockSig.
+- registry/examples/multi-criterion-menu-locked-variables.jsx contourne avec
+  `if (variables.length === 0) return null`. La page
+  docs/content/fr/features/multi-criterion-menu.mdx (l. 176) demande de monter le menu
+  après le chargement.
+
+Le plan doit trancher :
+- la signature qui détecte l'arrivée des métadonnées des variables figées, et pourquoi
+  elle ne se déclenche ni à chaque rendu ni quand `variables` change d'identité sans
+  changer de contenu ;
+- ce qui est reconstruit : seulement les cartes figées encore sans type, ou toutes. Une
+  valeur déjà saisie par l'utilisateur ne doit jamais être effacée ;
+- l'effet sur onChange et sur configSig (une émission parasite au chargement est à
+  éviter, ou à justifier) ;
+- si CriterionMenu (prop lockedVariable) a le même défaut. Si oui, même correction.
+
+Ensuite :
+1. Implémenter selon le plan.
+2. Tests : montage avec variables=[] puis rerender avec les métadonnées → cartes typées,
+  opération figée respectée ; une valeur saisie survit à un rerender avec un nouveau
+  tableau `variables` de même contenu ; lockedOperations respecté.
+3. Retirer le `return null` de l'exemple et la mise en garde de la page. La page dit
+  simplement que les cartes se complètent quand les métadonnées arrivent.
+4. CHANGELOG [Unreleased] › Fixed. `npm run build:registry`.
+
+Vérifications : §3 de l'architecture. Contrôle visuel sur
+/fr/features/multi-criterion-menu, exemple « Fixer les colonnes d'un filtre », avec le
+réseau ralenti (Playwright) pour voir les cartes se compléter.
+```
