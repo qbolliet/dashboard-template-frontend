@@ -456,6 +456,17 @@ since the copy they took.
   contains the current page gets a toned-down active state (alpha of background and
   border, `--sidebar-group-ancestor-alpha`, 0.4), applied to its header AND its chevron
   as one pill; a group that is itself the current page keeps the full active state.
+- **ConstraintField: first move on an empty range.** With an empty bound, moving the
+  other thumb (drag, rail click, keyboard) copied the moved value onto both bounds. An
+  empty bound now stands at the end of the track where its thumb is drawn (`trackMinN`
+  for the low bound, `trackMaxN` for the high one), so the first move emits a complete,
+  valid range `[v, max]` or `[min, v]` — numeric ranges and date ranges (`"A → B"`)
+  alike. The rail click picks the nearest thumb from these drawn positions, and the fill
+  joins the two thumbs as drawn.
+- **ConstraintField: translatable out-of-bounds message.** The « Hors de … » message was
+  hard-coded in French and printed raw numbers. It is the new `outOfBounds` label
+  (`'Hors de {range}'`, in the `constraintField` namespace of both dictionaries); numbers
+  in `{range}` follow `intlLocale` (`Out of 0 – 10,000` in English), dates `dateOrder`.
 
 ## [0.2.0] - 2026-10-20
 

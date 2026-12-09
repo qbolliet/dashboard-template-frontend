@@ -263,6 +263,7 @@ const fr = {
         startAfterEnd: 'Début après la fin',
         mustBeBelowMax: 'Doit être ≤ max',
         mustBeAboveMin: 'Doit être ≥ min',
+        outOfBounds: 'Hors de {range}',
     },
 
     calendar: {

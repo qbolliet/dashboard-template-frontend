@@ -6,6 +6,7 @@ import { DATE_RANGE_SEP, formatDate, parseDate } from '../utils/dateParse';
 import { useRangeBounds } from './useRangeBounds';
 import { clamp } from '@/utils/math/clamp';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
+import { interpolate } from '@/utils/i18n/interpolate';
 import { DEFAULT_INTL_LOCALE } from '@/utils/format/constants';
 import { DEFAULT_DATE_ORDER } from '../utils/dateParse';
 import './ConstraintField.scss';
@@ -24,6 +25,7 @@ const DEFAULT_LABELS = {
   startAfterEnd: 'Début après la fin',
   mustBeBelowMax: 'Doit être ≤ max',
   mustBeAboveMin: 'Doit être ≥ min',
+  outOfBounds: 'Hors de {range}',
 };
 
 /**
@@ -217,11 +219,14 @@ const ConstraintField = ({
     return da && db ? [da.getTime(), db.getTime()] : null;
   };
 
-  // ── Couple numérique courant (positions des thumbs) ─────────────────────
+  // ── Couple numérique SAISI (NaN pour une borne vide ou illisible) ────────
+  // En plage de dates, chaque moitié de « A → B » est lue seule : une plage à moitié
+  // saisie garde la position de la date déjà connue (contrairement à dateRangeParts,
+  // qui exige les deux pour la validation).
   const currentPair = () => {
     if (isDateRange) {
-      const parts = dateRangeParts(low);
-      return parts ? { lowN: parts[0], highN: parts[1] } : { lowN: NaN, highN: NaN };
+      const [a, b] = (low || '').split(DATE_RANGE_SEP);
+      return { lowN: toNumber(a), highN: toNumber(b) };
     }
     return { lowN: toNumber(low), highN: rangeMode ? toNumber(high) : undefined };
   };
@@ -262,6 +267,20 @@ const ConstraintField = ({
   // deux n'a de sens ici — l'axe est de toute façon indessinable.
   const pct = (v) => clamp(((v - trackMinN) / (trackMaxN - trackMinN)) * 100, 0, 100);
   const snap = (raw) => clamp(Math.round(raw / stepN) * stepN, trackMinN, trackMaxN);
+
+  // ── Positions EFFECTIVES des poignées ───────────────────────────────────
+  // Source unique pour le rendu des poignées et du remplissage, le clic sur le rail, le
+  // clavier et applyThumb : la valeur saisie si elle est lisible, sinon l'extrémité de la
+  // piste de son côté (trackMinN pour la borne basse, trackMaxN pour la haute). Une borne
+  // vide vaut donc exactement là où sa poignée est dessinée : le premier mouvement de
+  // l'autre poignée émet une plage complète [v, max] ou [min, v], jamais [v, v].
+  const effectivePair = () => {
+    const { lowN, highN } = currentPair();
+    return {
+      lowE: Number.isFinite(lowN) ? lowN : trackMinN,
+      highE: rangeMode ? (Number.isFinite(highN) ? highN : trackMaxN) : undefined,
+    };
+  };
 
   // ── Verdict de VALEUR (booléen) émis au parent avec chaque onChange ─────
   // Miroir booléen de lowForced()/highForced() : rempli ET cohérent (type ok,
@@ -320,24 +339,20 @@ const ConstraintField = ({
       emitSingle(str);
       return;
     }
-    const { lowN, highN } = currentPair();
-    if (which === 'low') {
-      const nv = snap(Number.isFinite(highN) ? Math.min(v, highN) : v);
-      writePair(nv, Number.isFinite(highN) ? highN : nv);
-    } else {
-      const nv = snap(Number.isFinite(lowN) ? Math.max(v, lowN) : v);
-      writePair(Number.isFinite(lowN) ? lowN : nv, nv);
-    }
+    // La borne non touchée garde sa position effective (cf. effectivePair) ; la borne
+    // déplacée ne la franchit pas (low ≤ high).
+    const { lowE, highE } = effectivePair();
+    if (which === 'low') writePair(snap(Math.min(v, highE)), highE);
+    else writePair(lowE, snap(Math.max(v, lowE)));
   };
 
   // ── Opération clavier d'un thumb (flèches / Home / End / PageUp-Down) ───
-  // Lit la valeur courante du thumb, calcule la cible et délègue à `applyThumb`
+  // Part de la position effective du thumb, calcule la cible et délègue à `applyThumb`
   // (qui snappe, clampe low≤high et émet vers le parent).
   const handleThumbKey = (which, e) => {
     if (disabled) return;
-    const { lowN, highN } = currentPair();
-    const curr = which === 'low' ? lowN : highN;
-    const base = Number.isFinite(curr) ? curr : (which === 'low' ? trackMinN : trackMaxN);
+    const { lowE, highE } = effectivePair();
+    const base = which === 'low' ? lowE : highE;
     const big = stepN * 10; // pas large pour PageUp/PageDown
 
     let next;
@@ -363,10 +378,10 @@ const ConstraintField = ({
     const v = snap(trackMinN + (p / 100) * (trackMaxN - trackMinN));
 
     if (!rangeMode) { applyThumb('low', v); return; }
-    const { lowN, highN } = currentPair();
-    const dLow = Math.abs(v - lowN);
-    const dHigh = Math.abs(v - highN);
-    applyThumb(dLow <= dHigh ? 'low' : 'high', v);
+    // Poignée la plus proche, mesurée sur les positions dessinées (une borne vide est à
+    // l'extrémité de la piste) ; à égalité, la poignée basse.
+    const { lowE, highE } = effectivePair();
+    applyThumb(Math.abs(v - lowE) <= Math.abs(v - highE) ? 'low' : 'high', v);
   };
 
   // ── Drag via Pointer Events sur window ──────────────────────────────────
@@ -420,10 +435,17 @@ const ConstraintField = ({
   };
 
   // ── Validation de VALEUR → verdict transmis aux inputs (forcedState) ────
-  // Étiquette lisible des bornes pour les messages d'erreur.
-  const boundLabel = isDate
-    ? `${formatDate(new Date(minN), dateOrder)} – ${formatDate(new Date(maxN), dateOrder)}`
-    : `${minN} – ${maxN}`;
+  // Message « hors bornes » : nombres au format de `intlLocale` (séparateurs de milliers
+  // et décimal), dates dans l'ordre `dateOrder` de la saisie. Six décimales au plus,
+  // comme fromNumber : une borne arrondie à trois chiffres pourrait sembler contenir la
+  // valeur refusée.
+  const formatBound = (n) => (isDate
+    ? formatDate(new Date(n), dateOrder)
+    : new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 6 }).format(n));
+  const outOfBounds = () => ({
+    forcedState: 'error',
+    forcedMessage: interpolate(labels.outOfBounds, { range: `${formatBound(minN)} – ${formatBound(maxN)}` }),
+  });
 
   // Verdict du champ « low » (valeur unique, borne basse, ou plage de dates combinée).
   const lowForced = () => {
@@ -433,12 +455,12 @@ const ConstraintField = ({
       if (!parts) return {}; // type invalide → TypeAwareInput affiche son erreur
       const [a, b] = parts;
       if (a > b) return { forcedState: 'error', forcedMessage: labels.startAfterEnd };
-      if (boundsKnown && (a < minN || b > maxN)) return { forcedState: 'error', forcedMessage: `Hors de ${boundLabel}` };
+      if (boundsKnown && (a < minN || b > maxN)) return outOfBounds();
       return { forcedState: 'success', forcedMessage: '' };
     }
     if (isDate ? !parseDate((low ?? '').trim(), dateOrder) : !typeValidNumber(low)) return {};
     const n = toNumber(low);
-    if (boundsKnown && (n < minN || n > maxN)) return { forcedState: 'error', forcedMessage: `Hors de ${boundLabel}` };
+    if (boundsKnown && (n < minN || n > maxN)) return outOfBounds();
     if (dualInputs && typeValidNumber(high) && n > toNumber(high)) {
       return { forcedState: 'error', forcedMessage: labels.mustBeBelowMax };
     }
@@ -450,17 +472,17 @@ const ConstraintField = ({
     if (!validate || !dualInputs) return {};
     if (!typeValidNumber(high)) return {};
     const n = toNumber(high);
-    if (boundsKnown && (n < minN || n > maxN)) return { forcedState: 'error', forcedMessage: `Hors de ${boundLabel}` };
+    if (boundsKnown && (n < minN || n > maxN)) return outOfBounds();
     if (typeValidNumber(low) && n < toNumber(low)) return { forcedState: 'error', forcedMessage: labels.mustBeAboveMin };
     return { forcedState: 'success', forcedMessage: '' };
   };
 
-  // ── Positions du fill et des thumbs ─────────────────────────────────────
-  const { lowN, highN } = currentPair();
-  const fillLeft = rangeMode ? (Number.isFinite(lowN) ? pct(lowN) : 0) : 0;
-  const fillRight = rangeMode
-    ? (Number.isFinite(highN) ? pct(highN) : 0)
-    : (Number.isFinite(lowN) ? pct(lowN) : 0);
+  // ── Positions du fill et des thumbs (positions effectives) ──────────────
+  // Le remplissage relie les deux poignées telles qu'elles sont dessinées ; en valeur
+  // unique, il va du début de la piste à la poignée.
+  const { lowE, highE } = effectivePair();
+  const fillLeft = rangeMode ? pct(lowE) : 0;
+  const fillRight = rangeMode ? pct(highE) : pct(lowE);
   const fillWidth = Math.max(0, fillRight - fillLeft);
 
   // Libellés des champs selon le mode
@@ -483,26 +505,26 @@ const ConstraintField = ({
             style={{ left: `${fillLeft}%`, width: `${fillWidth}%` }} />
           <div
             className={`constraint-field__thumb constraint-field__thumb--low${dragging === 'low' ? ' constraint-field__thumb--dragging' : ''}`}
-            style={{ left: `${Number.isFinite(lowN) ? pct(lowN) : 0}%` }}
+            style={{ left: `${pct(lowE)}%` }}
             role="slider"
             tabIndex={disabled ? -1 : 0}
             aria-valuemin={trackMinN}
-            aria-valuemax={rangeMode && Number.isFinite(highN) ? highN : trackMaxN}
-            aria-valuenow={Number.isFinite(lowN) ? lowN : trackMinN}
-            aria-valuetext={fromNumber(Number.isFinite(lowN) ? lowN : trackMinN)}
+            aria-valuemax={rangeMode ? highE : trackMaxN}
+            aria-valuenow={lowE}
+            aria-valuetext={fromNumber(lowE)}
             aria-label={rangeMode ? labels.minValue : labels.valueLabel}
             onKeyDown={(e) => handleThumbKey('low', e)}
             onPointerDown={(e) => { e.stopPropagation(); setDragging('low'); }} />
           {rangeMode && (
             <div
               className={`constraint-field__thumb constraint-field__thumb--high${dragging === 'high' ? ' constraint-field__thumb--dragging' : ''}`}
-              style={{ left: `${Number.isFinite(highN) ? pct(highN) : 100}%` }}
+              style={{ left: `${pct(highE)}%` }}
               role="slider"
               tabIndex={disabled ? -1 : 0}
-              aria-valuemin={Number.isFinite(lowN) ? lowN : trackMinN}
+              aria-valuemin={lowE}
               aria-valuemax={trackMaxN}
-              aria-valuenow={Number.isFinite(highN) ? highN : trackMaxN}
-              aria-valuetext={fromNumber(Number.isFinite(highN) ? highN : trackMaxN)}
+              aria-valuenow={highE}
+              aria-valuetext={fromNumber(highE)}
               aria-label={labels.maxValue}
               onKeyDown={(e) => handleThumbKey('high', e)}
               onPointerDown={(e) => { e.stopPropagation(); setDragging('high'); }} />

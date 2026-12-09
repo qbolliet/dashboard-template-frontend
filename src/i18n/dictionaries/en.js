@@ -233,6 +233,7 @@ const en = {
         startAfterEnd: 'Start after end',
         mustBeBelowMax: 'Must be ≤ max',
         mustBeAboveMin: 'Must be ≥ min',
+        outOfBounds: 'Out of {range}',
     },
 
     calendar: {

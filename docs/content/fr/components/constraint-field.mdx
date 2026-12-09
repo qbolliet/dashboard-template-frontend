@@ -29,7 +29,7 @@ Une valeur unique donne un champ et une poignée. Un intervalle numérique donne
 </Behavior>
 <Behavior icon="ExpandIcon" title="Souris">
 
-Un clic sur la piste y amène la poignée la plus proche, et vous pouvez faire glisser les poignées. La borne basse ne dépasse jamais la borne haute par le curseur. Sur un intervalle encore vide, le premier mouvement d'une poignée donne la même valeur aux deux bornes.
+Un clic sur la piste y amène la poignée la plus proche, et vous pouvez faire glisser les poignées. La borne basse ne dépasse jamais la borne haute par le curseur. Une borne vide vaut l'extrémité de la piste où sa poignée est dessinée : sur un intervalle encore vide, le premier mouvement d'une poignée donne donc un intervalle complet, de la valeur choisie à l'autre extrémité.
 
 </Behavior>
 <Behavior icon="TooltipIcon" title="Clavier">
@@ -88,6 +88,6 @@ Passez à `scopeFilters` le périmètre de la page, par exemple un pays. N'y met
 
 ## API
 
-Avec `fieldName`, le champ lit les bornes par `getFieldStats` et, au besoin, le type de la colonne dans le schéma du catalogue. `scopeFilters` et `trackScope` sont des `FilterNode`, la forme des [filtres de l'API](/features/multi-criterion-menu#sortie-du-menu). `trackScope` ne resserre que la piste, sans changer la vérification. La prop `labels` traduit les textes, sauf le message « Hors de … ».
+Avec `fieldName`, le champ lit les bornes par `getFieldStats` et, au besoin, le type de la colonne dans le schéma du catalogue. `scopeFilters` et `trackScope` sont des `FilterNode`, la forme des [filtres de l'API](/features/multi-criterion-menu#sortie-du-menu). `trackScope` ne resserre que la piste, sans changer la vérification. La prop `labels` traduit tous les textes. Le message `outOfBounds` reçoit les bornes dans `{range}`, au format de nombre de `intlLocale` ou dans l'ordre de date de `dateOrder`.
 
 <PropsTable name="ConstraintField" />
