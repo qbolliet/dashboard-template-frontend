@@ -220,6 +220,7 @@ const fr = {
         // Connecteurs logiques, traduisibles comme le reste.
         and: 'ET',
         or: 'OU',
+        connector: 'Connecteur logique',
     },
 
     selectMenu: {

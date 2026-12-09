@@ -525,6 +525,10 @@ since the copy they took.
   of `<CriterionMenu>` pass their row label as `aria-label` when `showLabels` is off, and
   the step number of a visible row label is `aria-hidden` (the name is « Variable », not
   « Variable1 »); the measures menu of `IndicatorExplorer` is named by its visible label.
+  The categorical value menu of `<CriterionMenu>` is named by its row label (« Valeur »,
+  not « Filtrer country »), and the connector select of `<MultiCriterionMenu>` by the new
+  `connector` key of its `labels` (« Connecteur logique », in the `filter` namespace of
+  both dictionaries).
 - **`<SelectMenu>` — Enter on a tag's remove button removes the tag.** With the list open,
   Enter selected the highlighted row instead; arrows and Enter now drive the list from the
   input only.

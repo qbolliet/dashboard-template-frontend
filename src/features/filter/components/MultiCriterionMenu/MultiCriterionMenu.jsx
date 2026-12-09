@@ -32,6 +32,7 @@ const DEFAULT_LABELS = {
   closeBracket: 'Crochet fermant',
   and: 'ET',
   or: 'OU',
+  connector: 'Connecteur logique',
 };
 
 // Identifiant unique d'une carte = (plus grand id présent) + 1. Suffit à garantir des
@@ -423,6 +424,7 @@ const MultiCriterionMenu = ({
                 isStatic={connectorIsStatic}
                 value={connectors[i - 1] || defaultConn}
                 options={connectorOptions}
+                label={labels.connector}
                 onChange={(v) => setConnector(i - 1, v)} />
             )}
 

@@ -9,6 +9,7 @@ import CriterionMenu from './CriterionMenu';
 
 const VARIABLES = [
   { value: 'gdp', label: 'PIB', typeFamily: 'NUMBER', isCategorical: false, filterOperations: ['GT', 'LT'] },
+  { value: 'country', label: 'Pays', typeFamily: 'STRING', isCategorical: true, filterOperations: ['IN', 'EQ'] },
 ];
 
 const EMPTY = { variable: null, operation: null, value: null };
@@ -32,6 +33,22 @@ describe('CriterionMenu — nom accessible des selects', () => {
     renderMenu({ showLabels: false });
     expect(screen.getByRole('combobox', { name: 'Variable' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Opération' })).toBeInTheDocument();
+  });
+
+  // Menu de valeurs catégoriel (simple et multiple) : nommé par le libellé de sa ligne,
+  // avec ou sans libellés visibles, et non par le libellé générique « Filtrer country »
+  it.each([
+    ['IN', true], ['IN', false], ['EQ', true], ['EQ', false],
+  ])('names the categorical value menu by its row label (%s, showLabels %s)', (operation, showLabels) => {
+    const criterion = { variable: 'country', operation, value: null, typeFamily: 'STRING', isCategorical: true };
+    renderMenu({ criterion, showLabels });
+    expect(screen.getByRole('combobox', { name: 'Valeur' })).toBeInTheDocument();
+  });
+
+  it('names the value menu with the wording passed in labels', () => {
+    const criterion = { variable: 'country', operation: 'IN', value: null, typeFamily: 'STRING', isCategorical: true };
+    renderMenu({ criterion, labels: { value: 'Value' } });
+    expect(screen.getByRole('combobox', { name: 'Value' })).toBeInTheDocument();
   });
 });
 

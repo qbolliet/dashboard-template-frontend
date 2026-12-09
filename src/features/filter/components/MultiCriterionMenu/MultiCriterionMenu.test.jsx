@@ -66,6 +66,18 @@ const gdpScopes = () => request.mock.calls
 beforeEach(() => { request.mockClear(); });
 afterEach(cleanup);
 
+describe('MultiCriterionMenu — connecteur', () => {
+  it('names the connector select', () => {
+    renderMenu({ defaultCriteria: criteria('AND') });
+    expect(screen.getByRole('combobox', { name: 'Connecteur logique' })).toBeInTheDocument();
+  });
+
+  it('names the connector select with the wording passed in labels', () => {
+    renderMenu({ defaultCriteria: criteria('AND'), labels: { connector: 'Logical connector' } });
+    expect(screen.getByRole('combobox', { name: 'Logical connector' })).toBeInTheDocument();
+  });
+});
+
 describe('MultiCriterionMenu — dependentValues', () => {
   it('bounds the slider of a card by the other criteria (AND)', async () => {
     renderMenu({ defaultCriteria: criteria('AND') });

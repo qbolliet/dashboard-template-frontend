@@ -83,6 +83,8 @@ const ValueField = ({
   // Un id nu (critère persisté) reste accepté ; l'arbre n'en retient que l'id (optionIds).
   // `valuesScope` (filtre des AUTRES critères) restreint les options proposées ; une valeur
   // déjà choisie qu'il exclut reste choisie (SelectMenu la liste en tête).
+  // Le libellé de la ligne (« Valeur ») nomme le menu : la ligne ne pose pas de
+  // <label htmlFor>, son contrôle changeant avec le type de la variable.
   if (isCategorical) {
     const isMulti = operation === 'IN' || operation === 'NOT_IN';
     const asOption = (v) => (v !== null && typeof v === 'object' ? v : { value: v });
@@ -94,6 +96,7 @@ const ValueField = ({
       return (
         <SelectMenu
           labels={labels}
+          aria-label={labels.value}
           fieldName={fieldName}
           catalog={catalog}
           grouped={grouped}
@@ -111,6 +114,7 @@ const ValueField = ({
     return (
       <SelectMenu
         labels={labels}
+        aria-label={labels.value}
         fieldName={fieldName}
         catalog={catalog}
         grouped={grouped}

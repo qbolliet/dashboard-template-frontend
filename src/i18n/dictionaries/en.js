@@ -192,6 +192,7 @@ const en = {
         closeBracket: 'Closing bracket',
         and: 'AND',
         or: 'OR',
+        connector: 'Logical connector',
     },
 
     selectMenu: {
