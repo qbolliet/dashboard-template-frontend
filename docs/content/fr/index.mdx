@@ -1,13 +1,43 @@
 ---
 title: Présentation
-description: Un template de tableau de bord pour publier des résultats de modèles statistiques et de prédiction.
+description: Construisez un tableau de bord pour visualiser et explorer des données, en entier ou composant par composant.
 order: 0
 ---
 
+Ce template fournit un tableau de bord Next.js complet. Vous pouvez le reprendre en
+entier, ou piocher ses composants un par un dans votre propre application. Il sert
+d'abord à visualiser et à explorer des données : résultats de modèles statistiques,
+prédictions, indicateurs.
+
 ## Ce que contient le template
 
-_À rédiger._
+<CardLinks>
+<CardLink href="/features/header" title="Navigation">
+Construit le header, la barre de recherche et le menu depuis un fichier JSON.
+</CardLink>
+<CardLink href="/features/multi-criterion-menu" title="Filtres">
+Combine des critères avec des parenthèses et des connecteurs logiques, évalués par l'API.
+</CardLink>
+<CardLink href="/features/chart" title="Graphiques">
+Choisit le type de graphique selon les types des variables passées en `x`, `y`, `z` et `hue`.
+</CardLink>
+<CardLink href="/features/table" title="Tableaux">
+Affiche les lignes paginées, typées et formatées d'après les métadonnées des colonnes.
+</CardLink>
+<CardLink href="/design-system/overview" title="Design system">
+Décrit toute l'apparence en tokens CSS, avec un thème clair et un thème sombre.
+</CardLink>
+</CardLinks>
 
 ## Par où commencer
 
-_À rédiger._
+<CardLinks>
+<CardLink href="/introduction/installation#partir-du-template" title="Nouveau projet">
+Partez du template complet et remplacez le manifeste par vos propres pages.
+</CardLink>
+<CardLink href="/introduction/installation#installer-un-composant" title="Projet existant">
+Installez un seul composant dans votre application avec la CLI `shadcn`.
+</CardLink>
+</CardLinks>
+
+Pour comprendre à quels besoins répond le template, lisez [Objectif](/introduction/objective).

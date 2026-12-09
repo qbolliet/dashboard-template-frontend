@@ -1,13 +1,58 @@
 ---
 title: Objectif
-description: À qui il s'adresse et quels problèmes il résout.
+description: Explique pourquoi le template existe, à qui il s'adresse et ce que chacun y trouve.
 order: 1
 ---
 
-## Le problème
+Le template vous permet de publier des sites de données plus généraux et plus ambitieux
+qu'avec Streamlit ou dbcharts. Il consomme moins de calcul que ces outils. Il réduit aussi
+la quantité de code à écrire. Un développeur dont le métier principal n'est pas le web
+peut donc se l'approprier vite.
 
-_À rédiger._
+## Un calcul placé au bon endroit
 
-## À qui il s’adresse
+Le template confie le calcul lourd à votre API GraphQL. Le navigateur ne reçoit que ce
+qu'il affiche.
 
-_À rédiger._
+- **Filtres évalués par l'API.** Le menu de critères produit un arbre de filtres
+  (`structuredFilters`), envoyé avec chaque requête. Le navigateur ne charge jamais toutes
+  les lignes pour les filtrer lui-même.
+- **Agrégations calculées par l'API.** Un graphique qui regroupe (barres, lignes, carte de
+  chaleur) reçoit des valeurs déjà agrégées par `getAggregates`. Le hook
+  `useAggregatedChart` décide quand y recourir.
+- **Lignes paginées.** Le tableau demande une page de lignes à la fois, avec `limit` et
+  `offset`.
+- **Requêtes mises en cache.** Les hooks de données reposent sur SWR, une bibliothèque de
+  cache de requêtes. Deux composants qui demandent les mêmes données partagent une seule
+  requête. Un résultat déjà obtenu s'affiche aussitôt depuis le cache.
+- **Site statique.** `npm run build` produit des fichiers HTML, CSS et JavaScript. Un
+  hébergement statique les sert, sans serveur applicatif.
+- **Interactions locales.** Le survol, les infobulles et le changement de thème
+  s'exécutent dans le navigateur. Ils ne lancent aucun calcul côté serveur.
+
+Streamlit suit un autre modèle. Par défaut, il ré-exécute tout le script Python, de haut
+en bas, à chaque interaction avec un widget
+([documentation de Streamlit](https://docs.streamlit.io/get-started/fundamentals/main-concepts)).
+Chaque interaction sollicite donc le serveur Python qui fait tourner l'application.
+
+## Moins de code à écrire
+
+Le template décrit le plus possible par des données plutôt que par du code.
+
+- **Pages générées depuis le manifeste.** Le fichier `config/site.config.json` décrit
+  l'arbre des pages. Ajouter une page revient à y ajouter un nœud, sans écrire de
+  composant (voir [Ajouter des pages depuis le manifeste JSON](/tutorials/pages-from-json)).
+- **Graphique choisi automatiquement.** Vous indiquez les colonnes à placer en `x`, `y`,
+  `z` et `hue`. `Chart` en déduit le type de tracé d'après les types des variables.
+- **Colonnes décrites par leurs métadonnées.** L'API renvoie, pour chaque colonne, sa
+  famille de type, son libellé et son format. Le tableau, le graphique et les filtres les
+  lisent pour typer et formater les valeurs.
+- **Composants installables un par un.** La CLI `shadcn` copie un composant et ses
+  dépendances dans votre projet, en une commande (voir [Installation](/introduction/installation)).
+
+## À qui il s'adresse
+
+| Profil | Besoin | Ce que le template apporte |
+|---|---|---|
+| Data scientist | Industrialiser un modèle et publier ses résultats | Un site complet branché sur une API GraphQL, des pages décrites en JSON, des graphiques choisis selon les types des variables |
+| Développeur | Visualiser des données dans une application | Des composants de filtre, de graphique et de tableau installables séparément, et un design system en tokens CSS à adapter à sa marque |
