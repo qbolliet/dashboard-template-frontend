@@ -802,6 +802,7 @@ function removeDocsSurface() {
     removeExisting('src/app/(docs)');
     removeExisting('src/features/docs');
     removeExisting('src/mdx-components.jsx');
+    removeExisting('src/utils/mdx');
     remove('src/styles/pages/_api-table.scss');
 
     // Contenu, registry et artefacts générés.

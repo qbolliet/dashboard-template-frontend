@@ -1,222 +1,286 @@
 ---
 title: Connecter le dashboard à son API GraphQL
-description: Passer des fixtures locales à une vraie API, sans toucher aux composants.
+description: Bascule le site des fixtures locales vers votre API, épingle son contrat, puis ajoute une opération GraphQL.
 order: 3
 ---
 
-Brancher vos données tient en une variable d'environnement. Il n'y a **aucun bloc à
-décommenter**, aucun composant à modifier, aucun hook à réécrire : le choix du transport se
-fait en un seul point du projet, et tout ce qui est en aval l'ignore.
+À la fin de ce tutoriel, le dashboard lit les données de votre API GraphQL. Vous savez aussi vérifier que l'API respecte le contrat attendu et ajouter une opération. Aucun composant ne change.
 
-Cette page décrit le contrat **0.3.0** de l'API (`dashboard-template-api`).
+Une seule variable d'environnement choisit la source des données. `src/lib/api/client.js` sélectionne un **transport** selon `NEXT_PUBLIC_API_URL`. Avec un endpoint, il envoie les requêtes à l'API. Sans endpoint, il répond avec les **fixtures**, des données d'exemple de `src/lib/api/fixtures/`.
 
-## La seule variable : `NEXT_PUBLIC_API_URL`
+Les hooks des dossiers `sources/` appellent `client.request(document, variables)` et ignorent quel transport répond. Ils tournent donc à l'identique dans les deux modes.
 
-`src/lib/api/client.js` sélectionne son transport à partir d'elle, et de rien d'autre :
+<Callout tone="info">
+Le mode fixtures est un mode de fonctionnement, pas un repli sur erreur. Une opération sans fixture lève une erreur, et rien ne masque une panne d'API derrière des données d'exemple.
+</Callout>
 
-```js
-const transport = process.env.NEXT_PUBLIC_API_URL ? graphqlTransport : mockTransport;
-```
+## Prérequis
 
-Endpoint défini → l'API réelle. Endpoint absent → les fixtures locales de
-`src/lib/api/fixtures/`. Copiez `.env.example` vers `.env.local` pour la renseigner :
+- Le dépôt est installé et `npm run dev` démarre. Voir [Installation](/introduction/installation).
+- Votre API GraphQL respecte le contrat de `dashboard-template-api`, et vous connaissez son URL (`https://…/graphql`).
+- Votre API accepte les requêtes `POST` du navigateur depuis l'origine du site (CORS).
+
+## Brancher l'API
+
+<Steps>
+<Step title="Voir le site sur les fixtures">
 
 ```bash
+npm run dev
+```
+
+Ouvrez `http://localhost:3000/fr/comptabilite-nationale/france/pib`. Le graphique et le tableau s'affichent. L'onglet Réseau du navigateur ne montre aucune requête vers `/graphql`, parce que le transport répond en mémoire.
+
+</Step>
+<Step title="Tester avec un serveur GraphQL local">
+
+Arrêtez le serveur précédent, puis lancez le mode `mock`.
+
+```bash
+npm run dev:mock
+```
+
+La commande démarre un vrai serveur GraphQL sur `http://localhost:4000/graphql`, avec les mêmes fixtures. Elle lance aussi le site, pointé sur ce serveur. Rechargez la page du PIB. L'onglet Réseau affiche maintenant des requêtes `POST` vers `localhost:4000/graphql`.
+
+</Step>
+<Step title="Pointer vers votre API">
+
+Arrêtez le mode `mock`. Créez `.env.local` à la racine du dépôt avec l'URL de votre endpoint.
+
+```bash title=".env.local"
 NEXT_PUBLIC_API_URL=https://mon-api.exemple.org/graphql
 ```
 
-Deux conséquences valent d'être énoncées, parce qu'elles sont exactement ce qui distingue ce
-montage d'un « mode démo ».
+Relancez `npm run dev`. Les requêtes partent maintenant vers votre API, visibles dans l'onglet Réseau. Le menu de critères et le tableau affichent les colonnes et les lignes de `getFactTableWithMetadata`, donc celles de votre API.
 
-**Le mode fixtures est un mode de fonctionnement, pas un repli sur erreur.** Une opération
-sans fixture **lève**, et l'erreur remonte telle quelle jusqu'au composant. Rien ne masque
-une panne d'API derrière des données de démonstration : les hooks renvoient un état vide
-accompagné de leur `error`, et c'est au composant d'en faire quelque chose.
+<Callout tone="warning">
+N'ajoutez aucun en-tête personnalisé. `catalog` et `schema`, les coordonnées de votre base DuckLake, voyagent comme arguments de requête dans `variables`. L'API de référence ne lit aucun en-tête, et un en-tête inconnu peut faire échouer la requête de pré-vérification CORS.
+</Callout>
 
-**Les hooks de `sources/` sont identiques dans les deux modes.** Ils appellent
-`client.request(document, variables)` sans savoir qui répond. Ils sont donc lintés,
-exécutés et éprouvés dans les deux modes — contrairement à un bloc commenté, qui pourrit
-sans que personne s'en aperçoive.
-
-**Le catalogue et le schéma sont des arguments de requête.** `catalog` et `schema` (les
-coordonnées ducklake) voyagent dans `variables`, comme n'importe quel autre argument. Le
-transport n'ajoute **aucun en-tête** : l'API ne lit plus `X-Catalog-Id` / `X-Schema-Id`, et
-son CORS ne les autorise pas — les envoyer ferait échouer la requête de pré-vérification du
-navigateur. L'API n'a pas d'authentification, donc pas d'en-tête `Authorization` non plus.
-
-## Les trois modes de développement
-
-| Commande | Source des données | Quand s'en servir |
-|---|---|---|
-| `npm run dev` | fixtures en mémoire, aucun appel réseau | Le défaut. Boucle de développement la plus rapide, aucun serveur à maintenir en vie. |
-| `npm run dev:mock` | un vrai endpoint GraphQL local, `http://localhost:4000/graphql`, sur les mêmes fixtures | Voir l'application dialoguer avec un vrai serveur : cycle requête/réponse, onglet réseau, pagination — sans déployer l'API réelle. |
-| `npm run dev:api` | votre API, via `NEXT_PUBLIC_API_URL` | Intégration finale sur données vivantes. |
-
-`dev:mock` lance `scripts/mock-api-server.js` (graphql-yoga + `@graphql-tools/mock`) à côté
-du serveur Next pointé sur lui. Ce serveur sert le **SDL réel de l'API**, figé dans
-`scripts/schema.graphql`. Les six opérations que le template consomme y résolvent sur les
-mêmes fixtures que `npm run dev` :
-
-| Opération | Ce que le template en tire |
-|---|---|
-| `getFactTableWithMetadata` | les lignes, les métadonnées de leurs colonnes (`fields`) et la pagination |
-| `getCatalogSchema` | les métadonnées de **tous** les champs, qui alimentent le menu de critères |
-| `getSelectOptions` | les options plates d'un menu déroulant, recherchables côté serveur |
-| `getSelectOptionsTree` | les options hiérarchiques (continent → pays) d'un menu groupé |
-| `getFieldStats` | `min` / `max` / cardinalité d'une colonne, éventuellement sous un filtre |
-| `getAggregates` | les valeurs agrégées d'un graphique, calculées sur tout le jeu filtré |
-
-Elles honorent `limit`, `offset`, `sort` et `structuredFilters`, de sorte que la pagination,
-le tri et le filtrage sont réellement exercés — le total d'un jeu filtré (`metadata.total`)
-est celui des lignes retenues, comme sur l'API. Toute autre opération du schéma est
-auto-mockée : valeurs arbitraires, mais conformes aux types, ce qui permet d'explorer le
-reste du contrat sans l'implémenter. `npm run mock:api` lance le serveur seul.
-
-Cette SDL figée sert une seconde fois : `npm run check:gql` **valide chaque document de
-`src/lib/api/documents/` contre elle**, et fait échouer `npm run verify` si l'un d'eux
-demande un champ qui n'existe pas. Vous ne pouvez pas livrer une requête qui ne compile pas
-côté serveur.
-
-## Épingler la version de l'API
-
-Le template est développé et vérifié contre **une version précise** de l'API, jamais contre
-« la dernière ». `scripts/schema.graphql` en est la copie, et elle ne s'édite pas à la main :
+</Step>
+<Step title="Épingler le contrat de l'API">
 
 ```bash
 npm run sync:schema
+npm run check:gql
 ```
 
-La commande télécharge l'asset `schema.graphql` de la release épinglée de
-`qbolliet/dashboard-template-api` (avec `gh` s'il est authentifié, par une requête HTTP
-directe sinon), vérifie qu'il compile, puis réécrit le fichier en tête duquel elle consigne
-la version et l'origine. Un SDL tronqué ou une page d'erreur ne remplace jamais la copie
-saine. La version épinglée est `PINNED_REF` en tête de `scripts/sync-schema.js`, **committée** :
-monter de version est un diff à relire, pas un « latest » implicite.
+La première commande copie le schéma de la version épinglée de l'API dans `scripts/schema.graphql`. L'en-tête du fichier indique la version et l'origine. La seconde valide chaque document de `src/lib/api/documents/` contre cette copie. Elle échoue si un document demande un champ absent du schéma.
 
-Trois variables d'environnement changent la source, pour la durée d'une commande :
+</Step>
+</Steps>
 
-| Variable | Effet |
-|---|---|
-| `API_SCHEMA_REF` | tag d'une autre release à télécharger (`v0.4.0`), au lieu de `PINNED_REF` |
-| `API_SCHEMA_PATH` | chemin d'un `schema.graphql` local — typiquement un clone voisin de l'API, pour développer contre une version non publiée. L'en-tête du fichier signale alors « source locale » |
-| `API_SCHEMA_REPO` | dépôt d'où télécharger, `qbolliet/dashboard-template-api` par défaut |
+Le template est vérifié contre une version précise de l'API, jamais contre la dernière. Ne modifiez pas `scripts/schema.graphql` à la main. Pour changer de version, voir [Passer à une nouvelle version de l'API](#passer-a-une-nouvelle-version-de-l-api).
 
-Pour passer à une nouvelle version de l'API :
+## Ajouter une opération
+
+Cet exemple ajoute `getDatasetInfo`, qui renvoie le titre et la date de mise à jour d'un jeu de données. Le schéma épinglé la décrit déjà, et le template ne l'utilise pas encore.
+
+<Steps>
+<Step title="Écrire le document">
+
+Un document est la requête GraphQL de l'opération. Le tag `gql` n'ajoute rien à la chaîne, mais il colore le bloc dans l'éditeur et permet à `check:gql` de l'extraire.
+
+```js title="src/lib/api/documents/datasetInfo.js"
+import { gql } from './gql';
+
+export const GET_DATASET_INFO = gql`
+  query GetDatasetInfo($catalog: String, $schema: String) {
+    getDatasetInfo(catalog: $catalog, schema: $schema) {
+      label
+      updatedAt
+    }
+  }
+`;
+```
+
+</Step>
+<Step title="Exporter le document">
+
+`documents/index.js` est le point d'entrée unique des hooks.
+
+```js title="src/lib/api/documents/index.js"
+export { GET_DATASET_INFO } from './datasetInfo';
+```
+
+</Step>
+<Step title="Écrire le résolveur mock">
+
+Le résolveur répond à l'opération dans les deux modes locaux. Ajoutez-le à l'objet que renvoie `createMockResolvers`. La clé est le champ racine du schéma, et le résolveur reçoit les arguments de la requête.
+
+```js title="src/lib/api/transports/mockResolvers.js"
+getDatasetInfo: () => ({
+  label: 'Panel macroéconomique',
+  updatedAt: '2026-08-06T04:00:00Z',
+}),
+```
+
+</Step>
+<Step title="Nommer l'opération pour le transport mock">
+
+`transports/mock.js` associe le nom d'opération du document, l'identifiant qui suit `query`, au champ racine. Sans cette ligne, le mode fixtures lève sur la nouvelle opération. Le serveur `npm run dev:mock` réutilise les mêmes résolveurs.
+
+```js title="src/lib/api/transports/mock.js"
+const OPERATIONS = {
+  // …
+  GetDatasetInfo: 'getDatasetInfo',
+};
+```
+
+</Step>
+<Step title="Déclarer les variables du test">
+
+Un test exécute chaque document contre le serveur mock. Il exige une entrée par document, même vide.
+
+```js title="src/lib/api/documents/documents.test.js"
+const VARIABLES = {
+  // …
+  GET_DATASET_INFO: { catalog: 'catalogue' },
+};
+```
+
+</Step>
+<Step title="Vérifier">
 
 ```bash
-API_SCHEMA_REF=v0.4.0 npm run sync:schema   # récupère le nouveau contrat
-npm run check:gql                           # liste les documents qui ne compilent plus
+npm run check:gql
+npm run test
 ```
 
-Corrigez les documents signalés (et les résolveurs mock correspondants), puis changez
-`PINNED_REF` pour que l'équipe entière se synchronise sur la même version. Si votre API
-est un fork, pointez `API_SCHEMA_REPO` dessus, ou donnez `API_SCHEMA_PATH` ; l'important est
-que le fichier reste une copie, régénérée, du schéma que votre serveur sert réellement.
+`check:gql` confirme que le document est valide pour le schéma de l'API. `test` confirme qu'il s'exécute sur le serveur mock. Sans l'entrée du test, `test` échoue en nommant `GET_DATASET_INFO`.
 
-## Ce que chaque feature attend
+</Step>
+<Step title="Écrire le hook">
 
-Les hooks de `sources/` ne reformatent rien : ils passent aux composants exactement ce que
-l'API renvoie. Savoir ce qu'ils attendent, c'est donc savoir ce que votre API doit produire.
+Le hook vit dans le dossier `sources/` de la feature qui affiche la donnée. La bibliothèque SWR met en cache les requêtes qui partagent la même clé.
 
-### Les métadonnées de colonne
+```js title="src/features/table/sources/useDatasetInfo.js"
+import useSWR from 'swr';
+import { request } from '@/lib/api/client';
+import { GET_DATASET_INFO } from '@/lib/api/documents';
 
-Tout part de `Metadata`, l'objet qui décrit une colonne. Il arrive de deux façons — le champ
-`fields` de `getFactTableWithMetadata` (les colonnes du jeu de résultats, alignées sur
-`columns`) et `getCatalogSchema` (toutes les colonnes du catalogue) — avec la même forme,
-en **camelCase** :
+const fetchDatasetInfo = ([, catalog, schema]) =>
+  request(GET_DATASET_INFO, { catalog, schema })
+    .then((data) => data.getDatasetInfo);
 
-```json
-[
-  { "name": "gdp", "label": "Croissance du PIB (%)",
-    "sqlType": "DOUBLE", "typeFamily": "NUMBER",
-    "filterOperations": ["EQ", "NEQ", "GT", "GTE", "LT", "LTE", "BETWEEN", "NOT_BETWEEN",
-                         "IN", "NOT_IN", "IS_NULL", "IS_NOT_NULL"],
-    "isCategorical": false, "isPrimaryKey": false,
-    "unit": "%", "displayFormat": ",.1f", "defaultAggregation": "AVG",
-    "labelFor": null, "labelFields": [], "parentName": null },
-  { "name": "country", "label": "Pays",
-    "sqlType": "VARCHAR", "typeFamily": "TEXT",
-    "filterOperations": ["EQ", "NEQ", "IEQ", "CONTAINS", "…", "IN", "NOT_IN", "IS_NULL", "IS_NOT_NULL"],
-    "isCategorical": true, "isPrimaryKey": true,
-    "unit": null, "displayFormat": null, "defaultAggregation": null,
-    "labelFor": null, "labelFields": [], "parentName": "region" }
-]
-```
+export function useDatasetInfo({ catalog, schema } = {}) {
+  const { data, error, isLoading } = useSWR(
+    ['datasetInfo', catalog, schema],
+    fetchDatasetInfo,
+  );
 
-Le template **ne lit jamais `sqlType`** : c'est le type physique de la base (`DOUBLE`,
-`UBIGINT`, `DECIMAL(18,2)`…), affiché tel quel au mieux. Les décisions se prennent sur la
-**famille de type**, que le serveur calcule :
-
-| `typeFamily` | Types SQL | Widget de valeur du filtre | Traitement par le graphique |
-|---|---|---|---|
-| `INTEGER` | `TINYINT` … `UHUGEINT` | champ numérique, pas entier | nombre |
-| `NUMBER` | `FLOAT`, `DOUBLE`, `DECIMAL` | champ numérique | nombre |
-| `DATE` | `DATE` | sélecteur de date | date |
-| `TIMESTAMP` | `TIMESTAMP` et variantes | sélecteur de date | date |
-| `TEXT` | `VARCHAR` | saisie texte ou menu si `isCategorical` | catégorie |
-| `BOOLEAN` | `BOOLEAN` | saisie texte (`EQ` seul) | catégorie |
-| `OTHER` | `TIME`, `INTERVAL`, `UUID`… | aucun (seuls `IS_NULL` / `IS_NOT_NULL` existent) | catégorie |
-
-Un entier ou un nombre marqué `isCategorical` est traité en catégorie par le graphique, comme
-un texte. Les autres champs, dans l'ordre où ils servent :
-
-- `filterOperations` — les opérations que **l'API accepte sur cette colonne**, en
-  majuscules (`EQ`, `GT`, `BETWEEN`, `IN`, `CONTAINS`…). C'est la source de vérité de ce que
-  le menu de critères propose ; plus aucune liste d'opérations par type n'est écrite côté
-  client.
-- `isCategorical` — la colonne a peu de valeurs distinctes : le menu de critères propose un
-  menu de valeurs (`IN`) plutôt qu'une saisie libre, et le graphique la traite en catégorie.
-- `unit` et `displayFormat` — l'unité (`%`, `€`) et un format d3 (`,.1f`, `.1%`) qui
-  mettent en forme les axes, les infobulles et les cellules numériques.
-- `defaultAggregation` — l'agrégation naturelle d'une mesure (`SUM` d'un stock, `AVG` d'un
-  taux). Elle dit à `getAggregates` comment regrouper quand on ne précise rien.
-- `labelFor` / `labelFields` — une colonne de libellés (`labelFor: "indicator"`) décrit le
-  code d'une autre ; le code, lui, liste ses colonnes de libellés. Un libellé n'est pas une
-  variable à filtrer : le menu de critères l'écarte, le tableau peut le replier dans la colonne
-  du code (`codeLabels`).
-- `parentName` — la colonne parente dans une hiérarchie (`country` → `region`). Un champ qui
-  a un parent est servi en menu groupé.
-
-### Chart — `useFactTable`, `useAggregatedChart`
-
-`getFactTableWithMetadata(format: OBJECTS)` renvoie `columns`, `fields`, `data` et
-`metadata`. `data` est un tableau d'**objets** dont les clés sont les noms de colonnes — le
-format long, passé **tel quel** à `<Chart data={rows} />`. Passez aussi `fields` à
-`<Chart fields={fields} />` : le type de chaque colonne vient alors de sa `typeFamily`, au
-lieu d'être deviné sur un échantillon de valeurs (un code `'01012100'` reste une chaîne), et
-l'axe et l'infobulle d'une mesure suivent son `displayFormat` et son `unit`. Sans `fields`,
-le comportement antérieur — détection sur les valeurs — s'applique ; une prop `format`
-explicite l'emporte toujours.
-
-```json
-{
-  "columns": ["date_obs", "country", "gdp"],
-  "fields": [ { "name": "date_obs", "typeFamily": "DATE" }, "…" ],
-  "data": [
-    { "date_obs": "2024-01-01", "country": "France", "gdp": 101.4 },
-    { "date_obs": "2024-04-01", "country": "France", "gdp": 102.8 }
-  ],
-  "metadata": {
-    "count": 2, "total": 240,
-    "extents": { "gdp": [98.0, 112.2], "date_obs": ["2024-01-01", "2024-04-01"] },
-    "hasNextPage": true, "currentPage": 1, "totalPages": 120,
-    "generatedAt": "2026-08-07T09:12:00Z"
-  }
+  return {
+    info: error ? null : (data ?? null),
+    loading: isLoading,
+    error: error ?? null,
+  };
 }
 ```
 
-Deux nombres se ressemblent et ne disent pas la même chose : `metadata.count` est le nombre de
-lignes **de la page**, `metadata.total` celui des lignes **retenues par le filtre**. Pour un
-texte « sur N au total », c'est `total`. De même, `metadata.extents` donne les bornes
-`[min, max]` des colonnes numériques et des dates **de la page seulement**. Les bornes du jeu
-entier — ou du jeu filtré — viennent de `getFieldStats` (voir plus bas).
+Appelez `useDatasetInfo({ catalog })` dans un composant client. En cas d'échec, le hook renvoie `info: null` et l'`error`, au lieu d'une donnée d'exemple.
 
-**Un graphique qui regroupe ne se trace pas depuis une page de lignes.** Des barres, un
-empilement, une heatmap ou une série temporelle agrégée doivent porter sur tout le jeu
-filtré : une page de 100 lignes en donnerait une image fausse. C'est `getAggregates` qui
-fait ce calcul, côté serveur, et le hook `useAggregatedChart` fait le pont :
+</Step>
+</Steps>
 
-```jsx
+## Modes de développement et opérations
+
+| Commande | Source des données | Quand s'en servir |
+|---|---|---|
+| `npm run dev` | Fixtures en mémoire, sans appel réseau | Par défaut. Boucle de développement la plus rapide. |
+| `npm run dev:mock` | Serveur GraphQL local, `http://localhost:4000/graphql`, sur les mêmes fixtures | Observer les requêtes, la pagination et le filtrage sans déployer l'API. |
+| `npm run dev:api` | Serveur local `http://localhost:4000/graphql` | Même réglage que `dev:mock`, sans lancer le serveur. Utilisez-le avec `npm run mock:api` dans un autre terminal. |
+
+Pour viser votre API avec `npm run dev`, renseignez `NEXT_PUBLIC_API_URL` dans `.env.local`.
+
+Le serveur mock sert le schéma figé dans `scripts/schema.graphql`. Les six opérations suivantes y résolvent sur les fixtures. Elles honorent `limit`, `offset`, `sort` et `structuredFilters`. Toute autre opération du schéma reçoit des valeurs arbitraires, conformes aux types.
+
+| Opération | Ce que le template en tire |
+|---|---|
+| `getFactTableWithMetadata` | Les lignes, les métadonnées de leurs colonnes (`fields`) et la pagination. |
+| `getCatalogSchema` | Les métadonnées de toutes les colonnes, qui alimentent le menu de critères. |
+| `getSelectOptions` | Les options plates d'un menu déroulant, recherchables côté serveur. |
+| `getSelectOptionsTree` | Les options hiérarchiques d'un menu groupé, par exemple continent puis pays. |
+| `getFieldStats` | `min`, `max` et cardinalité d'une colonne, éventuellement sous un filtre. |
+| `getAggregates` | Les valeurs agrégées d'un graphique, calculées sur tout le jeu filtré. |
+
+## Métadonnées de colonne
+
+Chaque colonne est décrite par un objet `Metadata`, en camelCase. Il arrive par le champ `fields` de `getFactTableWithMetadata` et par `getCatalogSchema`, qui décrit toutes les colonnes du catalogue.
+
+```json title="Réponse de getCatalogSchema (extrait)"
+{
+  "name": "gdp",
+  "label": "Croissance du PIB (%)",
+  "sqlType": "DOUBLE",
+  "typeFamily": "NUMBER",
+  "filterOperations": ["EQ", "GT", "LT", "BETWEEN", "IN", "IS_NULL"],
+  "isCategorical": false,
+  "unit": "%",
+  "displayFormat": ",.1f",
+  "defaultAggregation": "AVG",
+  "labelFor": null,
+  "parentName": null
+}
+```
+
+Le template ne lit jamais `sqlType`, le type physique de la base. Il décide d'après `typeFamily`, que le serveur calcule.
+
+| `typeFamily` | Types SQL | Widget de valeur du filtre | Traitement par le graphique |
+|---|---|---|---|
+| `INTEGER` | `TINYINT` à `UHUGEINT` | Champ numérique, pas entier | Nombre |
+| `NUMBER` | `FLOAT`, `DOUBLE`, `DECIMAL` | Champ numérique | Nombre |
+| `DATE` | `DATE` | Sélecteur de date | Date |
+| `TIMESTAMP` | `TIMESTAMP` et variantes | Sélecteur de date | Date |
+| `TEXT` | `VARCHAR` | Saisie texte, ou menu si `isCategorical` | Catégorie |
+| `BOOLEAN` | `BOOLEAN` | Saisie texte (`EQ` seul) | Catégorie |
+| `OTHER` | `TIME`, `INTERVAL`, `UUID`… | Aucun, seuls `IS_NULL` et `IS_NOT_NULL` existent | Catégorie |
+
+| Champ | Rôle |
+|---|---|
+| `filterOperations` | Opérations que l'API accepte sur la colonne, en majuscules. C'est la source de vérité du menu de critères. |
+| `isCategorical` | La colonne a peu de valeurs distinctes. Le filtre propose un menu de valeurs (`IN`), et le graphique la traite en catégorie, même pour un nombre. |
+| `unit`, `displayFormat` | Unité (`%`, `€`) et format d3 (`,.1f`, `.1%`) des axes, des infobulles et des cellules numériques. |
+| `defaultAggregation` | Agrégation naturelle d'une mesure (`SUM` d'un stock, `AVG` d'un taux). `getAggregates` l'applique par défaut. |
+| `labelFor`, `labelFields` | Une colonne de libellés décrit le code d'une autre colonne. Le menu de critères l'écarte, et le tableau peut la replier dans le code (`codeLabels`). |
+| `parentName` | Colonne parente d'une hiérarchie (`country` vers `region`). Un champ qui a un parent est servi en menu groupé. |
+
+Les documents n'ont pas besoin de `Metadata.stats` : l'API le calcule à la demande, avec une requête SQL par colonne.
+
+## Aller plus loin
+
+### Passer à une nouvelle version de l'API
+
+La version épinglée est la constante `PINNED_REF`, en tête de `scripts/sync-schema.js`. Elle est commitée : monter de version est un diff à relire. Trois variables d'environnement changent la source pour la durée d'une commande.
+
+| Variable | Effet |
+|---|---|
+| `API_SCHEMA_REF` | Tag d'une autre release à télécharger (`v0.6.0`), au lieu de `PINNED_REF`. |
+| `API_SCHEMA_PATH` | Chemin d'un `schema.graphql` local, par exemple celui d'un clone voisin de l'API. L'en-tête du fichier signale alors une source locale. |
+| `API_SCHEMA_REPO` | Dépôt d'où télécharger, `qbolliet/dashboard-template-api` par défaut. Utilisez-le pour un fork. |
+
+```bash
+npx cross-env API_SCHEMA_REF=v0.6.0 npm run sync:schema   # récupère le nouveau contrat
+npm run check:gql                                         # liste les documents qui ne compilent plus
+```
+
+Corrigez les documents signalés et les résolveurs mock correspondants. Changez ensuite `PINNED_REF`, pour que toute l'équipe se synchronise sur la même version.
+
+### Tracer des agrégats
+
+`getFactTableWithMetadata(format: OBJECTS)` renvoie `columns`, `fields`, `data` et `metadata`. Passez `data` à `<Chart data={rows} />`. Passez aussi `fields` : le type de chaque colonne vient alors de sa `typeFamily`, et les axes suivent `displayFormat` et `unit`.
+
+La page [Chart](/features/chart) décrit les tracés.
+
+| Clé de `metadata` | Contenu |
+|---|---|
+| `count` | Nombre de lignes de la page. |
+| `total` | Nombre de lignes retenues par le filtre. Utilisez-le pour un texte « sur N au total ». |
+| `extents` | Bornes `[min, max]` des colonnes numériques et des dates, pour la page seulement. |
+| `hasNextPage`, `currentPage`, `totalPages` | Pagination. |
+
+Un graphique qui regroupe doit porter sur tout le jeu filtré, pas sur une page de lignes. Le hook `useAggregatedChart` délègue ce calcul à `getAggregates`.
+
+```jsx title="Dans un composant client"
 const chart = useAggregatedChart({
   x: 'date_obs', measures: ['gdp'], hue: 'country',
   fields, structuredFilters,
@@ -225,46 +289,37 @@ const chart = useAggregatedChart({
 <Chart {...chart.chartProps} />
 ```
 
-Le hook décide qui agrège : pour les tracés qui regroupent, il interroge `getAggregates`
-(une ligne par groupe, la valeur dans `y`) et pose la prop `aggregate` sur `<Chart>`, qui
-rend alors chaque valeur telle quelle sans jamais la ré-agréger ; pour les autres (nuage,
-violon, densité), il charge lui-même les lignes brutes des seules colonnes tracées (ou prend
-celles passées en `rows`). Chaque mesure est agrégée par sa
-`defaultAggregation` ; plusieurs mesures sont tracées en format long (une série par mesure).
-`chart.truncated` signale qu'il y avait plus de groupes que le plafond de 1000 d'une requête.
-`<Chart>` lui-même ne fait aucune requête : il reste installable seul depuis le registry.
+- Les barres, les empilements, les heatmaps et les séries agrégées reçoivent une ligne par groupe. `<Chart>` rend chaque valeur telle quelle.
+- Le nuage, le violon et la densité reçoivent les lignes brutes des seules colonnes tracées.
+- Chaque mesure utilise sa `defaultAggregation`. Plusieurs mesures donnent une série par mesure.
+- `chart.truncated` indique qu'il y avait plus de groupes que le plafond de 1000 d'une requête.
 
-Sur des **lignes brutes**, un tracé qui regroupe (barres, heatmap) réduit lui-même ses
-lignes avec la `defaultAggregation` de la mesure, et la moyenne quand elle n'en déclare pas.
+`<Chart>` ne fait aucune requête lui-même. Il reste installable seul depuis le registry.
 
-### Table — `useFactTableWithMetadata`
+### Alimenter le tableau et exporter
 
-Le tableau a besoin des **lignes** et du **schéma de colonnes**, et un seul appel suffit :
-`fields` de `getFactTableWithMetadata`. Le hook les expose sous `data` et `columnsMetadata`,
-passés tels quels aux props du même nom de `<Table>` — c'est ce qui lui permet de dériver
-ses colonnes, ses libellés, l'alignement des nombres, leur `displayFormat` et leur `unit`, et
-ses filtres tout seul. `codeLabels` replie une colonne de libellés dans celle de son code
-(« 01012100 — Chevaux reproducteurs ») ; le tri, les filtres et les exports gardent le code.
+`useFactTableWithMetadata` expose `data` et `columnsMetadata`. Passez-les tels quels aux props du même nom de [`<Table>`](/features/table). Le tableau en déduit ses colonnes, ses libellés, l'alignement et le format des nombres, et ses filtres.
 
-**Mode distant.** Quand les lignes viennent de l'API, le filtrage doit se faire sur
-l'API : filtrer les 100 lignes chargées ne dirait rien des 10 000 autres. Passez
-`columnFilters` et `onColumnFiltersChange` pour que le tableau cesse de rien évaluer et
-affiche ce qu'il reçoit. Vous gardez les sélections de colonne, les convertissez avec
-`columnCriteria`, les combinez au filtre du menu avec `andNodes`, et envoyez le tout en
-`structuredFilters` (voir la section suivante). L'entonnoir d'une colonne liste alors ses
-valeurs par `getSelectOptions`. Le montage complet est dans l'exemple `table-api`, et
-`IndicatorExplorer` en est la version de production.
+Quand les lignes viennent de l'API, le filtrage doit se faire sur l'API. Filtrer les 100 lignes chargées ne dit rien des 10 000 autres. Ce mode distant demande trois gestes :
 
-### Filtrer côté serveur : `structuredFilters`
+- passer `columnFilters` et `onColumnFiltersChange`, pour que le tableau affiche ce qu'il reçoit sans rien évaluer.
+- convertir les sélections de colonne avec `columnCriteria`, puis les combiner au filtre du menu avec `andNodes`.
+- envoyer le résultat en `structuredFilters`.
 
-Aucun filtre n'est évalué sur les lignes chargées. Le menu de critères produit un arbre, que
-`toFilterNode` convertit en **`FilterNode`**, l'argument `structuredFilters` de
-`getFactTableWithMetadata`, `getAggregates` et `getFieldStats`. Un nœud est soit une feuille
-(`criterion`), soit un groupe (`children`) ; le connecteur est porté par le nœud, il lie
-celui-ci au précédent du même groupe, et se lit avec la précédence SQL (`ET` avant `OU`).
-Les sous-groupes sont parenthésés, `negate` inverse un nœud.
+L'entonnoir d'une colonne liste alors ses valeurs par `getSelectOptions`. L'exemple `table-api` montre le montage complet, et `IndicatorExplorer` en est la version de production.
 
-```json
+| Contexte | Export CSV et Parquet |
+|---|---|
+| Tableau adossé à l'API (mode distant, `NEXT_PUBLIC_API_URL` ou `queryHint.apiBase` défini) | Télécharge le jeu filtré entier par `/api/export`, avec les colonnes visibles, le tri et le filtre courants. |
+| Données statiques | Le CSV porte sur les lignes chargées. Le bouton Parquet reste masqué sans `onExportParquet`. |
+
+La requête d'export est un `GET` dont l'URL se copie. Au-delà de 4000 caractères, elle passe en `POST` avec les mêmes paramètres dans un corps JSON. Les refus de l'API s'affichent dans la langue de l'interface.
+
+### Filtrer côté serveur
+
+Aucun filtre n'est évalué sur les lignes chargées. Le menu de critères produit un arbre, que `toFilterNode` convertit en `FilterNode`, l'argument `structuredFilters` de `getFactTableWithMetadata`, `getAggregates` et `getFieldStats`. Graphique, tableau et indicateurs reçoivent le même `structuredFilters` et montrent donc le même sous-jeu.
+
+```json title="Exemple de structuredFilters"
 {
   "children": [
     { "criterion": { "variable": "country", "operation": "IN", "value": ["France", "Italie"] } },
@@ -276,276 +331,46 @@ Les sous-groupes sont parenthésés, `negate` inverse un nœud.
 }
 ```
 
-La forme de `value` dépend de l'opération : un scalaire pour une comparaison, un tableau non
-vide pour `IN` / `NOT_IN`, un objet `{ min, max }` pour `BETWEEN`, rien pour `IS_NULL`. Les
-dates sont des chaînes ISO 8601 — `toFilterNode` convertit la saisie selon l'ordre de la
-langue (`dateOrder`) — et les entiers au-delà de 2^53 voyagent en chaînes pour ne pas perdre
-de précision. L'API **rejette** un critère incomplet : `toFilterNode` les omet, avec les
-groupes qu'ils laissent vides, et une expression dont les parenthèses ne se ferment pas ne
-donne aucun filtre.
+| Règle | Détail |
+|---|---|
+| Nœud | Une feuille (`criterion`) ou un groupe (`children`). Un sous-groupe est parenthésé, et `negate` inverse un nœud. |
+| Connecteur | Porté par le nœud, il le lie au précédent du même groupe. `AND` passe avant `OR`, comme en SQL. |
+| `value` | Un scalaire pour une comparaison, un tableau non vide pour `IN` et `NOT_IN`, un objet `{ min, max }` pour `BETWEEN`, rien pour `IS_NULL`. |
+| Dates et grands entiers | Les dates sont des chaînes ISO 8601. Les entiers au-delà de 2^53 voyagent en chaînes. |
+| Critère incomplet | L'API le rejette. `toFilterNode` l'omet, avec les groupes qu'il laisse vides. Des parenthèses qui ne se ferment pas ne donnent aucun filtre. |
 
-Les filtres de colonne du tableau (`columnCriteria`, un critère `IN` par colonne) se combinent
-au filtre du menu par `andNodes`, qui garde le filtre du menu en sous-groupe pour que le `OU`
-d'un côté ne contamine pas le `ET` de l'autre. Graphique, tableau et indicateurs reçoivent
-alors **le même** `structuredFilters` et montrent donc le même sous-jeu.
+`andNodes` combine le filtre d'une colonne du tableau à celui du menu. Il garde le filtre du menu en sous-groupe, pour que son `OU` ne contamine pas le `ET` de l'autre côté. Les pages [CriterionMenu](/features/criterion-menu) et [MultiCriterionMenu](/features/multi-criterion-menu) décrivent le menu qui produit l'arbre.
 
-### Filter — `useVariableMetadata`
+### Alimenter les menus de valeurs et les bornes
 
-`getCatalogSchema(catalog, schema)` décrit chaque champ, et ces métadonnées pilotent
-directement le menu de critères : la famille de type détermine le widget de saisie, et
-`filterOperations` les opérations offertes.
+| Besoin | Opération | Détail |
+|---|---|---|
+| Options plates | `getSelectOptions` | Recherche côté serveur par `searchTerm`. Le hook demande une option de plus que les 50 affichées : si elle n'arrive pas, la liste est complète et la recherche reste locale. |
+| Options hiérarchiques | `getSelectOptionsTree` | Servies pour un champ qui déclare un `parentName`. L'arbre n'a pas de `limit`, l'API rejette un arbre trop grand. Une fois chargé, il est complet. |
+| Bornes d'une colonne | `getFieldStats` | Renvoie `min`, `max`, `distinctCount` et `nullCount`. `useRangeBounds` en déduit la piste d'un curseur. |
 
-`metadataToVariables()` transpose les métadonnées en la forme attendue par `CriterionMenu` et
-`MultiCriterionMenu` — `{ value, label, typeFamily, isCategorical, filterOperations }` — en
-écartant les colonnes de libellés. Les **libellés** des opérations ne viennent pas de l'API
-mais de `config/filter/operations.json`, indexé par valeur de l'enum : le fichier ne dit pas
-*quelles* opérations proposer (c'est `filterOperations`), il dit comment les nommer.
-`resolveOperationLabels` l'aplatit dans la langue courante et le résultat se passe à la prop
-`operationLabels`. Une opération sans libellé s'affiche sous sa valeur d'enum (`NOT_BETWEEN`).
-Le composant propose l'intersection de ce que l'API accepte et de ce que son widget sait
-saisir ; ainsi une colonne `OTHER` ne propose aucune opération.
+Les trois opérations acceptent `structuredFilters`. Il restreint les lignes lues avant le calcul, si bien que seules les valeurs portées par une ligne retenue reviennent. Ce périmètre n'est jamais le filtre courant, parce qu'il contient le critère que le menu édite. Il vient de l'une de ces sources :
 
-### Les options des menus déroulants
+- `scopeFilters`, le périmètre explicite d'un [`SelectMenu`](/components/select-menu) ou d'un [`ConstraintField`](/components/constraint-field) isolé.
+- `scopeWithout`, dans un `MultiCriterionMenu` : le filtre des autres critères, sauf avec `dependentValues={false}`.
+- `trackScope`, qui borne la piste d'un `ConstraintField` au filtre des autres critères, la validation restant sur toute la colonne.
 
-Les menus de valeurs sont servis par `getSelectOptions` (options plates, recherchables côté
-serveur par `searchTerm`) et par `getSelectOptionsTree` (arbre `[{ value, label, children? }]`
-d'une hiérarchie de colonnes, par exemple continent → pays). Le mode groupé est **déduit des
-métadonnées** : un champ qui déclare un `parentName` est servi en arbre, que le serveur remonte
-lui-même d'après la chaîne des parents ; `groupField` ne fait que forcer ce mode, et sa valeur
-n'est pas envoyée à l'API ; un appelant qui connaît déjà le `parentName` passe `grouped` et
-évite la requête de schéma. L'arbre n'a pas de `limit` — l'API rejette un arbre trop grand
-plutôt que de le tronquer — : chargé une fois, il est complet, et la recherche s'y fait
-localement. Une liste plate est demandée avec une option de plus que les 50 affichées : si
-elle n'arrive pas, la liste est complète et la recherche reste locale ; sinon le terme part
-à l'API. Dans les deux cas la règle est celle du serveur : le code ou le libellé.
+Un périmètre vide donne un menu vide, sans repli sur les options globales. Les indicateurs de cadrage d'une page suivent la même logique. Les « observations » sont `metadata.total`. La « période » et l'« amplitude » viennent des `MIN` et `MAX` de l'abscisse et de la mesure. Un seul `getAggregates` sans `groupBy` les lit.
 
-Les deux requêtes acceptent `structuredFilters`, le même `FilterNode` que `getFieldStats` :
-il restreint les lignes lues **avant** le `SELECT DISTINCT`, si bien que seules les valeurs
-portées par une ligne qui le satisfait reviennent (l'arbre est élagué des branches vides) ;
-`searchTerm` et `limit` s'appliquent ensuite, inchangés. `useSelectOptions` l'envoie quand il
-reçoit un périmètre (`scopeFilters`, prop de `SelectMenu`) et l'ajoute à sa clé de cache sous
-forme de JSON ; sans périmètre, la requête et la clé sont exactement celles d'un menu global,
-qui partagent donc le même cache. Comme pour les bornes, ce n'est jamais le filtre courant —
-il contient le critère que le menu édite — mais :
+### Prérendre sans risque
 
-- le périmètre explicite d'un `SelectMenu` isolé (`scopeFilters`, par exemple le pays de la
-  page) ;
-- dans un `MultiCriterionMenu`, le filtre des **autres** critères (`scopeWithout`), sauf
-  `dependentValues={false}`. Un périmètre vide donne un menu vide, sans repli sur les options
-  globales ; une valeur déjà choisie qu'il exclut reste choisie — voir « Valeurs proposées »
-  dans la page du filtre.
+Les pages sont prérendues au build. Une requête qui lève pendant le prérendu ferait échouer le build entier. `requestSafe`, dans `src/lib/api/serverRequest.js`, renvoie `null` au lieu de propager l'erreur, et journalise l'échec dans la sortie de `next build`.
 
-### Les bornes d'une colonne : `getFieldStats`
+Le composant rend alors son état dégradé, et l'îlot client refait la requête au montage. Utilisez `requestSafe` côté serveur uniquement. Côté client, les hooks SWR gèrent déjà le cache, la déduplication et la revalidation.
 
-`getFieldStats(fieldName, structuredFilters)` renvoie `min`, `max`, `distinctCount` et
-`nullCount` d'**une** colonne, sur tout le jeu ou sur le jeu filtré. C'est de là que viennent
-les bornes d'un slider (`ConstraintField` avec `fieldName`, via `useRangeBounds` ; son pas se
-déduit de la famille de type et du `displayFormat`) et les indicateurs de cadrage d'une page :
-
-- « observations » est `metadata.total` ;
-- la « période » et l'« amplitude » sont les `MIN` / `MAX` de l'abscisse et de la mesure,
-  **sous le filtre courant**, lus dans un seul `getAggregates` sans `groupBy` (quatre agrégats,
-  une ligne) plutôt que dans deux `getFieldStats`, et seulement pour les colonnes numériques ou
-  dates — le `min` d'une colonne texte est un minimum lexical, qui ne veut rien dire ici.
-
-Les bornes d'un slider de critère, elles, ne portent jamais sur le filtre courant : il contient
-le critère lui-même, et ses bornes se refermeraient sur la sélection. Elles portent sur toute la
-colonne, sauf deux cas, chacun envoyé en `structuredFilters` à `getFieldStats` :
-
-- un `ConstraintField` isolé peut être borné à un périmètre par `scopeFilters` (piste et
-  validation) ;
-- dans un `MultiCriterionMenu`, la **piste** de chaque carte suit le filtre des **autres**
-  critères (`scopeWithout`, prop `trackScope` de `ConstraintField`), la validation restant sur toute la
-  colonne — voir « Valeurs proposées » dans la page du filtre.
-
-`Metadata.stats` n'est volontairement pas sélectionné dans les documents de faits et de
-schéma : l'API le calcule à la demande, une requête SQL par colonne.
-
-### L'export du jeu complet
-
-Une page de lignes n'est pas le jeu. Quand le tableau est adossé à l'API — mode distant, et
-`NEXT_PUBLIC_API_URL` ou `queryHint.apiBase` défini —, ses boutons CSV et Parquet
-téléchargent le **jeu filtré entier** par `/api/export` de l'API, avec les colonnes visibles
-dans l'ordre, le tri et le filtre courants. La requête est un `GET` dont l'URL se copie et se
-partage ; au-delà de 4000 caractères (une longue liste `IN`), elle passe en `POST` avec les mêmes
-paramètres dans un corps JSON. Les refus de l'API sont annoncés dans la langue de
-l'interface : jeu trop volumineux (filtrez-le), trop d'exports simultanés (réessayez dans N
-secondes), API injoignable. La barre d'outils offre aussi de copier la commande cURL de
-l'export complet, à côté des extraits `fetch`, Python et cURL de la requête GraphQL.
-
-Sur des **données statiques**, sans API, l'export CSV porte sur les lignes chargées, côté
-client, et le bouton Parquet est masqué tant que vous ne fournissez pas `onExportParquet`
-(une route ou une action serveur).
-
-### Le rendu serveur : `requestSafe`
-
-Les pages générées sont prérendues au build. Une requête qui lève pendant le prérendu fait
-**échouer le build entier** — inacceptable pour un template que des tiers embarquent, où une
-API momentanément injoignable ne doit jamais avoir cet effet.
-
-`src/lib/api/serverRequest.js` expose donc `requestSafe`, qui renvoie `null` au lieu de
-propager, en journalisant l'échec dans la sortie de `next build`. Le composant rend alors
-son état dégradé, et l'îlot client refait la requête au montage. **Côté serveur uniquement** :
-côté client, les hooks SWR gèrent déjà cache, déduplication et revalidation.
-
-## Ajouter un document GraphQL
-
-Quatre gestes, dont un facultatif.
-
-**1 — Le document**, dans `src/lib/api/documents/`. Le tag `gql` est une identité locale :
-il ne fait qu'assembler la chaîne, mais il permet aux éditeurs de colorer le bloc et au
-vérificateur de l'extraire.
-
-**2 — L'export**, dans `documents/index.js`. C'est le point d'entrée unique des hooks.
-
-**3 — Le résolveur mock**, en deux endroits. La logique vit dans `transports/mockResolvers.js`,
-dans l'objet que renvoie `createMockResolvers`, indexée par **champ racine** du schéma
-(`getLastRefresh`). `transports/mock.js` associe ensuite le **nom d'opération** du document
-— l'identifiant qui suit `query` — à ce champ racine, dans son objet `OPERATIONS`. Sans cette
-ligne, le mode par défaut lève sur votre nouvelle opération. Le serveur `npm run dev:mock`
-réutilise les mêmes résolveurs : il n'y a rien à ajouter pour lui.
-
-**4 — Un test du résolveur** (facultatif mais recommandé), à côté, sur le modèle de
-`mockResolvers.aggregates.test.js`.
-
-Puis `npm run check:gql` valide le document contre `scripts/schema.graphql`. Si votre API
-diverge de cette SDL, régénérez le fichier (voir [Épingler la version de
-l'API](#epingler-la-version-de-l-api)) plutôt que de l'éditer.
-
-## Exemple complet
-
-Ajouter une opération `getLastRefresh`, qui renvoie la date de dernière actualisation d'un
-catalogue, et l'afficher dans une page.
-
-```js
-// 1 — src/lib/api/documents/lastRefresh.js
-import { gql } from './gql';
-
-// =================================================================
-// DOCUMENT — getLastRefresh
-// =================================================================
-// Date de dernière actualisation du catalogue. Opération de métadonnées : pas de
-// pagination, pas de filtres, un seul objet en retour.
-
-/**
- * `getLastRefresh` query document.
- *
- * @type {string}
- */
-export const GET_LAST_REFRESH = gql`
-  query GetLastRefresh($catalog: String, $schema: String) {
-    getLastRefresh(catalog: $catalog, schema: $schema) {
-      refreshedAt
-      rowCount
-    }
-  }
-`;
-```
-
-```js
-// 2 — src/lib/api/documents/index.js — ajouter la ligne
-export { GET_LAST_REFRESH } from './lastRefresh';
-```
-
-```js
-// 3a — src/lib/api/transports/mockResolvers.js — dans l'objet renvoyé par
-// createMockResolvers. La clé est le CHAMP RACINE du schéma. Le résolveur reçoit les
-// arguments de la requête ; `catalogueId` désigne le catalogue documentaire, tout autre
-// catalogue retombe sur le panel macro, comme le fait `datasetOf`.
-getLastRefresh: ({ catalog }) => {
-  const isCatalogue = catalog === catalogueId;
-  return {
-    refreshedAt: isCatalogue ? '2026-08-01T04:00:00Z' : '2026-08-06T04:00:00Z',
-    rowCount: isCatalogue ? 18 : 240,
-  };
-},
-
-// 3b — src/lib/api/transports/mock.js — nom d'OPÉRATION (`query GetLastRefresh`) → champ racine.
-// La réponse arrive dans une microtâche, ce qui fait passer les composants par le même
-// cycle `loading -> données` que l'API réelle.
-const OPERATIONS = {
-  // …
-  GetLastRefresh: 'getLastRefresh',
-};
-```
-
-```js
-// 4 — src/features/table/sources/useLastRefresh.js
-import useSWR from 'swr';
-import { request } from '@/lib/api/client';
-import { GET_LAST_REFRESH } from '@/lib/api/documents';
-
-// =================================================================
-// SOURCE — DERNIÈRE ACTUALISATION
-// =================================================================
-// Le transport est choisi une fois pour toutes dans lib/api/client.js : ce hook est
-// identique en mode fixtures et en mode API. `catalog` / `schema` sont les coordonnées
-// ducklake, de simples arguments de requête : ils voyagent dans `variables`, jamais en
-// en-têtes.
-
-function fetchLastRefresh([, catalog, schema]) {
-  return request(GET_LAST_REFRESH, { catalog, schema })
-    .then((data) => data.getLastRefresh);
-}
-
-/**
- * Fetches the last refresh date of a catalog.
- *
- * Backed by SWR: caches and deduplicates requests sharing the same
- * `['lastRefresh', catalog, schema]` key across component instances.
- *
- * @param {Object} [params]
- * @param {string} [params.catalog] - Ducklake catalog.
- * @param {string} [params.schema] - Ducklake schema.
- * @returns {{refreshedAt: (string|null), rowCount: (number|null), loading: boolean, error: (Error|null)}}
- */
-export function useLastRefresh({ catalog, schema } = {}) {
-  const { data, error, isLoading } = useSWR(['lastRefresh', catalog, schema], fetchLastRefresh);
-
-  // En cas d'échec, on renvoie un état vide + `error` : masquer la panne derrière une
-  // date de démonstration tromperait le consommateur.
-  if (error) {
-    return { refreshedAt: null, rowCount: null, loading: isLoading, error };
-  }
-
-  return {
-    refreshedAt: data?.refreshedAt ?? null,
-    rowCount: data?.rowCount ?? null,
-    loading: isLoading,
-    error: null,
-  };
-}
-```
-
-```jsx
-// 5 — consommation dans un composant client
-'use client';
-
-import { useLastRefresh } from '@/features/table/sources/useLastRefresh';
-
-const RefreshNotice = ({ catalog }) => {
-  const { refreshedAt, rowCount, loading, error } = useLastRefresh({ catalog });
-
-  if (loading) return <p>Chargement…</p>;
-  if (error) return <p role="alert">Actualisation inconnue : {error.message}</p>;
-
-  return (
-    <p>
-      {rowCount} lignes, actualisées le{' '}
-      <time dateTime={refreshedAt}>{new Date(refreshedAt).toLocaleDateString('fr')}</time>
-    </p>
-  );
-};
-
-export default RefreshNotice;
-```
-
-```bash
-# 6 — vérifier que le document est valide vis-à-vis du schéma de l'API
-npm run check:gql
-```
-
-Cette dernière commande échouera tant que `getLastRefresh` n'existe pas dans
-`scripts/schema.graphql` — c'est précisément son rôle. Cette copie ne s'édite pas : elle
-vient de l'API, et `npm run sync:schema` la rafraîchit. Quand l'API publie la nouvelle
-opération, montez la version épinglée, et la vérification passe.
+<CardLinks>
+<CardLink href="/tutorials/pages-from-json" title="Ajouter des pages depuis le manifeste JSON">
+Crée les pages d'indicateur que ces données alimentent.
+</CardLink>
+<CardLink href="/features/chart" title="Chart">
+Décrit les tracés et les props du graphique.
+</CardLink>
+<CardLink href="/features/table" title="Table">
+Décrit le tableau, ses filtres et ses exports.
+</CardLink>
+</CardLinks>

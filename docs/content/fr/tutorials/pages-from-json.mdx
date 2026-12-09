@@ -1,255 +1,247 @@
 ---
 title: Ajouter des pages depuis le manifeste JSON
-description: Ajouter une page en ajoutant un nœud au manifeste de site.
+description: Ajoute une page d'indicateur et une page de texte au site en écrivant des nœuds JSON, sans créer de composant ni de route.
 order: 2
 ---
 
-Il n'y a pas de dossier de page par URL. `config/site.config.json` décrit l'arborescence du
-site, une route attrape-tout l'aplatit en chemins, et un registre associe chaque type de
-nœud au composant qui le rend. **Ajouter une page, c'est ajouter un nœud** — et deux cents
-indicateurs, c'est un tableau JSON, éventuellement produit par un appel à votre API.
+À la fin de ce tutoriel, votre site compte deux pages de plus : un indicateur et une page de texte rédigée en Markdown. Chaque page est un nœud de `config/site.config.json`, le **manifeste** du site. Une route unique lit le manifeste, et un gabarit de page rend chaque nœud selon son `type`.
 
-Le manifeste est aussi la source de l'arbre de navigation du header et de l'index de
-recherche. Les trois ne peuvent donc pas diverger : ils sont dérivés du même fichier par les
-mêmes fonctions.
+Le header et l'index de recherche dérivent du même fichier. La navigation, la recherche et les routes ne peuvent donc pas diverger.
 
-## Anatomie du manifeste
+## Prérequis
 
-```jsonc
+- Le dépôt est installé (`npm install`). Voir [Installation](/introduction/installation).
+- Un éditeur qui lit les JSON Schema, comme VS Code. Il complète les clés du manifeste grâce à sa ligne `$schema`.
+
+## Ajouter deux pages
+
+<Steps>
+<Step title="Lancer le site">
+
+```bash
+npm run dev
+```
+
+Ouvrez `http://localhost:3000/fr`. L'accueil s'affiche, et la navigation liste « Comptabilité Nationale », « Finances Publiques » et « À propos ».
+
+</Step>
+<Step title="Ajouter un indicateur">
+
+Ouvrez `config/site.config.json`. Ajoutez un nœud `indicator` dans les `children` de « Finances Publiques ».
+
+```json title="config/site.config.json"
 {
-  "$schema": "./schema/site.schema.json",
-  "site": {
-    "title": "Dashboard Template",
-    "description": "Template de tableau de bord pour visualiser des modèles statistiques.",
-    "locales": ["fr", "en"],
-    "defaultLocale": "fr"
-  },
-  "navigation": {
-    "type": "sidebar",
-    "useSwitcher": false,
-    "tree": [ /* … les nœuds … */ ]
+  "path": "/dette-publique",
+  "name": { "fr": "Dette publique", "en": "Public debt" },
+  "type": "indicator",
+  "description": {
+    "fr": "Dette des administrations publiques.",
+    "en": "General government debt."
   }
 }
 ```
 
-**`site`** alimente les métadonnées de Next — `title` devient le titre d'onglet et le
-gabarit des titres de page, `description` la balise `meta`, `locale` l'attribut
-`<html lang>`, qui décide de la prononciation par les lecteurs d'écran et de la césure
-typographique.
+Ouvrez `http://localhost:3000/fr/finances-publiques/dette-publique`. Le titre « Dette publique », un graphique et un tableau s'affichent. Les pages d'indicateur lisent les données de l'API, ou les fixtures locales sans API (voir [Connecter le dashboard à son API GraphQL](/tutorials/graphql-api)).
 
-**`navigation.type`** choisit la disposition du header : `topbar` déroule l'arbre en menus
-horizontaux (arbres larges et peu profonds), `sidebar` l'affiche dans un panneau latéral
-repliable (arbres profonds ou nombreux), et `auto` — la valeur par défaut quand la clé est
-absente — décide d'après la profondeur de l'arbre : barre haute jusqu'à deux niveaux (des
-entrées, puis un menu déroulant), sidebar au-delà. C'est une valeur à changer, pas du code.
+<Callout tone="warning">
+Le `path` est relatif au parent. Le nœud ci-dessus répond à `/finances-publiques/dette-publique` parce que son parent porte `/finances-publiques`. N'écrivez pas le chemin complet.
+</Callout>
 
-**`navigation.linkedNodes`** dit quels nœuds sont des liens. `leaves` : seules les feuilles
-mènent à une page, un nœud interne ne fait qu'ouvrir ses enfants (sa page, si elle existe,
-reste atteignable par son URL et par la recherche). `all` : les nœuds internes sont aussi
-des liens, et `npm run validate:config` exige un `path` à chacun. `auto` — le défaut — :
-un nœud interne est un lien si, et seulement si, il porte un `path`. Dans la sidebar, le
-libellé d'un nœud interne-lien mène à sa page et le chevron voisin ne sert qu'à déplier ;
-dans la barre haute, c'est l'en-tête du menu déroulant.
+</Step>
+<Step title="Valider le manifeste">
 
-**Un dossier** est un nœud interne sans `path` : ni page, ni `type`, ni segment d'URL. Ses
-enfants se montent sur l'ancêtre le plus proche qui a un chemin — un dossier « Pays » qui
-contient `/france` et `/allemagne` donne `/france` et `/allemagne`, pas `/pays/france`. Deux
-pages ne peuvent pas résoudre vers la même URL : `validate:config` le vérifie.
-
-**`navigation.useSwitcher`**, en mode `sidebar` uniquement : les nœuds de premier niveau ne
-sont plus listés dans le panneau mais proposés dans un sélecteur en tête, qui n'affiche que
-la sous-arborescence choisie. Utile quand le site se divise en quelques grands espaces
-indépendants.
-
-**La ligne `$schema` est celle qui compte le plus au quotidien.** Elle déclare le JSON
-Schema du fichier, et votre éditeur — VS Code le fait nativement — vous donne alors
-l'autocomplétion des clés, la liste des valeurs admises et la documentation de chaque
-propriété en infobulle, pendant que vous tapez. Pour un fichier de configuration, cela vaut
-mieux qu'un chapitre de documentation. En ligne de commande, `npm run validate:config`
-vérifie le même contrat ; il fait partie de `npm run verify`.
-
-## Un nœud de navigation
-
-```jsonc
-{
-  "path": "/pib",
-  "name": "PIB",
-  "type": "indicator",
-  "description": "Produit intérieur brut, en volume, base 2020.",
-  "searchable": true,
-  "children": [ /* … sous-pages … */ ]
-}
+```bash
+npm run validate:config
 ```
 
-| Clé | Rôle |
+La commande répond `manifeste valide` et compte les nœuds. Elle refuse un `type` inconnu, deux pages qui résolvent vers la même URL et un fichier de contenu introuvable. Elle fait aussi partie de `npm run verify`.
+
+</Step>
+<Step title="Écrire le texte d'une page">
+
+Créez un fichier Markdown par langue dans `config/content/pages/`. Il commence à ses titres de niveau 2, parce que le titre de la page vient du manifeste.
+
+```md title="config/content/pages/methodologie.fr.md"
+## Sources
+
+Les séries viennent de l'API du projet.
+Voir la [dette publique](/finances-publiques/dette-publique).
+
+## Méthode
+
+| Étape | Traitement |
 |---|---|
-| `path` | Segment d'URL **relatif au parent**, précédé d'une barre oblique. Minuscules, chiffres et traits d'union. La racine s'écrit `/`. |
-| `name` | Libellé affiché : navigation, fil d'Ariane, résultats de recherche. Accents et majuscules bienvenus. |
-| `type` | Le gabarit qui rend la page. Doit exister dans `src/config/pageTypes.js`. |
-| `source` | Pages de type `content` seulement, et obligatoire pour elles : le fichier Markdown ou MDX du corps de la page. Voir [Pages de contenu rédigé](#pages-de-contenu-redige). |
-| `description` | Facultatif. Alimente la métadonnée de la page **et** la recherche, où il est indexé au même titre que `name`. |
-| `searchable` | Facultatif, `true` par défaut. À `false`, la page reste navigable mais sort de l'index de recherche. |
-| `children` | Facultatif. **Omettez la clé** sur une page terminale — n'écrivez ni `null` ni `[]`. |
+| Collecte | Import trimestriel |
+| Calcul | Moyenne par pays |
+```
 
-**Le piège est `path`.** Il est relatif à son parent, et le chemin complet est la
-concaténation des `path` des ancêtres : un nœud `/pib` sous `/france` sous
-`/comptabilite-nationale` répond à `/comptabilite-nationale/france/pib`. N'écrivez pas le
-chemin complet — vous obtiendriez `/comptabilite-nationale/france/comptabilite-nationale/france/pib`.
-La concaténation est faite une seule fois, à la frontière, par
-`resolveNavigationTree` ; tout ce qui est en aval travaille sur des chemins absolus.
+Créez `methodologie.en.md` avec la version anglaise. Un lien interne s'écrit comme un `path` complet du manifeste, sans la langue. Le rendu ajoute `/fr` ou `/en`.
 
-Notez aussi qu'un nœud parent est **lui-même une page**. `/comptabilite-nationale` a des
-enfants et son propre gabarit (`indicator_group`, qui liste ses sous-pages) : ce n'est pas
-un simple dossier de regroupement.
+</Step>
+<Step title="Déclarer la page de texte">
 
-## Pages de contenu rédigé
+Ajoutez un nœud `content` à la racine de l'arbre, avant « À propos ». Son `source` désigne les fichiers, relativement à `config/content/`.
 
-Méthodologie, sources, mentions légales, présentation du projet : une page de **texte** est
-un nœud de type `content`, dont le corps vient d'un fichier Markdown ou MDX désigné par
-`source`. Rien d'autre à écrire — ni composant, ni route.
-
-```jsonc
+```json title="config/site.config.json"
 {
   "path": "/methodologie",
   "name": { "fr": "Méthodologie", "en": "Methodology" },
   "type": "content",
-  "source": { "fr": "pages/methodologie.fr.md", "en": "pages/methodologie.en.md" },
-  "description": { "fr": "Sources et méthodes de calcul.", "en": "Sources and methods." }
+  "source": {
+    "fr": "pages/methodologie.fr.md",
+    "en": "pages/methodologie.en.md"
+  },
+  "description": {
+    "fr": "Sources et méthodes de calcul.",
+    "en": "Sources and methods."
+  }
 }
 ```
 
-- **Où vivent les fichiers.** `source` est relatif à `config/content/`, à côté de
-  `home.json` : tout le contenu rédigé du site est au même endroit. Un chemin seul sert
-  toutes les langues ; un objet `{ fr, en }` donne un fichier par langue, et une langue
-  sans fichier affiche celui de la langue par défaut.
-- **Titre et chapeau.** Ce sont le `name` et la `description` du nœud, rendus en tête de
-  page comme partout. Le fichier commence donc à ses titres de niveau 2 (`##`). Un bloc
-  `---` de frontmatter éventuel est ignoré.
-- **`.md` ou `.mdx`.** Un `.md` est du Markdown (CommonMark et extensions GFM : tableaux,
-  listes de tâches, liens nus) ; un `<` ou une accolade s'y écrivent tels quels. Un `.mdx`
-  accepte en plus du JSX : les composants déclarés dans
-  `src/page-templates/components/ContentPage/contentComponents.jsx` s'y utilisent sans
-  `import` — ajoutez-y une clé pour en offrir un nouveau.
-- **Liens internes.** Ils s'écrivent comme les chemins du manifeste, sans langue :
-  `[le PIB](/comptabilite-nationale/france/pib)`. La langue de la page leur est ajoutée au
-  rendu, et ils sont routés côté client. Les images de `public/` s'écrivent de même
-  (`![Schéma](/images/schema.svg)`) et reçoivent le sous-chemin de déploiement.
-- **Contrôles.** Le schéma refuse un chemin absolu, un `..` ou une autre extension ;
-  `npm run validate:config` vérifie que chaque fichier existe, langue par langue.
+Relancez `npm run validate:config`, puis ouvrez `http://localhost:3000/fr/methodologie`. La page affiche le titre et le chapeau du nœud, puis vos deux sections et le tableau. Le lien mène à `/fr/finances-publiques/dette-publique`.
 
-Le fichier est compilé côté serveur par `@mdx-js/mdx`, au build pour l'export statique :
-la page publiée est du HTML, sans aucun JavaScript de compilation envoyé au navigateur.
-Le texte n'est pas indexé par la recherche du site, seuls le `name`, la `description` et
-les `keywords` du nœud le sont.
+</Step>
+<Step title="Rendre les pages trouvables">
 
-## Ajouter un type de page
+```bash
+npm run build:search
+```
 
-`src/config/pageTypes.js` est le chaînon entre le manifeste et le rendu. La route
-attrape-tout ne connaît que ce registre — elle n'a aucune connaissance des types eux-mêmes.
+La commande régénère `public/search-index.fr.json` et `public/search-index.en.json` depuis le manifeste. `npm run dev` la lance déjà au démarrage. Rechargez la page, puis cherchez « dette » ou « méthodologie » dans la barre du header. Les deux pages apparaissent.
 
-```js
+Seuls le `name`, la `description` et les `keywords` du nœud sont indexés, pas le texte du fichier. Voir [Configurer la barre de recherche](/tutorials/search-bar).
+
+</Step>
+<Step title="Annuler l'essai">
+
+Si vous avez suivi ce tutoriel pour l'exercice, retirez les deux nœuds et les fichiers `methodologie.*.md`, puis relancez `npm run build:search`.
+
+</Step>
+</Steps>
+
+## Référence du manifeste
+
+Le manifeste a deux clés racine, `site` et `navigation`. Les tableaux suivants décrivent leurs clés. Le schéma `config/schema/site.schema.json` fait foi, et l'éditeur l'affiche en infobulle.
+
+### Identité du site
+
+| Clé | Rôle |
+|---|---|
+| `title` | Titre d'onglet et gabarit des titres de page. |
+| `description` | Balise `meta description` du site. |
+| `locales` | Langues servies, dans l'ordre de préférence. Chacune donne le premier segment d'URL et exige un dictionnaire. |
+| `defaultLocale` | Langue de repli. Elle sert quand une traduction manque. |
+| `localeCountries` | Facultatif. Pays du drapeau de chaque langue (`{ "en": "GB" }`). |
+
+### Navigation
+
+| Clé | Valeurs | Effet |
+|---|---|---|
+| `type` | `auto` (défaut), `topbar`, `sidebar` | Disposition du [header](/features/header). `auto` choisit la barre haute jusqu'à deux niveaux d'arbre, et la sidebar au-delà. |
+| `linkedNodes` | `auto` (défaut), `leaves`, `all` | Nœuds qui sont des liens. `auto` lie un nœud interne s'il porte un `path`. `all` exige un `path` partout. |
+| `useSwitcher` | `false` (défaut), `true` | Mode `sidebar` seulement. Propose les nœuds de premier niveau dans un sélecteur. |
+| `tree` | Liste de nœuds | Arborescence des pages, dans l'ordre d'affichage. |
+
+### Nœud de navigation
+
+| Clé | Rôle |
+|---|---|
+| `path` | Segment d'URL relatif au parent, en minuscules, chiffres et traits d'union. La racine s'écrit `/`. |
+| `name` | Libellé de la navigation, du fil d'Ariane et de la recherche. Une chaîne, ou un objet `{ fr, en }`. |
+| `type` | Gabarit de la page, parmi les types du tableau suivant. Obligatoire avec un `path`. |
+| `source` | Pages `content` seulement, et obligatoire pour elles. Fichier Markdown ou MDX du corps. |
+| `description` | Facultatif. Alimente la métadonnée de la page et la recherche. |
+| `keywords` | Facultatif. Synonymes qui font trouver la page sans s'afficher. |
+| `searchable` | Facultatif, `true` par défaut. À `false`, la page sort de la recherche. |
+| `children` | Facultatif. Omettez la clé sur une page terminale, sans écrire `null` ni `[]`. |
+
+Un nœud parent est lui-même une page. Un nœud sans `path` est un **dossier** : il n'a ni page, ni `type`, ni segment d'URL. Ses enfants se montent sur l'ancêtre le plus proche qui porte un chemin.
+
+### Types de page
+
+| `type` | Gabarit | Ce que la page affiche |
+|---|---|---|
+| `home` | `HomePage` | Un bandeau et des cartes de lien, lus dans `config/content/home.json`. Voir [Page d'accueil](/pages/home). |
+| `indicator` | `IndicatorPage` | Des chiffres clés, un [filtre](/features/multi-criterion-menu), un [graphique](/features/chart) et un [tableau](/features/table). Voir [Page de détail](/pages/detail). |
+| `indicator_group` | `IndicatorGroupPage` | La liste des sous-pages du nœud. |
+| `content` | `ContentPage` | Le texte du fichier désigné par `source`. |
+
+### Fichiers de contenu
+
+| Règle | Détail |
+|---|---|
+| Emplacement | `source` est relatif à `config/content/`, sans chemin absolu ni `..`. |
+| Langues | Un chemin seul sert toutes les langues. Un objet `{ fr, en }` donne un fichier par langue. Une langue sans fichier affiche celui de la langue par défaut. |
+| Format | `.md` accepte le Markdown et les tableaux GFM. `.mdx` accepte aussi les composants de `src/page-templates/components/ContentPage/contentComponents.jsx`, sans `import`. |
+| Images | Une image de `public/` s'écrit `![Schéma](/images/schema.svg)`. Le rendu ajoute le sous-chemin de déploiement. |
+| Contrôle | `npm run validate:config` vérifie que chaque fichier existe, langue par langue. |
+
+Le texte est compilé côté serveur, au build pour l'export statique. La page publiée est du HTML, sans JavaScript de compilation.
+
+## Aller plus loin
+
+### Ajouter un type de page
+
+Une page d'un type existant ne demande qu'un nœud. Un nouveau type demande trois gestes.
+
+<Steps>
+<Step title="Écrire le gabarit">
+
+Créez le composant sous `src/page-templates/components/`. Il reçoit le nœud en prop `node`, avec ses chemins déjà absolus. Il ne rend pas de `<main>`, parce que la route en pose un pour toutes les pages.
+
+</Step>
+<Step title="Enregistrer le type">
+
+Ajoutez une entrée à `PAGE_TYPES`. Le champ `query` documente l'opération GraphQL du gabarit. Il vaut `null` sans donnée d'API.
+
+```js title="src/config/pageTypes.js"
 export const PAGE_TYPES = {
-    home: { component: HomePage, query: null },
-    indicator: { component: IndicatorPage, query: GET_FACT_TABLE_WITH_METADATA },
-    indicator_group: { component: IndicatorGroupPage, query: null },
+    // …
     content: { component: ContentPage, query: null },
 };
 ```
 
-Trois gestes, dans cet ordre :
+</Step>
+<Step title="Déclarer le type au schéma">
 
-1. **Écrire le composant** sous `src/page-templates/components/`. Il reçoit une seule prop,
-   `node` — le nœud du manifeste, chemins déjà résolus en absolu. Il ne rend **pas** de
-   `<main>` : la route en pose un pour toutes les pages générées, et l'imbriquer serait
-   invalide.
-2. **L'enregistrer ici.**
-3. **Ajouter le type à l'énumération** de `config/schema/site.schema.json`.
+Ajoutez le nom du type à l'énumération `type` de `config/schema/site.schema.json`. Les clés de `PAGE_TYPES` et cette énumération doivent rester identiques. Un type absent du registre passe `validate:config`, puis la route sert un 404 et journalise l'erreur pendant `next build`.
 
-Cette énumération et les clés du registre doivent rester le miroir l'une de l'autre. Un type
-validé par le schéma mais absent du registre passe `validate:config` et produit une page
-introuvable — la route le journalise avant d'appeler `notFound()`, de sorte que l'erreur est
-visible dans la sortie de `next build` plutôt que silencieuse.
+</Step>
+</Steps>
 
-Le champ `query` est **déclaratif** : il documente l'opération GraphQL que le gabarit
-consomme, et c'est ce qu'un futur préchargement au build lirait pour savoir quoi demander.
-L'appel lui-même reste dans le composant de page, seul à savoir construire ses variables.
+### Réglages de la route
 
-**Ajouter une page d'un type déjà enregistré ne demande rien de tout cela** — juste un nœud
-dans le manifeste. C'est tout l'objet du mécanisme.
+La route unique est `src/app/(site)/[locale]/[[...slug]]/page.site.jsx`. Elle aplatit l'arbre en chemins, pour chaque langue, dans `generateStaticParams`.
 
-### Comment les routes sont produites
+| Réglage | Effet |
+|---|---|
+| `dynamicParams = false` | Un chemin absent du manifeste n'est pas rendu à la demande. Il sert le 404. |
+| `revalidate = 3600` | Le HTML se régénère en arrière-plan toutes les heures. Un build lancé pendant une panne d'API ne fige pas un rendu dégradé. |
 
-```js
-// src/app/(site)/[locale]/[[...slug]]/page.site.jsx, en substance
-const treeFor = (locale) => resolveNavigationTree(siteConfig.navigation.tree, `/${locale}`);
+### Générer le manifeste depuis l'API
 
-export const generateStaticParams = async () =>
-    LOCALES.flatMap((locale) =>
-        flattenNavigation(treeFor(locale)).map((node) => ({
-            locale,
-            slug: toSegments(node.path, locale),
-        })),
-    );
-```
+Quand chaque série ou chaque entité est une page, écrire le manifeste à la main n'a pas de sens. Générez-le avant le build, à partir d'un gabarit versionné et de `getCatalogSchema`.
 
-Deux réglages de cette route méritent d'être connus avant de la modifier :
-`dynamicParams = false` — un chemin absent de `generateStaticParams` n'est pas rendu à la
-demande, il sert le 404 ; et `revalidate = 3600` — le HTML est régénéré en arrière-plan
-toutes les heures, pour qu'un build lancé pendant une indisponibilité de l'API ne fige pas
-un rendu dégradé jusqu'au déploiement suivant.
+Le gabarit est un manifeste complet. Un nœud porte le marqueur `"generated": "indicators"`, et le script y injecte une page par mesure.
 
-## Alimenter l'arbre depuis l'API au build
-
-Quand les pages sont vos données — un indicateur par série, une page par entité — écrire le
-manifeste à la main n'a pas de sens. **Générez-le avant le build.**
-
-Le manifeste est importé statiquement (`import siteConfig from '@config/site.config.json'`) :
-il doit donc exister sur disque **avant** que Next ne compile, et avant `build:search`, qui
-en dérive l'index de recherche. Un script placé en tête de `prebuild` remplit exactement ce
-créneau.
-
-```jsonc
-// package.json
-"scripts": {
-  "build:config": "node scripts/build-site-config.js",
-  "prebuild": "npm run build:config && npm run build:search && npm run build:registry && npm run build:props && npm run build:docs-index && npm run build:tokens"
+```json title="config/site.template.json"
+{
+  "path": "/indicateurs",
+  "name": "Indicateurs",
+  "type": "indicator_group",
+  "generated": "indicators"
 }
 ```
 
-Un point technique à connaître avant d'écrire ce script : **n'importez pas
-`src/lib/api/client.js` depuis un script de build.** Les modules de `src/lib/api/` sont
-écrits pour le bundler de Next et s'importent entre eux sans extension (`from './gql'`), ce
-que le résolveur ESM natif de Node ne fait pas — l'import échoue en `ERR_MODULE_NOT_FOUND`.
-Dans un script de build, adressez l'endpoint directement par `fetch` : c'est une requête
-POST et un objet JSON, la dépendance ne se justifie pas.
+Le script appelle l'endpoint par `fetch`. N'importez pas `src/lib/api/client.js` dans un script Node : ses modules s'importent sans extension de fichier, que Node ne résout pas hors du bundler.
 
-## Exemple complet
-
-Générer une page d'indicateur par mesure continue du catalogue, au build.
-
-```js
-#!/usr/bin/env node
-
-// =================================================================
-// MANIFESTE — génération de l'arbre depuis l'API, au build
-// =================================================================
-// Écrit config/site.config.json à partir de config/site.template.json, dont il ne
-// remplace QUE les enfants du nœud marqué `"generated": "indicators"`. Le reste du
-// manifeste (accueil, à propos, identité du site) reste écrit à la main.
-//
-// Doit tourner AVANT build:search et avant next build : les deux lisent le fichier
-// produit ici. D'où sa place en tête de `prebuild`.
-//
-// Pas d'import de src/lib/api/client.js : ses modules s'importent sans extension de
-// fichier, que le résolveur ESM de Node ne sait pas résoudre hors bundler. Un fetch
-// suffit — c'est un POST et un objet JSON.
-
+```js title="scripts/build-site-config.js (1/2)"
 const fs = require('fs');
 const path = require('path');
 
-const PROJECT_ROOT = path.join(__dirname, '..');
-const TEMPLATE_PATH = path.join(PROJECT_ROOT, 'config/site.template.json');
-const OUTPUT_PATH = path.join(PROJECT_ROOT, 'config/site.config.json');
+const ROOT = path.join(__dirname, '..');
+const TEMPLATE = path.join(ROOT, 'config/site.template.json');
+const OUTPUT = path.join(ROOT, 'config/site.config.json');
 const ENDPOINT = process.env.NEXT_PUBLIC_API_URL;
 
 const GET_CATALOG_SCHEMA = `
@@ -259,42 +251,12 @@ const GET_CATALOG_SCHEMA = `
       label
       typeFamily
       isCategorical
+      labelFor
     }
   }
 `;
 
-/**
- * Runs a GraphQL document against the configured endpoint.
- *
- * @param {string} document - Query document.
- * @param {Object} [variables] - Query variables.
- * @returns {Promise<Object>} The GraphQL `data` object.
- * @throws {Error} On a transport error or any GraphQL error.
- */
-async function query(document, variables = {}) {
-  const response = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: document, variables }),
-  });
-
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-  const { data, errors } = await response.json();
-  if (errors?.length) throw new Error(errors[0].message);
-
-  return data;
-}
-
-/**
- * Turns a field name into a manifest-legal path segment.
- *
- * Le schéma impose du kebab-case ASCII sur `path` : un nom de colonne accentué ou
- * en camelCase produirait un manifeste invalide, rejeté par validate:config.
- *
- * @param {string} text - Source text.
- * @returns {string} The slug.
- */
+// Un segment de `path` est du kebab-case ASCII : on retire accents et majuscules.
 const slugify = (text) =>
   String(text)
     .normalize('NFD')
@@ -302,109 +264,74 @@ const slugify = (text) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+```
 
-/**
- * Builds one `indicator` node per continuous measure of the catalog.
- *
- * @returns {Promise<Array<Object>>} The generated child nodes.
- */
-async function buildIndicatorNodes() {
-  const { getCatalogSchema } = await query(GET_CATALOG_SCHEMA);
+```js title="scripts/build-site-config.js (2/2)"
+// Sans endpoint, le script écrit le gabarit sans pages générées : le build reste possible.
+async function fetchIndicators() {
+  if (!ENDPOINT) return [];
 
-  return getCatalogSchema
-    // Les dimensions catégorielles servent à découper, pas à porter une page, et une
-    // colonne de libellés (`labelFor`) décrit un code. Seules les mesures numériques restent.
-    .filter((field) => !field.isCategorical && !field.labelFor
-      && ['INTEGER', 'NUMBER'].includes(field.typeFamily))
-    .map((field) => ({
-      path: `/${slugify(field.name)}`,
-      name: field.label,
-      type: 'indicator',
-      description: `Série ${field.label}, issue du catalogue.`,
-    }));
+  const response = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: GET_CATALOG_SCHEMA }),
+  });
+  const { data, errors } = await response.json();
+  if (errors?.length) throw new Error(errors[0].message);
+
+  // Une page par mesure : ni dimension catégorielle, ni colonne de libellés.
+  return data.getCatalogSchema
+    .filter((f) => !f.isCategorical && !f.labelFor && ['INTEGER', 'NUMBER'].includes(f.typeFamily))
+    .map((f) => ({ path: `/${slugify(f.name)}`, name: f.label, type: 'indicator' }));
 }
 
 async function main() {
-  const manifest = JSON.parse(fs.readFileSync(TEMPLATE_PATH, 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(TEMPLATE, 'utf8'));
+  const nodes = await fetchIndicators();
 
-  // Sans endpoint, on recopie le gabarit tel quel : le build reste possible hors ligne,
-  // et l'application sert alors les fixtures locales — même contrat que le client API.
-  if (!ENDPOINT) {
-    console.log('build:config : NEXT_PUBLIC_API_URL absente — arbre du gabarit conservé.');
-    fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
-    return;
-  }
+  // Le schéma refuse la clé `generated` : on la retire toujours.
+  manifest.navigation.tree = manifest.navigation.tree.map(({ generated, ...node }) =>
+    generated === 'indicators' && nodes.length ? { ...node, children: nodes } : node);
 
-  const nodes = await buildIndicatorNodes();
-
-  manifest.navigation.tree = manifest.navigation.tree.map((node) =>
-    node.generated === 'indicators'
-      // `generated` est un marqueur du gabarit, pas une clé du schéma : il doit
-      // disparaître du manifeste produit, que `additionalProperties: false` rejetterait.
-      ? { ...node, generated: undefined, children: nodes }
-      : node);
-
-  fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  fs.writeFileSync(OUTPUT, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
   console.log(`build:config : ${nodes.length} page(s) d'indicateur générée(s).`);
 }
 
-main().catch((err) => {
-  console.error('build:config : échec —', err.message);
+main().catch((error) => {
+  console.error('build:config : échec —', error.message);
   process.exit(1);
 });
 ```
 
-Le gabarit dont il part, `config/site.template.json` : tout ce qui est écrit à la main, plus
-un nœud marqué pour l'injection.
+Branchez le script dans `package.json`. Il doit tourner avant `build:search`, qui lit le manifeste pour produire l'index de recherche.
 
-```jsonc
-{
-  "$schema": "./schema/site.schema.json",
-  "site": {
-    "title": "Observatoire macroéconomique",
-    "description": "Séries et projections macroéconomiques.",
-    "locales": ["fr", "en"],
-    "defaultLocale": "fr"
-  },
-  "navigation": {
-    "type": "auto",
-    "useSwitcher": false,
-    "tree": [
-      { "path": "/", "name": "Accueil", "type": "home" },
-      {
-        "path": "/indicateurs",
-        "name": "Indicateurs",
-        "type": "indicator_group",
-        "description": "Toutes les séries du catalogue.",
-        "generated": "indicators"
-      },
-      { "path": "/a-propos", "name": "À propos", "type": "content", "source": "pages/a-propos.md" }
-    ]
-  }
-}
+```json title="package.json"
+"build:config": "node scripts/build-site-config.js",
+"dev": "npm run build:config && npm run build:search && next dev",
+"build:site": "npm run build:config && npm run build:search && cross-env STATIC_EXPORT=1 next build"
 ```
+
+Vérifiez le résultat sur le catalogue de démonstration. Lancez `npm run mock:api` dans un terminal, puis exécutez la commande suivante dans un autre.
 
 ```bash
-# Génération, validation, build. La deuxième ligne est celle qui vous dira si votre API
-# a produit un arbre invalide — un `path` en camelCase, un `type` inconnu, un `children`
-# vide — plutôt que de le découvrir sur une page blanche.
-NEXT_PUBLIC_API_URL=https://mon-api.exemple.org/graphql npm run build:config
+npx cross-env NEXT_PUBLIC_API_URL=http://localhost:4000/graphql npm run build:config
 npm run validate:config
-npm run build
 ```
 
-Sur le catalogue de démonstration, ce script produit quatorze nœuds, dont le premier est :
+Le script répond `6 page(s) d'indicateur générée(s)`, et `validate:config` accepte le manifeste.
 
-```json
-{
-  "path": "/gdp",
-  "name": "Croissance du PIB (%)",
-  "type": "indicator",
-  "description": "Série Croissance du PIB (%), issue du catalogue."
-}
-```
+<Callout tone="warning">
+Gardez dans le gabarit les pages que `config/content/home.json` cible. `validate:config` échoue sur un lien d'accueil qui ne désigne aucun nœud. Ajoutez aussi `config/site.config.json` à `.gitignore` : le fichier devient un artefact de build, et le gabarit est versionné.
+</Callout>
 
-Quatorze pages, quatorze entrées de navigation et quatorze entrées de recherche, sans qu'un
-seul fichier de route ait été écrit. Ajoutez `config/site.config.json` à votre `.gitignore`
-si vous adoptez ce montage : le fichier devient un artefact de build, et c'est
-`site.template.json` qui est versionné.
+<CardLinks>
+<CardLink href="/tutorials/graphql-api" title="Connecter le dashboard à son API GraphQL">
+Branche les pages d'indicateur sur vos données.
+</CardLink>
+<CardLink href="/tutorials/internationalization" title="Traduire l'interface et ajouter une langue">
+Ajoute une langue aux noms et aux textes du manifeste.
+</CardLink>
+<CardLink href="/tutorials/search-bar" title="Configurer la barre de recherche">
+Règle l'index que le manifeste alimente.
+</CardLink>
+</CardLinks>

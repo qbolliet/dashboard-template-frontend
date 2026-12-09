@@ -117,10 +117,13 @@ const nextConfig: NextConfig = {
 //   • remark-gfm reconnaît les extensions GitHub du Markdown, d'abord les TABLEAUX : sans
 //     lui, un tableau `| a | b |` est rendu comme un paragraphe de texte brut. Les
 //     tableaux reçoivent ensuite la classe `api-table` (src/mdx-components.jsx).
+// Un greffon rehype, donné par son chemin ABSOLU (le chargeur MDX ne résout pas un chemin
+// relatif) : rehypeCodeCaption lit `title="…"` sur la clôture d'un bloc de code et en fait
+// la légende du bloc (nom de fichier).
 const withMDX = createMDX({
   options: {
     remarkPlugins: [["remark-frontmatter", ["yaml"]], "remark-gfm"],
-    rehypePlugins: [],
+    rehypePlugins: [`${process.cwd()}/src/utils/mdx/rehypeCodeCaption.mjs`],
   },
 });
 

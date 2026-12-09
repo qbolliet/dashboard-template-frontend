@@ -67,6 +67,7 @@ import TokenComposition from '@/features/docs/components/foundations/TokenCompos
 //   | <CardLinks> + <CardLink href title>         | Grille de liens vers d'autres pages.         | serveur |
 //   | <Behaviors> + <Behavior icon? title="…">    | Cartes « comportements clés » (2 à 8).       | serveur |
 //   |   icon : nom d'export de @/components/icons |                                              |         |
+//   | ```lang title="fichier"                     | Bloc de code légendé (nom de fichier).       | serveur |
 //   | <ComponentPlayground name="…">              | Contrôles, rendu en direct, code généré.     | client  |
 //   | <UseCase title="…" example="…">             | Usage : h3 du sommaire, texte, exemple figé. | serveur |
 //   | <ComponentPreview name="…">                 | Exemple figé, onglets Aperçu / Code.         | client  |
@@ -134,7 +135,8 @@ const anchoredHeading = (Tag) => {
  * "copy this snippet into your stylesheet" cannot ship snippets that are not copyable.
  *
  * A fence without a language, or a <pre> that does not wrap a <code>, falls back to the
- * plain tag styled by `.docs-prose`.
+ * plain tag styled by `.docs-prose`. A fence written ```js title="path/to/file.js" shows
+ * that title as the caption of the block.
  *
  * @param {Object} props - Props MDX passes to the `pre` tag.
  * @param {React.ReactNode} props.children - The `<code>` element MDX nested inside.
@@ -151,7 +153,9 @@ const MdxPre = ({ children, ...props }) => {
             // MDX conserve le saut de ligne final de la clôture ```, qui ajouterait une
             // ligne vide au bas de chaque bloc.
             code={code.children.replace(/\n$/, '')}
-            lang={language ? language[1] : 'text'} />
+            lang={language ? language[1] : 'text'}
+            // Légende posée par rehypeCodeCaption à partir de ```js title="fichier".
+            caption={code['data-caption']} />
     );
 };
 
