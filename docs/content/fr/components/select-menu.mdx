@@ -39,7 +39,7 @@ En sélection multiple, la première ligne coche toutes les options visibles. La
 </Behavior>
 <Behavior icon="CogIcon" title="Clavier">
 
-La liste s'ouvre au focus ou à la saisie. `↑` et `↓` déplacent le curseur, `Entrée` choisit la ligne et `Échap` ferme la liste, mais la touche `Tab` ne la ferme pas. Le champ suit le motif ARIA `combobox`.
+La liste s'ouvre au focus ou à la saisie. `↑` et `↓` déplacent le curseur, `Entrée` choisit la ligne et `Échap` ferme la liste. Le focus reste dans le champ pendant la navigation. La liste se ferme dès que le focus quitte le menu, par `Tab`, `Maj+Tab` ou un clic ailleurs. Le champ suit le motif ARIA `combobox`.
 
 </Behavior>
 <Behavior icon="ExpandIcon" title="Liste flottante">
@@ -49,7 +49,12 @@ La liste est rendue à la racine du document, donc aucun conteneur défilant ne 
 </Behavior>
 <Behavior icon="InfoIcon" title="Chargement et erreurs">
 
-Le menu n'affiche ni indicateur de chargement ni message d'erreur. La liste indique « Aucun résultat » tant qu'elle n'a aucune option à montrer.
+Pendant le chargement, la liste porte `aria-busy="true"` et affiche « Chargement… » tant qu'elle n'a aucune option. Pendant une recherche, elle garde les options précédentes plutôt que de se vider. Un échec affiche « Impossible de charger les options. ». « Aucun résultat » n'apparaît qu'une fois la liste chargée. Avec `fieldName`, le menu suit sa propre requête. Avec `options`, passez `loading` et `error` pour afficher les mêmes états.
+
+</Behavior>
+<Behavior icon="TooltipIcon" title="Nom accessible">
+
+Le champ prend son nom, dans l'ordre, de `aria-labelledby`, de `aria-label`, puis du `<label htmlFor>` associé à son `id`. Sans aucun des trois, il s'appelle « Filtrer les options », ou « Filtrer » suivi de `fieldName`.
 
 </Behavior>
 </Behaviors>
@@ -80,6 +85,12 @@ Passez à `scopeFilters` un `FilterNode`, la forme des [filtres de l'API](/featu
 
 </UseCase>
 
+<UseCase title="Signaler le chargement ou un échec" example="select-menu-states">
+
+Quand vous chargez vous-même les `options`, passez votre état à `loading` et à `error`. Donnez un `id` au menu et posez un `<label htmlFor>` : le libellé devient le nom accessible du champ.
+
+</UseCase>
+
 <UseCase title="Afficher une valeur figée" example="select-menu-disabled">
 
 En sélection simple, `disabled` avec une valeur remplace le menu par son libellé.
@@ -88,6 +99,6 @@ En sélection simple, `disabled` avec une valeur remplace le menu par son libell
 
 ## API
 
-Avec `fieldName`, le menu charge ses options par `getSelectOptions`, ou par `getSelectOptionsTree` en mode groupé. Précisez `catalog` et `schema` quand la colonne vit hors du catalogue par défaut. La prop `labels` accepte les clés `placeholder`, `selectAll`, `remove`, `filterField`, `filterOptions`, `openList`, `closeList`, `noResults` et `outOfScope`.
+Avec `fieldName`, le menu charge ses options par `getSelectOptions`, ou par `getSelectOptionsTree` en mode groupé. Précisez `catalog` et `schema` quand la colonne vit hors du catalogue par défaut. La prop `labels` accepte les clés `placeholder`, `selectAll`, `remove`, `filterField`, `filterOptions`, `openList`, `closeList`, `noResults`, `loading`, `loadError` et `outOfScope`.
 
 <PropsTable name="SelectMenu" />

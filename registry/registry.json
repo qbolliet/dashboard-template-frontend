@@ -5113,6 +5113,28 @@
       }
     },
     {
+      "name": "select-menu-states",
+      "type": "registry:block",
+      "title": "Chargement et erreur d'une liste chargée par l'appelant",
+      "description": "Un appelant qui charge lui-même ses `options` transmet son état par `loading` et `error`. Ouvrez chaque menu : le premier affiche « Chargement… » sous `aria-busy=\"true\"`, le second son message d'erreur. Chaque menu reçoit un `id`, et le `<label htmlFor>` placé au-dessus lui donne son nom accessible.",
+      "dependencies": [],
+      "registryDependencies": [
+        "select-menu",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "registry/examples/select-menu-states.jsx",
+          "type": "registry:file",
+          "target": "~/src/examples/select-menu-states.jsx"
+        }
+      ],
+      "meta": {
+        "example": true,
+        "of": "select-menu"
+      }
+    },
+    {
       "name": "size-legend-basic",
       "type": "registry:block",
       "title": "Légende de taille d'un nuage de bulles",

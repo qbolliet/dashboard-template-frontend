@@ -280,6 +280,9 @@
   font-size: var(--font-size-sm);
   color: hsl(var(--color-text-tertiary));
   text-align: center;
+
+  // Échec du chargement des options : même ligne, en couleur d'erreur
+  &--error { color: hsl(var(--select-error-color)); }
 }
 
 // ── Cas désactivé « single avec valeur » ─────────────────────────

@@ -48,6 +48,11 @@ const DEFAULT_LABELS = {
  *   metadataToVariables), each `{ value, label, typeFamily, isCategorical,
  *   filterOperations }`. `filterOperations` is the set the API
  *   accepts on the column; the offered operations are its subset the value field can edit.
+ * @param {boolean} [variablesLoading] - The variable list is being loaded (e.g. `loading`
+ *   of useVariableMetadata): the variable menu shows its loading state instead of an
+ *   empty list.
+ * @param {(Error|boolean)} [variablesError] - The variable list could not be loaded (e.g.
+ *   `error` of useVariableMetadata): the variable menu shows its error message.
  * @param {Object<string, string>} [operationLabels] - Operation labels keyed by
  *   `FilterOperation` enum value (config/filter/operations.json, flattened by
  *   resolveOperationLabels). A missing label shows the enum value.
@@ -84,6 +89,8 @@ const CriterionMenu = ({
   onCommit,
   onRemove,
   variables,
+  variablesLoading = false,
+  variablesError = null,
   operationLabels,
   catalog,
   valuesScope,
@@ -166,7 +173,10 @@ const CriterionMenu = ({
   const variableSelVal = toSelectValue(criterion.variable, variables);
   const operationSelVal = toSelectValue(criterion.operation, ops);
 
-  // Ids stables liant les <label htmlFor> des lignes aux combobox des selects
+  // Ids stables liant les <label htmlFor> des lignes aux combobox des selects. Sans
+  // libellés visibles (showLabels à false), aucun <label> n'est rendu : chaque select reçoit
+  // alors le libellé de sa ligne en aria-label, faute de quoi l'id seul le laisserait sans
+  // nom accessible.
   const uid = useId();
   const variableId = `${uid}-variable`;
   const operationId = `${uid}-operation`;
@@ -190,7 +200,10 @@ const CriterionMenu = ({
         tooltipText={labels.variableHint}>
         <SelectMenu
           id={variableId}
+          aria-label={showLabels ? undefined : labels.variable}
           options={variables}
+          loading={variablesLoading}
+          error={variablesError}
           value={variableSelVal}
           disabled={lockedVariable}
           validate={validate}
@@ -204,6 +217,7 @@ const CriterionMenu = ({
           tooltipText={labels.operationHint}>
           <SelectMenu
             id={operationId}
+            aria-label={showLabels ? undefined : labels.operation}
             options={ops}
             clearable={false}
             value={operationSelVal}

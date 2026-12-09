@@ -68,6 +68,10 @@ const makeBlank = (id) => ({
  * @param {boolean} [showConnectors=true] - Renders the connector between cards.
  * @param {Object[]} [variables=[]] - Variable metadata list, each `{ value, label,
  *   typeFamily, isCategorical, filterOperations }`.
+ * @param {boolean} [variablesLoading=false] - The variable list is being loaded; forwarded
+ *   to every card's variable menu (see CriterionMenu).
+ * @param {(Error|boolean)} [variablesError=null] - The variable list could not be loaded;
+ *   forwarded to every card's variable menu (see CriterionMenu).
  * @param {Object<string, string>} [operationLabels={}] - Operation labels keyed by
  *   `FilterOperation` enum value (see CriterionMenu).
  * @param {string} [catalog] - API catalog forwarded to the cards' value primitives.
@@ -135,6 +139,8 @@ const MultiCriterionMenu = ({
   connectorOptions = DEFAULT_CONNECTORS,
   showConnectors = true,
   variables = [],
+  variablesLoading = false,
+  variablesError = null,
   operationLabels = {},
   catalog,
   defaultCriteria = null,
@@ -432,6 +438,8 @@ const MultiCriterionMenu = ({
                 onCommit={emit.flush}
                 onRemove={!lockedVars && criteria.length > 1 ? () => removeCriterion(i) : undefined}
                 variables={variables}
+                variablesLoading={variablesLoading}
+                variablesError={variablesError}
                 operationLabels={operationLabels}
                 catalog={catalog}
                 // Périmètre de la carte = filtre imposé par le filtre latent (avec son

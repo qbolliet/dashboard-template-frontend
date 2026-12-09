@@ -231,6 +231,8 @@ const fr = {
         openList: 'Ouvrir la liste',
         closeList: 'Fermer la liste',
         noResults: 'Aucun résultat',
+        loading: 'Chargement…',
+        loadError: 'Impossible de charger les options.',
         outOfScope: 'Hors périmètre',
     },
 

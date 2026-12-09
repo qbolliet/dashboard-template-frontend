@@ -36,7 +36,8 @@ const isComplete = (node) =>
 const MultiCriterionMenuBasic = () => {
   const [result, setResult] = useState(null);
 
-  const { fields } = useVariableMetadata();
+  // `loading` et `error` passent au menu des variables de chaque carte.
+  const { fields, loading, error } = useVariableMetadata();
   const variables = metadataToVariables(fields);
 
   // `balanced` dit si les parenthèses se referment : une clause déséquilibrée
@@ -47,6 +48,8 @@ const MultiCriterionMenuBasic = () => {
     <>
       <MultiCriterionMenu
         variables={variables}
+        variablesLoading={loading}
+        variablesError={error}
         operationLabels={operationLabels}
         onChange={setResult}
         showLabels

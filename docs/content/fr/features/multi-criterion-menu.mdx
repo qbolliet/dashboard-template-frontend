@@ -181,7 +181,7 @@ Passez `dependentValues={false}` quand les critères se choisissent indépendamm
 
 ### Données attendues
 
-Passez à `variables` le résultat de `metadataToVariables`, et à `operationLabels` celui de `resolveOperationLabels`. La page [CriterionMenu](/features/criterion-menu) décrit leur forme et les opérations proposées par type de colonne.
+Passez à `variables` le résultat de `metadataToVariables`, et à `operationLabels` celui de `resolveOperationLabels`. `variablesLoading` et `variablesError` reçoivent le `loading` et l'`error` de `useVariableMetadata`, et chaque carte les affiche dans son menu des variables. La page [CriterionMenu](/features/criterion-menu) décrit leur forme et les opérations proposées par type de colonne.
 
 `defaultCriteria` est lu au montage. Chaque élément reprend la forme de `criteria`, et `connectorBefore` le relie au précédent.
 

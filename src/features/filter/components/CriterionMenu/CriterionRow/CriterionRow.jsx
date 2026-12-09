@@ -34,7 +34,9 @@ const CriterionRow = ({
       {showLabel && (
         <LabelTag className="criterion-row__label" htmlFor={htmlFor}>
           <span>{label}</span>
-          {step != null && <span className="criterion-step">{step}</span>}
+          {/* Numéro d'étape purement visuel : masqué des aides techniques, sinon il
+              s'accolerait au nom accessible du champ (« Variable1 »). */}
+          {step != null && <span className="criterion-step" aria-hidden="true">{step}</span>}
         </LabelTag>
       )}
       {/* Sans label, le champ est enveloppé d'un tooltip (block = pleine largeur) */}

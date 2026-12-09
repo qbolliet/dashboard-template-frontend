@@ -144,7 +144,8 @@ function fetchSelectOptions([, fieldName, catalog, grouped, searchTerm, schema, 
  *   baseValues: ?Set<string>, loading: boolean, error: (Error|null) }} Flat options,
  *   grouped options ([{ group, options }]), the resolved mode, whether the unfiltered list
  *   is complete, the values of that list when it is complete (`null` while unknown or
- *   truncated: membership cannot be told), loading flag and error.
+ *   truncated: membership cannot be told), loading flag (the field's schema, when the mode
+ *   must be deduced from it, counts) and error.
  */
 export function useSelectOptions({
   fieldName, catalog, schema, grouped: groupedProp, groupField, searchTerm, scopeFilters, enabled = true,
@@ -195,7 +196,12 @@ export function useSelectOptions({
     grouped,
     exhaustive: base.data?.exhaustive ?? false,
     baseValues,
-    loading: base.isLoading || (searchKey ? search.isLoading : false),
+    // Chargement : schéma du champ encore attendu (mode à déduire), liste de référence ou
+    // recherche serveur en cours. La requête de schéma compte : sans elle, le menu
+    // conclurait « aucun résultat » avant même d'avoir demandé ses options.
+    loading: (enabled && !!fieldName && !known && !ready)
+      || base.isLoading
+      || (searchKey ? search.isLoading : false),
     error: base.error ?? search.error ?? null,
   };
 }

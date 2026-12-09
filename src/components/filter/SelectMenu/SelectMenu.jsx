@@ -24,6 +24,8 @@ const DEFAULT_LABELS = {
   openList: 'Ouvrir la liste',
   closeList: 'Fermer la liste',
   noResults: 'Aucun résultat',
+  loading: 'Chargement…',
+  loadError: 'Impossible de charger les options.',
   outOfScope: 'Hors périmètre',
 };
 
@@ -57,20 +59,35 @@ const OUT_OF_SCOPE_GROUP = '__out-of-scope__';
  *   global options. Ignored with static `options`. Undefined (default): whole column.
  * @param {{value: string, label: string}[]} [options] - Liste statique d'options ;
  *   si fournie, court-circuite useSelectOptions (filtrage client uniquement, groupé non supporté).
+ * @param {boolean}  [loading]    - The options are being loaded. For a caller that loads
+ *   the static `options` itself; with `fieldName`, it adds to the loading state of the
+ *   internal request. While loading, the list shows its current options under
+ *   `aria-busy="true"`, or `labels.loading` when it has none.
+ * @param {(Error|boolean)} [error] - The options could not be loaded (same scope as
+ *   `loading`): the list shows `labels.loadError` above the options it still has. The
+ *   empty message (`labels.noResults`) only appears outside loading and error.
  * @param {Array}    value        - Tableau des valeurs sélectionnées [{value, label}].
  * @param {Function} onChange     - (newValues: {value, label}[]) => void.
- * @param {boolean}  [disabled]
+ * @param {boolean}  [disabled]   - Disables the menu. A single-select menu holding one value
+ *   then renders its label alone, without field nor list.
  * @param {string}   [placeholder] - Placeholder naming THIS menu. Falls back to
  *   `labels.placeholder`, the generic wording.
  * @param {Object}   [labels] - Wording overrides, merged over the French defaults.
  * @param {boolean}  [compact]    - Variante compacte (hauteur réduite, petits caractères, centré).
  * @param {boolean}  [validate]   - Active la coloration succès quand une valeur est choisie
  *   (aucune validation réelle : simple retour visuel « rempli »). Désactivé par défaut.
- * @param {string}   [id]         - Id appliqué à l'input combobox, pour un <label htmlFor>
- *   externe ; sert aussi de base aux ids ARIA du listbox (unicité entre instances).
+ * @param {string}   [id]         - Id of the combobox input, for an external
+ *   `<label htmlFor>`; also the base of the listbox ARIA ids (unique across instances).
+ *   With an `id` and no `aria-label` / `aria-labelledby`, the input gets no `aria-label`:
+ *   the caller's `<label htmlFor={id}>` names it.
+ * @param {string}   [aria-labelledby] - Id(s) of the element(s) naming the combobox.
+ *   Highest priority: no `aria-label` is set alongside it.
+ * @param {string}   [aria-label] - Accessible name of the combobox, for a caller that
+ *   renders no visible label. Second priority, after `aria-labelledby`. Without either
+ *   and without `id`, the name is `labels.filterField` (with `fieldName`) or
+ *   `labels.filterOptions`.
  * @param {string}   [className]  - Classe(s) additionnelle(s) fusionnée(s) sur le conteneur racine.
  * @param {Object}   [style]      - Styles inline additionnels fusionnés sur le conteneur racine.
- * @param {boolean}  [disabled] - Disables the menu.
  * @returns {JSX.Element}
  */
 const SelectMenu = ({
@@ -83,6 +100,8 @@ const SelectMenu = ({
   grouped: groupedProp,
   scopeFilters,
   options,
+  loading: loadingProp = false,
+  error: errorProp = false,
   value = [],
   onChange,
   disabled = false,
@@ -90,6 +109,8 @@ const SelectMenu = ({
   compact = false,
   validate = false,
   id,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   className = '',
   style,
   labels: labelOverrides,
@@ -125,10 +146,19 @@ const SelectMenu = ({
   // `scopeFilters` restreint les options au périmètre (cf. docstring).
   const {
     options: hookOptions, groups: hookGroups, grouped: hookGrouped, baseValues,
+    exhaustive, loading: hookLoading, error: hookError,
   } = useSelectOptions({
     fieldName, catalog, schema, grouped: groupedProp, groupField, scopeFilters,
     searchTerm: debouncedFilter, enabled: !options,
   });
+
+  // État de chargement : celui de l'appelant (props) s'ajoute à celui du hook. En mode
+  // API, une recherche encore dans le délai d'amorti compte aussi comme un chargement
+  // quand la liste de référence est tronquée : la réponse viendra du serveur, et le
+  // filtrage local des options déjà là ne dit pas encore « aucun résultat ».
+  const searchPending = !options && !exhaustive && filter.trim() !== debouncedFilter.trim();
+  const loading = loadingProp || hookLoading || searchPending;
+  const error = Boolean(errorProp || hookError);
 
   // Mode statique : filtrage client sur la prop `options` ; groupé non supporté.
   const grouped = !options && hookGrouped;
@@ -262,6 +292,28 @@ const SelectMenu = ({
 
   // ── Effets ──────────────────────────────────────────────────────
 
+  // Fermeture quand le focus quitte le composant (Tab, Maj+Tab, focus déplacé par script).
+  // `relatedTarget` est l'élément qui reçoit le focus : la liste reste ouverte s'il est
+  // dans le champ (boutons des tags) ou dans le dropdown, portalé hors de containerRef.
+  // Rien n'est empêché : Tab poursuit sa route normale. Un `relatedTarget` nul (clic sur
+  // une zone non focusable, fenêtre quittée) ferme aussi ; les clics DANS le composant
+  // n'y mènent pas, leur mousedown étant neutralisé (cf. keepFocus).
+  const handleBlur = (e) => {
+    const next = e.relatedTarget;
+    if (containerRef.current?.contains(next) || dropdownRef.current?.contains(next)) return;
+    setOpen(false);
+  };
+
+  // Ordre des événements d'un clic : mousedown → blur de l'input → click. Sans
+  // intervention, cliquer une option (un <li>, non focusable) retirerait le focus de
+  // l'input au mousedown, fermerait la liste au blur, et le click tomberait sur une liste
+  // démontée. Empêcher l'action par défaut du mousedown garde le focus en place : la
+  // liste reste ouverte jusqu'à la sélection. L'input lui-même garde son comportement
+  // natif (placement du curseur, sélection du texte, prise de focus).
+  const keepFocus = (e) => {
+    if (e.target !== filterRef.current) e.preventDefault();
+  };
+
   // Fermeture au click extérieur (mousedown sur le document). Le dropdown étant
   // portalé sur document.body, il n'est plus un descendant DOM de containerRef :
   // on vérifie aussi dropdownRef pour ne pas fermer sur un click à l'intérieur.
@@ -281,6 +333,11 @@ const SelectMenu = ({
   // l'input de filtre quand le dropdown est ouvert).
   const handleKeyDown = (e) => {
     if (!open) return;
+    // Échap ferme depuis n'importe quel élément du composant ; les autres touches ne
+    // pilotent la liste que depuis l'input (aria-activedescendant). Sur le bouton d'un
+    // tag, Entrée doit retirer le tag, pas choisir la ligne surlignée.
+    if (e.key === 'Escape') { setOpen(false); return; }
+    if (e.target !== filterRef.current) return;
 
     // Une ligne est navigable si ce n'est pas un en-tête de groupe non interactif (single)
     const isInteractive = (row) => row && (row.kind !== 'group' || allowMulti);
@@ -306,8 +363,6 @@ const SelectMenu = ({
       if (row.kind === 'all') toggleAll();
       else if (row.kind === 'group') toggleGroup(row.options);
       else toggle(row.opt);
-    } else if (e.key === 'Escape') {
-      setOpen(false);
     }
   };
 
@@ -330,8 +385,9 @@ const SelectMenu = ({
     setTimeout(() => filterRef.current?.focus(), 50);
   };
 
-  // Chevron et zone du champ hors input : bascule. La fermeture ne redonne pas le focus
-  // à l'input — son onFocus rouvrirait aussitôt la liste.
+  // Chevron et zone du champ hors input : bascule. Leur mousedown est neutralisé
+  // (keepFocus) : la fermeture laisse le focus où il était, sans repasser par l'onFocus de
+  // l'input qui rouvrirait aussitôt la liste.
   const toggleList = () => {
     if (open) setOpen(false);
     else openAndFocus();
@@ -356,6 +412,13 @@ const SelectMenu = ({
   const rowId = (i) => `${listboxId}-row-${i}`;
   // Ligne actuellement surlignée (pour aria-activedescendant de l'input)
   const activeDescendant = open && highlighted >= 0 ? rowId(highlighted) : undefined;
+
+  // Nom accessible de l'input, par priorité : aria-labelledby de l'appelant (aucun
+  // aria-label à côté), puis son aria-label, puis rien quand un `id` est fourni (le
+  // <label htmlFor> de l'appelant nomme le champ ; un aria-label le masquerait), enfin le
+  // libellé générique.
+  const defaultName = fieldName ? interpolate(labels.filterField, { field: fieldName }) : labels.filterOptions;
+  const inputAriaLabel = ariaLabelledBy ? undefined : ariaLabel ?? (id ? undefined : defaultName);
 
   // État de validité : succès dès qu'une valeur est sélectionnée
   const isSingleSelected = !allowMulti && value.length === 1;
@@ -456,7 +519,9 @@ const SelectMenu = ({
       ref={containerRef}
       className={containerClass}
       style={style}
-      onKeyDown={handleKeyDown}>
+      onKeyDown={handleKeyDown}
+      onMouseDown={keepFocus}
+      onBlur={handleBlur}>
 
       {/* Zone champ : tags (multi) ou valeur unique (single) + input de filtre */}
       <div
@@ -499,7 +564,8 @@ const SelectMenu = ({
           aria-controls={listboxId}
           aria-autocomplete="list"
           aria-activedescendant={activeDescendant}
-          aria-label={fieldName ? interpolate(labels.filterField, { field: fieldName }) : labels.filterOptions}
+          aria-label={inputAriaLabel}
+          aria-labelledby={ariaLabelledBy}
         />
       </div>
 
@@ -510,7 +576,9 @@ const SelectMenu = ({
       </button>
 
       {/* Dropdown : liste ARIA des options, portalée sur document.body pour échapper
-          à tout ancêtre scrollable/overflow (position calculée par useFloatingPosition). */}
+          à tout ancêtre scrollable/overflow (position calculée par useFloatingPosition).
+          Ses événements React remontent jusqu'au conteneur malgré le portail : son
+          mousedown passe donc par keepFocus, et le focus reste dans l'input. */}
       {open && dropdownPos && createPortal(
         <ul
           ref={dropdownRef}
@@ -518,10 +586,18 @@ const SelectMenu = ({
           className="select-dropdown"
           role="listbox"
           aria-multiselectable={allowMulti || undefined}
+          aria-busy={loading || undefined}
           style={{ position: 'fixed', top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width }}
         >
+          {/* Erreur : en tête, au-dessus des options éventuellement encore là */}
+          {error && <li className="select-empty select-empty--error" role="presentation">{labels.loadError}</li>}
           {navRows.map((row, i) => renderRow(row, i))}
-          {!hasOptionRows && <li className="select-empty" role="presentation">{labels.noResults}</li>}
+          {/* Liste vide : « Chargement… » pendant le chargement, « Aucun résultat » une fois
+              chargée. Pendant une recherche, les options précédentes restent affichées
+              (aria-busy) plutôt que remplacées par la ligne de chargement. */}
+          {!hasOptionRows && !error && (
+            <li className="select-empty" role="presentation">{loading ? labels.loading : labels.noResults}</li>
+          )}
         </ul>,
         document.body,
       )}

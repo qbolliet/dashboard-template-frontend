@@ -41,8 +41,10 @@ const INITIAL = {
 const CriterionMenuBasic = () => {
   const [criterion, setCriterion] = useState(INITIAL);
 
-  // Variables filtrables, tirées du schéma du catalogue.
-  const { fields } = useVariableMetadata();
+  // Variables filtrables, tirées du schéma du catalogue. `loading` et `error` passent
+  // au menu des variables, qui affiche « Chargement… » ou un message d'erreur plutôt
+  // qu'une liste vide.
+  const { fields, loading, error } = useVariableMetadata();
   const variables = metadataToVariables(fields).filter(
     (variable) => !variable.isCategorical && isNumericFamily(variable.typeFamily),
   );
@@ -52,6 +54,8 @@ const CriterionMenuBasic = () => {
       criterion={criterion}
       onChange={setCriterion}
       variables={variables}
+      variablesLoading={loading}
+      variablesError={error}
       operationLabels={operationLabels}
       showLabels
       validate

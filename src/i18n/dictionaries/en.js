@@ -203,6 +203,8 @@ const en = {
         openList: 'Open the list',
         closeList: 'Close the list',
         noResults: 'No results',
+        loading: 'Loading…',
+        loadError: 'The options could not be loaded.',
         outOfScope: 'Out of scope',
     },
 

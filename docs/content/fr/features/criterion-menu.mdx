@@ -29,7 +29,7 @@ Avec `validate`, la carte signale si le critère est valide ou non. Ajoutez `foo
 </Behavior>
 <Behavior icon="TooltipIcon" title="Lignes compactes">
 
-Les trois lignes n'ont pas de libellé visible par défaut, et une infobulle les décrit. `showLabels` affiche les libellés.
+Les trois lignes n'ont pas de libellé visible par défaut, et une infobulle les décrit. `showLabels` affiche les libellés. Avec ou sans eux, les menus Variable et Opération portent le libellé de leur ligne comme nom accessible.
 
 </Behavior>
 <Behavior icon="BracketLeftIcon" title="Boutons de parenthèse">
@@ -83,7 +83,7 @@ Gardez le critère dans un état et passez `setCriterion` à `onChange`. La list
 
 ### Données attendues
 
-Le composant est contrôlé : passez le critère courant à `criterion`, et `onChange` vous renvoie l'objet complet. `useVariableMetadata` lit le schéma du catalogue, et `metadataToVariables` le met à la forme de `variables`.
+Le composant est contrôlé : passez le critère courant à `criterion`, et `onChange` vous renvoie l'objet complet. `useVariableMetadata` lit le schéma du catalogue, et `metadataToVariables` le met à la forme de `variables`. Passez aussi son `loading` et son `error` à `variablesLoading` et `variablesError` : le menu des variables affiche alors « Chargement… » ou un message d'erreur, plutôt qu'une liste vide.
 
 ```jsx
 const [criterion, setCriterion] = useState({
@@ -91,12 +91,14 @@ const [criterion, setCriterion] = useState({
   operation: null,
   value: null,
 });
-const { fields } = useVariableMetadata();
+const { fields, loading, error } = useVariableMetadata();
 
 <CriterionMenu
   criterion={criterion}
   onChange={setCriterion}
   variables={metadataToVariables(fields)}
+  variablesLoading={loading}
+  variablesError={error}
   operationLabels={resolveOperationLabels(operations, 'fr', 'fr')} />
 ```
 

@@ -104,7 +104,7 @@ test.describe('section Pages — /fr/pages/detail', () => {
     });
 
     // Critère « Pays IN France », par le menu.
-    const variable = frame.getByRole('combobox', { name: 'Filtrer les options' }).first();
+    const variable = frame.getByRole('combobox', { name: 'Variable' }).first();
     await variable.click();
     await variable.pressSequentially('Pays');
     await page.getByRole('option', { name: 'Pays', exact: true }).click();

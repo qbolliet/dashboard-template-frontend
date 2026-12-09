@@ -239,6 +239,19 @@ since the copy they took.
   `docs/__tokens-global__.json`, and their colour swatches are `hsl(var(--token))`, so
   they stay right inside a frame with its own `data-theme`.
 
+- **`<SelectMenu>` — `loading` and `error` props.** A caller that loads the static
+  `options` itself passes its state: while loading, the list carries `aria-busy="true"`
+  and shows `labels.loading` (« Chargement… ») when it has no option; on failure it shows
+  `labels.loadError` (« Impossible de charger les options. »). With `fieldName`, both add
+  to the state of the menu's own request. New `loading` and `loadError` keys in the
+  `selectMenu` namespace of both dictionaries.
+- **`<CriterionMenu>` / `<MultiCriterionMenu>` — `variablesLoading` and `variablesError`
+  props.** They take the `loading` and `error` of `useVariableMetadata` and show them in
+  the variable menu of every card. The `criterion-menu-basic` and
+  `multi-criterion-menu-basic` examples pass them.
+- **Registry example `select-menu-states`.** Two menus showing the loading and error
+  states, each named by a `<label htmlFor>`.
+
 ### Changed
 
 - **The site and the documentation are two surfaces, served one at a time.** Both live
@@ -495,6 +508,26 @@ since the copy they took.
   the flow and scrolls back to the top before capturing: the frame sits right under the
   docs chrome, at the same position on every page. The references of the docs frames are
   regenerated.
+- **`<SelectMenu>` — the list closes when the focus leaves the menu.** Tab, Shift+Tab or
+  a focus moved by a script closed nothing: only Escape, a click outside or a single
+  selection did. The list now closes as soon as the focus goes outside the field and the
+  list, without holding back Tab. A click in the list keeps the focus in the input, so it
+  still selects before anything closes.
+- **`<SelectMenu>` — loading no longer reads as « Aucun résultat ».** The menu ignored
+  the loading state of its own request and showed the empty message until the options
+  arrived (or forever, on failure). It now shows « Chargement… » then the options, or an
+  error message; the schema request that decides the grouped mode counts as loading.
+  During a search, the previous options stay listed under `aria-busy`.
+- **`<SelectMenu>` — an external `<label>` names the field.** The input always carried an
+  `aria-label` (« Filtrer les options »), which hid the `<label htmlFor={id}>` of the
+  caller. The name now comes from `aria-labelledby`, then `aria-label`, then — with an
+  `id` — the caller's label, the generic wording last. The Variable and Operation menus
+  of `<CriterionMenu>` pass their row label as `aria-label` when `showLabels` is off, and
+  the step number of a visible row label is `aria-hidden` (the name is « Variable », not
+  « Variable1 »); the measures menu of `IndicatorExplorer` is named by its visible label.
+- **`<SelectMenu>` — Enter on a tag's remove button removes the tag.** With the list open,
+  Enter selected the highlighted row instead; arrows and Enter now drive the list from the
+  input only.
 
 ## [0.2.0] - 2026-10-20
 
