@@ -20,6 +20,11 @@ const STICKY_HEADER_CSS = path.join(__dirname, 'helpers', 'screenshot.css');
 // clair/sombre (`.doc-preview-frame__theme`, cf. e2e/docs/helpers/previewFrame.ts) : on
 // clique CE bouton plutôt que de changer le thème du site.
 
+// Le <svg> d'un graphique existe avant ses marques : un cliché pris entre les deux montre
+// des axes sans données. On attend qu'au moins une marque (classe `chart-marks-*`) soit montée.
+const expectChartMarks = (frame: Locator) =>
+  expect(frame.locator('[class^="chart-marks-"], [class*=" chart-marks-"]').first()).toBeAttached();
+
 test.describe('Header (playground)', () => {
   test('clair', async ({ page }) => {
     await page.goto('/fr/features/header');
@@ -41,12 +46,14 @@ test.describe('Chart (playground)', () => {
   test('clair', async ({ page }) => {
     await page.goto('/fr/features/chart');
     const frame = playgroundFrame(page, 'Chart');
+    await expectChartMarks(frame);
     await expect(frame).toHaveScreenshot('chart-playground-light.png', { stylePath: STICKY_HEADER_CSS });
   });
 
   test('sombre', async ({ page }) => {
     await page.goto('/fr/features/chart');
     const frame = playgroundFrame(page, 'Chart');
+    await expectChartMarks(frame);
     await toggleFrameTheme(frame);
     await expect(frame).toHaveScreenshot('chart-playground-dark.png', { stylePath: STICKY_HEADER_CSS });
   });

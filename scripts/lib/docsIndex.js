@@ -96,14 +96,47 @@ function stripCode(body) {
 const HEADING_PATTERN = /^(#{2,3})[ \t]+(.+?)[ \t]*$|<UseCase\b[^>]*?\btitle=(["'])(.*?)\3/gm;
 
 /**
+ * Reduces a heading to the plain text a reader sees, without inline Markdown syntax.
+ *
+ * Handles links (`[x](url)` and `![x](url)` give `x`), code spans (`` `x` `` gives `x`,
+ * content left untouched) and emphasis (`**x**`, `__x__`, `*x*`, `_x_` give `x`). An
+ * underscore inside a word (`snake_case`) is not emphasis and stays.
+ *
+ * @param {string} text - Raw heading text.
+ * @returns {string} The text as rendered.
+ */
+function stripInlineMarkdown(text) {
+  // Liens d'abord : leur libellé peut contenir du code ou de l'emphase, traités ensuite.
+  const unlinked = text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
+
+  // `split` avec un groupe capturant alterne texte (indices pairs) et contenu de code
+  // (indices impairs) : l'emphase ne s'applique qu'au texte, jamais au code.
+  return unlinked
+    .split(/`([^`]+)`/)
+    .map((part, index) =>
+      index % 2 === 1
+        ? part
+        : part
+            .replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, '$2')
+            .replace(/\*(?=\S)(.+?)(?<=\S)\*/g, '$1')
+            .replace(/(^|[^\w])_(?=\S)(.+?)(?<=\S)_(?!\w)/g, '$1$2'),
+    )
+    .join('');
+}
+
+/**
  * Extracts the h2/h3 headings of a page, in document order.
  *
  * Besides Markdown headings, the `title` of every `<UseCase>` counts as an h3: the
  * component renders it as such, with the same slug as id.
  *
- * The ids come from the SAME `slugify` that src/mdx-components.jsx (and UseCase) apply at
- * render time — that shared function is the whole contract making the table of contents
- * (and the anchors checked below) point at ids that actually exist.
+ * `text` is the heading without inline Markdown (code, emphasis, links), since the table
+ * of contents shows plain text. The ids come from the SAME `slugify` that
+ * src/mdx-components.jsx (and UseCase) apply at render time — that shared function is the
+ * whole contract making the table of contents (and the anchors checked below) point at
+ * ids that actually exist. A Markdown heading is slugged from its rendered text, as
+ * mdx-components does (the URL of a link is not part of it); a `<UseCase>` title is
+ * rendered verbatim, so it is slugged as written.
  *
  * @param {string} body - Page content, frontmatter already removed.
  * @param {Function} slugify - The shared slug function.
@@ -114,9 +147,10 @@ function extractHeadings(body, slugify) {
   const headings = [];
 
   for (const match of withoutCode.matchAll(HEADING_PATTERN)) {
-    const depth = match[1] ? match[1].length : 3;
-    const text = match[1] ? match[2] : match[4];
-    headings.push({ depth, id: slugify(text), text });
+    const isMarkdown = Boolean(match[1]);
+    const raw = isMarkdown ? match[2] : match[4];
+    const text = stripInlineMarkdown(raw);
+    headings.push({ depth: isMarkdown ? match[1].length : 3, id: slugify(isMarkdown ? text : raw), text });
   }
 
   return headings;
@@ -328,6 +362,7 @@ module.exports = {
   readFrontmatter,
   classifyFile,
   stripCode,
+  stripInlineMarkdown,
   extractHeadings,
   extractLinks,
   parsePage,

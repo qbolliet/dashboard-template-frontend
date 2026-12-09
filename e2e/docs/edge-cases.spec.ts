@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Locator } from '@playwright/test';
-import { playgroundFrame, previewFrame, clickTab } from './helpers/previewFrame';
+import { playgroundFrame, previewFrame, clickTab, expectStyled } from './helpers/previewFrame';
 import path from 'node:path';
 
 // Masque le bandeau collant de la doc dans les captures — cf. le fichier CSS et
@@ -28,6 +28,9 @@ test.describe('Chart — coercition ISO et branchement loading/error/success', (
   });
 });
 
+// 10 pays × 12 mois, cf. makeHeatmapData.
+const HEATMAP_CELL_COUNT = 120;
+
 test.describe('Chart — heatmap, deux layouts de légende', () => {
   // Instantanés win32 uniquement — cf. `testIgnore` dans playwright.config.ts.
   test.skip(!!process.env.E2E_SKIP_VISUAL, 'régression visuelle désactivée sur cet OS');
@@ -39,13 +42,25 @@ test.describe('Chart — heatmap, deux layouts de légende', () => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/fr/features/chart');
       const frame = previewFrame(page, 'Heatmap');
-      await expect(frame.locator('svg')).toBeVisible();
-      // Laisse le calcul de mise en page visx/d3 (échelles, positionnement de la légende
-      // selon la largeur) se stabiliser avant le cliché : sous charge CPU (suite complète
-      // exécutée en parallèle), la mise en page peut ne pas être encore retombée au moment
-      // où le <svg> devient visible, malgré l'attente de stabilité intégrée à Playwright.
-      // Attente d'états observables plutôt que d'un délai : polices chargées (la largeur du
-      // texte pilote le positionnement) puis deux frames d'animation (mise en page retombée).
+      // Les marques d'abord : le <svg> existe avant ses cellules, et un cliché pris entre les
+      // deux montre une grille vide. 10 pays × 12 mois (registry/examples/chart-heatmap.jsx,
+      // makeHeatmapData), chacune avec un remplissage non vide.
+      const cells = frame.locator('.chart-marks-heatmap-cell');
+      await expect(cells).toHaveCount(HEATMAP_CELL_COUNT);
+      await expect
+        .poll(() => cells.evaluateAll((nodes) => nodes.every((node) => (node.getAttribute('fill') || (node as SVGElement).style.fill) !== '')))
+        .toBe(true);
+      // Puis la légende séquentielle : sa feuille de style est appliquée (display: flex, que
+      // seule `.chart-seq-legend` pose) et sa barre a une épaisseur, signe que la disposition
+      // (verticale repliée ou horizontale pleine largeur) a été calculée.
+      await expectStyled(frame, '.chart-seq-legend', 'display', 'flex');
+      await expect
+        .poll(() =>
+          frame.locator('.chart-seq-bar, .chart-seq-bar-v').first().evaluate((bar) => bar.getBoundingClientRect().height),
+        )
+        .toBeGreaterThan(0);
+      // Polices chargées (la largeur du texte pilote le positionnement), puis deux frames
+      // d'animation pour que la mise en page visx/d3 retombe.
       await page.evaluate(
         () =>
           document.fonts.ready.then(
@@ -61,7 +76,7 @@ test.describe('Chart — heatmap, deux layouts de légende', () => {
       // `stylePath` : à 480 px, le cadre est photographié après un défilement qui le glisse
       // sous le bandeau collant, dont une hauteur variable entrait alors dans la capture.
       await expect(frame).toHaveScreenshot(`chart-heatmap-legend-${label}.png`, {
-        maxDiffPixelRatio: 0.2,
+        maxDiffPixelRatio: 0.02,
         stylePath: STICKY_HEADER_CSS,
       });
     });

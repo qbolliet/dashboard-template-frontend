@@ -6,6 +6,7 @@ import { isDocsLink, splitDocsLink } from '../../src/features/docs/utils/docsLin
 const {
   readFrontmatter,
   classifyFile,
+  stripInlineMarkdown,
   extractHeadings,
   extractLinks,
   parsePage,
@@ -90,6 +91,45 @@ describe('extractHeadings / extractLinks', () => {
 
   it('ne garde que les liens de doc hors code', () => {
     expect(extractLinks(body, isDocsLink)).toEqual(['/components/tabs#api', '/features/chart']);
+  });
+});
+
+describe('extractHeadings — syntaxe Markdown en ligne', () => {
+  // Texte tel que src/mdx-components.jsx le voit : `toText` des enfants rendus, soit le
+  // texte sans la syntaxe. `rendered` est écrit à la main, titre par titre.
+  const cases = [
+    ['code', '### Le champ `fields`', 'Le champ fields', 'le-champ-fields'],
+    ['code contenant des soulignés', '## Prop `my_long_name`', 'Prop my_long_name', 'prop-my-long-name'],
+    ['emphase forte', '## Un **vrai** titre', 'Un vrai titre', 'un-vrai-titre'],
+    ['emphase *', '## Un *vrai* titre', 'Un vrai titre', 'un-vrai-titre'],
+    ['emphase _', '## Un _vrai_ titre', 'Un vrai titre', 'un-vrai-titre'],
+    ['lien', '### Voir [la page](/components/tabs#api)', 'Voir la page', 'voir-la-page'],
+    ['lien avec code', '### Voir [`Tabs`](/components/tabs)', 'Voir Tabs', 'voir-tabs'],
+    ['souligné dans un mot', '## snake_case_name', 'snake_case_name', 'snake-case-name'],
+  ];
+
+  it.each(cases)('%s : texte nu et id identique au rendu', (_name, source, rendered, id) => {
+    expect(extractHeadings(source, slugify)).toEqual([{ depth: source.startsWith('###') ? 3 : 2, id, text: rendered }]);
+    // L'id est celui que mdx-components.jsx pose : slugify du texte rendu.
+    expect(extractHeadings(source, slugify)[0].id).toBe(slugify(rendered));
+  });
+
+  it("l'id d'un titre sans lien est celui du texte d'origine", () => {
+    for (const [, source, , id] of cases.filter(([name]) => !name.startsWith('lien'))) {
+      expect(slugify(source.replace(/^#+\s+/, ''))).toBe(id);
+    }
+  });
+
+  it("nettoie aussi le titre d'un <UseCase>, sans changer son id", () => {
+    const body = '<UseCase title="Lire `fields` en **gras**" example="x"></UseCase>';
+    expect(extractHeadings(body, slugify)).toEqual([
+      { depth: 3, id: slugify('Lire `fields` en **gras**'), text: 'Lire fields en gras' },
+    ]);
+  });
+
+  it('stripInlineMarkdown laisse le texte simple intact', () => {
+    expect(stripInlineMarkdown('Titre simple')).toBe('Titre simple');
+    expect(stripInlineMarkdown('2 * 3 et 4 * 5')).toBe('2 * 3 et 4 * 5');
   });
 });
 
