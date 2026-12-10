@@ -3,6 +3,7 @@
 // =================================================================
 @use '../tokens' as *;
 @use '../colors' as *;
+@use '@/styles/utils/visually-hidden' as a11y;
 
 .legend-size {
   margin: 0;
@@ -26,4 +27,9 @@
   font-size: var(--legend-value-font-size);
   fill: hsl(var(--legend-value-color));
   font-variant-numeric: tabular-nums;
+}
+
+// Valeurs de référence lues par les lecteurs d'écran : le dessin est `aria-hidden`.
+.legend-size-values {
+  @include a11y.visually-hidden;
 }

@@ -72,7 +72,7 @@ const SizeLegend = ({ zMax, rMax, formatValue, label }) => {
           })}
         </svg>
         {/* Lecture accessible : les valeurs de référence, sans le dessin */}
-        <ul className="sr-only">
+        <ul className="legend-size-values">
           {texts.map((t) => <li key={t}>{t}</li>)}
         </ul>
       </dd>

@@ -78,7 +78,7 @@ const TopbarToggleButton = React.forwardRef(({
             />
 
             {/* Texte accessible pour les lecteurs d'écran */}
-            <span className="sr-only">
+            <span className="topbar-toggle-label">
                 {/* Une seule clé, et non « {verbe} le menu » recomposé en JSX :
                     l'ordre des mots n'est pas universel, et un fragment isolé n'est pas
                     traduisible. */}

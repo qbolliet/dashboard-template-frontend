@@ -110,8 +110,12 @@
   cursor: pointer;
   transition: color var(--transition-fast) ease, border-color var(--transition-fast) ease;
 
-  &:hover {
+  // L'icône (SunMoonIcon) peint en `currentColor` : elle suit ces deux couleurs.
+  &:is(:hover, :focus-visible) {
     color: hsl(var(--color-text-primary));
+  }
+
+  &:hover {
     border-color: hsl(var(--color-border-hover));
   }
 

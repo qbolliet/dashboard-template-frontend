@@ -71,14 +71,15 @@ Placez `ThemeProvider` à la racine de l'application. Sans lui, `useTheme` lève
 </Step>
 <Step title="Poser le thème avant le premier affichage">
 
-Ajoutez ce script dans le `<head>` du document. Il évite qu'une page sombre s'affiche d'abord en clair.
+Rendez `ThemeInitScript` dans le `<head>` du document. Ce script pose le thème sur `<html>` avant le premier affichage : une page sombre ne s'affiche pas d'abord en clair.
 
 ```jsx
-const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+import ThemeInitScript from '@/features/theme/components/ThemeInitScript/ThemeInitScript';
+import ThemeProvider from '@/features/theme/providers/ThemeProvider';
 
 <html lang="fr" suppressHydrationWarning>
   <head>
-    <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+    <ThemeInitScript />
   </head>
   <body>
     <ThemeProvider>{children}</ThemeProvider>
@@ -86,14 +87,10 @@ const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(
 </html>
 ```
 
+`suppressHydrationWarning` est nécessaire : le script modifie `<html>` avant l'hydratation.
+
 </Step>
 </Steps>
-
-<Callout tone="warning">
-
-L'item `theme` du registry n'installe pas ce script. Copiez-le dans votre mise en page racine.
-
-</Callout>
 
 ### ThemeToggleButton
 

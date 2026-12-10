@@ -8,7 +8,10 @@
 
 :root {
   // ===== DIMENSIONS =====
-  --theme-toggle-size: calc(var(--header-control-size) - 0.5rem);        // 1.75rem (28px) - Taille du bouton carré
+  // Taille du bouton carré, dérivée de l'échelle d'espacement seule : l'item `theme`
+  // fonctionne sans aucune autre feature. Un conteneur peut la surcharger (le header
+  // l'aligne sur ses contrôles, cf. features/header/components/Header/Header.scss).
+  --theme-toggle-size: calc(var(--spacing-xl) + var(--spacing-sm));  // 1.75rem (28px)
   --theme-toggle-icon-size: var(--font-size-xl);    // Taille de l'icône (lune/soleil)
   --theme-toggle-spinner-size: var(--font-size-xs); // Taille du spinner de transition
 
@@ -34,6 +37,6 @@
 @include breakpoint-down('medium') {
   :root {
     // ===== DIMENSIONS =====
-    --theme-toggle-size: var(--spacing-xl)
+    --theme-toggle-size: var(--spacing-xl);  // 1.25rem (20px)
   }
 }

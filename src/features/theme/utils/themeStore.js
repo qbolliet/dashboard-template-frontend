@@ -1,8 +1,8 @@
 // =================================================================
 // STORE DU THÈME — l'attribut `data-theme` de <html> comme source de vérité
 // =================================================================
-// Le script d'amorçage de src/app/layout.tsx résout le thème (localStorage, puis
-// préférence système) et le pose sur <html> AVANT le premier paint. Plutôt que de recopier
+// Le script d'amorçage (ThemeInitScript, rendu dans le <head> du layout racine) résout le
+// thème (localStorage, puis préférence système) et le pose sur <html> avant le premier paint. Plutôt que de recopier
 // cette valeur dans un `useState` — état dupliqué, et premier rendu client différent du HTML
 // serveur, d'où l'erreur d'hydratation —, le fournisseur lit directement l'attribut via
 // `useSyncExternalStore(subscribeTheme, readTheme, getServerTheme)`.

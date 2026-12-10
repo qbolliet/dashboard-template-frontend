@@ -1056,7 +1056,7 @@
       "name": "footer",
       "type": "registry:block",
       "title": "Pied de page",
-      "description": "Pied de page à colonnes de liens et mentions.",
+      "description": "Pied de page : logo cliquable qui ramène à l'accueil, et ligne de copyright.",
       "dependencies": [],
       "registryDependencies": [
         "tokens-global",
@@ -2898,7 +2898,7 @@
       "name": "theme",
       "type": "registry:block",
       "title": "Thème clair / sombre",
-      "description": "Fournisseur de thème, bascule accessible et persistance du choix, avec script anti-clignotement au premier rendu.",
+      "description": "Thème clair / sombre : fournisseur `ThemeProvider` et hook `useTheme`, bouton de bascule accessible, `ThemeScope` pour donner son propre thème à une zone, mémorisation du choix dans le navigateur, et composant serveur `ThemeInitScript`, script à placer dans le `<head>` qui pose le thème avant le premier affichage.",
       "categories": [
         "fondations"
       ],
@@ -2909,6 +2909,11 @@
         "utils-i18n"
       ],
       "files": [
+        {
+          "path": "src/features/theme/components/ThemeInitScript/ThemeInitScript.jsx",
+          "type": "registry:file",
+          "target": "~/src/features/theme/components/ThemeInitScript/ThemeInitScript.jsx"
+        },
         {
           "path": "src/features/theme/components/ThemeToggleButton/_colors.scss",
           "type": "registry:file",
@@ -2943,6 +2948,11 @@
           "path": "src/features/theme/providers/ThemeScope.js",
           "type": "registry:file",
           "target": "~/src/features/theme/providers/ThemeScope.js"
+        },
+        {
+          "path": "src/features/theme/utils/themeInitScript.js",
+          "type": "registry:file",
+          "target": "~/src/features/theme/utils/themeInitScript.js"
         },
         {
           "path": "src/features/theme/utils/themeStore.js",

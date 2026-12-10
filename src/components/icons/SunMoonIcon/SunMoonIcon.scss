@@ -8,6 +8,10 @@
 // Aucun sélecteur `[data-theme="dark"] .sun-and-moon` ici : l'état vient du token hérité
 // déclaré dans _tokens.scss, donc du `[data-theme]` le plus proche (cf. son en-tête).
 //
+// La COULEUR vient de `currentColor`, comme pour toutes les icônes du jeu : c'est le
+// conteneur (bouton de thème, bascule d'un cadre d'aperçu…) qui pose `color`, au repos
+// comme au survol. L'icône ne lit aucun token d'une feature et ne cible aucun parent.
+//
 // Abréviations Sass, pour lire les calc() plus bas. Ce ne sont PAS des tokens : elles
 // sont remplacées par leur texte CSS à la compilation.
 $progress: var(--sun-moon-progress);
@@ -34,25 +38,16 @@ $fast: var(--transition-fast);                       // 0.15s
 }
 
 .sun-and-moon > :is(.sun) {
-    fill: hsl(var(--theme-toggle-icon));
+    fill: currentColor;
     // Soleil : rayon 6. Lune : disque agrandi ×1.75, que le masque creuse en croissant.
     transform: scale(calc(1 + 0.75 * $progress));
 }
 
-// Styles pour les conteneurs parent (theme-toggle button)
-.theme-toggle:is(:hover, :focus-visible) > .sun-and-moon > :is(.sun) {
-    fill: hsl(var(--theme-toggle-icon-hover));
-}
-
 .sun-and-moon > .sun-beams {
-    stroke: hsl(var(--theme-toggle-icon));
+    stroke: currentColor;
     stroke-width: 2px;
     // Rayons visibles au soleil, effacés à la lune.
     opacity: calc(1 - $progress);
-}
-
-.theme-toggle:is(:hover, :focus-visible) .sun-and-moon > .sun-beams {
-    stroke: hsl(var(--theme-toggle-icon-hover));
 }
 
 // ===== MASQUE DU CROISSANT =====

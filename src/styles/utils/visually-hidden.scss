@@ -3,15 +3,15 @@
 //
 // POURQUOI UN MIXIN ET NON UNE CLASSE GLOBALE
 // La classe `.sr-only` vit dans styles/globals/accessibility.scss, qui appartient à
-// l'unité `styles-app` — marquée `distributable: false`. Un tiers qui installe le seul
-// item `theme` hors de ce dépôt n'en reçoit donc RIEN : le texte destiné aux lecteurs
-// d'écran s'affichait en clair à côté du bouton de thème. Ce fichier-ci appartient à
-// `tokens-global`, dont TOUT item installé séparément dépend (il est ajouté d'office
-// à toute installation) : le mixin est le seul véhicule qui atteigne les unités distribuées.
+// l'unité `styles-app` — marquée `distributable: false`. Un tiers qui installe un item
+// seul hors de ce dépôt n'en reçoit donc RIEN, et un texte destiné aux lecteurs d'écran
+// marqué `.sr-only` s'afficherait en clair. Ce fichier-ci appartient à `tokens-global`,
+// dont tout item installé séparément dépend (il est ajouté d'office à toute
+// installation) : le mixin est le seul véhicule qui atteigne les unités distribuées.
+// Chaque composant distribué l'applique donc à une classe qui lui est propre
+// (`.theme-toggle__label`, `.legend-size-values`…) et n'émet jamais de `.sr-only`.
 //
-// Il n'émet aucune règle seul — l'agréger coûte zéro octet à qui ne l'appelle pas, et les
-// quelques duplications de `.sr-only` dans le bundle applicatif sont des règles
-// identiques, que le navigateur applique sans conflit.
+// Il n'émet aucune règle seul : l'agréger coûte zéro octet à qui ne l'appelle pas.
 //
 // `clip` est déprécié mais conservé : `clip-path` seul laisse d'anciens moteurs
 // restituer l'élément à sa taille réelle. Les deux se doublent volontairement.

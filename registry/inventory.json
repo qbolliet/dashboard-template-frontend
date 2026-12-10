@@ -1,8 +1,8 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-08T18:33:32.920Z",
+  "generatedAt": "2026-12-10T10:46:20.526Z",
   "unitCount": 62,
-  "fileCount": 594,
+  "fileCount": 601,
   "fanoutThreshold": 3,
   "units": {
     "accessible-icon": {
@@ -1018,7 +1018,7 @@
         "src/features/docs"
       ],
       "clientBoundary": true,
-      "fileCount": 100,
+      "fileCount": 104,
       "files": [
         {
           "path": "src/features/docs/_colors.scss",
@@ -1278,6 +1278,22 @@
         },
         {
           "path": "src/features/docs/components/IconGallery/IconGallery.scss",
+          "kind": "style"
+        },
+        {
+          "path": "src/features/docs/components/PagePreview/_colors.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/PagePreview/_tokens.scss",
+          "kind": "tokens"
+        },
+        {
+          "path": "src/features/docs/components/PagePreview/PagePreview.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/docs/components/PagePreview/PagePreview.scss",
           "kind": "style"
         },
         {
@@ -2318,7 +2334,8 @@
         "tokens-global"
       ],
       "styleGlobals": [
-        "src/styles/utils/breakpoints.scss"
+        "src/styles/utils/breakpoints.scss",
+        "src/styles/utils/visually-hidden.scss"
       ],
       "assets": [],
       "externalConfig": [],
@@ -3418,7 +3435,9 @@
         "tokens-global",
         "utils-text"
       ],
-      "styleGlobals": [],
+      "styleGlobals": [
+        "src/styles/utils/visually-hidden.scss"
+      ],
       "assets": [],
       "externalConfig": [],
       "warnings": []
@@ -3940,8 +3959,12 @@
         "src/features/theme"
       ],
       "clientBoundary": true,
-      "fileCount": 8,
+      "fileCount": 10,
       "files": [
+        {
+          "path": "src/features/theme/components/ThemeInitScript/ThemeInitScript.jsx",
+          "kind": "component"
+        },
         {
           "path": "src/features/theme/components/ThemeToggleButton/_colors.scss",
           "kind": "tokens"
@@ -3969,6 +3992,10 @@
         {
           "path": "src/features/theme/providers/ThemeScope.js",
           "kind": "provider"
+        },
+        {
+          "path": "src/features/theme/utils/themeInitScript.js",
+          "kind": "util"
         },
         {
           "path": "src/features/theme/utils/themeStore.js",
@@ -4940,7 +4967,8 @@
       "src/hooks/fieldMetadata/useFieldMetadata.js",
       "src/hooks/fieldStats/useFieldStats.js",
       "src/utils/clipboard/copyToClipboard.js",
-      "src/utils/highlight/highlight.js"
+      "src/utils/highlight/highlight.js",
+      "src/utils/mdx/rehypeCodeCaption.mjs"
     ]
   }
 }

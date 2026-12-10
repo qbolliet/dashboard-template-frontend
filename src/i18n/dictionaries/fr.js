@@ -99,7 +99,7 @@ const fr = {
     // Thème et pied de page
     // -------------------------------------------------------------
     theme: {
-        // L'aria-label et le texte sr-only parlent la même langue : sinon un lecteur
+        // L'aria-label et le texte masqué visuellement parlent la même langue : sinon un lecteur
         // d'écran lirait les deux langues à la suite.
         light: 'clair',
         dark: 'sombre',

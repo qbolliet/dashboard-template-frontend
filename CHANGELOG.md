@@ -256,6 +256,11 @@ since the copy they took.
 
 ### Changed
 
+- **`theme` ships its init script.** The inline script that sets `data-theme` on `<html>`
+  before the first paint moves from `src/app/layout.tsx` to the `theme` feature:
+  `utils/themeInitScript.js` builds it from `THEME_STORAGE_KEY`, and the server component
+  `<ThemeInitScript>` renders it. Render `<ThemeInitScript />` in the `<head>` of the root
+  layout, with `suppressHydrationWarning` on `<html>`, instead of copying the script.
 - **The site and the documentation are two surfaces, served one at a time.** Both live
   at the root of the URL space; the `SURFACE` environment variable picks the one Next
   serves, through `pageExtensions` (route files end in `.site.jsx` or `.docs.jsx` — see the
@@ -431,6 +436,29 @@ since the copy they took.
 
 ### Fixed
 
+- **Registry items no longer rely on the application's `.sr-only` class.**
+  `<SizeLegend>`, `<ThemeToggleButton>`, `<TopbarToggleButton>` and `<NavTrigger>` hide
+  their screen-reader text with a class of their own (`.legend-size-values`,
+  `.theme-toggle__label`, `.topbar-toggle-label`, `.nav-trigger-label`) built on the
+  `visually-hidden` mixin of `tokens-global`. Installed on their own, they no longer show
+  that text in clear, and `theme` and `header` no longer emit a global `.sr-only` rule.
+- **`icons` — `<SunMoonIcon>` is painted with `currentColor`.** It read the
+  `--theme-toggle-icon(-hover)` tokens of the `theme` feature and targeted a parent
+  `.theme-toggle`; the container now sets `color`, at rest and on hover/focus, like for
+  every other icon. The corner toggle of the documentation's preview frames follows its
+  own colors as a result.
+- **`theme` — the toggle has a size of its own.** `--theme-toggle-size` was derived from
+  `--header-control-size`, a token only the `header` feature defines: installed alone,
+  the button lost its size (the documentation's header showed it at its icon's 24px on
+  every page that loads no `<Header>`). It now comes from the spacing scale (1.75rem, 1.25rem below
+  the medium breakpoint); `header` overrides it on `.primary-header` (`Header.scss`) from
+  `--header-control-size`, so the header's alignment is unchanged.
+- **`<Header>` — the logo no longer collapses to zero width** in a narrow top bar. The
+  global `img { max-width: 100% }` reset let the logo shrink to nothing; the logo and its
+  link no longer shrink, the navigation gives way.
+- **Registry descriptions of `theme` and `footer`** describe what the items install:
+  `theme` lists its init script, `footer` a logo link and a copyright line (it has no
+  link columns).
 - **`<Tooltip>` — keeps the trigger's own `aria-describedby`.** The bubble id is appended
   to the one the child already carries instead of replacing it.
 - **`<ChannelLegend>` — keyboard focus highlights like hover.** `onHover` is also called

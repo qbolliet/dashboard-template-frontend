@@ -15,6 +15,7 @@
 //   au calcul du padding-y dérivé (cf. features/header/_tokens.scss).
 
 @use '@/styles/utils/breakpoints' as *;
+@use '@/styles/utils/visually-hidden' as a11y;
 
 // =================================================================
 // LIEN DE NAVIGATION (base commune à tous les liens / déclencheurs)
@@ -198,6 +199,11 @@
   &:active {
     transform: scale(0.98);
   }
+}
+
+// Libellé du bouton, lu par les lecteurs d'écran seulement.
+.nav-trigger-label {
+  @include a11y.visually-hidden;
 }
 
 // Boîte des 3 lignes (empilées verticalement et centrées).

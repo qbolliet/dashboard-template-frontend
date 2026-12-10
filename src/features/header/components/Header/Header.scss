@@ -20,6 +20,19 @@
   top: 0;
   z-index: var(--z-fixed);
 
+  // ===== BOUTON DE THÈME =====
+  // La feature header dépend de `theme` : elle aligne le bouton de thème sur ses propres
+  // contrôles, à partir de --header-control-size. La surcharge est posée sur le header et
+  // non sur `:root` : un token hérité prend la valeur de l'ancêtre le plus proche qui le
+  // déclare, elle l'emporte donc sur la valeur de l'item `theme` quel que soit l'ordre des
+  // feuilles, sans toucher un bouton de thème placé hors du header.
+  --theme-toggle-size: calc(var(--header-control-size) - var(--spacing-sm));  // 1.75rem (28px)
+
+  // Tablette et mobile : hauteur de contrôle réduite (32px), bouton à 20px.
+  @include breakpoint-down(medium) {
+    --theme-toggle-size: calc(var(--header-control-size) - var(--spacing-md));  // 1.25rem (20px)
+  }
+
   // ===== CONTENEUR DE GAUCHE =====
   .left-container {
     display: flex;
@@ -27,9 +40,12 @@
     gap: var(--spacing-3xl); // Espacement entre le logo et la navigation
     
     // ===== LOGO =====
+    // Le logo et son lien gardent leur taille : dans une barre étroite, c'est la
+    // navigation qui cède la place.
     .logo-link {
       display: flex;
       align-items: center;
+      flex-shrink: 0;
       text-decoration: none;
       transition: opacity var(--transition-normal) ease;
       
@@ -42,6 +58,10 @@
         // toggle (36px desktop ; 32px = bouton hamburger en medium/small).
         height: var(--header-control-size);
         width: auto;
+        // Le reset global `img { max-width: 100% }` rend une image à largeur automatique
+        // compressible : sa largeur minimale tombe à zéro et le flex la réduisait à néant.
+        max-width: none;
+        flex-shrink: 0;
         object-fit: contain;
         // Filtre conditionnel basé sur le thème (invert en clair, none en sombre)
         filter: var(--logo-filter);

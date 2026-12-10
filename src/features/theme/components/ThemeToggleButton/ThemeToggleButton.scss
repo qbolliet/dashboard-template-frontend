@@ -29,6 +29,9 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
 
+    // Couleur de l'icône : SunMoonIcon peint en `currentColor`.
+    color: hsl(var(--theme-toggle-icon));
+
     // Transition douce pour tous les états
     transition: all var(--theme-toggle-transition) ease;
     
@@ -38,6 +41,11 @@
     justify-content: center;
     
     // ===== ÉTATS D'INTERACTION =====
+    // L'icône remonte au texte primaire au survol comme au focus clavier.
+    &:is(:hover, :focus-visible) {
+        color: hsl(var(--theme-toggle-icon-hover));
+    }
+
     &:hover {
         background-color: hsl(var(--theme-toggle-bg-hover));
         border-color: hsl(var(--theme-toggle-icon-hover) / 0.3);
@@ -103,7 +111,7 @@
     100% { transform: rotate(360deg); }
 }
 
-// ===== CLASSE UTILITAIRE POUR L'ACCESSIBILITÉ =====
-.sr-only {
+// ===== TEXTE DESTINÉ AUX LECTEURS D'ÉCRAN =====
+.theme-toggle__label {
     @include a11y.visually-hidden;
 }

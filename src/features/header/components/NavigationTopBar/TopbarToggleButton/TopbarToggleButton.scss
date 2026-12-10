@@ -63,8 +63,8 @@
   }
 }
 
-// ===== CLASSE UTILITAIRE POUR L'ACCESSIBILITÉ =====
-.sr-only {
+// ===== TEXTE DESTINÉ AUX LECTEURS D'ÉCRAN =====
+.topbar-toggle-label {
   @include a11y.visually-hidden;
 }
 

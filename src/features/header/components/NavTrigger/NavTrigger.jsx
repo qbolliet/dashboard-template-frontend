@@ -68,7 +68,7 @@ const NavTrigger = ({
             </span>
 
             {/* Texte accessible pour les lecteurs d'écran */}
-            <span className="sr-only">{labels.label}</span>
+            <span className="nav-trigger-label">{labels.label}</span>
         </button>
     );
 };

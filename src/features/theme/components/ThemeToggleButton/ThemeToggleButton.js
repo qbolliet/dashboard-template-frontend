@@ -13,9 +13,10 @@ const emptySubscribe = () => () => {};
 // =================================================================
 // LIBELLÉS — défauts français, surchargeables par la prop `labels`
 // =================================================================
-// Le `title`, l'`aria-label` et le texte `sr-only` parlent la même langue, choisie par le
-// dictionnaire : mélanger les langues ferait annoncer les deux à la suite par un lecteur
-// d'écran, avec la ponctuation française (« Current theme : ») dans la phrase anglaise.
+// Le `title`, l'`aria-label` et le texte masqué visuellement parlent la même langue,
+// choisie par le dictionnaire : mélanger les langues ferait annoncer les deux à la suite
+// par un lecteur d'écran, avec la ponctuation française (« Current theme : ») dans la
+// phrase anglaise.
 const DEFAULT_LABELS = {
     light: 'clair',
     dark: 'sombre',
@@ -152,7 +153,7 @@ const ThemeToggleButton = ({ labels: labelOverrides }) => {
             )}
 
             {/* Texte accessible caché pour les lecteurs d'écran */}
-            <span className="sr-only">
+            <span className="theme-toggle__label">
                 {labels.toggle}
             </span>
         </button>
