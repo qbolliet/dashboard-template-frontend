@@ -4,6 +4,8 @@ import { SearchIcon, CloseIcon, CheckIcon } from '@/components/icons';
 import { useSelectOptions } from '@/components/filter/SelectMenu/useSelectOptions';
 import { useDebouncedValue } from '@/hooks/debounce/useDebouncedValue';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
+import { pluralize } from '@/utils/i18n/pluralize';
+import { DEFAULT_INTL_LOCALE } from '@/utils/format/constants';
 import './TableFilterPopover.scss';
 
 // Normalisation pour la recherche interne (comparaison insensible à la casse).
@@ -14,6 +16,7 @@ const DEFAULT_LABELS = {
   selectAll: 'Tout',
   selectNone: 'Aucun',
   noValue: 'Aucune valeur',
+  valueCount: { one: '{count} valeur', other: '{count} valeurs' },
 };
 
 const norm = (v) => (v == null ? '' : String(v).toLowerCase());
@@ -38,10 +41,12 @@ const norm = (v) => (v == null ? '' : String(v).toLowerCase());
  * @param {'left'|'right'} props.side - Anchor side of the popover.
  * @param {?{fieldName: string, catalog?: string, schema?: string}} [props.remote] -
  *   API coordinates of the column; enables the remote mode.
+ * @param {string} [props.intlLocale] - Full Intl tag, driving the counter's plural form
+ *   and number format.
  * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
  * @returns {JSX.Element}
  */
-const TableFilterPopover = ({ uniqueValues, valueCounts, filter, onFilterChange, side, remote = null, labels: labelOverrides }) => {
+const TableFilterPopover = ({ uniqueValues, valueCounts, filter, onFilterChange, side, remote = null, intlLocale = DEFAULT_INTL_LOCALE, labels: labelOverrides }) => {
   const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);
   // Filtre de recherche interne à la liste — seul état local du popover.
   const [search, setSearch] = useState('');
@@ -88,6 +93,8 @@ const TableFilterPopover = ({ uniqueValues, valueCounts, filter, onFilterChange,
   // Case cochée : en local, « tout » coche tout ; en distant, rien n'est coché sans filtre
   const isChecked = (v) => (remote ? !!filter?.includes(v) : allSelected || filter.includes(v));
 
+  const formatCount = new Intl.NumberFormat(intlLocale);
+
   return (
     <div className={`data-table-pop data-table-pop--${side}`} onClick={(e) => e.stopPropagation()}>
       <search className="data-table-pop-search">
@@ -121,10 +128,12 @@ const TableFilterPopover = ({ uniqueValues, valueCounts, filter, onFilterChange,
         </div>
         <span className="data-table-pop-bar-count">
           {remote
-            ? (allSelected ? '' : filter.length)
+            ? (allSelected ? '' : formatCount.format(filter.length))
             : allSelected
-              ? `${uniqueValues.length} valeurs`
-              : `${noneSelected ? 0 : filter.length} / ${uniqueValues.length}`}
+              ? pluralize(labels.valueCount, uniqueValues.length, intlLocale, {
+                count: formatCount.format(uniqueValues.length),
+              })
+              : `${formatCount.format(noneSelected ? 0 : filter.length)} / ${formatCount.format(uniqueValues.length)}`}
         </span>
       </div>
 

@@ -13,6 +13,7 @@ import CriterionMenu from '@/features/filter/components/CriterionMenu/CriterionM
 import Connector from './Connector/Connector';
 import './MultiCriterionMenu.scss';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
+import { interpolate } from '@/utils/i18n/interpolate';
 
 // Défauts français, surchargeables par la prop `labels` (cf. src/utils/i18n/mergeLabels.js).
 const DEFAULT_LABELS = {
@@ -33,6 +34,10 @@ const DEFAULT_LABELS = {
   and: 'ET',
   or: 'OU',
   connector: 'Connecteur logique',
+  valid: 'Valide',
+  invalid: 'Non valide',
+  chooseVariableFirst: "Choisir d'abord une variable",
+  maxCriteriaReached: 'Nombre maximum de critères atteint ({max}).',
 };
 
 // Identifiant unique d'une carte = (plus grand id présent) + 1. Suffit à garantir des
@@ -130,7 +135,10 @@ const makeBlank = (id) => ({
  * @param {string}   [dateOrder] - Permutation of 'D', 'M' and 'Y' telling how to read
  *   a typed date. The mask is its display, this is its meaning.
  * @param {number}   [firstDayOfWeek] - 0 for Sunday, 1 for Monday.
- * @param {Object}   [labels] - Wording overrides, merged over the French defaults.
+ * @param {Object}   [labels] - Wording overrides, merged over the French defaults. The
+ *   object is also forwarded to the inner controls: it may carry the keys of SelectMenu
+ *   (variable, operation, value and connector menus), ConstraintField, TypeAwareInput and
+ *   CalendarMonth, all in the same flat object.
  * @returns {JSX.Element}
  */
 const MultiCriterionMenu = ({
@@ -425,6 +433,7 @@ const MultiCriterionMenu = ({
                 value={connectors[i - 1] || defaultConn}
                 options={connectorOptions}
                 label={labels.connector}
+                labels={labelOverrides}
                 onChange={(v) => setConnector(i - 1, v)} />
             )}
 
@@ -488,7 +497,7 @@ const MultiCriterionMenu = ({
       </div>
 
       {atMax && !lockedVars && (
-        <p className="mcm-max-note">Nombre maximum de critères atteint ({maxCriteria}).</p>
+        <p className="mcm-max-note">{interpolate(labels.maxCriteriaReached, { max: maxCriteria })}</p>
       )}
     </div>
   );

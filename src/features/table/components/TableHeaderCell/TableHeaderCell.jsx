@@ -38,6 +38,7 @@ const DEFAULT_LABELS = {
  * @param {?{fieldName: string, catalog?: string, schema?: string}} [props.remote] - API
  *   coordinates of the column when the table is backed by the API (popover values
  *   from getSelectOptions, include-list selection).
+ * @param {string} [props.intlLocale] - Full Intl tag, forwarded to the filter popover.
  * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
  * @returns {JSX.Element}
  */
@@ -56,6 +57,7 @@ const TableHeaderCell = ({
   enableColumnRemoval,
   onRemove,
   remote = null,
+  intlLocale,
   labels: labelOverrides,
 }) => {
   const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);
@@ -177,6 +179,7 @@ const TableHeaderCell = ({
             filter={filter}
             onFilterChange={onFilterChange}
             remote={remote}
+            intlLocale={intlLocale}
             side={isLast ? 'right' : 'left'}
           />
         )}

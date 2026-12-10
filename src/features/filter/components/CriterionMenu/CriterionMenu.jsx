@@ -26,6 +26,9 @@ const DEFAULT_LABELS = {
   closeBracket: 'Crochet fermant',
   and: 'ET',
   or: 'OU',
+  valid: 'Valide',
+  invalid: 'Non valide',
+  chooseVariableFirst: "Choisir d'abord une variable",
 };
 
 /**
@@ -80,7 +83,10 @@ const DEFAULT_LABELS = {
  * @param {string}   [dateOrder] - Permutation of 'D', 'M' and 'Y' telling how to read
  *   a typed date. The mask is its display, this is its meaning.
  * @param {number}   [firstDayOfWeek] - 0 for Sunday, 1 for Monday.
- * @param {Object}   [labels] - Wording overrides, merged over the French defaults.
+ * @param {Object}   [labels] - Wording overrides, merged over the French defaults. The
+ *   object is also forwarded to the inner controls: it may carry the keys of SelectMenu
+ *   (variable, operation and value menus), ConstraintField, TypeAwareInput and
+ *   CalendarMonth, all in the same flat object.
  * @returns {JSX.Element}
  */
 const CriterionMenu = ({
@@ -111,6 +117,10 @@ const CriterionMenu = ({
   firstDayOfWeek,
 }) => {
   const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);
+  // Libellés transmis aux contrôles internes. mergeLabels écarte les clés inconnues de ce
+  // composant : on repart de l'objet de l'appelant pour que celles des primitives
+  // (SelectMenu, ConstraintField, TypeAwareInput, CalendarMonth) leur parviennent.
+  const controlLabels = { ...labelOverrides, ...labels };
   // Méta de la variable sélectionnée → source de la famille de type courante et des
   // opérations acceptées par l'API (catalogue autoritaire)
   const varMeta = variables.find((v) => v.value === criterion.variable) ?? null;
@@ -199,6 +209,7 @@ const CriterionMenu = ({
         htmlFor={variableId}
         tooltipText={labels.variableHint}>
         <SelectMenu
+          labels={controlLabels}
           id={variableId}
           aria-label={showLabels ? undefined : labels.variable}
           options={variables}
@@ -216,6 +227,7 @@ const CriterionMenu = ({
           htmlFor={operationId}
           tooltipText={labels.operationHint}>
           <SelectMenu
+            labels={controlLabels}
             id={operationId}
             aria-label={showLabels ? undefined : labels.operation}
             options={ops}
@@ -231,7 +243,7 @@ const CriterionMenu = ({
       <CriterionRow label={labels.value} step={showOperation ? 3 : 2} showLabel={showLabels}
         tooltipText={labels.valueHint}>
         <ValueField
-          labels={labels}
+          labels={controlLabels}
           intlLocale={intlLocale}
           dateMask={dateMask}
           dateOrder={dateOrder}

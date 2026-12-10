@@ -169,7 +169,9 @@ const en = {
         filterByValues: 'Filter by values',
         copied: '{lang} · copied',
         rowCount: { one: '{count} row', other: '{count} rows' },
+        rowCountFiltered: { one: '{shown} / {count} row', other: '{shown} / {count} rows' },
         columnCount: { one: '{count} column', other: '{count} columns' },
+        valueCount: { one: '{count} value', other: '{count} values' },
     },
 
     // -------------------------------------------------------------
@@ -193,6 +195,10 @@ const en = {
         and: 'AND',
         or: 'OR',
         connector: 'Logical connector',
+        valid: 'Valid',
+        invalid: 'Invalid',
+        chooseVariableFirst: 'Choose a variable first',
+        maxCriteriaReached: 'Maximum number of criteria reached ({max}).',
     },
 
     selectMenu: {

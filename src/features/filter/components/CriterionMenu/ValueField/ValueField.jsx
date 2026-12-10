@@ -48,7 +48,8 @@ import './ValueField.scss';
  * @param {string}   [dateOrder] - Permutation of 'D', 'M' and 'Y' telling how to read
  *   a typed date. The mask is its display, this is its meaning.
  * @param {number}   [firstDayOfWeek] - 0 for Sunday, 1 for Monday.
- * @param {Object}   [labels] - Wording overrides, merged over the French defaults.
+ * @param {Object}   labels - Wording of the criterion card, already merged by
+ *   <CriterionMenu>, forwarded to the rendered control with the control's own keys.
  * @returns {JSX.Element}
  */
 const ValueField = ({
@@ -74,7 +75,7 @@ const ValueField = ({
 }) => {
   // ── Aucune variable choisie ──
   if (!fieldName) {
-    return <p className="criterion-placeholder">{"Choisir d'abord une variable"}</p>;
+    return <p className="criterion-placeholder">{labels.chooseVariableFirst}</p>;
   }
 
   // ── Catégoriel : SelectMenu alimenté par le hook interne (fieldName) ──

@@ -1,8 +1,8 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-10T13:19:35.229Z",
+  "generatedAt": "2026-12-10T14:17:33.549Z",
   "unitCount": 66,
-  "fileCount": 601,
+  "fileCount": 602,
   "fanoutThreshold": 3,
   "units": {
     "accessible-icon": {
@@ -3236,7 +3236,7 @@
         "src/page-templates"
       ],
       "clientBoundary": true,
-      "fileCount": 18,
+      "fileCount": 19,
       "files": [
         {
           "path": "src/page-templates/_tokens.scss",
@@ -3304,6 +3304,10 @@
         },
         {
           "path": "src/page-templates/utils/deriveEncoding.js",
+          "kind": "util"
+        },
+        {
+          "path": "src/page-templates/utils/filterLabels.js",
           "kind": "util"
         },
         {

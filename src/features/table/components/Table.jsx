@@ -29,6 +29,7 @@ import TableFooter from './TableFooter/TableFooter';
 import TableSnippetReveal from './TableSnippetReveal/TableSnippetReveal';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import { interpolate } from '@/utils/i18n/interpolate';
+import { pluralize } from '@/utils/i18n/pluralize';
 import { DEFAULT_LOCALE } from '@/i18n/config';
 import { intlLocaleFor } from '@/i18n/formats';
 import './Table.scss';
@@ -81,7 +82,9 @@ const DEFAULT_LABELS = {
   filterByValues: 'Filtrer par valeurs',
   copied: '{lang} · copié',
   rowCount: { one: '{count} ligne', other: '{count} lignes' },
+  rowCountFiltered: { one: '{shown} / {count} ligne', other: '{shown} / {count} lignes' },
   columnCount: { one: '{count} colonne', other: '{count} colonnes' },
+  valueCount: { one: '{count} valeur', other: '{count} valeurs' },
 };
 
 /**
@@ -335,9 +338,15 @@ const Table = ({
   const sqlHint = `SELECT * FROM ${operation}${where}${order}`;
 
   // Méta d'en-tête : « n lignes » ou « n / total lignes » quand un filtre réduit l'ensemble.
+  // L'accord suit le total dans les deux cas ; `count` est redonné formaté, après avoir
+  // servi (en nombre) au choix de la forme plurielle.
+  const formatCount = new Intl.NumberFormat(intlLocale);
+  const total = { count: formatCount.format(data.length) };
   const meta = filteredRows.length === data.length
-    ? `${data.length} lignes`
-    : `${filteredRows.length} / ${data.length} lignes`;
+    ? pluralize(labels.rowCount, data.length, intlLocale, total)
+    : pluralize(labels.rowCountFiltered, data.length, intlLocale, {
+        ...total, shown: formatCount.format(filteredRows.length),
+      });
 
   const showChipRow = (enableFilter && filterChips.length > 0)
     || (enableSort && !!sort)
@@ -393,6 +402,7 @@ const Table = ({
                   remote={remote
                     ? { fieldName: c.key, catalog: queryHint.catalog, schema: queryHint.schema }
                     : null}
+                  intlLocale={intlLocale}
                   labels={labels}
                 />
               ))}

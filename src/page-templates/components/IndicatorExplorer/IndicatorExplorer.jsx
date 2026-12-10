@@ -40,6 +40,7 @@ import { intlLocaleFor, formatsFor } from '@/i18n/formats';
 import { DEFAULT_LOCALE } from '@/i18n/config';
 import operations from '@config/filter/operations.json';
 import { deriveEncoding } from '../../utils/deriveEncoding';
+import { filterLabels } from '../../utils/filterLabels';
 import './IndicatorExplorer.scss';
 
 // Barre d'outils du graphique. Elle ne peut pas être en portée MODULE :
@@ -279,7 +280,7 @@ const IndicatorExplorer = ({
                 variables={variables}
                 operationLabels={operationLabels}
                 connectorOptions={connectorsFrom(dictionary.filter)}
-                labels={dictionary.filter}
+                labels={filterLabels(dictionary)}
                 intlLocale={intlLocale}
                 dateMask={dateMask}
                 dateOrder={dateOrder}

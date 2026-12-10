@@ -17,9 +17,10 @@ import './Connector.scss';
  * @param {'horizontal'|'vertical'} orientation - Layout direction of the builder.
  * @param {boolean} [isStatic] - Renders a non-interactive label instead of the select.
  * @param {string} [label] - Accessible name of the select (e.g. "Logical connector").
+ * @param {Object} [labels] - Wording overrides of the select (SelectMenu keys).
  * @returns {JSX.Element}
  */
-const Connector = ({ value, options, onChange, orientation, isStatic, label }) => (
+const Connector = ({ value, options, onChange, orientation, isStatic, label, labels }) => (
   <div className={`mcm-connector mcm-connector--${orientation}`}>
     {/* Trait reliant la carte précédente au connecteur */}
     <div className="mcm-connector__line" />
@@ -33,6 +34,7 @@ const Connector = ({ value, options, onChange, orientation, isStatic, label }) =
         compact
         className="mcm-connector__select"
         aria-label={label}
+        labels={labels}
         options={options}
         value={toSelectValue(value, options)}
         onChange={(items) => items[0]?.value && onChange(items[0].value)} />

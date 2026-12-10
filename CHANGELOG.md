@@ -448,6 +448,16 @@ since the copy they took.
 
 ### Fixed
 
+- **The filter menus follow their `labels` down to every control.** `<CriterionMenu>`
+  and `<MultiCriterionMenu>` forward the object to their variable, operation, value and
+  connector menus and to the numeric, date and calendar fields: `labels` accepts the keys
+  of `<SelectMenu>`, `<ConstraintField>`, `<TypeAwareInput>` and `<CalendarMonth>`
+  alongside its own. The site passes them all, so `/en` no longer shows « Aucun
+  résultat », « Ouvrir la liste » or « Hors de … ».
+- **Hard-coded French texts of the filters and the table.** New label keys: `valid`,
+  `invalid`, `chooseVariableFirst` and `maxCriteriaReached` (`{max}`) for the filter
+  menus; `rowCountFiltered` and `valueCount` for `<Table>`. The row, column and value
+  counters agree in number and use the locale's thousands separator.
 - **`select-menu`, `constraint-field`, `filter` and `table` install every module they
   import.** `useFieldMetadata`, `useFieldStats`, `copyToClipboard` and `highlight` belonged
   to no registry item, so these items installed with a broken import. They now depend on

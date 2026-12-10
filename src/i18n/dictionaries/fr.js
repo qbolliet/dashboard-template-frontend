@@ -196,7 +196,9 @@ const fr = {
         filterByValues: 'Filtrer par valeurs',
         copied: '{lang} · copié',
         rowCount: { one: '{count} ligne', other: '{count} lignes' },
+        rowCountFiltered: { one: '{shown} / {count} ligne', other: '{shown} / {count} lignes' },
         columnCount: { one: '{count} colonne', other: '{count} colonnes' },
+        valueCount: { one: '{count} valeur', other: '{count} valeurs' },
     },
 
     // -------------------------------------------------------------
@@ -221,6 +223,10 @@ const fr = {
         and: 'ET',
         or: 'OU',
         connector: 'Connecteur logique',
+        valid: 'Valide',
+        invalid: 'Non valide',
+        chooseVariableFirst: "Choisir d'abord une variable",
+        maxCriteriaReached: 'Nombre maximum de critères atteint ({max}).',
     },
 
     selectMenu: {

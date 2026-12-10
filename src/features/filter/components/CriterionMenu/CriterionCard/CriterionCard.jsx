@@ -13,7 +13,8 @@ import './CriterionCard.scss';
  *
  * @param {'neutral'|'valid'|'invalid'} [state] - Validity accent of the card
  *   (border + ring + brackets + footer pill). 'neutral' keeps the default border.
- * @param {boolean} [valid] - Validity wording of the footer (Valide / Non valide).
+ * @param {boolean} [valid] - Validity wording of the footer (`labels.valid` /
+ *   `labels.invalid`).
  * @param {boolean} [footer] - Renders the validity footer.
  * @param {boolean} [parentheses] - When true, wraps the card between two bracket buttons.
  * @param {boolean} [bracketLeft] - Active state of the opening bracket.
@@ -67,7 +68,7 @@ const CriterionCard = ({
         <footer className="criterion-card__footer">
           <span className="criterion-card__pill">
             <span className="criterion-card__dot" aria-hidden="true" />
-            {valid ? 'Valide' : 'Non valide'}
+            {valid ? labels.valid : labels.invalid}
           </span>
         </footer>
       )}

@@ -27,14 +27,17 @@ const DEFAULT_LABELS = {
 const TableFooter = ({ sqlHint, rowCount, columnCount, locale = DEFAULT_LOCALE, labels: labelOverrides }) => {
   const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);
   const intlLocale = intlLocaleFor(locale);
+  // Compteur accordé sur le nombre brut, affiché avec les séparateurs de la langue
+  const formatCount = new Intl.NumberFormat(intlLocale);
+  const counter = (forms, n) => pluralize(forms, n, intlLocale, { count: formatCount.format(n) });
 
   return (
     <footer className="data-table-footer">
       <span>{sqlHint}</span>
       <span className="data-table-footer-right">
-        <span>{pluralize(labels.rowCount, rowCount, intlLocale)}</span>
+        <span>{counter(labels.rowCount, rowCount)}</span>
         <span>·</span>
-        <span>{pluralize(labels.columnCount, columnCount, intlLocale)}</span>
+        <span>{counter(labels.columnCount, columnCount)}</span>
       </span>
     </footer>
   );

@@ -185,6 +185,14 @@ Passez à `variables` le résultat de `metadataToVariables`, et à `operationLab
 
 `defaultCriteria` est lu au montage. Chaque élément reprend la forme de `criteria`, et `connectorBefore` le relie au précédent.
 
+`labels` traduit aussi les contrôles des cartes. Ajoutez dans le même objet les clés de `SelectMenu`, `ConstraintField`, `TypeAwareInput` et `CalendarMonth`.
+
+```jsx
+<MultiCriterionMenu
+  variables={variables}
+  labels={{ addCriterion: 'Add a criterion', noResults: 'No results', outOfBounds: 'Out of {range}' }} />
+```
+
 ### Props
 
 <PropsTable name="MultiCriterionMenu" />
