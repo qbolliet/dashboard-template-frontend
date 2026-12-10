@@ -42,6 +42,8 @@ const DEFAULT_SUMMARY_LABEL = '{title} : {value}';
  * @param {boolean} [props.compact=false] - Reduced density (smaller value and spacings).
  * @param {string} [props.href] - Renders the card as a <Link> (elevated hover). Can be combined
  *   with `onClick`.
+ * @param {Function} [props.onKeyDown] - Called before the card's own keyboard activation; `event.preventDefault()` disables it.
+ * @param {Function} [props.onKeyUp] - Called before the card's own Space activation; `event.preventDefault()` disables it.
  * @param {Function} [props.onClick] - Renders the card clickable (elevated hover). Combines with
  *   `href` (navigation + analytics tracking): the handler runs on the <Link> too. Without `href`,
  *   it gives the card a full button semantic — `role="button"`, `tabIndex={0}` and activation with
@@ -73,6 +75,8 @@ const StatCard = ({
     compact = false,
     href,
     onClick,
+    onKeyDown,
+    onKeyUp,
     className,
     style,
     ...rest
@@ -97,12 +101,17 @@ const StatCard = ({
     // jusqu'ici mais ne nous concerne pas.
     // Fonctions simples (pas des hooks) : pas de useCallback, le React Compiler s'en charge.
     const handleKeyDown = (event) => {
+        // Gestionnaire de l'appelant d'abord ; preventDefault() de sa part désactive l'activation.
+        onKeyDown?.(event);
+        if (event.defaultPrevented) return;
         if (event.target !== event.currentTarget) return;
         if (event.key === 'Enter') { onClick(event); return; }
         if (event.key === ' ') event.preventDefault();
     };
 
     const handleKeyUp = (event) => {
+        onKeyUp?.(event);
+        if (event.defaultPrevented) return;
         if (event.target !== event.currentTarget) return;
         if (event.key !== ' ') return;
         event.preventDefault();
@@ -179,7 +188,7 @@ const StatCard = ({
     // déjà le click nativement.
     if (href) {
         return (
-            <Link href={href} className={cls} style={style} onClick={onClick} {...rest}>
+            <Link href={href} className={cls} style={style} onClick={onClick} onKeyDown={onKeyDown} onKeyUp={onKeyUp} {...rest}>
                 {inner}
             </Link>
         );
@@ -197,8 +206,8 @@ const StatCard = ({
             className={cls}
             style={style}
             onClick={onClick}
-            onKeyDown={onClick ? handleKeyDown : undefined}
-            onKeyUp={onClick ? handleKeyUp : undefined}
+            onKeyDown={onClick ? handleKeyDown : onKeyDown}
+            onKeyUp={onClick ? handleKeyUp : onKeyUp}
             role={onClick ? 'button' : undefined}
             tabIndex={onClick ? 0 : undefined}
             aria-label={onClick ? fallbackLabel : undefined}

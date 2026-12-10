@@ -13,6 +13,7 @@ import './Hero.scss';
  * @param {Object} props.ctaButton - CTA button configuration {text, link}
  * @param {string} [props.backgroundImage] - Background image URL
  * @param {string} [props.className] - Additional CSS classes
+ * @param {Object} [props.style] - Inline styles, merged after `--hero-bg-image`
  */
 const Hero = ({ 
   title, 
@@ -20,6 +21,7 @@ const Hero = ({
   ctaButton, 
   backgroundImage,
   className = '',
+  style,
   ...props 
 }) => {
   return (
@@ -29,7 +31,8 @@ const Hero = ({
         // url() CSS posée en style inline : elle échappe à next/image, donc le
         // sous-chemin de déploiement doit être ajouté à la main. Une erreur ici ne
         // produit AUCUNE ligne rouge dans l'onglet réseau, juste un fond manquant.
-        '--hero-bg-image': backgroundImage ? `url(${withBasePath(backgroundImage)})` : 'none'
+        '--hero-bg-image': backgroundImage ? `url(${withBasePath(backgroundImage)})` : 'none',
+        ...style
       }}
       {...props}
     >

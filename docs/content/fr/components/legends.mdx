@@ -19,7 +19,7 @@ Un canal est un attribut visuel qui encode une variable : couleur, style, marque
 </Behavior>
 <Behavior icon="CogIcon" title="Survol contrôlé">
 
-`onHover` reçoit la clé et le groupe survolés, puis `null` à la sortie. Rendez cette clé à `hovered` pour estomper les autres entrées. Seule la souris le déclenche, pas le focus clavier.
+`onHover` reçoit la clé et le groupe survolés, puis `null` à la sortie. Rendez cette clé à `hovered` pour estomper les autres entrées. La souris et le focus clavier le déclenchent : le focus d'une entrée la met en avant comme son survol, et la perte du focus renvoie `null`.
 
 </Behavior>
 <Behavior icon="PulseIcon" title="Intervalles de confiance">

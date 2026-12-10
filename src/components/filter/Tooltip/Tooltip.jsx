@@ -47,7 +47,11 @@ const Tooltip = ({ children, content, position = 'top', disabled = false, block 
 
   // Lie le déclencheur à la bulle via aria-describedby (si c'est un élément valide)
   const trigger = isValidElement(children)
-    ? cloneElement(children, { 'aria-describedby': tooltipId })
+    ? cloneElement(children, {
+        // Concatène avec un aria-describedby déjà posé par l'appelant (aide de champ,
+        // message d'erreur…).
+        'aria-describedby': [children.props['aria-describedby'], tooltipId].filter(Boolean).join(' '),
+      })
     : children;
 
   return (

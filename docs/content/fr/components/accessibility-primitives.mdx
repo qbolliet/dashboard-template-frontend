@@ -19,7 +19,7 @@ registryItem: skip-link
 </Behavior>
 <Behavior icon="CheckIcon" title="Déplacement du focus">
 
-À l'activation, `SkipLink` envoie le focus sur la cible et lui ajoute `tabindex="-1"` au besoin. Une prop `onClick` remplace ce comportement.
+À l'activation, `SkipLink` envoie le focus sur la cible et lui ajoute `tabindex="-1"` au besoin. Une prop `onClick` est appelée d'abord ; elle désactive le déplacement du focus quand elle appelle `event.preventDefault()`.
 
 </Behavior>
 <Behavior icon="LayersIcon" title="Texte masqué">
@@ -50,7 +50,7 @@ Passez `label` quand l'icône est le seul contenu, et `decorative` quand un text
 
 ## API
 
-Les items `skip-link`, `visually-hidden` et `accessible-icon` s'installent séparément, et le troisième installe aussi le deuxième. Le [Header](/features/header) du template pose déjà un `SkipLink` vers `#main-content`. Une prop `className` passée à `VisuallyHidden` remplace la classe qui masque le contenu.
+Les items `skip-link`, `visually-hidden` et `accessible-icon` s'installent séparément, et le troisième installe aussi le deuxième. Le [Header](/features/header) du template pose déjà un `SkipLink` vers `#main-content`. Une prop `className` passée à `VisuallyHidden` s'ajoute à la classe qui masque le contenu.
 
 ### SkipLink
 

@@ -22,7 +22,7 @@ import './ChannelLegend.scss';
  * @param {*} [hovered] - Hovered series key (color/style/marker groups).
  * @param {*} [hoveredCI] - Hovered confidence-band key.
  * @param {function(*, object): void} [onHover] - Called with (key, group) on
- *   pointer enter, (null, group) on pointer leave.
+ *   pointer enter or keyboard focus, (null, group) on pointer leave or blur.
  * @param {'vertical'|'horizontal'} [layout='vertical'] - Group layout direction.
  * @param {'dash'|'hatch'} [styleGlyph='dash'] - Glyph variant for the 'style' channel
  *   (dashed line for line charts, hachure swatch for bar charts).
@@ -46,7 +46,9 @@ const ChannelLegend = ({ groups, hovered, hoveredCI, onHover, layout = 'vertical
                     type="button"
                     className={`legend-item${groupHover != null && groupHover !== it.key ? ' legend--faded' : ''}`}
                     onMouseEnter={() => onHover?.(it.key, group)}
-                    onMouseLeave={() => onHover?.(null, group)}>
+                    onMouseLeave={() => onHover?.(null, group)}
+                    onFocus={() => onHover?.(it.key, group)}
+                    onBlur={() => onHover?.(null, group)}>
                     <span className="legend-glyph">
                       <LegendGlyph
                         type={group.channel}

@@ -10,6 +10,7 @@ import './VisuallyHidden.scss';
  *
  * @param {Object} props - Component props
  * @param {React.ReactNode} props.children - Content to be visually hidden
+ * @param {string} [props.className] - Additional CSS classes, appended to `visually-hidden`.
  * @param {string} props.as - HTML tag to render (default: 'span')
  * @returns {React.ReactElement} The rendered component
  *
@@ -17,9 +18,9 @@ import './VisuallyHidden.scss';
  * <VisuallyHidden>This text is only for screen readers</VisuallyHidden>
  * <VisuallyHidden as="div">Important context</VisuallyHidden>
  */
-const VisuallyHidden = ({ children, as: Component = 'span', ...props }) => {
+const VisuallyHidden = ({ children, as: Component = 'span', className = '', ...props }) => {
   return (
-    <Component className="visually-hidden" {...props}>
+    <Component {...props} className={`visually-hidden ${className}`.trim()}>
       {children}
     </Component>
   );

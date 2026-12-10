@@ -1,8 +1,8 @@
 // =================================================================
 // TOOLBAR BUTTON — bouton d'outil + infobulle + états
 // =================================================================
-// Bouton portant un pictogramme et une infobulle (révélée au survol du bouton en
-// CSS pur). Deux variantes : carré à icône seule (par défaut, rendu du
+// Bouton portant un pictogramme et une infobulle (révélée au survol et au focus clavier
+// du bouton en CSS pur). Deux variantes : carré à icône seule (par défaut, rendu du
 // graphique) ou icône + libellé mono capitales (`caption`, rendu du tableau).
 // `active` reflète l'état ON d'un outil à bascule (aria-pressed), `done` la
 // confirmation transitoire d'une action.
@@ -42,7 +42,8 @@ const ToolbarButton = ({ icon, label, caption, active, done, disabled, onClick }
   >
     <span className="toolbar-btn-icon">{icon}</span>
     {caption && <span className="toolbar-btn-caption">{done ? '✓' : caption}</span>}
-    <span className="toolbar-tooltip">{label}</span>
+    {/* Masquée aux lecteurs d'écran : le bouton porte déjà `label` en aria-label. */}
+    <span className="toolbar-tooltip" aria-hidden="true">{label}</span>
   </button>
 );
 

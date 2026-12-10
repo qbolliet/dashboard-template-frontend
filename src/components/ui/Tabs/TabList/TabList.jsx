@@ -27,9 +27,11 @@ const NAVIGATION_KEYS = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
  * @param {React.ReactNode} props.children - The `<Tab>` elements.
  * @param {string} [props.className] - Extra class names.
  * @param {Object} [props.style] - Inline styles.
+ * @param {function(React.KeyboardEvent): void} [props.onKeyDown] - Called before the arrow-key
+ *   navigation; `event.preventDefault()` disables it.
  * @returns {JSX.Element} The tab strip.
  */
-const TabList = ({ label, children, className, style, ...rest }) => {
+const TabList = ({ label, children, className, style, onKeyDown, ...rest }) => {
     const ctx = useTabsContext('TabList');
 
     // Ref sur la piste : sert à retrouver les onglets réellement rendus (le clavier doit
@@ -86,6 +88,10 @@ const TabList = ({ label, children, className, style, ...rest }) => {
     // composés (<Tab> arbitraires) dont on ne connaît pas la liste. L'utiliser ajouterait une
     // seconde source de vérité à côté de ctx.value sans supprimer la ref ni le .focus().
     const handleKeyDown = (event) => {
+        // Gestionnaire de l'appelant d'abord ; preventDefault() de sa part désactive la
+        // navigation par flèches.
+        onKeyDown?.(event);
+        if (event.defaultPrevented) return;
         if (!NAVIGATION_KEYS.includes(event.key)) return;
 
         // Le handler est posé sur le <nav>, il reçoit donc TOUT ce qui remonte de la piste.
@@ -141,8 +147,8 @@ const TabList = ({ label, children, className, style, ...rest }) => {
     ].filter(Boolean).join(' ');
 
     // {...rest} étalé EN PREMIER : les props internes (rôle, ref, clavier) restent
-    // prioritaires — sinon un onKeyDown fourni par l'appelant écraserait toute la
-    // navigation clavier sans le moindre avertissement.
+    // prioritaires ; le onKeyDown de l'appelant est extrait et composé dans handleKeyDown
+    // plutôt que de l'écraser.
     //
     // aria-label fait EXCEPTION et passe AVANT rest : sans `label`, il vaudrait
     // undefined et effacerait alors un aria-label (ou un aria-labelledby doublé d'un

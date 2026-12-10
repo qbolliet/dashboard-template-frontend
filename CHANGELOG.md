@@ -80,6 +80,8 @@ since the copy they took.
 
 ### Added
 
+- **`<LinkCard>` — `imageAlt` prop.** Alternative text of the image, for an image that
+  carries information. Empty by default (see *Fixed*).
 - **Whole-page registry examples — `page-home`, `page-summary`, `page-section`,
   `page-detail`.** Four installable examples that assemble a complete page on the mock
   transport, with no configuration: a hero and link cards; a row of `StatCard` fed by one
@@ -429,6 +431,21 @@ since the copy they took.
 
 ### Fixed
 
+- **`<Tooltip>` — keeps the trigger's own `aria-describedby`.** The bubble id is appended
+  to the one the child already carries instead of replacing it.
+- **`<ChannelLegend>` — keyboard focus highlights like hover.** `onHover` is also called
+  with `(key, group)` on focus and `(null, group)` on blur, so the Chart and Globe legends
+  isolate a series from the keyboard.
+- **`<ToolbarButton>` — tooltip shown on `:focus-visible`.** It is hidden from assistive
+  tech (`aria-hidden`), the button's `aria-label` already carrying `label`.
+- **`<LinkCard>` — the image is decorative by default.** `alt=""` instead of the title,
+  which the link already announces; use the new `imageAlt` for an informative image.
+- **`<VisuallyHidden>`, `<SkipLink>`, `<Hero>`, `<StatCard>`, `<TabList>` — caller props
+  compose instead of replacing.** `VisuallyHidden` appends the caller `className`;
+  `SkipLink` calls the caller `onClick` first and skips the focus move if it calls
+  `preventDefault()`; `Hero` merges `style` after `--hero-bg-image`; `StatCard` and
+  `TabList` call the caller `onKeyDown` (and `onKeyUp` for `StatCard`) before their own
+  keyboard handling, which `preventDefault()` disables.
 - **`<CalendarMonth>` — Home/End follow `firstDayOfWeek`.** The column of the focused day
   is counted from the first day of the week of the locale, so with the default Monday
   start Home goes to Monday and End to Sunday (they went to Sunday and Saturday). Both

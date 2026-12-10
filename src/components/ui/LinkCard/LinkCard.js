@@ -12,6 +12,8 @@ import './LinkCard.scss';
  * @param {string} props.title - Card title
  * @param {string} props.description - Card description text
  * @param {string} props.link - Navigation link URL
+ * @param {string} [props.imageAlt=''] - Alternative text of the image. Empty by default (decorative
+ *   image, the title already names the link); set it when the image carries information.
  * @param {string} [props.className] - Additional CSS classes
  */
 const LinkCard = ({
@@ -19,6 +21,7 @@ const LinkCard = ({
   title,
   description,
   link,
+  imageAlt = '',
   className = '',
   ...props
 }) => {
@@ -28,7 +31,7 @@ const LinkCard = ({
       <figure className="link-card__image">
         <Image
           src={withBasePath(image)}
-          alt={title}
+          alt={imageAlt}
           width={200}
           height={200}
           className="link-card__image-element"

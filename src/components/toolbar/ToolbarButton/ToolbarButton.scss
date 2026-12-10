@@ -83,7 +83,7 @@
   text-transform: uppercase;
 }
 
-// Infobulle sous le bouton, révélée au survol du bouton seul (CSS pur).
+// Infobulle sous le bouton, révélée au survol ou au focus clavier du bouton seul (CSS pur).
 .toolbar-tooltip {
   position: absolute;
   top: calc(100% + 0.375rem);
@@ -99,6 +99,7 @@
   transition: opacity var(--transition-fast);
   z-index: 10;
 }
-.toolbar-btn:hover .toolbar-tooltip {
+.toolbar-btn:hover .toolbar-tooltip,
+.toolbar-btn:focus-visible .toolbar-tooltip {
   opacity: 1;
 }
