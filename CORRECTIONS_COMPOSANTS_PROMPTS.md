@@ -6,7 +6,7 @@ Architecture de référence :
 
 Chaque prompt se lance **dans une session neuve**, dans le dépôt
 `dashboard-template-frontend` (le seul concerné). Relisez le diff et commitez entre deux
-prompts : aucune session ne commite. Une fois le prompt 12 commité, reprenez
+prompts : aucune session ne commite. Une fois le prompt 13 commité, reprenez
 [DOCS_REFONTE_PROMPTS.md](./DOCS_REFONTE_PROMPTS.md) au prompt 16.
 
 ## Mode d'emploi
@@ -24,40 +24,44 @@ prompts : aucune session ne commite. Une fois le prompt 12 commité, reprenez
 | 7 | Garde-fou du registry (facultatif, recommandé) | famille A15-A18 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
 | 8 | Libellés : compteur de Table, trois textes des filtres, libellés de ConstraintField et de SelectMenu sur le site | A21, A22, A24, A25 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
 | 9 | MultiCriterionMenu : `lockedVariables` avant les métadonnées | A23 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
-| 10 | Items installables sans `src/i18n/` : vider `KNOWN_GAPS` | A26 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
-| 11 | Retirer la liste d'exceptions de `check:registry` | A26 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
-| 12 | Messages d'erreur et d'avertissement en anglais | A27 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
+| 10 | Icônes peintes en `currentColor`, `nav-base.scss` rendu au header | A28, A29 | Sonnet 5.5 | high | non | dashboard-template-frontend |
+| 11 | Items installables sans `src/i18n/` : vider `KNOWN_GAPS`, inventaire de `src/i18n/` | A26 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
+| 12 | Retirer la liste d'exceptions de `check:registry` | A26 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
+| 13 | Messages d'erreur et d'avertissement en anglais | A27 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
 
 A3 (PropsTable) est déjà corrigé : aucun prompt.
 
-Ordre : 1 → 2 → … → 12, sans parallélisme. Les prompts 2, 4, 6 et 8 modifient tous les
+Ordre : 1 → 2 → … → 13, sans parallélisme. Les prompts 2, 4, 6 et 8 modifient tous les
 dictionnaires, `registry/registry.json` ou `CHANGELOG.md`. Le prompt 7 peut être sauté.
-Dans ce cas, le prompt 6 reste suffisant pour les anomalies relevées, et les prompts 10 et
-11, qui vident puis retirent la liste d'exceptions créée par le prompt 7, sont sans objet.
+Dans ce cas, le prompt 6 reste suffisant pour les anomalies relevées, et les prompts 10 à
+12, qui reprennent ce que le garde-fou du prompt 7 a trouvé, sont sans objet.
 
-Les prompts 10 et 11 passent après 8 et 9 : ces deux prompts modifient `Table.jsx` et
-`IndicatorExplorer.jsx`, que le prompt 10 retouche aussi. Le prompt 10 part ainsi de leur
-version finale. Le prompt 11 ne se lance que si le prompt 10 a vidé `KNOWN_GAPS`. Le
-prompt 12 est indépendant ; il passe en dernier pour traduire aussi les messages écrits
-par les prompts précédents.
+Le prompt 10 finit ce que le prompt 7 a seulement contourné par des replis : les variantes
+de couleur des icônes et la place de `nav-base.scss`. Les prompts 11 et 12 passent après 8
+et 9 : ces deux prompts modifient `Table.jsx` et `IndicatorExplorer.jsx`, que le prompt 11
+retouche aussi. Le prompt 11 part ainsi de leur version finale. Le prompt 12 ne se lance
+que si le prompt 11 a vidé `KNOWN_GAPS`. Le prompt 13 est indépendant ; il passe en
+dernier pour traduire aussi les messages écrits par les prompts précédents.
 
 ### Choix du modèle
 
 - **Opus 5.5** quand la correction touche un mécanisme subtil ou des appelants nombreux :
   interaction de la piste et de la validation (2), sémantique ARIA d'un combobox partagé
   par six appelants (4), cascade CSS entre items du registry et rendu serveur du `<head>`
-  (6), heuristiques d'un script d'analyse (7), état dérivé pendant le rendu (9).
+  (6), heuristiques d'un script d'analyse (7), état dérivé pendant le rendu (9),
+  découpage d'une couche d'application en partie distribuable sans changer le rendu (11).
 - **Sonnet 5.5** quand la solution est entièrement décrite et le périmètre étroit (1, 3,
-  5, 8).
+  5, 8, 10, 12, 13).
 - **Haiku 5.5** n'est conseillé pour aucune session. Même les plus petites demandent de
   lancer des tests e2e et de juger une capture (1), ou de suivre la convention de
   libellés sur plusieurs fichiers (5, 8).
 
 ### Plan mode
 
-Activé pour 7 (le script crée une règle que `verify` imposera ensuite) et 9 (l'état du
+Activé pour 7 (le script crée une règle que `verify` imposera ensuite), 9 (l'état du
 menu se réinitialise à plusieurs endroits, et une mauvaise signature viderait les cartes
-de l'utilisateur). Relisez le plan avant de l'accepter. Ailleurs, l'architecture fixe
+de l'utilisateur) et 11 (l'emplacement des conventions de format et la langue par défaut
+des composants engagent l'API publique de plusieurs items). Relisez le plan avant de l'accepter. Ailleurs, l'architecture fixe
 déjà la conception.
 
 ### Actions manuelles
@@ -478,7 +482,7 @@ Le plan doit trancher, avant d'écrire le code :
 - le sort des défauts trouvés qu'une ligne ne corrige pas. Décision prise : une liste
   d'exceptions `KNOWN_GAPS` dans le script, chaque entrée nommée (règle, item, fichier,
   sujet, raison) et sans numéro de ligne. Une entrée qui ne correspond plus à aucun
-  défaut fait échouer le script : la liste ne peut que rétrécir. Les prompts 10 et 11 la
+  défaut fait échouer le script : la liste ne peut que rétrécir. Les prompts 11 et 12 la
   vident puis la retirent.
 
 Ensuite :
@@ -626,14 +630,96 @@ réseau ralenti (Playwright) pour voir les cartes se compléter.
 
 ---
 
-## Prompt 10 — Items installables sans `src/i18n/` : vider `KNOWN_GAPS`
+## Prompt 10 — Icônes peintes en `currentColor`, `nav-base.scss` rendu au header
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Sonnet 5.5 | high | non | `fix(registry): paint icons with currentColor and move nav-base into the header item` |
+
+Prérequis : prompt 7 commité.
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §1.3, §1.4 et §3),
+puis CLAUDE.md, puis l'en-tête de scripts/check-registry-closure.js et
+UNIT_DEFINITIONS / classifyFile de scripts/build-inventory.js. Ne commite pas. Termine par
+un résumé, le résultat des vérifications et le message de commit proposé dans
+CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Constat (vérifié, ne pas re-déduire) :
+
+A28 — Variantes de couleur des icônes nommées d'après le header. Le prompt 7 leur a
+seulement donné un repli vers un token global.
+- SearchIcon.scss `&--search-bar` lit `--search-icon` ; ClearIcon.scss `&--search-bar` et
+  son `&--hoverable:hover` lisent `--search-clear`, `--search-clear-hover` et
+  `--search-clear-hover-bg`. Ce sont des tokens de SearchBar (feature header,
+  SearchBar/_colors.scss). SearchIcon et ClearIcon n'ont pas de prop `variant` : ces
+  modificateurs ne s'appliquent que si l'appelant passe la classe, et aucun appelant du
+  dépôt ne le fait. SearchBar.scss colore déjà ses conteneurs : `color:
+  hsl(var(--search-icon))` sur l'emplacement de la loupe, `--search-clear` et le survol
+  sur le bouton d'effacement.
+- CloseIcon.scss et HamburgerIcon.scss `&--navigation` lisent `--nav-hamburger-color`
+  (header/_colors.scss, unité header-tokens). La prop `variant` de CloseIcon et de
+  HamburgerIcon accepte 'navigation' (docstrings). Aucun appelant ne passe
+  `variant="navigation"`. Le hamburger du header est coloré par nav-base.scss.
+- C'est le défaut de A16 (SunMoonIcon), réglé au prompt 6 : l'icône peint en
+  `currentColor`, le conteneur pose `color` (§1.3).
+
+A29 — nav-base.scss rangé dans l'unité header-tokens.
+- C'est une feuille de style de classes de rôle (.nav-link, .nav-toggle, .nav-rail…),
+  importée seulement par Header.jsx (`import '../../nav-base.scss'`) ; son en-tête
+  interdit de l'`@use` ailleurs. build-inventory.js la place pourtant dans les roots de
+  header-tokens, et classifyFile la classe en 'tokens' par un cas particulier.
+- Ses lectures `--nav-leaf-pad-*` / `--nav-parent-pad-*` sont posées par les composants
+  du header (SidebarItem, SidebarGroup, TopbarItem, TopbarGroup). Le prompt 7 leur a donné
+  un repli `0` pour que header-tokens passe check:registry. Seul header dépend de
+  header-tokens.
+
+À faire :
+1. Icônes. Supprimer `&--search-bar` (SearchIcon, ClearIcon) et `&--navigation`
+   (CloseIcon, HamburgerIcon), avec leurs replis. Retirer 'navigation' des valeurs
+   documentées de `variant`. Vérifier que chaque SVG de ces quatre icônes peint en
+   `currentColor` (fill et stroke) et que les variantes restantes (primary, secondary,
+   tertiary, danger) ne lisent que des tokens globaux. Chercher dans tout l'item icons
+   une autre lecture d'un token de feature : `grep -rn "var(--" src/components/icons`
+   et comparer aux tokens de tokens-global.
+2. Header. Si une couleur du header passait par ces variantes, le conteneur la pose en
+   `color`. Aujourd'hui aucune ne passe par là : le rendu ne doit pas bouger.
+3. nav-base.scss. Le retirer des roots de header-tokens et du cas particulier de
+   classifyFile, pour qu'il rejoigne l'unité header. Mettre à jour le commentaire de
+   l'unité header-tokens et, si elle cite nav-base, la description éditoriale de
+   header-tokens dans registry/registry.json. Retirer ensuite les replis `0` de
+   nav-base.scss : les variables sont déclarées dans la fermeture de header, et
+   check:registry doit rester vert sans eux. `npm run build:inventory`,
+   `npm run build:registry -- --sync`, puis `npm run build:registry`.
+4. Docs. docs/content/fr/components/icons.mdx (variantes listées, playground) et
+   docs/content/fr/features/header.mdx s'ils citent ces variantes ou nav-base.
+   `npm run build:props` (docstring de `variant`).
+5. Tests. Adapter un test qui couvrirait `variant="navigation"`. Ajouter un test
+   Vitest : CloseIcon et HamburgerIcon rendus dans un conteneur coloré héritent de sa
+   couleur (aucune classe de variante de feature).
+6. CHANGELOG [Unreleased] : Breaking pour `icons` (`variant="navigation"` de CloseIcon
+   et HamburgerIcon, classes `search-icon--search-bar` et `clear-icon--search-bar`
+   retirées ; poser `color` sur le conteneur) ; Changed pour nav-base.scss, qui passe de
+   l'item header-tokens à l'item header.
+
+Vérifications : §3 de l'architecture, plus `npm run check:registry` (vert, sans repli
+vers un token du header dans icons ni dans nav-base) et `npm run test:e2e`, dont les
+captures du header du site (e2e/site/visual.spec.ts). Contrôle visuel du header sur
+/fr/features/header et sur le site (`npm run dev`, puis arrêt du serveur), en clair et
+en sombre : loupe, croix d'effacement au repos et au survol, hamburger, paddings des
+liens de la barre et de la sidebar aux trois points de rupture.
+```
+
+---
+
+## Prompt 11 — Items installables sans `src/i18n/` : vider `KNOWN_GAPS`, inventaire de `src/i18n/`
 
 | Modèle | Effort | Plan mode | Commit suggéré |
 |---|---|---|---|
 | Opus 5.5 | high | **oui** | `fix(registry): make chart, globe, header, table and pages installable without the app's i18n layer` |
 
 Prérequis : prompt 7 commité (`scripts/check-registry-closure.js` et sa liste
-`KNOWN_GAPS`), puis prompts 8 et 9 commités.
+`KNOWN_GAPS`), puis prompts 8 à 10 commités.
 
 ```text
 Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §1.1, §1.3, §1.4 et
@@ -662,6 +748,11 @@ distribué par aucun item : installés seuls, ces items ont un import cassé.
   config/site.config.json dans les fichiers de l'item (mécanisme externalConfig de
   build-inventory). `npx shadcn add` écraserait alors la configuration du site
   consommateur. Ce fichier ne doit jamais être distribué.
+- Même cause, autre symptôme : `npm run build:inventory` signale `d3-time-format` en
+  « npm orphelin » (déclaré dans package.json, jamais importé). Seul
+  src/i18n/d3Locale.js l'importe, et src/i18n/ n'est pas dans SCANNED_ROOTS de
+  scripts/build-inventory.js : l'inventaire ne voit ni ses imports npm, ni les arêtes qui
+  y mènent (c'est pour cela que build-registry laissait passer les imports `@/i18n/…`).
 
 Le plan doit trancher :
 - où vivent les conventions pures pour être distribuables (par exemple une unité
@@ -678,7 +769,15 @@ Le plan doit trancher :
 - la mise à jour de la règle « Formatage localisé » de CLAUDE.md, de la section
   src/i18n/, et de docs/content/fr/tutorials/internationalization.mdx si le chemin de
   `d3LocaleFor` ou de `intlLocaleFor` change. `npm run check:i18n` doit continuer à lire
-  la même table FORMATS.
+  la même table FORMATS ;
+- comment l'inventaire voit src/i18n/. Recommandation à confirmer : ajouter src/i18n à
+  SCANNED_ROOTS et déclarer ce qui reste dans src/i18n/ (config, dictionnaires,
+  getDictionary) comme une unité non distribuable (`distributable: false`, comme
+  styles-app). Ses imports npm comptent alors, et un item distribué qui l'importerait
+  recevrait une registryDependency non déclarée, que build-registry refuse : la règle
+  devient une garde de l'inventaire, en plus de check:registry. Vérifier l'effet sur les
+  fichiers aujourd'hui orphelins de src/features/i18n/ (LocaleSwitcher, LocaleRedirect,
+  LocaleProvider), qui importent src/i18n/.
 
 Ensuite :
 1. Implémenter selon le plan. Aucune différence de rendu sur le site, en français comme en
@@ -686,30 +785,36 @@ Ensuite :
 2. Retirer de KNOWN_GAPS chaque entrée corrigée. Le script échoue sur une entrée
    périmée : c'est attendu. Si une entrée ne peut pas être corrigée, la garder avec une
    raison à jour et la lister dans le résumé. Ne pas retirer le mécanisme KNOWN_GAPS,
-   c'est l'objet du prompt 11.
+   c'est l'objet du prompt 12.
 3. Si une nouvelle unité est créée : une ligne dans UNIT_DEFINITIONS, `npm run
    build:inventory`, `npm run build:registry -- --sync`, titre et description dans
    registry/registry.json, puis `npm run build:registry`.
-4. Tests : la nouvelle unité de conventions (repli d'une langue inconnue, séparateurs fr
+4. Inventaire : `npm run build:inventory` ne signale plus `d3-time-format` en npm
+   orphelin, et l'item qui porte `d3LocaleFor` déclare `d3-format` et `d3-time-format`
+   dans ses `dependencies`. Les autres orphelins de la liste (polices, MDX, visx, graphql)
+   ne relèvent pas de ce prompt : les lister dans le résumé avec leur cause probable,
+   sans les traiter.
+5. Tests : la nouvelle unité de conventions (repli d'une langue inconnue, séparateurs fr
    et en) ; Table, TableFooter et SearchBar rendus sans prop `locale`.
-5. CHANGELOG [Unreleased] › Fixed (et Changed si un chemin d'import public change).
+6. CHANGELOG [Unreleased] › Fixed (et Changed si un chemin d'import public change).
    `npm run build:props`.
 
 Vérifications : §3 de l'architecture, plus `npm run check:registry` (vert, KNOWN_GAPS
-vide ou réduit aux entrées justifiées), `node scripts/eject.js --dry-run` et
+vide ou réduit aux entrées justifiées), `npm run build:inventory` (plus de
+`d3-time-format` orphelin), `node scripts/eject.js --dry-run` et
 `npm run test:e2e`. Contrôle visuel du site (`npm run dev`, /fr et /en, puis arrêt du
 serveur) : axes et légende d'un graphique, table et son pied, globe, recherche du header.
 ```
 
 ---
 
-## Prompt 11 — Retirer la liste d'exceptions de `check:registry`
+## Prompt 12 — Retirer la liste d'exceptions de `check:registry`
 
 | Modèle | Effort | Plan mode | Commit suggéré |
 |---|---|---|---|
 | Sonnet 5.5 | medium | non | `chore(registry): drop the known-gaps allowance from check:registry` |
 
-À lancer seulement si le prompt 10 a vidé `KNOWN_GAPS`.
+À lancer seulement si le prompt 11 a vidé `KNOWN_GAPS`.
 
 ```text
 Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md (§1.3, §1.4 et §3), puis CLAUDE.md,
@@ -742,7 +847,7 @@ Vérifications : `npm run lint`, `npm run test`, `npm run check:registry`, puis
 
 ---
 
-## Prompt 12 — Messages d'erreur et d'avertissement en anglais
+## Prompt 13 — Messages d'erreur et d'avertissement en anglais
 
 | Modèle | Effort | Plan mode | Commit suggéré |
 |---|---|---|---|

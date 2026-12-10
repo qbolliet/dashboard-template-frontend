@@ -44,13 +44,16 @@ Chaque anomalie a été vérifiée dans le code le 9 décembre 2026, sur la bran
 | A23 | `lockedVariables` exige un montage tardif | `buildCards` lit `variables` au montage. `lockSig` ne change pas quand les métadonnées arrivent. L'exemple et la page contournent avec un `return null`. | Corriger dans le composant | 9 |
 | A24 | Libellés de ConstraintField absents du site | `IndicatorExplorer` passe `dictionary.filter` seul au menu : le namespace `constraintField` (« Hors de … », « Doit être ≤ max »…) n'atteint pas ConstraintField. Relevé pendant le prompt 2. | Corriger | 8 |
 | A25 | Libellés de SelectMenu absents des menus de filtre | Aucun des quatre SelectMenu des filtres ne reçoit le namespace `selectMenu` : variable, opération (CriterionMenu) et connecteur (Connector) n'ont pas de `labels`, le menu de valeurs (ValueField) reçoit ceux de `filter`. Le site anglais affiche « Chargement… », « Aucun résultat », « Ouvrir la liste », « Retirer France ». Relevé pendant le prompt 4. | Corriger | 8 |
-| A26 | Items qui importent `src/i18n/` | chart, globe, header, table et pages importent `@/i18n/config`, `formats` ou `d3Locale`. Aucun item ne distribue src/i18n/ : installés seuls, ils ont un import cassé. Relevé par le prompt 7, mis en exceptions connues (`KNOWN_GAPS`). | Corriger, puis retirer les exceptions | 10, 11 |
-| A27 | Messages d'erreur en français | Scripts (`scripts/`) et erreurs d'exécution (`throw`, `console.warn`) écrits en français, alors que les docstrings sont en anglais. | Passer en anglais | 7 (check-fonts), 12 |
+| A26 | Items qui importent `src/i18n/` | chart, globe, header, table et pages importent `@/i18n/config`, `formats` ou `d3Locale`. Aucun item ne distribue src/i18n/ : installés seuls, ils ont un import cassé. src/i18n/ est hors des racines de l'inventaire, qui ne voit donc ni ces arêtes ni ses imports npm (`d3-time-format` y passe pour orphelin). Relevé par le prompt 7, mis en exceptions connues (`KNOWN_GAPS`). | Corriger, puis retirer les exceptions | 11, 12 |
+| A27 | Messages d'erreur en français | Scripts (`scripts/`) et erreurs d'exécution (`throw`, `console.warn`) écrits en français, alors que les docstrings sont en anglais. | Passer en anglais | 7 (check-fonts), 13 |
+| A28 | Variantes de couleur des icônes nommées d'après le header | `&--search-bar` (SearchIcon, ClearIcon) et `&--navigation` (CloseIcon, HamburgerIcon) lisent des tokens du header. Aucun appelant ne s'en sert. Le prompt 7 leur a donné un repli. | Corriger comme A16 : `currentColor`, couleur posée par le conteneur | 10 |
+| A29 | `nav-base.scss` rangé dans `header-tokens` | Feuille de style de classes de rôle importée seulement par Header.jsx, classée en tokens par build-inventory. Ses variables de padding sont posées par les composants du header ; le prompt 7 leur a donné un repli `0`. | La rattacher à l'item header, retirer les replis | 10 |
 
 Le prompt 7 ajoute un garde-fou. Il détecte la famille de défauts A15, A16 et A18 : un
 item du registry qui lit une variable CSS, une classe ou un module qu'il n'installe pas.
 Les défauts qu'il trouve sans pouvoir les corriger en une ligne entrent dans une liste
-d'exceptions ; les prompts 10 et 11 la vident puis la retirent.
+d'exceptions ; les prompts 11 et 12 la vident puis la retirent. Les défauts qu'il a
+contournés par un repli (A28, A29) sont corrigés au prompt 10.
 
 ---
 
