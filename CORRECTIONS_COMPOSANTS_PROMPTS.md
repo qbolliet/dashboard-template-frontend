@@ -6,7 +6,7 @@ Architecture de référence :
 
 Chaque prompt se lance **dans une session neuve**, dans le dépôt
 `dashboard-template-frontend` (le seul concerné). Relisez le diff et commitez entre deux
-prompts : aucune session ne commite. Une fois le prompt 9 commité, reprenez
+prompts : aucune session ne commite. Une fois le prompt 12 commité, reprenez
 [DOCS_REFONTE_PROMPTS.md](./DOCS_REFONTE_PROMPTS.md) au prompt 16.
 
 ## Mode d'emploi
@@ -24,12 +24,22 @@ prompts : aucune session ne commite. Une fois le prompt 9 commité, reprenez
 | 7 | Garde-fou du registry (facultatif, recommandé) | famille A15-A18 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
 | 8 | Libellés : compteur de Table, trois textes des filtres, libellés de ConstraintField et de SelectMenu sur le site | A21, A22, A24, A25 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
 | 9 | MultiCriterionMenu : `lockedVariables` avant les métadonnées | A23 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
+| 10 | Items installables sans `src/i18n/` : vider `KNOWN_GAPS` | A26 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
+| 11 | Retirer la liste d'exceptions de `check:registry` | A26 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
+| 12 | Messages d'erreur et d'avertissement en anglais | A27 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
 
 A3 (PropsTable) est déjà corrigé : aucun prompt.
 
-Ordre : 1 → 2 → … → 9, sans parallélisme. Les prompts 2, 4, 6 et 8 modifient tous les
+Ordre : 1 → 2 → … → 12, sans parallélisme. Les prompts 2, 4, 6 et 8 modifient tous les
 dictionnaires, `registry/registry.json` ou `CHANGELOG.md`. Le prompt 7 peut être sauté.
-Dans ce cas, le prompt 6 reste suffisant pour les anomalies relevées.
+Dans ce cas, le prompt 6 reste suffisant pour les anomalies relevées, et les prompts 10 et
+11, qui vident puis retirent la liste d'exceptions créée par le prompt 7, sont sans objet.
+
+Les prompts 10 et 11 passent après 8 et 9 : ces deux prompts modifient `Table.jsx` et
+`IndicatorExplorer.jsx`, que le prompt 10 retouche aussi. Le prompt 10 part ainsi de leur
+version finale. Le prompt 11 ne se lance que si le prompt 10 a vidé `KNOWN_GAPS`. Le
+prompt 12 est indépendant ; il passe en dernier pour traduire aussi les messages écrits
+par les prompts précédents.
 
 ### Choix du modèle
 
@@ -462,13 +472,26 @@ Le plan doit trancher, avant d'écrire le code :
   media queries) : déclarées si présentes dans l'un des blocs ;
 - la liste blanche minimale (variables fournies par le navigateur ou par l'hôte, comme
   les polices), et où elle vit ;
-- le format des erreurs (item, fichier, ligne, variable, suggestion de dépendance).
+- le format des erreurs (item, fichier, ligne, variable, suggestion de dépendance). Les
+  messages d'erreur et d'avertissement sont en anglais (§1.4) ; les commentaires restent
+  en français ;
+- le sort des défauts trouvés qu'une ligne ne corrige pas. Décision prise : une liste
+  d'exceptions `KNOWN_GAPS` dans le script, chaque entrée nommée (règle, item, fichier,
+  sujet, raison) et sans numéro de ligne. Une entrée qui ne correspond plus à aucun
+  défaut fait échouer le script : la liste ne peut que rétrécir. Les prompts 10 et 11 la
+  vident puis la retirent.
 
 Ensuite :
 - ajouter `check:registry` à package.json et à `verify`, et une étape au job principal de
   .github/workflows/verify.yml (il n'appelle pas `npm run verify`) ;
 - corriger ce que le script trouve quand la correction tient en une ligne (ajouter une
-  dépendance, un repli de token). Lister le reste dans le résumé, sans le corriger ;
+  dépendance, un repli de token). Un module importé par un item mais rattaché à aucune
+  unité de scripts/build-inventory.js se corrige en déclarant l'unité (une ligne dans
+  UNIT_DEFINITIONS, puis build:inventory, build:registry -- --sync, titre et description
+  du nouvel item). Mettre le reste dans KNOWN_GAPS et le lister dans le résumé, sans le
+  corriger ;
+- passer en anglais les messages d'erreur de scripts/check-fonts.js (pas ses
+  commentaires) ;
 - tests du script sur deux items fictifs (un valide, un invalide).
 
 Vérifications : §3 de l'architecture, plus `npm run check:registry`.
@@ -599,4 +622,171 @@ Ensuite :
 Vérifications : §3 de l'architecture. Contrôle visuel sur
 /fr/features/multi-criterion-menu, exemple « Fixer les colonnes d'un filtre », avec le
 réseau ralenti (Playwright) pour voir les cartes se compléter.
+```
+
+---
+
+## Prompt 10 — Items installables sans `src/i18n/` : vider `KNOWN_GAPS`
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Opus 5.5 | high | **oui** | `fix(registry): make chart, globe, header, table and pages installable without the app's i18n layer` |
+
+Prérequis : prompt 7 commité (`scripts/check-registry-closure.js` et sa liste
+`KNOWN_GAPS`), puis prompts 8 et 9 commités.
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md en entier (surtout §1.1, §1.3, §1.4 et
+§3), puis CLAUDE.md (section src/i18n/ et règle « Formatage localisé »), puis
+scripts/check-registry-closure.js (en-tête et KNOWN_GAPS), puis src/i18n/config.js,
+src/i18n/formats.js et src/i18n/d3Locale.js. Ne commite pas. Termine par un résumé, le
+résultat des vérifications et le message de commit proposé dans
+CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Constat (vérifié, ne pas re-déduire ; relancer `npm run check:registry` pour la liste à
+jour) : KNOWN_GAPS contient les imports `@/i18n/…` d'items distribués. src/i18n/ n'est
+distribué par aucun item : installés seuls, ces items ont un import cassé.
+- chart : SequentialLegend.jsx et utils/formatters.js importent `d3LocaleFor`
+  (@/i18n/d3Locale) ; utils/fieldTypes.js importe `intlLocaleFor` (@/i18n/formats).
+- globe : utils/zFormat.js importe `intlLocaleFor`.
+- header : SearchBar.jsx importe `DEFAULT_LOCALE` (défaut de sa prop `locale`).
+- table : Table.jsx et TableFooter.jsx importent `DEFAULT_LOCALE` (défaut de `locale`) et
+  `intlLocaleFor`.
+- pages : ContentPage.jsx et HomePage/homeConfig.js importent `DEFAULT_LOCALE` (repli de
+  resolveLocalized) ; IndicatorExplorer.jsx importe `DEFAULT_LOCALE`, `intlLocaleFor` et
+  `formatsFor`.
+- Deux natures distinctes. FORMATS, formatsFor, intlLocaleFor et d3LocaleFor sont des
+  conventions pures par langue ; seul leur repli lit DEFAULT_LOCALE. DEFAULT_LOCALE et
+  LOCALES viennent de config/site.config.json, la configuration du site.
+- Piège : rattacher src/i18n/config.js à une unité ferait entrer
+  config/site.config.json dans les fichiers de l'item (mécanisme externalConfig de
+  build-inventory). `npx shadcn add` écraserait alors la configuration du site
+  consommateur. Ce fichier ne doit jamais être distribué.
+
+Le plan doit trancher :
+- où vivent les conventions pures pour être distribuables (par exemple une unité
+  src/utils/locale/ sans dépendance à la configuration, le repli étant passé en argument
+  ou fixé dans l'unité), et comment src/i18n/ reste le point d'entrée unique de
+  l'application : réexport lié à la configuration, sans seconde table FORMATS ;
+- la valeur par défaut de la prop `locale` d'un composant distribué sans configuration
+  du site (constante de l'unité, ou prop requise). Vérifier par grep que chaque
+  appelant du site et des exemples passe `locale` : sinon le rendu du site changerait le
+  jour où la langue par défaut du manifeste diffère de cette constante ;
+- le cas de `pages` : ce sont des gabarits d'application. Ils reçoivent la langue par
+  défaut de la route catch-all (props), ou bien ils sortent du registry. Justifier par
+  rapport à l'usage des exemples `@of pages` dans la documentation ;
+- la mise à jour de la règle « Formatage localisé » de CLAUDE.md, de la section
+  src/i18n/, et de docs/content/fr/tutorials/internationalization.mdx si le chemin de
+  `d3LocaleFor` ou de `intlLocaleFor` change. `npm run check:i18n` doit continuer à lire
+  la même table FORMATS.
+
+Ensuite :
+1. Implémenter selon le plan. Aucune différence de rendu sur le site, en français comme en
+   anglais.
+2. Retirer de KNOWN_GAPS chaque entrée corrigée. Le script échoue sur une entrée
+   périmée : c'est attendu. Si une entrée ne peut pas être corrigée, la garder avec une
+   raison à jour et la lister dans le résumé. Ne pas retirer le mécanisme KNOWN_GAPS,
+   c'est l'objet du prompt 11.
+3. Si une nouvelle unité est créée : une ligne dans UNIT_DEFINITIONS, `npm run
+   build:inventory`, `npm run build:registry -- --sync`, titre et description dans
+   registry/registry.json, puis `npm run build:registry`.
+4. Tests : la nouvelle unité de conventions (repli d'une langue inconnue, séparateurs fr
+   et en) ; Table, TableFooter et SearchBar rendus sans prop `locale`.
+5. CHANGELOG [Unreleased] › Fixed (et Changed si un chemin d'import public change).
+   `npm run build:props`.
+
+Vérifications : §3 de l'architecture, plus `npm run check:registry` (vert, KNOWN_GAPS
+vide ou réduit aux entrées justifiées), `node scripts/eject.js --dry-run` et
+`npm run test:e2e`. Contrôle visuel du site (`npm run dev`, /fr et /en, puis arrêt du
+serveur) : axes et légende d'un graphique, table et son pied, globe, recherche du header.
+```
+
+---
+
+## Prompt 11 — Retirer la liste d'exceptions de `check:registry`
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Sonnet 5.5 | medium | non | `chore(registry): drop the known-gaps allowance from check:registry` |
+
+À lancer seulement si le prompt 10 a vidé `KNOWN_GAPS`.
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md (§1.3, §1.4 et §3), puis CLAUDE.md,
+puis scripts/check-registry-closure.js et scripts/check-registry-closure.test.js. Ne
+commite pas. Termine par un résumé, le résultat des vérifications et le message de
+commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Précondition : KNOWN_GAPS est un tableau vide et `npm run check:registry` passe. Sinon,
+s'arrêter sans rien modifier et lister les entrées restantes.
+
+À faire :
+1. Supprimer de scripts/check-registry-closure.js la constante KNOWN_GAPS, le paramètre
+   `knownGaps` de checkRegistry, la détection des exceptions périmées, leur rendu dans
+   formatReport et le décompte « known gaps » du message de succès. Garder HOST_PROVIDED,
+   qui couvre un autre besoin (variables fournies par l'hôte).
+2. Réécrire l'en-tête et les docstrings pour qu'ils décrivent l'état actuel seulement :
+   tout défaut fait échouer le script, et un cas légitime se règle par un repli, une
+   dépendance ou HOST_PROVIDED.
+3. Tests : supprimer ceux des exceptions (masquage, exception périmée). Garder ceux de
+   l'item valide, de l'item invalide et de HOST_PROVIDED.
+4. Chercher les autres mentions des exceptions (CONTRIBUTING.md, CHANGELOG.md,
+   CORRECTIONS_COMPOSANTS_*.md, commentaires) : `grep -rn "KNOWN_GAPS\|known gap" .
+   --exclude-dir=node_modules`. L'entrée « check:registry » de CHANGELOG [Unreleased] est
+   encore non publiée : la corriger en place si elle parle d'exceptions, sans ajouter
+   d'entrée d'historique.
+
+Vérifications : `npm run lint`, `npm run test`, `npm run check:registry`, puis
+`npm run verify`.
+```
+
+---
+
+## Prompt 12 — Messages d'erreur et d'avertissement en anglais
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Sonnet 5.5 | medium | non | `chore: write script and runtime error and warning messages in English` |
+
+```text
+Lis d'abord CORRECTIONS_COMPOSANTS_ARCHITECTURE.md (§1.4 et §3), puis CLAUDE.md
+(section Language). Ne commite pas. Termine par un résumé, le résultat des vérifications
+et le message de commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Règle (§1.4) : commentaires en français ; docstrings, messages d'erreur et
+d'avertissement en anglais. Les libellés d'interface, eux, restent dans les
+dictionnaires et ne sont pas concernés.
+
+Constat (vérifié, ne pas re-déduire) : check-fonts.js et check-registry-closure.js sont
+déjà en anglais (prompt 7). Le reste écrit encore ses messages en français :
+- scripts/ : eject.js, build-inventory.js, build-registry.js, validate-config.js,
+  build-docs-index.js, check-i18n.js, build-props-doc.js, check-palette-sync.js,
+  check-gql-documents.js, build-tokens-doc.js, sync-schema.js, mock-api-server.js,
+  build-search-index.js, scripts/lib/*.js ;
+- src/ (throw et console.warn/error) : Chart.jsx et MultiChart.jsx (« l'argument `y`
+  est requis »), chart/utils/typeDetection.js, filter/utils/filterEngine.js,
+  header (NavigationSideBar, NavigationProvider, useSearchIndex), i18n/LocaleProvider,
+  theme (ThemeProvider, ThemeScope), lib/api (serverRequest, transports/mock),
+  page-templates/utils/contentSource.js, docs/providers/DocsLocaleProvider.jsx.
+  Compléter par `grep -rnE "console\.(warn|error|log)\(|throw new Error\(" src scripts`.
+
+À faire :
+1. Traduire chaque message : `console.*`, `throw new Error`, les tableaux d'erreurs
+   et d'avertissements, les titres passés à `fail()`. Garder le préfixe de chaque
+   script (`check-fonts:`, `[requestSafe]`…) et les noms de fichiers, de props et de
+   commandes tels quels. Ne pas toucher aux commentaires.
+2. Docstrings restées en français : les passer en anglais au passage, dans les fichiers
+   touchés seulement.
+3. eject.js : traduire ses messages de console et d'erreur. Ne pas traduire le contenu
+   qu'il écrit dans le dépôt éjecté (README de départ, sections de .env.example) : c'est
+   du contenu, pas un message.
+4. Mettre à jour les tests qui vérifient un message (`toThrow(…)`, `toContain(…)`,
+   attentes sur console.warn) et les pages docs/content/fr qui citent la sortie d'un
+   script (`grep -rn "check-\|verify" docs/content/fr`).
+5. CHANGELOG [Unreleased] › Changed : une entrée, car un message d'erreur peut être
+   attendu par un outil tiers.
+
+Vérifications : §3 de l'architecture (dont `npm run verify`), plus
+`node scripts/eject.js --dry-run`. Lancer chaque script modifié au moins une fois et
+relire sa sortie.
 ```

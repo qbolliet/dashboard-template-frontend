@@ -54,7 +54,7 @@
     
     // Couleur pour la barre de recherche
     &--search-bar {
-        color: hsl(var(--search-icon));
+        color: hsl(var(--search-icon, var(--color-text-tertiary)));
     }
     
     // Couleur primaire

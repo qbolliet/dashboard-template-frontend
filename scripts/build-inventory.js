@@ -219,9 +219,17 @@ const UNIT_DEFINITIONS = [
   { name: 'hooks-accessibility', type: 'lib', roots: ['src/hooks/accessibility'] },
   { name: 'hooks-css-length', type: 'lib', roots: ['src/hooks/cssLength'] },
   { name: 'hooks-debounce', type: 'lib', roots: ['src/hooks/debounce'] },
+  // Métadonnées et statistiques d'une colonne, lues par l'API : select-menu,
+  // constraint-field et la feature filter.
+  { name: 'hooks-field-metadata', type: 'lib', roots: ['src/hooks/fieldMetadata'] },
+  { name: 'hooks-field-stats', type: 'lib', roots: ['src/hooks/fieldStats'] },
   { name: 'hooks-floating', type: 'lib', roots: ['src/hooks/floating'] },
   { name: 'hooks-layout-effect', type: 'lib', roots: ['src/hooks/layoutEffect'] },
   { name: 'utils-accessibility', type: 'lib', roots: ['src/utils/accessibility'] },
+  // Copie dans le presse-papiers et coloration syntaxique : table (copie d'une cellule,
+  // extrait de requête).
+  { name: 'utils-clipboard', type: 'lib', roots: ['src/utils/clipboard'] },
+  { name: 'utils-highlight', type: 'lib', roots: ['src/utils/highlight'] },
   { name: 'utils-format', type: 'lib', roots: ['src/utils/format'] },
   { name: 'utils-html', type: 'lib', roots: ['src/utils/html'] },
   // Mesure de texte au canvas : axes du chart et légende de taille (chart, globe).

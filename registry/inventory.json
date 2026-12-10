@@ -1,7 +1,7 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-10T10:46:20.526Z",
-  "unitCount": 62,
+  "generatedAt": "2026-12-10T13:19:35.229Z",
+  "unitCount": 66,
   "fileCount": 601,
   "fanoutThreshold": 3,
   "units": {
@@ -901,6 +901,8 @@
       "internal": [
         "date-parse",
         "filter-tokens",
+        "hooks-field-metadata",
+        "hooks-field-stats",
         "tokens-global",
         "type-aware-input",
         "utils-format",
@@ -909,6 +911,8 @@
       ],
       "internalCode": [
         "date-parse",
+        "hooks-field-metadata",
+        "hooks-field-stats",
         "type-aware-input",
         "utils-format",
         "utils-i18n",
@@ -919,10 +923,13 @@
         "tokens-global"
       ],
       "internalResolved": [
+        "api-client",
         "calendar-month",
         "date-parse",
         "filter-tokens",
         "hooks-accessibility",
+        "hooks-field-metadata",
+        "hooks-field-stats",
         "icons",
         "tokens-global",
         "type-aware-input",
@@ -1449,7 +1456,9 @@
         "theme",
         "tokens-global",
         "ui",
+        "utils-clipboard",
         "utils-format",
+        "utils-highlight",
         "utils-i18n",
         "utils-url"
       ],
@@ -1460,7 +1469,9 @@
         "skip-link",
         "theme",
         "ui",
+        "utils-clipboard",
         "utils-format",
+        "utils-highlight",
         "utils-i18n",
         "utils-url"
       ],
@@ -1487,7 +1498,10 @@
         "theme",
         "tokens-global",
         "ui",
+        "utils-clipboard",
         "utils-format",
+        "utils-highlight",
+        "utils-html",
         "utils-i18n",
         "utils-url",
         "visually-hidden"
@@ -1599,6 +1613,7 @@
         "date-parse",
         "filter-feature-tokens",
         "hooks-debounce",
+        "hooks-field-metadata",
         "icons",
         "select-menu",
         "tokens-global",
@@ -1610,6 +1625,7 @@
         "constraint-field",
         "date-parse",
         "hooks-debounce",
+        "hooks-field-metadata",
         "icons",
         "select-menu",
         "tooltip",
@@ -1629,6 +1645,8 @@
         "filter-tokens",
         "hooks-accessibility",
         "hooks-debounce",
+        "hooks-field-metadata",
+        "hooks-field-stats",
         "hooks-floating",
         "hooks-layout-effect",
         "icons",
@@ -2502,6 +2520,74 @@
       "externalConfig": [],
       "warnings": []
     },
+    "hooks-field-metadata": {
+      "type": "lib",
+      "distributable": true,
+      "roots": [
+        "src/hooks/fieldMetadata"
+      ],
+      "clientBoundary": false,
+      "fileCount": 1,
+      "files": [
+        {
+          "path": "src/hooks/fieldMetadata/useFieldMetadata.js",
+          "kind": "hook"
+        }
+      ],
+      "npm": [
+        "swr"
+      ],
+      "npmAsyncOnly": [],
+      "asyncOnlyFiles": [],
+      "internal": [
+        "api-client"
+      ],
+      "internalCode": [
+        "api-client"
+      ],
+      "internalTokens": [],
+      "internalResolved": [
+        "api-client"
+      ],
+      "styleGlobals": [],
+      "assets": [],
+      "externalConfig": [],
+      "warnings": []
+    },
+    "hooks-field-stats": {
+      "type": "lib",
+      "distributable": true,
+      "roots": [
+        "src/hooks/fieldStats"
+      ],
+      "clientBoundary": false,
+      "fileCount": 1,
+      "files": [
+        {
+          "path": "src/hooks/fieldStats/useFieldStats.js",
+          "kind": "hook"
+        }
+      ],
+      "npm": [
+        "swr"
+      ],
+      "npmAsyncOnly": [],
+      "asyncOnlyFiles": [],
+      "internal": [
+        "api-client"
+      ],
+      "internalCode": [
+        "api-client"
+      ],
+      "internalTokens": [],
+      "internalResolved": [
+        "api-client"
+      ],
+      "styleGlobals": [],
+      "assets": [],
+      "externalConfig": [],
+      "warnings": []
+    },
     "hooks-floating": {
       "type": "lib",
       "distributable": true,
@@ -3276,6 +3362,8 @@
         "hooks-accessibility",
         "hooks-css-length",
         "hooks-debounce",
+        "hooks-field-metadata",
+        "hooks-field-stats",
         "hooks-floating",
         "hooks-layout-effect",
         "hover-toolbar",
@@ -3299,8 +3387,11 @@
         "type-aware-input",
         "ui",
         "utils-accessibility",
+        "utils-clipboard",
         "utils-encoding",
         "utils-format",
+        "utils-highlight",
+        "utils-html",
         "utils-i18n",
         "utils-math",
         "utils-text",
@@ -3359,6 +3450,7 @@
         "api-client",
         "filter-tokens",
         "hooks-debounce",
+        "hooks-field-metadata",
         "hooks-floating",
         "icons",
         "tokens-global",
@@ -3368,6 +3460,7 @@
       "internalCode": [
         "api-client",
         "hooks-debounce",
+        "hooks-field-metadata",
         "hooks-floating",
         "icons",
         "utils-i18n",
@@ -3381,6 +3474,7 @@
         "api-client",
         "filter-tokens",
         "hooks-debounce",
+        "hooks-field-metadata",
         "hooks-floating",
         "hooks-layout-effect",
         "icons",
@@ -3758,7 +3852,9 @@
         "select-menu",
         "table-tokens",
         "tokens-global",
+        "utils-clipboard",
         "utils-format",
+        "utils-highlight",
         "utils-i18n"
       ],
       "internalCode": [
@@ -3769,7 +3865,9 @@
         "hover-toolbar",
         "icons",
         "select-menu",
+        "utils-clipboard",
         "utils-format",
+        "utils-highlight",
         "utils-i18n"
       ],
       "internalTokens": [
@@ -3786,6 +3884,8 @@
         "filter-tokens",
         "hooks-accessibility",
         "hooks-debounce",
+        "hooks-field-metadata",
+        "hooks-field-stats",
         "hooks-floating",
         "hooks-layout-effect",
         "hover-toolbar",
@@ -3798,7 +3898,10 @@
         "tooltip",
         "type-aware-input",
         "utils-accessibility",
+        "utils-clipboard",
         "utils-format",
+        "utils-highlight",
+        "utils-html",
         "utils-i18n",
         "utils-math",
         "visually-hidden"
@@ -4409,6 +4512,32 @@
       "externalConfig": [],
       "warnings": []
     },
+    "utils-clipboard": {
+      "type": "lib",
+      "distributable": true,
+      "roots": [
+        "src/utils/clipboard"
+      ],
+      "clientBoundary": false,
+      "fileCount": 1,
+      "files": [
+        {
+          "path": "src/utils/clipboard/copyToClipboard.js",
+          "kind": "util"
+        }
+      ],
+      "npm": [],
+      "npmAsyncOnly": [],
+      "asyncOnlyFiles": [],
+      "internal": [],
+      "internalCode": [],
+      "internalTokens": [],
+      "internalResolved": [],
+      "styleGlobals": [],
+      "assets": [],
+      "externalConfig": [],
+      "warnings": []
+    },
     "utils-encoding": {
       "type": "lib",
       "distributable": true,
@@ -4481,6 +4610,38 @@
       "internalCode": [],
       "internalTokens": [],
       "internalResolved": [],
+      "styleGlobals": [],
+      "assets": [],
+      "externalConfig": [],
+      "warnings": []
+    },
+    "utils-highlight": {
+      "type": "lib",
+      "distributable": true,
+      "roots": [
+        "src/utils/highlight"
+      ],
+      "clientBoundary": false,
+      "fileCount": 1,
+      "files": [
+        {
+          "path": "src/utils/highlight/highlight.js",
+          "kind": "util"
+        }
+      ],
+      "npm": [],
+      "npmAsyncOnly": [],
+      "asyncOnlyFiles": [],
+      "internal": [
+        "utils-html"
+      ],
+      "internalCode": [
+        "utils-html"
+      ],
+      "internalTokens": [],
+      "internalResolved": [
+        "utils-html"
+      ],
       "styleGlobals": [],
       "assets": [],
       "externalConfig": [],
@@ -4776,7 +4937,7 @@
       },
       {
         "unit": "docs",
-        "count": 9,
+        "count": 11,
         "dependencies": [
           "common",
           "icons",
@@ -4784,9 +4945,43 @@
           "skip-link",
           "theme",
           "ui",
+          "utils-clipboard",
           "utils-format",
+          "utils-highlight",
           "utils-i18n",
           "utils-url"
+        ]
+      },
+      {
+        "unit": "table",
+        "count": 11,
+        "dependencies": [
+          "api-client",
+          "filter",
+          "hooks-accessibility",
+          "hooks-debounce",
+          "hover-toolbar",
+          "icons",
+          "select-menu",
+          "utils-clipboard",
+          "utils-format",
+          "utils-highlight",
+          "utils-i18n"
+        ]
+      },
+      {
+        "unit": "filter",
+        "count": 9,
+        "dependencies": [
+          "constraint-field",
+          "date-parse",
+          "hooks-debounce",
+          "hooks-field-metadata",
+          "icons",
+          "select-menu",
+          "tooltip",
+          "type-aware-input",
+          "utils-i18n"
         ]
       },
       {
@@ -4802,35 +4997,6 @@
           "utils-format",
           "utils-i18n",
           "utils-url"
-        ]
-      },
-      {
-        "unit": "table",
-        "count": 9,
-        "dependencies": [
-          "api-client",
-          "filter",
-          "hooks-accessibility",
-          "hooks-debounce",
-          "hover-toolbar",
-          "icons",
-          "select-menu",
-          "utils-format",
-          "utils-i18n"
-        ]
-      },
-      {
-        "unit": "filter",
-        "count": 8,
-        "dependencies": [
-          "constraint-field",
-          "date-parse",
-          "hooks-debounce",
-          "icons",
-          "select-menu",
-          "tooltip",
-          "type-aware-input",
-          "utils-i18n"
         ]
       },
       {
@@ -4876,26 +5042,29 @@
         ]
       },
       {
-        "unit": "select-menu",
-        "count": 6,
-        "dependencies": [
-          "api-client",
-          "hooks-debounce",
-          "hooks-floating",
-          "icons",
-          "utils-i18n",
-          "visually-hidden"
-        ]
-      },
-      {
         "unit": "constraint-field",
-        "count": 5,
+        "count": 7,
         "dependencies": [
           "date-parse",
+          "hooks-field-metadata",
+          "hooks-field-stats",
           "type-aware-input",
           "utils-format",
           "utils-i18n",
           "utils-math"
+        ]
+      },
+      {
+        "unit": "select-menu",
+        "count": 7,
+        "dependencies": [
+          "api-client",
+          "hooks-debounce",
+          "hooks-field-metadata",
+          "hooks-floating",
+          "icons",
+          "utils-i18n",
+          "visually-hidden"
         ]
       },
       {
@@ -4964,10 +5133,6 @@
       "src/features/i18n/components/LocaleRedirect/LocaleRedirect.jsx",
       "src/features/i18n/components/LocaleSwitcher/LocaleSwitcher.jsx",
       "src/features/i18n/providers/LocaleProvider.jsx",
-      "src/hooks/fieldMetadata/useFieldMetadata.js",
-      "src/hooks/fieldStats/useFieldStats.js",
-      "src/utils/clipboard/copyToClipboard.js",
-      "src/utils/highlight/highlight.js",
       "src/utils/mdx/rehypeCodeCaption.mjs"
     ]
   }

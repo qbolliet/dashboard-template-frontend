@@ -72,11 +72,12 @@
 }
 
 // ----- Facette « feuille » (item terminal) -----
-// Padding fourni par les classes préfixées via les vars génériques --nav-leaf-pad-*.
+// Padding fourni par les classes préfixées via les vars génériques --nav-leaf-pad-*. Le
+// repli à 0 garde la feuille autonome quand aucune classe préfixée ne les pose.
 .nav-link--leaf {
   display: flex;
   align-items: center;
-  padding: var(--nav-leaf-pad-y) var(--nav-leaf-pad-x);
+  padding: var(--nav-leaf-pad-y, 0) var(--nav-leaf-pad-x, 0);
 }
 
 // ----- Facette « parent » (rang portant un toggle/chevron) -----
@@ -88,10 +89,10 @@
   display: flex;
   align-items: center;
   padding:
-    var(--nav-parent-pad-y)
-    var(--nav-parent-pad-x-right, var(--nav-parent-pad-x))
-    var(--nav-parent-pad-y)
-    var(--nav-parent-pad-x-left, var(--nav-parent-pad-x));
+    var(--nav-parent-pad-y, 0)
+    var(--nav-parent-pad-x-right, var(--nav-parent-pad-x, 0))
+    var(--nav-parent-pad-y, 0)
+    var(--nav-parent-pad-x-left, var(--nav-parent-pad-x, 0));
 }
 
 // =================================================================

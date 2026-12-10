@@ -803,6 +803,8 @@
       "registryDependencies": [
         "date-parse",
         "filter-tokens",
+        "hooks-field-metadata",
+        "hooks-field-stats",
         "tokens-global",
         "type-aware-input",
         "utils-format",
@@ -903,6 +905,7 @@
         "date-parse",
         "filter-feature-tokens",
         "hooks-debounce",
+        "hooks-field-metadata",
         "icons",
         "select-menu",
         "tokens-global",
@@ -1719,6 +1722,46 @@
       ]
     },
     {
+      "name": "hooks-field-metadata",
+      "type": "registry:hook",
+      "title": "Métadonnées d’un champ",
+      "description": "Fiche d’un champ de l’API (famille de type, format d’affichage), lue dans le schéma du catalogue : une requête partagée et mise en cache pour tous les champs d’un même catalogue.",
+      "dependencies": [
+        "swr"
+      ],
+      "registryDependencies": [
+        "api-client",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "src/hooks/fieldMetadata/useFieldMetadata.js",
+          "type": "registry:file",
+          "target": "~/src/hooks/fieldMetadata/useFieldMetadata.js"
+        }
+      ]
+    },
+    {
+      "name": "hooks-field-stats",
+      "type": "registry:hook",
+      "title": "Statistiques d’un champ",
+      "description": "Minimum, maximum, nombre de valeurs distinctes et de valeurs nulles d’une colonne, sur toute la table ou sur le jeu filtré.",
+      "dependencies": [
+        "swr"
+      ],
+      "registryDependencies": [
+        "api-client",
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "src/hooks/fieldStats/useFieldStats.js",
+          "type": "registry:file",
+          "target": "~/src/hooks/fieldStats/useFieldStats.js"
+        }
+      ]
+    },
+    {
       "name": "hooks-floating",
       "type": "registry:hook",
       "title": "Positionnement flottant",
@@ -2425,6 +2468,7 @@
         "api-client",
         "filter-tokens",
         "hooks-debounce",
+        "hooks-field-metadata",
         "hooks-floating",
         "icons",
         "tokens-global",
@@ -2622,7 +2666,9 @@
         "select-menu",
         "table-tokens",
         "tokens-global",
+        "utils-clipboard",
         "utils-format",
+        "utils-highlight",
         "utils-i18n"
       ],
       "files": [
@@ -3210,6 +3256,23 @@
       ]
     },
     {
+      "name": "utils-clipboard",
+      "type": "registry:lib",
+      "title": "Copie dans le presse-papiers",
+      "description": "Copie de texte par l’API Clipboard, avec un repli qui fonctionne hors contexte sécurisé (http sur un réseau interne).",
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "src/utils/clipboard/copyToClipboard.js",
+          "type": "registry:file",
+          "target": "~/src/utils/clipboard/copyToClipboard.js"
+        }
+      ]
+    },
+    {
       "name": "utils-encoding",
       "type": "registry:lib",
       "title": "Palette et échelles d'encodage",
@@ -3270,6 +3333,24 @@
           "path": "src/utils/format/slugify.js",
           "type": "registry:file",
           "target": "~/src/utils/format/slugify.js"
+        }
+      ]
+    },
+    {
+      "name": "utils-highlight",
+      "type": "registry:lib",
+      "title": "Coloration syntaxique",
+      "description": "Coloration légère d’extraits de code produits au runtime, en une passe, avec échappement HTML et classes préfixées hl-*.",
+      "dependencies": [],
+      "registryDependencies": [
+        "tokens-global",
+        "utils-html"
+      ],
+      "files": [
+        {
+          "path": "src/utils/highlight/highlight.js",
+          "type": "registry:file",
+          "target": "~/src/utils/highlight/highlight.js"
         }
       ]
     },

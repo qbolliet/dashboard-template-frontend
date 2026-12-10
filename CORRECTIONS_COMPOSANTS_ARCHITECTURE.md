@@ -44,9 +44,13 @@ Chaque anomalie a été vérifiée dans le code le 9 décembre 2026, sur la bran
 | A23 | `lockedVariables` exige un montage tardif | `buildCards` lit `variables` au montage. `lockSig` ne change pas quand les métadonnées arrivent. L'exemple et la page contournent avec un `return null`. | Corriger dans le composant | 9 |
 | A24 | Libellés de ConstraintField absents du site | `IndicatorExplorer` passe `dictionary.filter` seul au menu : le namespace `constraintField` (« Hors de … », « Doit être ≤ max »…) n'atteint pas ConstraintField. Relevé pendant le prompt 2. | Corriger | 8 |
 | A25 | Libellés de SelectMenu absents des menus de filtre | Aucun des quatre SelectMenu des filtres ne reçoit le namespace `selectMenu` : variable, opération (CriterionMenu) et connecteur (Connector) n'ont pas de `labels`, le menu de valeurs (ValueField) reçoit ceux de `filter`. Le site anglais affiche « Chargement… », « Aucun résultat », « Ouvrir la liste », « Retirer France ». Relevé pendant le prompt 4. | Corriger | 8 |
+| A26 | Items qui importent `src/i18n/` | chart, globe, header, table et pages importent `@/i18n/config`, `formats` ou `d3Locale`. Aucun item ne distribue src/i18n/ : installés seuls, ils ont un import cassé. Relevé par le prompt 7, mis en exceptions connues (`KNOWN_GAPS`). | Corriger, puis retirer les exceptions | 10, 11 |
+| A27 | Messages d'erreur en français | Scripts (`scripts/`) et erreurs d'exécution (`throw`, `console.warn`) écrits en français, alors que les docstrings sont en anglais. | Passer en anglais | 7 (check-fonts), 12 |
 
 Le prompt 7 ajoute un garde-fou. Il détecte la famille de défauts A15, A16 et A18 : un
-item du registry qui lit une variable CSS ou une classe qu'il n'installe pas.
+item du registry qui lit une variable CSS, une classe ou un module qu'il n'installe pas.
+Les défauts qu'il trouve sans pouvoir les corriger en une ligne entrent dans une liste
+d'exceptions ; les prompts 10 et 11 la vident puis la retirent.
 
 ---
 
@@ -103,6 +107,9 @@ Un item installé seul, avec ses `registryDependencies`, doit fonctionner. Concr
   sous `Fixed` (ou `Added` pour une prop nouvelle).
 - Docstrings en anglais (Google), commentaires en français, composants en
   `const Name = (…) => {…}` + `export default` (CLAUDE.md).
+- Messages d'erreur et d'avertissement en anglais : sorties des scripts, `throw`,
+  `console.warn` / `console.error`. Les libellés d'interface restent dans les
+  dictionnaires.
 
 ### 1.5 Tests
 

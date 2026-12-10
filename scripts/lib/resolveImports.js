@@ -292,7 +292,8 @@ function parseJsFile(code, filePath) {
  * `url('https://…')` is not mistaken for a line comment.
  *
  * @param {string} code - SCSS source.
- * @returns {string} Source with `//` and block comments blanked out.
+ * @returns {string} Source with `//` and block comments blanked out; the newlines of
+ *   block comments are kept, so line numbers stay exact.
  */
 function stripScssComments(code) {
   let output = '';
@@ -328,7 +329,12 @@ function stripScssComments(code) {
     }
     if (char === '/' && next === '*') {
       index += 2;
-      while (index < code.length && !(code[index] === '*' && code[index + 1] === '/')) index += 1;
+      // Les sauts de ligne du commentaire sont conservés : les numéros de ligne restent
+      // exacts pour les contrôles qui en rapportent (check-registry-closure.js).
+      while (index < code.length && !(code[index] === '*' && code[index + 1] === '/')) {
+        if (code[index] === '\n') output += '\n';
+        index += 1;
+      }
       index += 2;
       continue;
     }
@@ -424,4 +430,5 @@ module.exports = {
   stripScssComments,
   toAbsolute,
   toRepoPath,
+  walkAst,
 };

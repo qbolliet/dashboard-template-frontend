@@ -80,6 +80,16 @@ since the copy they took.
 
 ### Added
 
+- **New guard `npm run check:registry`** (part of `npm run verify` and of CI): every
+  registry item, installed with its `registryDependencies`, must install what it reads.
+  It fails when a stylesheet reads a `var(--x)` without a fallback that nothing in the
+  item's closure declares, when a `className` names a class defined only in a stylesheet
+  no item distributes (such as `.sr-only`), or when an import resolves to a file outside
+  the closure or to no file at all. Known gaps are listed in the script and must shrink:
+  an entry that no longer matches fails the check.
+- **Registry items `hooks-field-metadata`, `hooks-field-stats`, `utils-clipboard` and
+  `utils-highlight`.** They ship modules that `select-menu`, `constraint-field`, `filter`
+  and `table` import (see *Fixed*).
 - **`<LinkCard>` — `imageAlt` prop.** Alternative text of the image, for an image that
   carries information. Empty by default (see *Fixed*).
 - **Whole-page registry examples — `page-home`, `page-summary`, `page-section`,
@@ -256,6 +266,8 @@ since the copy they took.
 
 ### Changed
 
+- **`check:fonts` reports in English.** Its error messages, like those of
+  `check:registry`, are written in English.
 - **`theme` ships its init script.** The inline script that sets `data-theme` on `<html>`
   before the first paint moves from `src/app/layout.tsx` to the `theme` feature:
   `utils/themeInitScript.js` builds it from `THEME_STORAGE_KEY`, and the server component
@@ -436,6 +448,16 @@ since the copy they took.
 
 ### Fixed
 
+- **`select-menu`, `constraint-field`, `filter` and `table` install every module they
+  import.** `useFieldMetadata`, `useFieldStats`, `copyToClipboard` and `highlight` belonged
+  to no registry item, so these items installed with a broken import. They now depend on
+  the new items listed under *Added*.
+- **`icons` and `header-tokens` work without the `header` feature.** The color variants
+  of `<ClearIcon>`, `<SearchIcon>`, `<CloseIcon>` and `<HamburgerIcon>` fall back to the
+  global text and surface tokens when the header tokens are absent, and the shared
+  navigation link classes of `nav-base.scss` fall back to no padding when no prefixed
+  class sets `--nav-leaf-pad-*` / `--nav-parent-pad-*`. Inside the header, nothing
+  changes.
 - **Registry items no longer rely on the application's `.sr-only` class.**
   `<SizeLegend>`, `<ThemeToggleButton>`, `<TopbarToggleButton>` and `<NavTrigger>` hide
   their screen-reader text with a class of their own (`.legend-size-values`,

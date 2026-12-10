@@ -816,6 +816,8 @@ function removeDocsSurface() {
     remove('scripts/build-tokens-doc.js');
     remove('scripts/build-registry.js');
     remove('scripts/build-inventory.js');
+    remove('scripts/check-registry-closure.js');
+    remove('scripts/check-registry-closure.test.js');
     remove('scripts/lib');
 
     // Jeux de démonstration qui n'alimentaient que les playgrounds et les exemples.
@@ -1143,6 +1145,7 @@ function rewritePackageJson() {
             'build:docs',
             'build:inventory',
             'build:registry',
+            'check:registry',
             'build:docs-index',
             'build:props',
             'build:tokens',
@@ -1277,6 +1280,10 @@ function rewriteWorkflows() {
 
       - name: Check GraphQL documents
         run: npm run check:gql
+
+      # Chaque item du registry installe ce qu'il lit : variables CSS, classes, modules.
+      - name: Check registry closure
+        run: npm run check:registry
 
       - name: Unit tests
         run: npm run test

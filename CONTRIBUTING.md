@@ -83,9 +83,11 @@ npm run verify
 ```
 
 In order: `lint` → unit `test` → `check:palette` (color tokens in sync
-across primitives/tokens files) → `validate:config` (site manifest against
-its schema) → `check:gql` (GraphQL documents against `scripts/schema.graphql`)
-→ `check:i18n --strict` (no missing dictionary keys) → `build:registry`
+across primitives/tokens files) → `check:fonts` (no distributed file imposes a
+font) → `validate:config` (site manifest against its schema) → `check:gql`
+(GraphQL documents against `scripts/schema.graphql`) → `check:i18n --strict`
+(no missing dictionary keys) → `build:registry` → `check:registry` (every
+registry item installs the custom properties, classes and modules it reads)
 → `build:props --strict` (every distributed component has valid JSDoc) →
 `build:docs-index` → `build:tokens --strict`. Playwright end-to-end tests
 (`npm run test:e2e`) are not part of `verify` — run them separately when
@@ -125,8 +127,12 @@ distributable component:
    `<ComponentPreview>` per example — the page doubles as the component's
    test bench (dogfooding).
 7. Run `npm run verify` — `build:props --strict` fails the build if the
-   component's JSDoc is incomplete, and `build:registry` (non-`--sync` mode)
-   fails if `registry.json` is stale relative to the inventory.
+   component's JSDoc is incomplete, `build:registry` (non-`--sync` mode)
+   fails if `registry.json` is stale relative to the inventory, and
+   `check:registry` fails if the item reads a `var(--x)` without a fallback, a
+   global class or a module that neither it nor its dependencies install. Give a
+   variable a fallback, or `@use` / import a file of the item that declares it,
+   so that the inventory records the dependency.
 
 ## Versioning
 

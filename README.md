@@ -176,6 +176,8 @@ for the full layer rules and design token conventions.
 - `npm run check:palette` — verify design-system color palette consistency
 - `npm run validate:config` — validate the site manifest against its JSON Schema
 - `npm run check:gql` — validate the GraphQL documents against `scripts/schema.graphql`
+- `npm run check:registry` — check that every registry item installs the CSS custom
+  properties, classes and modules it reads
 - `npm run verify` — the full gate: lint, unit tests, palette, config, GraphQL
   documents, and the generated registry / props / docs-index / tokens artifacts
 

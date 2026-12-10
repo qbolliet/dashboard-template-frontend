@@ -45,6 +45,10 @@ jobs:
       - name: Check GraphQL documents
         run: npm run check:gql
 
+      # Chaque item du registry installe ce qu'il lit : variables CSS, classes, modules.
+      - name: Check registry closure
+        run: npm run check:registry
+
       - name: Unit tests
         run: npm run test
 

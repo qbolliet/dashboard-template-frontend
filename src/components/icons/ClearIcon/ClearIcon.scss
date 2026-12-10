@@ -44,7 +44,7 @@
     &--hoverable {
         &:hover {
             transform: scale(1.1);
-            background-color: hsl(var(--search-clear-hover-bg));
+            background-color: hsl(var(--search-clear-hover-bg, var(--color-surface-muted)));
             border-radius: var(--border-radius-sm);
         }
     }
@@ -58,10 +58,10 @@
     
     // Couleur pour la barre de recherche
     &--search-bar {
-        color: hsl(var(--search-clear));
+        color: hsl(var(--search-clear, var(--color-text-tertiary)));
         
         &:hover {
-            color: hsl(var(--search-clear-hover));
+            color: hsl(var(--search-clear-hover, var(--color-text-secondary)));
         }
     }
     

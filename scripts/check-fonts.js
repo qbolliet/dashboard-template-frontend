@@ -50,34 +50,34 @@ function stripComments(source) {
 const RULES = [
   {
     // `font-family: inherit` seul est permis (contrôles de formulaire).
-    message: 'déclare un font-family autre que `inherit`',
+    message: 'declares a font-family other than `inherit`',
     pattern: /font-family\s*:(?!\s*inherit\b)[^;}\n]+/g,
   },
   {
-    message: 'déclare un raccourci `font:` autre que `inherit` (il embarque une famille)',
+    message: 'declares a `font:` shorthand other than `inherit` (it carries a family)',
     pattern: /(?<![-\w])font\s*:(?!\s*inherit\b)[^;}\n]+/g,
   },
   {
-    message: 'référence un token de police du template (--font-mono, --font-sans, --font-geist-*, --font-inter, --font-jetbrains-mono)',
+    message: 'references a font token of the template (--font-mono, --font-sans, --font-geist-*, --font-inter, --font-jetbrains-mono)',
     pattern: /--font-(?:mono|sans|geist[\w-]*|inter[\w-]*|jetbrains[\w-]*)/g,
   },
   {
-    message: 'nomme une famille de police (Inter, Geist, JetBrains)',
+    message: 'names a font family (Inter, Geist, JetBrains)',
     pattern: /\b(?:Inter|Geist|JetBrains)\b/g,
   },
   {
-    message: 'utilise une classe Tailwind de famille (font-sans, font-serif, font-mono)',
+    message: 'uses a Tailwind font-family class (font-sans, font-serif, font-mono)',
     pattern: /(?<![-\w])font-(?:sans|serif|mono)(?![-\w])/g,
   },
   {
     // `fontFamily="Foo"`, `fontFamily: 'Foo'`, `fontFamily = \`Foo\``. `inherit` reste permis.
-    message: 'fixe une fontFamily en dur côté JavaScript',
+    message: 'hard-codes a fontFamily in JavaScript',
     pattern: /fontFamily\s*[=:]\s*\{?\s*(?:"(?!inherit")[^"]*"|'(?!inherit')[^']*'|`[^`]*`)/g,
   },
   {
     // `ctx.font = '12px Foo'` : un littéral de taille suivi d'un nom de famille. Un gabarit
     // `${size}px ${family}` dont la famille est une variable est la bonne pratique.
-    message: 'affecte une police en dur à un contexte canvas (`.font = "12px Foo"`)',
+    message: 'assigns a hard-coded font to a canvas context (`.font = "12px Foo"`)',
     pattern: /\.font\s*=\s*[`'"][^`'"]*\d(?:px|pt|rem|em)\s+(?!\$\{)[A-Za-z'"]/g,
   },
 ];
@@ -109,7 +109,7 @@ function walk(dir) {
  * Applies every rule to one file.
  *
  * @param {string} file - Absolute file path.
- * @returns {string[]} One message per violation, `file:line — message : extrait`.
+ * @returns {string[]} One message per violation, `file:line — message: excerpt`.
  */
 function checkFile(file) {
   const code = stripComments(fs.readFileSync(file, 'utf8'));
@@ -119,7 +119,7 @@ function checkFile(file) {
     for (const rule of RULES) {
       rule.pattern.lastIndex = 0;
       const match = rule.pattern.exec(line);
-      if (match) problems.push(`${rel}:${index + 1} — ${rule.message} : ${match[0].trim()}`);
+      if (match) problems.push(`${rel}:${index + 1} — ${rule.message}: ${match[0].trim()}`);
     }
   });
   return problems;
@@ -128,23 +128,23 @@ function checkFile(file) {
 function main() {
   const files = SCANNED.flatMap((dir) => walk(path.join(ROOT, dir)));
   if (files.length === 0) {
-    console.error('check-fonts: aucun fichier analysé, les dossiers à parcourir ont changé ?');
+    console.error('check-fonts: no file scanned; have the scanned folders moved?');
     process.exit(1);
   }
   const problems = files.flatMap(checkFile);
   if (problems.length > 0) {
-    console.error('check-fonts: des fichiers imposent une police au site hôte.\n');
+    console.error('check-fonts: some files impose a font on the host site.\n');
     for (const problem of problems) console.error(`  ${problem}`);
     console.error(
-      '\nInterdit : tout `font-family` ou `font:` nommé, toute référence à un token ou un nom ' +
-        'de police du template, toute classe Tailwind de famille et toute chaîne de police en dur. ' +
-        'À utiliser : supprimer la déclaration (la police du site hôte est héritée) ; ' +
-        '`font-variant-numeric: tabular-nums` pour des chiffres alignés ; `font-family: inherit` ' +
-        'pour un contrôle de formulaire ; getComputedStyle(el).fontFamily pour le texte mesuré en JavaScript.'
+      '\nForbidden: any named `font-family` or `font:`, any reference to a font token or family ' +
+        'name of the template, any Tailwind font-family class and any hard-coded font string. ' +
+        'Instead: remove the declaration (the host site font is inherited); ' +
+        '`font-variant-numeric: tabular-nums` for aligned digits; `font-family: inherit` ' +
+        'for a form control; getComputedStyle(el).fontFamily for text measured in JavaScript.'
     );
     process.exit(1);
   }
-  console.log(`check-fonts: OK — ${files.length} fichiers sans police imposée.`);
+  console.log(`check-fonts: OK — ${files.length} files impose no font.`);
 }
 
 main();
