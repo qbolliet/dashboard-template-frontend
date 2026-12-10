@@ -87,7 +87,9 @@ const makeBlank = (id) => ({
  *   `onChange`). Uncontrolled: read once at mount (and on lock reset); ignored when
  *   `lockedVariables` is set.
  * @param {?string[]} [lockedVariables=null] - Variable ids freezing each card (fixed
- *   number of cards). null = free.
+ *   number of cards). null = free. The menu may mount before `variables` is loaded: a card
+ *   whose variable has no metadata yet is completed (type, operation, default value) when
+ *   it arrives, keeping any value already entered.
  * @param {?string[]} [lockedOperations=null] - Operation ids aligned on lockedVariables;
  *   each entry freezes the operation of its own card only.
  * @param {boolean} [showOperations=true] - Renders the operation row of each card
@@ -312,10 +314,45 @@ const MultiCriterionMenu = ({
   const lockSig =
     `${lockedVars ? lockedVars.join(',') : ''}|${lockedOperations ? lockedOperations.join(',') : ''}`;
   const [prevLockSig, setPrevLockSig] = useState(lockSig);
+
+  // ── Complétion des cartes figées à l'arrivée des métadonnées ──
+  // Le menu peut se monter avant les métadonnées (SWR rend d'abord une liste vide) : une
+  // carte figée naît alors sans type ni opération. La signature ne lit que le CONTENU utile
+  // — le type de chaque variable figée, '' tant qu'elle n'est pas chargée — et jamais
+  // l'identité de `variables` : un nouveau tableau de même contenu donne la même chaîne,
+  // et les variables non figées n'y entrent pas. Mode libre : '' constant, aucun effet.
+  const metaSig = lockedVars
+    ? lockedVars.map((vid) => variables.find((v) => v.value === vid)?.typeFamily ?? '').join('|')
+    : '';
+  const [prevMetaSig, setPrevMetaSig] = useState(metaSig);
+
   if (prevLockSig !== lockSig) {
     setPrevLockSig(lockSig);
+    // buildCards lit les `variables` courantes : la signature des métadonnées est à jour
+    setPrevMetaSig(metaSig);
     setCriteria(buildCards());
     setConnectors(buildInitialConnectors());
+  } else if (prevMetaSig !== metaSig) {
+    setPrevMetaSig(metaSig);
+    // Seules les cartes encore SANS type, dont la variable en a maintenant un, sont
+    // complétées (type, caractère catégoriel, opération figée sinon première permise,
+    // valeur par défaut) — même logique qu'au montage via makeLocked. Une carte déjà typée
+    // n'est jamais retouchée : si les métadonnées disparaissent puis reviennent
+    // (revalidation, changement de catalogue), les choix de l'utilisateur restent.
+    setCriteria((prev) => prev.map((c, i) => {
+      if (c.typeFamily != null) return c;
+      const fresh = makeLocked(c.variable, lockedOperations && lockedOperations[i], c.id);
+      if (fresh.typeFamily == null) return c;
+      // Valeur vide d'attente ('' / null) remplacée par celle du type ; une saisie faite
+      // dans le champ provisoire est conservée. Les crochets restent ceux de la carte.
+      const pending = c.value === '' || c.value == null;
+      return {
+        ...fresh,
+        value: pending ? fresh.value : c.value,
+        bracketLeft: c.bracketLeft,
+        bracketRight: c.bracketRight,
+      };
+    }));
   }
 
   // ── Réduction du nombre de cartes si maxCriteria passe sous la longueur actuelle ──
@@ -394,14 +431,18 @@ const MultiCriterionMenu = ({
   // cartes dans `structuredFilters` ; signé par sa forme JSON et non par son identité, pour
   // qu'un objet littéral recréé à chaque rendu du parent ne réémette pas en boucle) et
   // `baseConn` (son connecteur, lui aussi issu de `baseFilter`). S'y ajoutent
-  // les deux déclencheurs de RESET d'état — lockSig (figeage) et maxCriteria (troncature) — dont
-  // la structure reconstruite doit elle aussi remonter. Les préfixes (`max:`, `par:`…)
-  // évitent qu'une combinaison de valeurs différente produise la même concaténation.
-  const configSig = `${lockSig}|max:${maxCriteria}|par:${parentheses}|conn:${defaultConn}`
-    + `|date:${dateOrder}|base:${JSON.stringify(base)}|bconn:${baseConn}`;
+  // les déclencheurs d'ajustement d'état — lockSig (figeage), metaSig (complétion des cartes
+  // figées à l'arrivée des métadonnées : type, opération et valeur des `criteria` émis
+  // changent) et maxCriteria (troncature) — dont la structure reconstruite doit elle aussi
+  // remonter. metaSig ne bouge qu'avec le type d'une variable figée : une seule émission
+  // à l'arrivée, aucune quand `variables` change d'identité sans changer de contenu. Les
+  // préfixes (`max:`, `par:`…) évitent qu'une combinaison de valeurs différente produise
+  // la même concaténation.
+  const configSig = `${lockSig}|meta:${metaSig}|max:${maxCriteria}|par:${parentheses}`
+    + `|conn:${defaultConn}|date:${dateOrder}|base:${JSON.stringify(base)}|bconn:${baseConn}`;
 
   // Émissions NON-utilisateur : montage (valeur initiale), resets de configuration
-  // (figeage / maxCriteria) et changements de props qui réécrivent la structure sans
+  // (figeage / maxCriteria), complétion des cartes figées et changements de props qui réécrivent la structure sans
   // action utilisateur (parentheses / connectorOptions / dateOrder / baseFilter — un menu
   // amont qui change réémet donc aussitôt la sortie de celui-ci). `configSig` NE change PAS
   // à la frappe → aucune émission par caractère ici ; les frappes passent par les handlers

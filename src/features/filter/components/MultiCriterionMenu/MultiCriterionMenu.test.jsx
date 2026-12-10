@@ -1,10 +1,11 @@
 // Importation des modules
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SWRConfig } from 'swr';
 import { request } from '@/lib/api/client';
 import { GET_FIELD_STATS } from '@/lib/api/documents';
 import { CHART_FACT_TABLE } from '@/lib/api/fixtures/chartFactTable';
+import { defaultValue, resolveOperations } from '@/features/filter/utils/filterTypes';
 import MultiCriterionMenu from './MultiCriterionMenu';
 
 // =================================================================
@@ -242,5 +243,94 @@ describe('MultiCriterionMenu — baseFilter connector', () => {
     await new Promise((resolve) => { setTimeout(resolve, 50); });
     const scoped = request.mock.calls.filter(([doc, vars]) => doc === GET_FIELD_STATS && vars.structuredFilters);
     expect(scoped).toEqual([]);
+  });
+});
+
+// =================================================================
+// lockedVariables — cartes figées montées avant les métadonnées
+// =================================================================
+// Opérations figées, alignées sur les cartes : gdp libre, date_obs imposée en plage
+const LOCKED = ['gdp', 'date_obs'];
+const LOCKED_OPS = [null, 'BETWEEN'];
+
+// Même contenu, nouveaux objets : ce que rend un parent qui recrée la liste à chaque rendu
+const sameVariables = () => VARIABLES.map((v) => ({ ...v }));
+
+// Laisse passer les émissions amorties (300 ms) et les requêtes qu'elles déclenchent
+const settle = () => new Promise((resolve) => { setTimeout(resolve, 400); });
+
+describe('MultiCriterionMenu — lockedVariables', () => {
+  it('completes the locked cards when the metadata arrive after mount', async () => {
+    const onChange = vi.fn();
+    const props = { lockedVariables: LOCKED, lockedOperations: LOCKED_OPS, onChange };
+    const { rerender } = render(menu({ ...props, variables: [] }));
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    // Avant les métadonnées : cartes sans type
+    expect(lastEmitted(onChange).criteria.map((c) => c.typeFamily)).toEqual([null, null]);
+    const count = onChange.mock.calls.length;
+
+    rerender(menu({ ...props, variables: VARIABLES }));
+    await waitFor(() => expect(lastEmitted(onChange).criteria[0].typeFamily).toBe('NUMBER'));
+
+    const firstGdpOp = resolveOperations(VARIABLES[0])[0].value;
+    expect(lastEmitted(onChange).criteria).toEqual([
+      expect.objectContaining({
+        variable: 'gdp', typeFamily: 'NUMBER', isCategorical: false,
+        operation: firstGdpOp, value: defaultValue('NUMBER', false, firstGdpOp),
+      }),
+      // Opération figée, et non la première permise (AFTER)
+      expect.objectContaining({
+        variable: 'date_obs', typeFamily: 'DATE', isCategorical: false,
+        operation: 'BETWEEN', value: defaultValue('DATE', false, 'BETWEEN'),
+      }),
+    ]);
+    // Opération de la seconde carte figée (libellé statique, sans contrôle) ; celle de la
+    // première reste un select libre
+    expect(screen.getAllByRole('combobox', { name: 'Opération' })).toHaveLength(1);
+    expect(screen.getByText('BETWEEN')).toBeInTheDocument();
+
+    // Une seule émission pour la complétion, aucune pour un tableau de même contenu
+    await settle();
+    expect(onChange.mock.calls.length).toBe(count + 1);
+    rerender(menu({ ...props, variables: sameVariables() }));
+    await settle();
+    expect(onChange.mock.calls.length).toBe(count + 1);
+  });
+
+  it('keeps an entered value across new `variables` arrays and a metadata reload', async () => {
+    const onChange = vi.fn();
+    const props = { lockedVariables: ['gdp'], lockedOperations: ['GT'], onChange };
+    const { rerender } = render(menu({ ...props, variables: VARIABLES }));
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Valeur' }), { target: { value: '100' } });
+    await waitFor(() => expect(lastEmitted(onChange).criteria[0].value).toBe('100'));
+    await settle();
+    const count = onChange.mock.calls.length;
+
+    // Même contenu, nouvelle identité : ni reconstruction ni émission
+    rerender(menu({ ...props, variables: sameVariables() }));
+    await settle();
+    expect(screen.getByRole('spinbutton', { name: 'Valeur' })).toHaveValue(100);
+    expect(onChange.mock.calls.length).toBe(count);
+
+    // Métadonnées perdues puis revenues (revalidation) : la carte typée n'est pas retouchée
+    rerender(menu({ ...props, variables: [] }));
+    rerender(menu({ ...props, variables: sameVariables() }));
+    await settle();
+    expect(screen.getByRole('spinbutton', { name: 'Valeur' })).toHaveValue(100);
+    expect(lastEmitted(onChange).criteria[0]).toEqual(expect.objectContaining({
+      typeFamily: 'NUMBER', operation: 'GT', value: '100',
+    }));
+  });
+
+  it('applies lockedOperations when the metadata are there at mount', async () => {
+    const onChange = vi.fn();
+    render(menu({ lockedVariables: LOCKED, lockedOperations: LOCKED_OPS, variables: VARIABLES, onChange }));
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    expect(lastEmitted(onChange).criteria.map((c) => [c.typeFamily, c.operation])).toEqual([
+      ['NUMBER', resolveOperations(VARIABLES[0])[0].value],
+      ['DATE', 'BETWEEN'],
+    ]);
   });
 });

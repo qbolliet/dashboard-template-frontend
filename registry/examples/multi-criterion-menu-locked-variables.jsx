@@ -24,16 +24,14 @@ const operationLabels = resolveOperationLabels(operations, DEFAULT_LOCALE, DEFAU
 const COLUMNS = ['gdp', 'country'];
 
 const MultiCriterionMenuLockedVariables = () => {
-  const { fields } = useVariableMetadata();
+  const { fields, loading, error } = useVariableMetadata();
   const variables = metadataToVariables(fields);
-
-  // Les cartes sont construites au montage : sans les métadonnées, elles n'auraient ni
-  // type ni opération.
-  if (variables.length === 0) return null;
 
   return (
     <MultiCriterionMenu
       variables={variables}
+      variablesLoading={loading}
+      variablesError={error}
       operationLabels={operationLabels}
       lockedVariables={COLUMNS}
       showLabels

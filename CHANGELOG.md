@@ -448,6 +448,12 @@ since the copy they took.
 
 ### Fixed
 
+- **`<MultiCriterionMenu>` accepts `lockedVariables` before the variable metadata.** A
+  locked card mounted while `variables` is still empty is completed when the metadata
+  arrive: type, operation (the locked one, else the first allowed) and default value,
+  followed by one `onChange` emission. A value already entered is kept, and a new
+  `variables` array with the same content changes nothing. The menu no longer needs to
+  wait for the metadata before mounting.
 - **The filter menus follow their `labels` down to every control.** `<CriterionMenu>`
   and `<MultiCriterionMenu>` forward the object to their variable, operation, value and
   connector menus and to the numeric, date and calendar fields: `labels` accepts the keys
