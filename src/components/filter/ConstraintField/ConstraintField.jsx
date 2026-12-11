@@ -11,21 +11,21 @@ import { DEFAULT_INTL_LOCALE } from '@/utils/format/constants';
 import { DEFAULT_DATE_ORDER } from '../utils/dateParse';
 import './ConstraintField.scss';
 
-// Défauts français, surchargeables par la prop `labels` (cf. mergeLabels).
+// Défauts anglais, surchargeables par la prop `labels` (cf. mergeLabels).
 const DEFAULT_LABELS = {
-  rangeLabel: 'Plage',
+  rangeLabel: 'Range',
   minLabel: 'Min',
   maxLabel: 'Max',
   dateLabel: 'Date',
-  valueLabel: 'Valeur',
-  boundsLegend: 'Bornes',
-  valueLegend: 'Valeur',
-  minValue: 'Valeur minimale',
-  maxValue: 'Valeur maximale',
-  startAfterEnd: 'Début après la fin',
-  mustBeBelowMax: 'Doit être ≤ max',
-  mustBeAboveMin: 'Doit être ≥ min',
-  outOfBounds: 'Hors de {range}',
+  valueLabel: 'Value',
+  boundsLegend: 'Bounds',
+  valueLegend: 'Value',
+  minValue: 'Minimum value',
+  maxValue: 'Maximum value',
+  startAfterEnd: 'Start after end',
+  mustBeBelowMax: 'Must be ≤ max',
+  mustBeAboveMin: 'Must be ≥ min',
+  outOfBounds: 'Out of {range}',
 };
 
 /**
@@ -89,7 +89,7 @@ const DEFAULT_LABELS = {
  * @param {string}   [dateOrder] - Permutation of 'D', 'M' and 'Y' telling how to read
  *   a typed date. The mask is its display, this is its meaning.
  * @param {number}   [firstDayOfWeek] - 0 for Sunday, 1 for Monday.
- * @param {Object}   [labels] - Wording overrides, merged over the French defaults.
+ * @param {Object}   [labels] - Wording overrides, merged over the English defaults.
  * @returns {JSX.Element}
  */
 const ConstraintField = ({
@@ -116,9 +116,9 @@ const ConstraintField = ({
   className = '',
   style,
   intlLocale = DEFAULT_INTL_LOCALE,
-  dateMask = 'JJ/MM/AAAA',
+  dateMask = 'MM/DD/YYYY',
   dateOrder = DEFAULT_DATE_ORDER,
-  firstDayOfWeek = 1,
+  firstDayOfWeek = 0,
   labels: labelOverrides,
 }) => {
   const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);

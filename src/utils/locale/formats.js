@@ -27,11 +27,11 @@
 
 /**
  * Locale code a distributed component falls back to when it gets no `locale`, or an
- * unknown one and no other fallback. French, like every component's `DEFAULT_LABELS`.
+ * unknown one and no other fallback. English, like every component's `DEFAULT_LABELS`.
  *
  * @type {string}
  */
-export const FALLBACK_LOCALE = 'fr';
+export const FALLBACK_LOCALE = 'en';
 
 /**
  * @typedef {Object} LocaleFormats

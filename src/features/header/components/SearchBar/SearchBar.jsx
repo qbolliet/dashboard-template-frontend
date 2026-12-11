@@ -16,19 +16,19 @@ import './SearchBar.scss';
 const MIN_QUERY_LENGTH = 2;
 const MAX_SUGGESTIONS = 10;
 
-// Langue de l'index chargé quand l'appelant n'en passe aucune : le français, comme les
+// Langue de l'index chargé quand l'appelant n'en passe aucune : l'anglais, comme les
 // libellés par défaut. L'application passe toujours `locale` ; un en-tête installé seul
-// dans un autre projet, sans manifeste à lire, sert l'index `search-index.fr.json`.
-const DEFAULT_SEARCH_LOCALE = 'fr';
+// dans un autre projet, sans manifeste à lire, sert l'index `search-index.en.json`.
+const DEFAULT_SEARCH_LOCALE = 'en';
 
-// Défauts français, surchargeables par la prop `labels`. Constante de MODULE pour que la
+// Défauts anglais, surchargeables par la prop `labels`. Constante de MODULE pour que la
 // fusion partielle soit possible (cf. src/utils/i18n/mergeLabels.js).
 const DEFAULT_LABELS = {
-    form: "Rechercher dans l'application",
-    placeholder: 'Rechercher... ({shortcut})',
-    clear: 'Effacer la recherche',
-    suggestions: 'Suggestions de recherche',
-    noResults: 'Aucun résultat',
+    form: 'Search the application',
+    placeholder: 'Search... ({shortcut})',
+    clear: 'Clear search',
+    suggestions: 'Search suggestions',
+    noResults: 'No results',
 };
 
 // Raccourci affiché par défaut, et celui que rend le SERVEUR. Il doit être le même des
@@ -134,12 +134,12 @@ const renderHighlighted = (text, ranges) => {
  * backed by the static search index built from the site manifest.
  *
  * @param {Object} [props] - Component props.
- * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
+ * @param {Object} [props.labels] - Wording overrides, merged over the English defaults.
  *   Keys: `form`, `placeholder` (holds a `{shortcut}` placeholder), `clear`,
  *   `suggestions`, `noResults`. Partial objects are fine.
  * @param {string} [props.locale] - Site locale code, selecting which search index to
  *   fetch (`/search-index.<locale>.json`). Suggestions carry both translated titles and
- *   locale-prefixed paths. Defaults to `'fr'`.
+ *   locale-prefixed paths. Defaults to `'en'`.
  * @returns {JSX.Element} The rendered search bar component
  */
 const SearchBar = ({ labels: labelOverrides, locale = DEFAULT_SEARCH_LOCALE }) => {

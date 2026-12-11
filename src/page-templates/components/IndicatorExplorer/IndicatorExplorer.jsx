@@ -259,6 +259,7 @@ const IndicatorExplorer = ({
                 cadratin via formatStatValue. */}
             <CardGrid perRow={3}>
                 <StatCard
+                    summaryLabel={dictionary.statCard.summary}
                     title={labels.observations}
                     value={metadata?.total}
                     format={{ compact: true, locale: intlLocale }}
@@ -268,10 +269,12 @@ const IndicatorExplorer = ({
                         })
                         : labels.observationsNote} />
                 <StatCard
+                    summaryLabel={dictionary.statCard.summary}
                     title={labels.period}
                     value={formatExtent(extentFromRow(boundsRow, 'x'), fieldOf(x), intlLocale, labels.rangeSeparator)}
                     footerNote={axisLabels.x} />
                 <StatCard
+                    summaryLabel={dictionary.statCard.summary}
                     title={labels.amplitude}
                     value={formatExtent(extentFromRow(boundsRow, 'y'), fieldOf(primaryMeasure), intlLocale, labels.rangeSeparator)}
                     footerNote={fieldOf(primaryMeasure)?.label ?? axisLabels.y} />

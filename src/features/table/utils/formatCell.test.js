@@ -44,14 +44,15 @@ describe('formatCell', () => {
 
   it('uses col.format as a FormatSpec object via formatNumber', () => {
     const col = { format: { decimals: 2 } };
-    expect(formatCell(5, col, {})).toBe('5,00');
+    expect(formatCell(5, col, {})).toBe('5.00');
   });
 
-  it('formats type: "number" as a localized fr-FR number', () => {
+  it('formats type: "number" as a localized number, en-US by default', () => {
     const col = { type: 'number' };
+    expect(formatCell(1234.5, col, {})).toBe('1,234.5');
     // Built from toLocaleString rather than a hardcoded literal: fr-FR's thousands
     // separator is U+202F (narrow no-break space), not a regular space.
-    expect(formatCell(1234.5, col, {})).toBe((1234.5).toLocaleString('fr-FR'));
+    expect(formatCell(1234.5, col, {}, 'fr-FR')).toBe((1234.5).toLocaleString('fr-FR'));
   });
 
   it('formats type: "number" with the displayFormat and unit of the API metadata', () => {
@@ -68,12 +69,12 @@ describe('formatCell', () => {
   it('keeps the localized default when the column has no displayFormat', () => {
     // La `unit` seule ne change rien : sans spécificateur, le rendu par défaut s'applique.
     const col = { type: 'number', unit: '€' };
-    expect(formatCell(1234.5, col, {})).toBe((1234.5).toLocaleString('fr-FR'));
+    expect(formatCell(1234.5, col, {})).toBe('1,234.5');
   });
 
   it('lets an explicit col.format win over displayFormat', () => {
     const col = { type: 'number', displayFormat: '.1%', format: { decimals: 2 } };
-    expect(formatCell(5, col, {})).toBe('5,00');
+    expect(formatCell(5, col, {})).toBe('5.00');
   });
 
   it('does not apply displayFormat to a column that is not numeric', () => {

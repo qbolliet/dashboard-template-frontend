@@ -18,6 +18,7 @@
 // la forme sérialisée n'étant pas la source de vérité pour l'évaluation.
 
 import { isNumericFamily, isDateFamily, optionIds } from '@/features/filter/utils/filterTypes';
+import { DEFAULT_DATE_ORDER, parseDate } from '@/components/filter/utils/dateParse';
 
 /**
  * Normalizes the many shapes a `defaultFilter` prop can take into a single
@@ -45,19 +46,25 @@ const dfNum = (v) => {
 
 /**
  * Parses a date-like cell/criterion value to a comparable timestamp.
- * Accepts ISO (`YYYY-MM-DD`), French (`DD/MM/YYYY`), or any format
- * `Date.parse` understands.
+ * Accepts ISO (`YYYY-MM-DD`), a slash-separated date read in `order` (`DD/MM/YYYY`
+ * for 'DMY', `MM/DD/YYYY` for 'MDY'), or any format `Date.parse` understands.
  *
  * @param {*} v - Raw value.
+ * @param {string} [order=DEFAULT_DATE_ORDER] - Order of the slash-separated components,
+ *   the one the criterion was typed in.
  * @returns {?number} Epoch milliseconds (UTC), or `null` when unparseable.
  */
-function dfTime(v) {
+function dfTime(v, order = DEFAULT_DATE_ORDER) {
   if (v == null || v === '') return null;
   const s = String(v).trim();
-  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
-  m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);
-  if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1]);
+  // Date à barres obliques : '03/04/2026' est le 3 avril ou le 4 mars selon la langue
+  // de saisie. L'ordre vient du tableau (celui de sa `locale`), comme pour le champ.
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+    const date = parseDate(s, order);
+    return date ? Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) : null;
+  }
   const t = Date.parse(s);
   return Number.isNaN(t) ? null : t;
 }
@@ -69,10 +76,12 @@ function dfTime(v) {
  * @param {{variable: ?string, operation: ?string, value?: *, valeur?: *,
  *   typeFamily?: string, isCategorical?: boolean}} leaf - Criterion leaf (real
  *   tree: `value`/`typeFamily`/`isCategorical`; serialized form: `valeur` only).
+ * @param {{dateOrder?: string}} [options] - `dateOrder`: order the dates were typed in
+ *   ('DMY', 'MDY'…), `DEFAULT_DATE_ORDER` when omitted.
  * @returns {boolean} Whether the row passes the criterion. An incomplete
  *   criterion (no variable or no operation) always passes (ignored).
  */
-export function evalCriterion(row, leaf) {
+export function evalCriterion(row, leaf, { dateOrder = DEFAULT_DATE_ORDER } = {}) {
   const key = leaf.variable;
   const op = leaf.operation;
   const typeFamily = leaf.typeFamily;
@@ -123,13 +132,14 @@ export function evalCriterion(row, leaf) {
   }
 
   if (isDateFamily(typeFamily)) {
-    const c = dfTime(cell);
+    const c = dfTime(cell, dateOrder);
     if (c == null) return false;
     if (op === 'BETWEEN') {
-      // Plage encodée « JJ/MM/AAAA → JJ/MM/AAAA » par TypeAwareInput (ISO toléré aussi).
+      // Plage encodée « date → date » par TypeAwareInput, dans l'ordre de sa langue
+      // (ISO toléré aussi).
       const [a, b] = String(value || '').split(' → ');
-      const ta = dfTime(a);
-      const tb = dfTime(b);
+      const ta = dfTime(a, dateOrder);
+      const tb = dfTime(b, dateOrder);
       // Aucune borne → critère neutre (ignoré). Une SEULE borne → contrainte
       // ouverte de ce côté-là (pas un rejet), plutôt qu'un blanc-seing tant
       // que la deuxième borne n'est pas saisie.
@@ -138,7 +148,7 @@ export function evalCriterion(row, leaf) {
       if (tb == null) return c >= ta;
       return c >= ta && c <= tb;
     }
-    const t = dfTime(value);
+    const t = dfTime(value, dateOrder);
     if (t == null) return true;
     switch (op) {
       case 'EQ': return c === t;
@@ -179,9 +189,11 @@ export function evalCriterion(row, leaf) {
  * @param {Object} row - Data row.
  * @param {?object} node - Tree node (`children`/`enfants` = group, otherwise
  *   a criterion leaf).
+ * @param {{dateOrder?: string}} [options] - Forwarded to every leaf (see
+ *   {@link evalCriterion}).
  * @returns {boolean} Whether the row passes this node.
  */
-export function evalFilterNode(row, node) {
+export function evalFilterNode(row, node, options = {}) {
   if (!node) return true;
   const kids = node.children || node.enfants;
   if (kids) {
@@ -192,7 +204,7 @@ export function evalFilterNode(row, node) {
     let anyRun = false;
     let run = true;
     kids.forEach((ch, idx) => {
-      const v = evalFilterNode(row, ch);
+      const v = evalFilterNode(row, ch, options);
       const conn = ch.connector || ch.connecteur || 'AND';
       if (idx > 0 && conn === 'OR') {
         anyRun = anyRun || run;
@@ -203,7 +215,7 @@ export function evalFilterNode(row, node) {
     });
     return anyRun || run;
   }
-  return evalCriterion(row, node);
+  return evalCriterion(row, node, options);
 }
 
 /**
@@ -249,13 +261,14 @@ export function collectRefKeys(node, acc) {
  * @param {?object} dfTree - Normalized filter tree (see `normalizeDefaultFilter`).
  * @param {Array<Object>} data - Raw rows.
  * @param {Array<{key: string}>} columns - Column definitions.
+ * @param {{dateOrder?: string}} [options] - Forwarded to {@link evalFilterNode}.
  * @returns {Object<string, ?Array>} Per-column filter selection (`null` = all
  *   selected, i.e. no filter for that column).
  */
-export function deriveFiltersFromDefault(dfTree, data, columns) {
+export function deriveFiltersFromDefault(dfTree, data, columns, options = {}) {
   const base = Object.fromEntries(columns.map((c) => [c.key, null]));
   if (!dfTree) return base;
-  const passRows = data.filter((r) => evalFilterNode(r, dfTree));
+  const passRows = data.filter((r) => evalFilterNode(r, dfTree, options));
   const refKeys = collectRefKeys(dfTree);
   refKeys.forEach((key) => {
     const col = columns.find((c) => c.key === key);

@@ -5,7 +5,7 @@ import './TableSnippetReveal.scss';
 
 // Libellé unique de ce composant : une prop simple suffit, un objet `labels` serait
 // une cérémonie inutile pour une seule clé.
-const DEFAULT_LABEL = '{lang} · copié';
+const DEFAULT_LABEL = '{lang} · copied';
 
 /**
  * Code-reveal panel shown after a query snippet (JS/PY/cURL) has been copied.

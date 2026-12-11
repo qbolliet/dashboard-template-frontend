@@ -20,29 +20,29 @@ const Range = (props) => {
 const displayed = () => screen.getAllByRole('grid').map((grid) => {
   const calendar = grid.closest('.calendar');
   return [
-    Number(within(calendar).getByRole('combobox', { name: 'Mois' }).value),
-    Number(within(calendar).getByRole('combobox', { name: 'Année' }).value),
+    Number(within(calendar).getByRole('combobox', { name: 'Month' }).value),
+    Number(within(calendar).getByRole('combobox', { name: 'Year' }).value),
   ];
 });
 
 describe('TypeAwareInput — calendrier de plage', () => {
   it('shows the second month right after the first, across a year boundary', async () => {
     const user = userEvent.setup();
-    render(<Range value="15/01/2026" minDate={new Date(2020, 0, 1)} maxDate={new Date(2030, 0, 1)} />);
-    await user.click(screen.getByRole('button', { name: 'Ouvrir le calendrier' }));
+    render(<Range value="01/15/2026" minDate={new Date(2020, 0, 1)} maxDate={new Date(2030, 0, 1)} />);
+    await user.click(screen.getByRole('button', { name: 'Open the calendar' }));
     expect(displayed()).toEqual([[0, 2026], [1, 2026]]);
 
-    await user.click(screen.getByRole('button', { name: 'Mois précédent' }));
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
     expect(displayed()).toEqual([[11, 2025], [0, 2026]]);
   });
 
   it('moves the first month when the second one is changed', async () => {
     const user = userEvent.setup();
     render(<Range minDate={new Date(2020, 0, 1)} maxDate={new Date(2030, 0, 1)} />);
-    await user.click(screen.getByRole('button', { name: 'Ouvrir le calendrier' }));
+    await user.click(screen.getByRole('button', { name: 'Open the calendar' }));
     const [, right] = screen.getAllByRole('grid').map((g) => g.closest('.calendar'));
-    await user.selectOptions(within(right).getByRole('combobox', { name: 'Mois' }), '0');
-    await user.click(within(right).getByRole('button', { name: 'Mois suivant' }));
+    await user.selectOptions(within(right).getByRole('combobox', { name: 'Month' }), '0');
+    await user.click(within(right).getByRole('button', { name: 'Next month' }));
     const [[leftMonth, leftYear], [rightMonth, rightYear]] = displayed();
     expect(rightMonth).toBe(1);
     expect(leftMonth).toBe(0);
@@ -52,7 +52,7 @@ describe('TypeAwareInput — calendrier de plage', () => {
   it('keeps both months inside the bounds', async () => {
     const user = userEvent.setup();
     render(<Range minDate={new Date(2026, 2, 1)} maxDate={new Date(2026, 5, 30)} />);
-    await user.click(screen.getByRole('button', { name: 'Ouvrir le calendrier' }));
+    await user.click(screen.getByRole('button', { name: 'Open the calendar' }));
     // Ouverture sur un mois qui précède maxDate : le calendrier de droite est juin
     const [[leftMonth], [rightMonth]] = displayed();
     expect(rightMonth).toBe(leftMonth + 1);

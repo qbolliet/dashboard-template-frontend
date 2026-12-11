@@ -1,6 +1,6 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-11T13:33:35.644Z",
+  "generatedAt": "2026-12-11T14:23:03.016Z",
   "unitCount": 68,
   "fileCount": 610,
   "fanoutThreshold": 3,
@@ -3932,6 +3932,7 @@
       "asyncOnlyFiles": [],
       "internal": [
         "api-client",
+        "date-parse",
         "filter",
         "hooks-accessibility",
         "hooks-debounce",
@@ -3948,6 +3949,7 @@
       ],
       "internalCode": [
         "api-client",
+        "date-parse",
         "filter",
         "hooks-accessibility",
         "hooks-debounce",
@@ -5063,9 +5065,10 @@
       },
       {
         "unit": "table",
-        "count": 12,
+        "count": 13,
         "dependencies": [
           "api-client",
+          "date-parse",
           "filter",
           "hooks-accessibility",
           "hooks-debounce",

@@ -100,7 +100,7 @@ describe('<MultiChart defaultZoom>', () => {
 
   it('resetZoom revient à la vue COMPLÈTE', () => {
     const { container, getByRole } = renderMulti({ data: sets(12), defaultZoom: { x: { last: 5 } } });
-    fireEvent.click(getByRole('button', { name: 'Réinitialiser le zoom' }));
+    fireEvent.click(getByRole('button', { name: 'Reset zoom' }));
     expect(plotted(container)).toBe(12);
   });
 

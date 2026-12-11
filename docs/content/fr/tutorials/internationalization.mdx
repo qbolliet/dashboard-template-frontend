@@ -14,7 +14,7 @@ Un composant du registry peut arriver chez vous sans manifeste, sans provider et
 
 | Couche | Où | Rôle |
 |---|---|---|
-| Composant | Constante `DEFAULT_LABELS` du composant, prop `labels` | Porte les libellés par défaut, en français, et accepte une surcharge partielle. |
+| Composant | Constante `DEFAULT_LABELS` du composant, prop `labels` | Porte les libellés par défaut, en anglais, et accepte une surcharge partielle. |
 | Application | `src/i18n/dictionaries/<langue>.js` | Réunit les libellés de tous les composants, rangés par espace de noms, et remplit leur prop `labels`. |
 
 L'application remplit les props des composants, jamais l'inverse : aucun composant n'importe `src/i18n/`. Le layout de langue charge le dictionnaire une fois, avec `getDictionary(locale)`, et le passe en props.
@@ -154,16 +154,16 @@ La première commande vérifie la langue par défaut partout. La seconde signale
 ## Ajouter une chaîne à un composant
 
 <Steps>
-<Step title="Déclarer la clé et son défaut français">
+<Step title="Déclarer la clé et son défaut anglais">
 
 ```jsx title="Dans le composant"
 const DEFAULT_LABELS = {
-  clear: 'Effacer la recherche',
-  export: 'Exporter la sélection',
+  clear: 'Clear the search',
+  export: 'Export the selection',
 };
 ```
 
-Gardez les défauts dans une constante de module, pas dans la valeur par défaut de la prop. C'est ce qui permet la fusion partielle.
+Gardez les défauts dans une constante de module, pas dans la valeur par défaut de la prop. C'est ce qui permet la fusion partielle. Comme les conventions de repli de `@/utils/locale/` (`FALLBACK_LOCALE`), ils sont en anglais : un composant installé seul, sans `labels` ni `locale`, reste cohérent.
 
 </Step>
 <Step title="Ajouter la clé au dictionnaire français">
@@ -244,7 +244,7 @@ Les libellés des playgrounds (`docs/playgrounds/*.jsx`) acceptent une chaîne o
 
 Pour l'éviter, n'écrivez jamais `import { format } from 'd3-format'`. Passez par `d3LocaleFor(locale)`, qui renvoie des formateurs liés à une langue sans toucher à l'état global de d3. Cette garantie compte au build, où les pages de toutes les langues sont rendues dans le même processus Node.
 
-Le code de l'application importe `d3LocaleFor` et `intlLocaleFor` de `src/i18n/`, où une langue inconnue retombe sur `site.defaultLocale`. Un composant installable depuis le registry les importe de `@/utils/locale/`, qui ne lit pas la configuration du site : il reçoit la langue en prop `locale` et retombe sur le français sans elle.
+Le code de l'application importe `d3LocaleFor` et `intlLocaleFor` de `src/i18n/`, où une langue inconnue retombe sur `site.defaultLocale`. Un composant installable depuis le registry les importe de `@/utils/locale/`, qui ne lit pas la configuration du site : il reçoit la langue en prop `locale` et retombe sur l'anglais sans elle (`FALLBACK_LOCALE`).
 
 ### Choisir la langue d'un visiteur
 

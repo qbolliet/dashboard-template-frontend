@@ -34,7 +34,7 @@ const VARIABLES = [
 const criteria = (connector) => [
   { variable: 'gdp', operation: 'BETWEEN', value: { min: '99', max: '105' }, typeFamily: 'NUMBER' },
   {
-    variable: 'date_obs', operation: 'BETWEEN', value: '01/04/2023 → 01/07/2023',
+    variable: 'date_obs', operation: 'BETWEEN', value: '04/01/2023 → 07/01/2023',
     typeFamily: 'DATE', connectorBefore: connector,
   },
 ];
@@ -70,7 +70,7 @@ afterEach(cleanup);
 describe('MultiCriterionMenu — connecteur', () => {
   it('names the connector select', () => {
     renderMenu({ defaultCriteria: criteria('AND') });
-    expect(screen.getByRole('combobox', { name: 'Connecteur logique' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Logical connector' })).toBeInTheDocument();
   });
 
   it('names the connector select with the wording passed in labels', () => {
@@ -286,8 +286,8 @@ describe('MultiCriterionMenu — lockedVariables', () => {
     ]);
     // Opération de la seconde carte figée (libellé statique, sans contrôle) ; celle de la
     // première reste un select libre
-    expect(screen.getAllByRole('combobox', { name: 'Opération' })).toHaveLength(1);
-    expect(screen.getByText('Entre')).toBeInTheDocument();
+    expect(screen.getAllByRole('combobox', { name: 'Operation' })).toHaveLength(1);
+    expect(screen.getByText('Between')).toBeInTheDocument();
 
     // Une seule émission pour la complétion, aucune pour un tableau de même contenu
     await settle();
@@ -303,7 +303,7 @@ describe('MultiCriterionMenu — lockedVariables', () => {
     const { rerender } = render(menu({ ...props, variables: VARIABLES }));
     await waitFor(() => expect(onChange).toHaveBeenCalled());
 
-    fireEvent.change(screen.getByRole('spinbutton', { name: 'Valeur' }), { target: { value: '100' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Value' }), { target: { value: '100' } });
     await waitFor(() => expect(lastEmitted(onChange).criteria[0].value).toBe('100'));
     await settle();
     const count = onChange.mock.calls.length;
@@ -311,14 +311,14 @@ describe('MultiCriterionMenu — lockedVariables', () => {
     // Même contenu, nouvelle identité : ni reconstruction ni émission
     rerender(menu({ ...props, variables: sameVariables() }));
     await settle();
-    expect(screen.getByRole('spinbutton', { name: 'Valeur' })).toHaveValue(100);
+    expect(screen.getByRole('spinbutton', { name: 'Value' })).toHaveValue(100);
     expect(onChange.mock.calls.length).toBe(count);
 
     // Métadonnées perdues puis revenues (revalidation) : la carte typée n'est pas retouchée
     rerender(menu({ ...props, variables: [] }));
     rerender(menu({ ...props, variables: sameVariables() }));
     await settle();
-    expect(screen.getByRole('spinbutton', { name: 'Valeur' })).toHaveValue(100);
+    expect(screen.getByRole('spinbutton', { name: 'Value' })).toHaveValue(100);
     expect(lastEmitted(onChange).criteria[0]).toEqual(expect.objectContaining({
       typeFamily: 'NUMBER', operation: 'GT', value: '100',
     }));
@@ -342,7 +342,7 @@ describe('MultiCriterionMenu — critère semé sans type', () => {
     renderMenu({ defaultCriteria: [{ variable: 'gdp', operation: 'GT', value: '' }], onChange });
     await waitFor(() => expect(onChange).toHaveBeenCalled());
 
-    fireEvent.change(screen.getByRole('spinbutton', { name: 'Valeur' }), { target: { value: '105' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Value' }), { target: { value: '105' } });
     await waitFor(() => expect(lastEmitted(onChange).structuredFilters).toEqual({
       children: [{ criterion: { variable: 'gdp', operation: 'GT', value: 105 } }],
     }));

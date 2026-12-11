@@ -26,13 +26,13 @@ describe('CriterionMenu — nom accessible des selects', () => {
     expect(screen.getByLabelText(/^Variable/)).toHaveAttribute('role', 'combobox');
     // Le numéro d'étape du <label> est masqué : il ne s'accole pas au nom
     expect(screen.getByRole('combobox', { name: 'Variable' })).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Opération' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Operation' })).toBeInTheDocument();
   });
 
   it('names each select by aria-label when the row labels are hidden', () => {
     renderMenu({ showLabels: false });
     expect(screen.getByRole('combobox', { name: 'Variable' })).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Opération' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Operation' })).toBeInTheDocument();
   });
 
   // Menu de valeurs catégoriel (simple et multiple) : nommé par le libellé de sa ligne,
@@ -42,7 +42,7 @@ describe('CriterionMenu — nom accessible des selects', () => {
   ])('names the categorical value menu by its row label (%s, showLabels %s)', (operation, showLabels) => {
     const criterion = { variable: 'country', operation, value: null, typeFamily: 'STRING', isCategorical: true };
     renderMenu({ criterion, showLabels });
-    expect(screen.getByRole('combobox', { name: 'Valeur' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Value' })).toBeInTheDocument();
   });
 
   it('names the value menu with the wording passed in labels', () => {
@@ -53,26 +53,26 @@ describe('CriterionMenu — nom accessible des selects', () => {
 });
 
 describe('CriterionMenu — chargement des variables', () => {
-  const openVariables = () => fireEvent.click(screen.getAllByRole('button', { name: /ouvrir la liste/i })[0]);
+  const openVariables = () => fireEvent.click(screen.getAllByRole('button', { name: /open the list/i })[0]);
 
   it('shows the loading state of the variable list', () => {
     renderMenu({ variables: [], variablesLoading: true });
     openVariables();
     const listbox = screen.getByRole('listbox');
     expect(listbox).toHaveAttribute('aria-busy', 'true');
-    expect(within(listbox).getByText('Chargement…')).toBeInTheDocument();
+    expect(within(listbox).getByText('Loading…')).toBeInTheDocument();
   });
 
   it('shows the error of the variable list', () => {
     renderMenu({ variables: [], variablesError: new Error('panne') });
     openVariables();
-    expect(within(screen.getByRole('listbox')).getByText('Impossible de charger les options.')).toBeInTheDocument();
+    expect(within(screen.getByRole('listbox')).getByText('The options could not be loaded.')).toBeInTheDocument();
   });
 });
 
 describe('CriterionMenu — type du critère émis', () => {
   // Saisie d'une valeur numérique dans le champ de la carte
-  const typeValue = (value) => fireEvent.change(screen.getByRole('spinbutton', { name: 'Valeur' }), { target: { value } });
+  const typeValue = (value) => fireEvent.change(screen.getByRole('spinbutton', { name: 'Value' }), { target: { value } });
 
   it.each([
     ['without a type', {}],

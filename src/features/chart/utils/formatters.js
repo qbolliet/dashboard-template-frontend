@@ -62,7 +62,7 @@ export function defaultFormat(type, sample, locale) {
  *   string, or a formatter function.
  * @param {'date'|'number'|'categorical'} type - Column type.
  * @param {Array<*>} [sample] - Sorted sample, forwarded to defaultFormat.
- * @param {string} [locale] - Site locale code. Omitted or unknown, French ('fr') applies
+ * @param {string} [locale] - Site locale code. Omitted or unknown, English ('en') applies
  *   (see `FALLBACK_LOCALE` in src/utils/locale/formats.js).
  * @returns {(value: *) => string} Resolved formatter function.
  */

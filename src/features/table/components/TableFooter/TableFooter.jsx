@@ -8,8 +8,8 @@ import './TableFooter.scss';
 // chaîne. Le code disait `n > 1 ? 's' : ''`, ce qui est faux dès qu'on traduit (l'anglais
 // met zéro au pluriel) et déjà faux pour 1,5. Voir src/utils/i18n/pluralize.js.
 const DEFAULT_LABELS = {
-  rowCount: { one: '{count} ligne', other: '{count} lignes' },
-  columnCount: { one: '{count} colonne', other: '{count} colonnes' },
+  rowCount: { one: '{count} row', other: '{count} rows' },
+  columnCount: { one: '{count} column', other: '{count} columns' },
 };
 
 /**
@@ -20,8 +20,8 @@ const DEFAULT_LABELS = {
  * @param {number} props.rowCount - Number of rows currently displayed (post filter/sort).
  * @param {number} props.columnCount - Number of visible columns.
  * @param {string} [props.locale] - Site locale code, driving the plural rules and the
- *   number separators. Defaults to `'fr'`.
- * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
+ *   number separators. Defaults to `'en'`.
+ * @param {Object} [props.labels] - Wording overrides, merged over the English defaults.
  * @returns {JSX.Element}
  */
 const TableFooter = ({ sqlHint, rowCount, columnCount, locale = FALLBACK_LOCALE, labels: labelOverrides }) => {

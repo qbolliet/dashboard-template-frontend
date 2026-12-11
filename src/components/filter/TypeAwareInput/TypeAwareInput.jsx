@@ -35,19 +35,19 @@ const TYPE_CONFIG = {
 // (ariaAnnouncer, plus bas). Les traduire sans traduire leur déclencheur, ou l'inverse,
 // produirait une annonce dans une langue et un affichage dans l'autre.
 const DEFAULT_LABELS = {
-  textPlaceholder: 'Texte libre…',
+  textPlaceholder: 'Free text…',
   // Le masque vient de la LOCALE et non de la traduction : voir `dateMask` dans
   // src/utils/locale/formats.js. Le français écrit JJ/MM/AAAA, l'anglais MM/DD/YYYY.
   datePlaceholder: '{mask}',
   rangePending: ' → …',
-  integerRequired: 'Entier requis',
-  decimalRequired: 'Nombre décimal requis',
-  dateFormat: 'Format {mask}',
-  valid: 'Valide',
-  validRange: 'Plage valide',
-  validDate: 'Date valide',
-  openCalendar: 'Ouvrir le calendrier',
-  calendar: 'Calendrier',
+  integerRequired: 'Integer required',
+  decimalRequired: 'Decimal number required',
+  dateFormat: '{mask} format',
+  valid: 'Valid',
+  validRange: 'Valid range',
+  validDate: 'Valid date',
+  openCalendar: 'Open the calendar',
+  calendar: 'Calendar',
 };
 
 /**
@@ -86,7 +86,7 @@ const DEFAULT_LABELS = {
  * @param {string}   [dateOrder] - Permutation of 'D', 'M' and 'Y' telling how to read
  *   a typed date. The mask is its display, this is its meaning.
  * @param {number}   [firstDayOfWeek] - 0 for Sunday, 1 for Monday.
- * @param {Object}   [labels] - Wording overrides, merged over the French defaults.
+ * @param {Object}   [labels] - Wording overrides, merged over the English defaults.
  * @returns {JSX.Element}
  */
 const TypeAwareInput = ({
@@ -106,9 +106,9 @@ const TypeAwareInput = ({
   className = '',
   style,
   intlLocale = DEFAULT_INTL_LOCALE,
-  dateMask = 'JJ/MM/AAAA',
+  dateMask = 'MM/DD/YYYY',
   dateOrder = DEFAULT_DATE_ORDER,
-  firstDayOfWeek = 1,
+  firstDayOfWeek = 0,
   labels: labelOverrides,
 }) => {
   const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);

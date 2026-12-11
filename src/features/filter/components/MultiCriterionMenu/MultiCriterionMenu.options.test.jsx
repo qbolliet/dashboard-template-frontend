@@ -86,14 +86,14 @@ const renderMenu = (props) => render(
 
 // Ouvre le menu de valeurs des pays (le premier menu de valeurs en multi : il porte des tags)
 const openCountryMenu = () => {
-  const tag = screen.getByRole('button', { name: /retirer france/i });
+  const tag = screen.getByRole('button', { name: /remove france/i });
   const field = tag.closest('.select-container');
-  fireEvent.click(within(field).getByRole('button', { name: /ouvrir la liste/i }));
+  fireEvent.click(within(field).getByRole('button', { name: /open the list/i }));
   return screen.getByRole('listbox');
 };
 const offered = (listbox) => within(listbox).queryAllByRole('option')
   .map((o) => o.textContent)
-  .filter((name) => name !== 'Tout sélectionner');
+  .filter((name) => name !== 'Select all');
 
 // Périmètres envoyés à getSelectOptions pour les pays
 const countryScopes = () => request.mock.calls
@@ -117,7 +117,7 @@ describe('MultiCriterionMenu — dependentValues (categorical menus)', () => {
 
     // Refermer puis rouvrir le menu, périmètre inchangé : aucune nouvelle requête
     const sent = request.mock.calls.length;
-    fireEvent.click(screen.getByRole('button', { name: /fermer la liste/i }));
+    fireEvent.click(screen.getByRole('button', { name: /close the list/i }));
     openCountryMenu();
     await new Promise((resolve) => { setTimeout(resolve, 50); });
     expect(request.mock.calls.length).toBe(sent);
@@ -167,6 +167,6 @@ describe('MultiCriterionMenu — dependentValues (categorical menus)', () => {
     // Japon, exclu par « continent = Europe », reste en tête et coché
     await waitFor(() => expect(offered(listbox)).toEqual(['Japon', ...EUROPE]));
     expect(within(listbox).getByRole('option', { name: 'Japon' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('button', { name: /retirer japon/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /remove japon/i })).toBeInTheDocument();
   });
 });

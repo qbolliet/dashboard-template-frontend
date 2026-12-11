@@ -138,17 +138,17 @@ describe('toFilterNode — mapping', () => {
   });
 
   it('converts dates to ISO 8601, in the order they were typed in', () => {
-    expect(convert([date('BEFORE', '03/04/2024')]).children[0].criterion.value).toBe('2024-04-03');
-    expect(convert([date('BEFORE', '03/04/2024')], { dateOrder: 'MDY' }).children[0].criterion.value)
-      .toBe('2024-03-04');
+    expect(convert([date('BEFORE', '03/04/2024')]).children[0].criterion.value).toBe('2024-03-04');
+    expect(convert([date('BEFORE', '03/04/2024')], { dateOrder: 'DMY' }).children[0].criterion.value)
+      .toBe('2024-04-03');
     // Date inexistante → critère omis plutôt qu'envoyé
-    expect(convert([date('BEFORE', '31/02/2024')])).toBeNull();
+    expect(convert([date('BEFORE', '02/31/2024')])).toBeNull();
   });
 
   it('converts ranges to {min, max}', () => {
     expect(convert([gdp('BETWEEN', { min: '99,5', max: '105' })]).children[0].criterion.value)
       .toEqual({ min: 99.5, max: 105 });
-    expect(convert([date('BETWEEN', '01/01/2023 → 31/12/2023')]).children[0].criterion.value)
+    expect(convert([date('BETWEEN', '01/01/2023 → 12/31/2023')]).children[0].criterion.value)
       .toEqual({ min: '2023-01-01', max: '2023-12-31' });
     // Une borne manquante → incomplet → omis
     expect(convert([gdp('BETWEEN', { min: '1', max: '' })])).toBeNull();
@@ -330,7 +330,7 @@ const FIXTURES = {
     gdp('GT', '100', { bracketLeft: true }),
     gdp('LT', '99', { connectorBefore: 'OR', bracketRight: true }),
   ],
-  'dates': [date('AFTER', '01/06/2023'), date('BETWEEN', '01/01/2023 → 31/12/2023', { connectorBefore: 'OR' })],
+  'dates': [date('AFTER', '06/01/2023'), date('BETWEEN', '01/01/2023 → 12/31/2023', { connectorBefore: 'OR' })],
   'plages': [gdp('BETWEEN', { min: '99', max: '105' })],
   'incomplet omis': [country(['Italie']), gdp('GT', '', { connectorBefore: 'OR' })],
 };
@@ -343,7 +343,7 @@ describe('scopeWithout', () => {
   const A = (extra = {}) => gdp('GT', '100', { id: 1, ...extra });
   const B = (extra = {}) => country(['France'], { id: 2, ...extra });
   const C = (extra = {}) => gdp('LT', '110', { id: 3, ...extra });
-  const D = (extra = {}) => date('AFTER', '01/07/2023', { id: 4, ...extra });
+  const D = (extra = {}) => date('AFTER', '07/01/2023', { id: 4, ...extra });
   const E = (extra = {}) => gdp('GTE', '95', { id: 5, ...extra });
   // Feuilles FilterNode attendues (sans connecteur)
   const leafA = { criterion: { variable: 'gdp', operation: 'GT', value: 100 } };
@@ -433,9 +433,9 @@ describe('scopeWithout', () => {
   });
 
   it('converts dates to ISO in the given order', () => {
-    const items = [A(), date('AFTER', '07/01/2023', { id: 4 })];
-    expect(scopeWithout(items, 1, { dateOrder: 'MDY' })).toEqual({ children: [leafD] });
-    // Dans l'ordre par défaut (DMY), 07/01/2023 est le 7 janvier
+    const items = [A(), date('AFTER', '01/07/2023', { id: 4 })];
+    expect(scopeWithout(items, 1, { dateOrder: 'DMY' })).toEqual({ children: [leafD] });
+    // Dans l'ordre par défaut (MDY), 01/07/2023 est le 7 janvier
     expect(scopeWithout(items, 1).children[0].criterion.value).toBe('2023-01-07');
   });
 
@@ -577,7 +577,7 @@ describe('toFilterNode — contrat de l\'API', () => {
         gdp('GT', '100', { id: 1 }),
         country(['France'], { id: 2, bracketLeft: true }),
         gdp('LT', '110', { id: 3, connectorBefore: 'OR', bracketRight: true }),
-        date('AFTER', '01/07/2023', { id: 4 }),
+        date('AFTER', '07/01/2023', { id: 4 }),
       ], 4),
       // C AND_NOT A AND B, pour C : NOT A AND B (négation en tête, portée par `negate`)
       scopeWithout([

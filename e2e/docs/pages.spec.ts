@@ -109,7 +109,7 @@ test.describe('section Pages — /fr/pages/detail', () => {
     await variable.pressSequentially('Pays');
     await page.getByRole('option', { name: 'Pays', exact: true }).click();
 
-    await frame.getByRole('combobox', { name: 'Valeur' }).click();
+    await frame.getByRole('combobox', { name: 'Value' }).click();
     await page.getByRole('option', { name: 'France', exact: true }).click();
     await page.keyboard.press('Escape');
 

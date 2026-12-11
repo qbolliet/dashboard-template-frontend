@@ -35,7 +35,7 @@ const MEASURE_COLUMN = 'measure';
 const VALUE_COLUMN = 'value';
 
 /**
- * Default wording of the series and axes built from aggregates (French), overridable by
+ * Default wording of the series and axes built from aggregates (English), overridable by
  * the `labels` of `toChartProps` — the i18n layer fills them, this module never reads
  * the dictionary.
  *
@@ -43,14 +43,14 @@ const VALUE_COLUMN = 'value';
  */
 export const DEFAULT_AGGREGATE_LABELS = {
   aggregateAxis: '{label} ({aggregation})',
-  measureSeries: 'Mesure',
+  measureSeries: 'Measure',
   aggregations: {
-    SUM: 'somme',
-    AVG: 'moyenne',
-    MEDIAN: 'médiane',
+    SUM: 'sum',
+    AVG: 'average',
+    MEDIAN: 'median',
     MIN: 'minimum',
     MAX: 'maximum',
-    COUNT: 'effectif',
+    COUNT: 'count',
     MODE: 'mode',
   },
 };

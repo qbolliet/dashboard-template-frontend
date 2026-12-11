@@ -25,7 +25,7 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 const BOUNDS = {
     integer: { min: 0, max: 100, step: 1 },
     float: { min: 0, max: 50, step: 0.1 },
-    date: { min: '01/01/2024', max: '31/12/2024' },
+    date: { min: '01/01/2024', max: '12/31/2024' },
 };
 
 export const controls = {

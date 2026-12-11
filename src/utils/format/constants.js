@@ -24,4 +24,4 @@ export const EMPTY_PLACEHOLDER = '—';
  *
  * @type {string}
  */
-export const DEFAULT_INTL_LOCALE = 'fr-FR';
+export const DEFAULT_INTL_LOCALE = 'en-US';

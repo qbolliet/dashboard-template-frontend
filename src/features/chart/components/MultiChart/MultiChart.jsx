@@ -292,7 +292,7 @@ const MultiChartCanvas = ({
   scalesFor, format, labels, maxLabelLength, maxLines, overlap, tickDensity,
   title, expanded, voronoiOn, setVoronoiOn, tooltipsOn, setTooltipsOn, setExpanded,
   hovered, initialMinimapsVisible, minimapsTool,
-  zeroBaseline = 'auto', fitOnZoom = true, defaultZoom, locale,
+  zeroBaseline = 'auto', fitOnZoom = true, defaultZoom, locale, uiLabels,
 }) => {
   const svgRef = useRef(null);
   // Modèle d'état des mini-vues, partagé avec <Chart> : interrupteur maître (bouton
@@ -628,11 +628,12 @@ const MultiChartCanvas = ({
         onExportSvg={() => exportSvg(svgRef.current, (title || 'chart') + '.svg')}
         onExportPng={() => exportPng(svgRef.current, (title || 'chart') + '.png')}
         extraTools={extraTools}
+        labels={uiLabels}
       />
 
         {/* Pas de role="img" : cf. Chart.jsx (pruning des descendants interactifs). */}
         <svg ref={svgRef} className="chart-svg" width={width} height={svgH} viewBox={`0 0 ${width} ${svgH}`}>
-          <title>{title || 'Graphique'}</title>
+          <title>{title || uiLabels?.title || 'Chart'}</title>
           <g transform={`translate(${margin.left}, ${margin.top})`}>
             <ChartAxisLeft
               scale={yScale} type="number" length={innerHeight} width={innerWidth}
@@ -739,6 +740,8 @@ const MultiChartCanvas = ({
  *   re-aggregated. Forwarded by <Chart>, which documents it.
  * @param {object} [props.format] - { x?, y? } d3 spec or function. Wins over `fields`.
  * @param {string} [props.locale] - Site locale code, driving the formatters built from `fields`.
+ * @param {Object} [props.uiLabels] - Interface wording (toolbar, accessible title), as
+ *   merged by <Chart>, which documents it. Omitted keys keep the English defaults.
  * @param {object} [props.labels] - { x?, y? } axis labels.
  * @param {object} [props.maxLabelLength] - { x? } categorical ellipsis.
  * @param {object} [props.maxLines] - { x? } multiline max lines.
@@ -774,7 +777,7 @@ const MultiChart = ({
   fields, aggregate, format: formatProp = {}, labels = {}, maxLabelLength = {}, maxLines = {},
   overlap = 'auto', tickDensity = 'normal', zeroBaseline = 'auto', fitOnZoom = true,
   defaultZoom,
-  title, height = 460, defaults = {}, toolbar = [], locale,
+  title, height = 460, defaults = {}, toolbar = [], locale, uiLabels,
 }) => {
   // Hooks AVANT tout retour/throw anticipé (règles des hooks).
   const [expanded, setExpanded] = useState(!!defaults.expanded);
@@ -912,7 +915,7 @@ const MultiChart = ({
             tooltipsOn={tooltipsOn} setTooltipsOn={setTooltipsOn}
             hovered={hovered}
             initialMinimapsVisible={initialMinimapsVisible} minimapsTool={minimapsTool}
-            locale={locale} />
+            locale={locale} uiLabels={uiLabels} />
         ) : null)}
       </ParentSize>
 

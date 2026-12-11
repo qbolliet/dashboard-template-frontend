@@ -15,6 +15,21 @@ since the copy they took.
 
 ### Breaking
 
+- **Components fall back on English.** A component rendered without `labels` or
+  `locale` now speaks English and follows English conventions, like most component
+  libraries: every `DEFAULT_LABELS` (and `DEFAULT_OPERATION_LABELS`, the shared toolbar
+  tools, the chart toolbar features), `FALLBACK_LOCALE = 'en'` in `utils-locale`
+  (`1,234.5`, `en-US` d3 formatters), `DEFAULT_INTL_LOCALE = 'en-US'` in `utils-format`,
+  `DEFAULT_DATE_ORDER = 'MDY'` with `dateMask = 'MM/DD/YYYY'` and `firstDayOfWeek = 0`
+  for the date inputs and filter engines, and the `search-index.en.json` index of
+  `<SearchBar>`. To keep the French behaviour, pass `labels` from a dictionary and
+  `locale` (or `intlLocale`, `dateMask`, `dateOrder`, `firstDayOfWeek`), as the site
+  does: its rendering is unchanged. Dates written `DD/MM/YYYY` without a `dateOrder`
+  are now read month first.
+- **`chart.resetZoom` replaces `toolbar.resetZoom`** in the dictionaries, and
+  `globe.resetZoom` is added: `<Chart>` and `<Globe>` pass the label of their reset
+  button through `uiLabels`. `<Chart>` forwards `uiLabels` to `<MultiChart>`.
+
 - **`icons` — the color variants named after the header are removed.**
   `variant="navigation"` of `<CloseIcon>` and `<HamburgerIcon>`, and the
   `search-icon--search-bar` and `clear-icon--search-bar` classes, no longer exist. These
@@ -96,7 +111,7 @@ since the copy they took.
 - **Registry item `utils-locale`** (`src/utils/locale/`): the per-locale formatting
   conventions (`FORMATS`, `formatsFor`, `intlLocaleFor`) and the d3 formatters bound to a
   locale (`d3LocaleFor`). It reads no site configuration: an unknown locale falls back on
-  French, or on the fallback locale passed as second argument. It declares `d3-format`
+  English (`FALLBACK_LOCALE`), or on the fallback locale passed as second argument. It declares `d3-format`
   and `d3-time-format`; `chart`, `globe`, `table` and `pages` depend on it.
 - **`npm run check:i18n` checks the formatting conventions**: every locale of
   `site.locales` needs an entry in `FORMATS` (`src/utils/locale/formats.js`).
@@ -293,9 +308,9 @@ since the copy they took.
   the entry point of application code: they re-export the same table and fall back on
   `site.defaultLocale`. A distributed component imports `@/utils/locale/…` and never
   `src/i18n/`.
-- **`locale` of `<Table>`, `<TableFooter>` and `<SearchBar>` defaults to `'fr'`**, the
+- **`locale` of `<Table>`, `<TableFooter>` and `<SearchBar>` defaults to `'en'`**, the
   language of their default labels, instead of the site's default locale. A `<Chart>`
-  or `<Globe>` without `locale` formats in French. The site passes `locale` everywhere:
+  or `<Globe>` without `locale` formats in English. The site passes `locale` everywhere:
   its rendering is unchanged.
 - **Page templates receive `defaultLocale` and the content of `config/` as props.** The
   catch-all route passes them to every template. `defaultLocale` is the fallback of
@@ -498,6 +513,11 @@ since the copy they took.
 
 ### Fixed
 
+- **`<Table>` reads the dates of `defaultFilter` in the order of its `locale`.** The
+  static filter engine read `DD/MM/YYYY` whatever the language; `deriveFiltersFromDefault`,
+  `evalFilterNode` and `evalCriterion` now take a `{ dateOrder }` option, which
+  `useDataTableState` fills from `formatsFor(locale)`. The table and the filter menu
+  agree on `01/02/2024`.
 - **`chart`, `globe`, `header`, `table` and `pages` install on their own.** They
   imported `src/i18n/` (`DEFAULT_LOCALE`, `intlLocaleFor`, `formatsFor`, `d3LocaleFor`),
   which no registry item ships: an install outside this repository had broken imports.

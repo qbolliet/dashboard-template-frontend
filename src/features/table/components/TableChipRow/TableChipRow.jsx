@@ -4,15 +4,15 @@ import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import { interpolate } from '@/utils/i18n/interpolate';
 import './TableChipRow.scss';
 
-// Défauts français, surchargeables par la prop `labels` (cf. mergeLabels).
+// Défauts anglais, surchargeables par la prop `labels` (cf. mergeLabels).
 const DEFAULT_LABELS = {
-  filtersLabel: 'Filtres',
-  removeFilter: 'Retirer le filtre {label}',
-  removeSort: 'Retirer le tri',
-  hiddenColumn: 'colonne masquée',
-  restore: 'Restaurer',
-  restoreColumn: 'Restaurer la colonne {label}',
-  clearAll: 'Tout effacer',
+  filtersLabel: 'Filters',
+  removeFilter: 'Remove the {label} filter',
+  removeSort: 'Remove sorting',
+  hiddenColumn: 'hidden column',
+  restore: 'Restore',
+  restoreColumn: 'Restore the {label} column',
+  clearAll: 'Clear all',
 };
 
 /**
@@ -31,7 +31,7 @@ const DEFAULT_LABELS = {
  * @param {function(): void} props.onClearSort - Clears the active sort.
  * @param {function(string): void} props.onRestoreColumn - Restores a hidden column, by key.
  * @param {function(): void} props.onResetAll - Clears filters, sort and hidden columns at once.
- * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
+ * @param {Object} [props.labels] - Wording overrides, merged over the English defaults.
  * @returns {JSX.Element}
  */
 const TableChipRow = ({

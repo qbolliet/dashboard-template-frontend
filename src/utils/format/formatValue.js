@@ -11,7 +11,7 @@
 // langue arrive sous forme de tag Intl (`intlLocale`), jamais de code de langue du site.
 // Le prix de cette indépendance est une petite table locale → définition d3, qui double
 // celle de src/utils/locale/d3Locale.js. Les deux ne portent que fr-FR et en-US ; ajouter une
-// langue demande donc d'y toucher aussi (le repli est le même : fr-FR). Aucun
+// langue demande donc d'y toucher aussi (le repli est le même : en-US). Aucun
 // `import { format } from 'd3-format'` nu : ce serait la locale en-US de d3, qui
 // contredirait silencieusement Intl.
 
@@ -51,7 +51,7 @@ const compiled = new Map();
  *
  * @param {string} intlLocale - Full Intl tag, e.g. 'en-US'.
  * @returns {{locale: import('d3-format').FormatLocaleObject, percent: ?string}} d3 locale
- *   and its percent suffix; fr-FR for an unknown language.
+ *   and its percent suffix; en-US for an unknown language.
  */
 const d3LocaleOf = (intlLocale) => {
   const language = String(intlLocale).split('-')[0];

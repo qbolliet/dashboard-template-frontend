@@ -333,7 +333,7 @@ function computeHoverTargets({
    overlays de features, barre d'outils, mini-vues) vit ici.
    ───────────────────────────────────────────────────────────────────────── */
 // =================================================================
-// LIBELLÉS D'INTERFACE — défauts français, surchargeables par la prop `uiLabels`
+// LIBELLÉS D'INTERFACE — défauts anglais, surchargeables par la prop `uiLabels`
 // =================================================================
 // À NE PAS CONFONDRE avec la prop `labels` du composant, qui nomme les AXES et les
 // séries à partir des données. Les deux coexistent délibérément : `labels` est une API
@@ -343,17 +343,18 @@ function computeHoverTargets({
 // chaque fabrique de `toolbar-features/` accepte déjà un `config.label`, qui est leur
 // point de traduction — voir l'appel de <IndicatorExplorer>.
 const DEFAULT_UI_LABELS = {
-  toolbar: 'Outils du graphique',
-  title: 'Graphique',
-  value: 'Valeur',
+  toolbar: 'Chart tools',
+  title: 'Chart',
+  value: 'Value',
   projection: 'Projection',
-  voronoiHover: 'Hover proximité (Voronoï)',
-  pointTooltip: 'Tooltip sur points',
-  exportSvg: 'Exporter en SVG',
-  exportPng: 'Exporter en PNG',
-  expand: 'Agrandir (pleine largeur)',
-  collapse: 'Replier',
-  noPositiveZ: 'Aucune valeur positive de z à représenter',
+  voronoiHover: 'Proximity hover (Voronoi)',
+  pointTooltip: 'Tooltip on points',
+  resetZoom: 'Reset zoom',
+  exportSvg: 'Export as SVG',
+  exportPng: 'Export as PNG',
+  expand: 'Expand (full width)',
+  collapse: 'Collapse',
+  noPositiveZ: 'No positive z value to plot',
 };
 
 const ChartCanvas = ({
@@ -1142,7 +1143,7 @@ const ChartCanvas = ({
  *   'expanded'). Overrides each feature's `defaultOn`.
  * @param {boolean} [props.initialMinimapOpen=true] - Minimap open by default.
  * @param {string} [props.locale] - Site locale code. Drives the d3 number and date
- *   formatters of the axes and legends — without it they fall back to French ('fr'), not
+ *   formatters of the axes and legends — without it they fall back to English ('en'), not
  *   to d3's en-US default.
  * @param {Object} [props.uiLabels] - Interface wording (toolbar, tooltip, accessible
  *   title). Distinct from `labels`, which names the axes from the data.
@@ -1218,6 +1219,7 @@ const Chart = ({
         overlap={overlap} tickDensity={tickDensity}
         zeroBaseline={zeroBaseline} fitOnZoom={fitOnZoom} defaultZoom={defaultZoom}
         title={title} height={height} defaults={defaults} toolbar={toolbar}
+        uiLabels={uiLabels}
       />
     );
   }

@@ -15,29 +15,29 @@ import './MultiCriterionMenu.scss';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import { interpolate } from '@/utils/i18n/interpolate';
 
-// Défauts français, surchargeables par la prop `labels` (cf. src/utils/i18n/mergeLabels.js).
+// Défauts anglais, surchargeables par la prop `labels` (cf. src/utils/i18n/mergeLabels.js).
 const DEFAULT_LABELS = {
   variable: 'Variable',
-  variableHint: 'Variable — champ à filtrer',
-  variablePlaceholder: 'Sélectionner une variable…',
-  operation: 'Opération',
-  operationHint: 'Opération — comparateur appliqué',
-  operationPlaceholder: 'Opération…',
-  value: 'Valeur',
-  valueHint: 'Valeur — valeur(s) comparée(s)',
-  valuesPlaceholder: 'Sélectionner des valeurs…',
-  valuePlaceholder: 'Sélectionner une valeur…',
-  addCriterion: 'Ajouter un critère',
-  removeCriterion: 'Supprimer le critère',
-  openBracket: 'Crochet ouvrant',
-  closeBracket: 'Crochet fermant',
-  and: 'ET',
-  or: 'OU',
-  connector: 'Connecteur logique',
-  valid: 'Valide',
-  invalid: 'Non valide',
-  chooseVariableFirst: "Choisir d'abord une variable",
-  maxCriteriaReached: 'Nombre maximum de critères atteint ({max}).',
+  variableHint: 'Variable — field to filter on',
+  variablePlaceholder: 'Select a variable…',
+  operation: 'Operation',
+  operationHint: 'Operation — comparator applied',
+  operationPlaceholder: 'Operation…',
+  value: 'Value',
+  valueHint: 'Value — value(s) compared',
+  valuesPlaceholder: 'Select values…',
+  valuePlaceholder: 'Select a value…',
+  addCriterion: 'Add a criterion',
+  removeCriterion: 'Remove the criterion',
+  openBracket: 'Opening bracket',
+  closeBracket: 'Closing bracket',
+  and: 'AND',
+  or: 'OR',
+  connector: 'Logical connector',
+  valid: 'Valid',
+  invalid: 'Invalid',
+  chooseVariableFirst: 'Choose a variable first',
+  maxCriteriaReached: 'Maximum number of criteria reached ({max}).',
 };
 
 // Identifiant unique d'une carte = (plus grand id présent) + 1. Suffit à garantir des
@@ -137,7 +137,7 @@ const makeBlank = (id) => ({
  * @param {string}   [dateOrder] - Permutation of 'D', 'M' and 'Y' telling how to read
  *   a typed date. The mask is its display, this is its meaning.
  * @param {number}   [firstDayOfWeek] - 0 for Sunday, 1 for Monday.
- * @param {Object}   [labels] - Wording overrides, merged over the French defaults. The
+ * @param {Object}   [labels] - Wording overrides, merged over the English defaults. The
  *   object is also forwarded to the inner controls: it may carry the keys of SelectMenu
  *   (variable, operation, value and connector menus), ConstraintField, TypeAwareInput and
  *   CalendarMonth, all in the same flat object.

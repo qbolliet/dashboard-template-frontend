@@ -6,15 +6,15 @@ import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import { interpolate } from '@/utils/i18n/interpolate';
 import './TableHeaderCell.scss';
 
-// Défauts français, surchargeables par la prop `labels` (cf. mergeLabels).
+// Défauts anglais, surchargeables par la prop `labels` (cf. mergeLabels).
 const DEFAULT_LABELS = {
-  sortBy: 'Trier par {label}',
-  sortAsc: '{label} — croissant · cliquer pour décroissant',
-  sortDesc: '{label} — décroissant · cliquer pour désactiver',
-  removeColumn: 'Supprimer la colonne « {label} »',
-  removeColumnAria: 'Supprimer la colonne {label}',
-  filterColumn: 'Filtrer {label}',
-  filterByValues: 'Filtrer par valeurs',
+  sortBy: 'Sort by {label}',
+  sortAsc: '{label} — ascending · click for descending',
+  sortDesc: '{label} — descending · click to clear',
+  removeColumn: 'Remove the “{label}” column',
+  removeColumnAria: 'Remove the {label} column',
+  filterColumn: 'Filter {label}',
+  filterByValues: 'Filter by values',
 };
 
 /**
@@ -39,7 +39,7 @@ const DEFAULT_LABELS = {
  *   coordinates of the column when the table is backed by the API (popover values
  *   from getSelectOptions, include-list selection).
  * @param {string} [props.intlLocale] - Full Intl tag, forwarded to the filter popover.
- * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
+ * @param {Object} [props.labels] - Wording overrides, merged over the English defaults.
  * @returns {JSX.Element}
  */
 const TableHeaderCell = ({

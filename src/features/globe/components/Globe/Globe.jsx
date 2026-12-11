@@ -38,36 +38,37 @@ import './Globe.scss';
 import '../GlobeMarkers/GlobeMarkers.scss';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
 
-// Libellés d'interface : défauts français, surchargeables par la prop `uiLabels` (cf.
+// Libellés d'interface : défauts anglais, surchargeables par la prop `uiLabels` (cf.
 // src/utils/i18n/mergeLabels.js), comme sur <Chart>. Ils couvrent le globe ET sa barre
 // d'outils : c'est <Globe> qui les fusionne une fois et les redistribue, pour que la
 // surcharge se fasse en un seul point. Les `labels` de chaque calque, eux, titrent les
 // DONNÉES.
 const DEFAULT_UI_LABELS = {
-  label: 'Globe terrestre interactif',
-  toolbar: 'Outils du globe',
-  toFlatMap: 'Passer en planisphère',
-  toGlobe: 'Passer en globe',
-  pointsShown: 'Points affichés',
-  pointsHidden: 'Points masqués',
-  flowsShown: 'Flux affichés',
-  flowsHidden: 'Flux masqués',
-  flowsAnimated: 'Flux dynamiques',
-  flowsFrozen: 'Flux figés',
-  showFlowsToAnimate: 'Affichez les flux pour les animer',
-  noFlowToAnimate: 'Aucun flux à animer',
-  rotationOn: 'Rotation activée',
-  rotationOff: 'Rotation figée',
-  wheelZoomOn: 'Zoom molette activé',
-  wheelZoomOff: 'Zoom molette désactivé',
-  showLayersForTooltips: 'Affichez les points ou les flux pour activer les tooltips',
-  noDataToHover: 'Aucune donnée à survoler',
-  tooltipsOn: 'Tooltips activées',
-  tooltipsOff: 'Tooltips désactivées',
-  expand: 'Agrandir (pleine largeur)',
-  collapse: 'Replier',
-  noLegendToMove: 'Déjà en pleine largeur : aucune légende',
-  legend: 'Légende du globe',
+  label: 'Interactive globe',
+  toolbar: 'Globe tools',
+  toFlatMap: 'Switch to flat map',
+  toGlobe: 'Switch to globe',
+  pointsShown: 'Points shown',
+  pointsHidden: 'Points hidden',
+  flowsShown: 'Flows shown',
+  flowsHidden: 'Flows hidden',
+  flowsAnimated: 'Flows animated',
+  flowsFrozen: 'Flows frozen',
+  showFlowsToAnimate: 'Show the flows to animate them',
+  noFlowToAnimate: 'No flow to animate',
+  rotationOn: 'Rotation enabled',
+  rotationOff: 'Rotation frozen',
+  wheelZoomOn: 'Wheel zoom enabled',
+  wheelZoomOff: 'Wheel zoom disabled',
+  showLayersForTooltips: 'Show points or flows to enable tooltips',
+  noDataToHover: 'No data to hover',
+  tooltipsOn: 'Tooltips enabled',
+  tooltipsOff: 'Tooltips disabled',
+  expand: 'Expand (full width)',
+  collapse: 'Collapse',
+  noLegendToMove: 'Already full width: no legend',
+  legend: 'Globe legend',
+  resetZoom: 'Reset zoom',
 };
 
 // État initial de chaque outil, surchargeable clé par clé par la prop `defaults`
@@ -166,7 +167,7 @@ const TOGGLES = {
  *   DatasetWithMetadata, as on `<Chart>`): the `displayFormat` and `unit` of a `z`
  *   column format it in the tooltip and the size legend, unless `format.z` is set.
  * @param {string} [props.locale] - Site locale code. Formats the `z` values; without
- *   it they fall back to French ('fr').
+ *   it they fall back to English ('en').
  * @param {object} [props.defaults] - Initial state of each tool, keyed like `toolbar`:
  *   `mode` ('globe' | 'plane', default 'globe'), `rotate` (true), `wheelZoom` (true),
  *   `points` (true), `arcs` (true), `arcsDynamic` (false), `tooltips` (true) and
@@ -178,7 +179,7 @@ const TOGGLES = {
  * @param {number} [props.height=460] - Height of the globe frame in px (inline
  *   style), legend and caption excluded.
  * @param {Object} [props.uiLabels] - Interface wording overrides (toolbar, accessible
- *   names), merged over the French defaults. Distinct from the layers' `labels`,
+ *   names), merged over the English defaults. Distinct from the layers' `labels`,
  *   which title the data.
  * @param {string} [props.ariaLabel] - Accessible name of the stage WITHOUT a visible
  *   caption (decorative hero); falls back to `title`, then to `uiLabels.label`.

@@ -73,10 +73,11 @@ export const d3LocaleFor = (locale, fallbackLocale) => {
 
     if (cache.has(d3Locale)) return cache.get(d3Locale);
 
-    // Repli sur fr-FR plutôt que sur le défaut en-US de d3 : une langue déclarée dans
-    // FORMATS mais sans définition d3 doit dégrader vers une langue COHÉRENTE avec
-    // FALLBACK_LOCALE, pas réintroduire l'incohérence que ce module corrige.
-    const definition = DEFINITIONS[d3Locale] ?? DEFINITIONS['fr-FR'];
+    // Repli sur en-US, la locale d3 de FALLBACK_LOCALE : une langue déclarée dans FORMATS
+    // mais sans définition d3 dégrade vers la même langue que les composants sans
+    // `locale`. Écrit explicitement plutôt que laissé au défaut global de d3, que ce
+    // module ne touche jamais.
+    const definition = DEFINITIONS[d3Locale] ?? DEFINITIONS['en-US'];
 
     const numberLocale = formatLocale(definition.format);
     const timeLocale = timeFormatLocale(definition.time);

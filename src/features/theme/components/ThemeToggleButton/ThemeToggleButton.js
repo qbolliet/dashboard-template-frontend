@@ -11,18 +11,18 @@ import './ThemeToggleButton.scss';
 const emptySubscribe = () => () => {};
 
 // =================================================================
-// LIBELLÉS — défauts français, surchargeables par la prop `labels`
+// LIBELLÉS — défauts anglais, surchargeables par la prop `labels`
 // =================================================================
 // Le `title`, l'`aria-label` et le texte masqué visuellement parlent la même langue,
 // choisie par le dictionnaire : mélanger les langues ferait annoncer les deux à la suite
 // par un lecteur d'écran, avec la ponctuation française (« Current theme : ») dans la
 // phrase anglaise.
 const DEFAULT_LABELS = {
-    light: 'clair',
-    dark: 'sombre',
-    toggle: 'Basculer entre thème clair et sombre',
-    switchTo: 'Passer au thème {next}',
-    current: 'Changer de thème. Thème actuel : {current}. Activer le thème {next}.',
+    light: 'light',
+    dark: 'dark',
+    toggle: 'Toggle between light and dark theme',
+    switchTo: 'Switch to {next} theme',
+    current: 'Change theme. Current theme: {current}. Activate the {next} theme.',
 };
 
 /**
@@ -30,7 +30,7 @@ const DEFAULT_LABELS = {
  * Displays a sun/moon animation and handles theme transitions.
  *
  * @param {Object} [props] - Component props.
- * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
+ * @param {Object} [props.labels] - Wording overrides, merged over the English defaults.
  *   Keys: `light`, `dark` (theme names, interpolated into the two sentences), `toggle`,
  *   `switchTo`, `current`.
  * @returns {JSX.Element} The rendered theme toggle button component

@@ -78,7 +78,7 @@ const BeforeAfterOverlay = ({ ctx, config, value, onValue }) => {
     });
   }
 
-  const label = config.label || (side === 'after' ? 'après' : 'avant');
+  const label = config.label || (side === 'after' ? 'after' : 'before');
 
   // Apparence de la projection pour une série donnée.
   //   • replace → IDENTIQUE à la série remplacée (couleur, trait, marque) ;

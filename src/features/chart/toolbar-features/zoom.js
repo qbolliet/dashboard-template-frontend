@@ -15,7 +15,7 @@ export function zoom(config = {}) {
   return {
     id: 'zoom',
     kind: 'zoom',
-    label: config.label || 'Zoom à la molette',
+    label: config.label || 'Wheel zoom',
     icon: 'zoom',
     roles: ['interaction'],
     supports: () => true,

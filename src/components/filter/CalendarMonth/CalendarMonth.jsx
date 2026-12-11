@@ -7,12 +7,12 @@ import { DEFAULT_INTL_LOCALE } from '@/utils/format/constants';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import './CalendarMonth.scss';
 
-// Défauts français, surchargeables par la prop `labels` (cf. mergeLabels).
+// Défauts anglais, surchargeables par la prop `labels` (cf. mergeLabels).
 const DEFAULT_LABELS = {
-  previousMonth: 'Mois précédent',
-  nextMonth: 'Mois suivant',
-  month: 'Mois',
-  year: 'Année',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  month: 'Month',
+  year: 'Year',
 };
 
 /**
@@ -122,7 +122,7 @@ const sameDay = (a, b) => a && b && a.toDateString() === b.toDateString();
  *   and the spoken date of each cell. Month and weekday names are READ FROM Intl, not
  *   translated: they are locale data, not wording.
  * @param {number}        [firstDayOfWeek] - 0 for Sunday, 1 for Monday.
- * @param {Object}        [labels]      - Wording overrides, merged over the French
+ * @param {Object}        [labels]      - Wording overrides, merged over the English
  *   defaults. Keys: `previousMonth`, `nextMonth`, `month`, `year`.
  * @returns {JSX.Element}
  */
@@ -142,7 +142,7 @@ const CalendarMonth = ({
   minDate = null,
   maxDate = null,
   intlLocale = DEFAULT_INTL_LOCALE,
-  firstDayOfWeek = 1,
+  firstDayOfWeek = 0,
   labels: labelOverrides,
 }) => {
   const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);

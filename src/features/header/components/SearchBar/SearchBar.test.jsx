@@ -22,22 +22,22 @@ afterEach(() => {
 });
 
 describe('<SearchBar>', () => {
-  // Installée seule, sans configuration de site : l'index français est chargé.
-  it('renders without a locale and loads the French index on focus', async () => {
+  // Installée seule, sans configuration de site : l'index anglais est chargé.
+  it('renders without a locale and loads the English index on focus', async () => {
     render(<SearchBar />);
     const input = screen.getByRole('combobox');
     expect(fetchMock).not.toHaveBeenCalled();
 
     fireEvent.focus(input);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/search-index\.fr\.json$/);
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/search-index\.en\.json$/);
   });
 
   it('loads the index of the locale it is given', async () => {
-    render(<SearchBar locale="en" />);
+    render(<SearchBar locale="fr" />);
     fireEvent.focus(screen.getByRole('combobox'));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/search-index\.en\.json$/);
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/search-index\.fr\.json$/);
   });
 
   // Les lettres tapées pendant le chargement de l'index ne sont pas perdues : leurs

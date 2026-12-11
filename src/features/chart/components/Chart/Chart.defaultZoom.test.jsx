@@ -114,7 +114,7 @@ describe('<Chart defaultZoom>', () => {
   it('resetZoom revient à la vue COMPLÈTE, pas au zoom initial', () => {
     const { container, getByRole } = renderChart({ data: monthly(12), defaultZoom: { x: { last: 5 } } });
     expect(plotted(container)).toHaveLength(5);
-    fireEvent.click(getByRole('button', { name: 'Réinitialiser le zoom' }));
+    fireEvent.click(getByRole('button', { name: 'Reset zoom' }));
     expect(plotted(container)).toHaveLength(12);
   });
 

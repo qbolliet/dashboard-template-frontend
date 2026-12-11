@@ -8,27 +8,27 @@ import CriterionRow from './CriterionRow/CriterionRow';
 import ValueField from './ValueField/ValueField';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
 
-// Défauts français, surchargeables par la prop `labels` (cf. src/utils/i18n/mergeLabels.js).
+// Défauts anglais, surchargeables par la prop `labels` (cf. src/utils/i18n/mergeLabels.js).
 const DEFAULT_LABELS = {
   variable: 'Variable',
-  variableHint: 'Variable — champ à filtrer',
-  variablePlaceholder: 'Sélectionner une variable…',
-  operation: 'Opération',
-  operationHint: 'Opération — comparateur appliqué',
-  operationPlaceholder: 'Opération…',
-  value: 'Valeur',
-  valueHint: 'Valeur — valeur(s) comparée(s)',
-  valuesPlaceholder: 'Sélectionner des valeurs…',
-  valuePlaceholder: 'Sélectionner une valeur…',
-  addCriterion: 'Ajouter un critère',
-  removeCriterion: 'Supprimer le critère',
-  openBracket: 'Crochet ouvrant',
-  closeBracket: 'Crochet fermant',
-  and: 'ET',
-  or: 'OU',
-  valid: 'Valide',
-  invalid: 'Non valide',
-  chooseVariableFirst: "Choisir d'abord une variable",
+  variableHint: 'Variable — field to filter on',
+  variablePlaceholder: 'Select a variable…',
+  operation: 'Operation',
+  operationHint: 'Operation — comparator applied',
+  operationPlaceholder: 'Operation…',
+  value: 'Value',
+  valueHint: 'Value — value(s) compared',
+  valuesPlaceholder: 'Select values…',
+  valuePlaceholder: 'Select a value…',
+  addCriterion: 'Add a criterion',
+  removeCriterion: 'Remove the criterion',
+  openBracket: 'Opening bracket',
+  closeBracket: 'Closing bracket',
+  and: 'AND',
+  or: 'OR',
+  valid: 'Valid',
+  invalid: 'Invalid',
+  chooseVariableFirst: 'Choose a variable first',
 };
 
 /**
@@ -86,7 +86,7 @@ const DEFAULT_LABELS = {
  * @param {string}   [dateOrder] - Permutation of 'D', 'M' and 'Y' telling how to read
  *   a typed date. The mask is its display, this is its meaning.
  * @param {number}   [firstDayOfWeek] - 0 for Sunday, 1 for Monday.
- * @param {Object}   [labels] - Wording overrides, merged over the French defaults. The
+ * @param {Object}   [labels] - Wording overrides, merged over the English defaults. The
  *   object is also forwarded to the inner controls: it may carry the keys of SelectMenu
  *   (variable, operation and value menus), ConstraintField, TypeAwareInput and
  *   CalendarMonth, all in the same flat object.

@@ -20,7 +20,7 @@ import { applyLinkedNodes, resolveNavigationType } from '@/utils/navigation/navi
 import './Header.scss';
 
 // =================================================================
-// LIBELLÉS — défauts français, surchargeables par la prop `labels`
+// LIBELLÉS — défauts anglais, surchargeables par la prop `labels`
 // =================================================================
 // Un objet par unité de navigation, aux clés IDENTIQUES à celles des espaces de noms du
 // dictionnaire (src/i18n/dictionaries/fr.js). C'est cette identité qui permet à un
@@ -28,61 +28,61 @@ import './Header.scss';
 //
 // Constantes de module et non valeurs par défaut de props : c'est ce qui rend la fusion
 // partielle possible. Un appelant qui ne traduit que le placeholder de recherche garde
-// tous les autres libellés en français, au lieu de les perdre — et `mergeLabels` refuse
+// tous les autres libellés par défaut, au lieu de les perdre — et `mergeLabels` refuse
 // en outre toute surcharge vide, de sorte qu'aucun `aria-label` ne peut devenir muet.
 //
 // Le header ne s'installe pas sans ces défauts : posé dans un projet tiers par
-// `npx shadcn add`, il se rend en français, sans dictionnaire, sans provider et sans
+// `npx shadcn add`, il se rend en anglais, sans dictionnaire, sans provider et sans
 // dépendance d'internationalisation.
 const DEFAULT_LABELS = {
     header: {
-        skipToContent: 'Passer la navigation',
-        logoAlt: 'Logo du site',
-        toggleSidebar: 'Basculer la navigation latérale',
+        skipToContent: 'Skip navigation',
+        logoAlt: 'Site logo',
+        toggleSidebar: 'Toggle sidebar navigation',
         pageFallback: 'Page',
     },
     searchBar: {
-        form: "Rechercher dans l'application",
-        placeholder: 'Rechercher... ({shortcut})',
-        clear: 'Effacer la recherche',
-        suggestions: 'Suggestions de recherche',
-        noResults: 'Aucun résultat',
+        form: 'Search the application',
+        placeholder: 'Search... ({shortcut})',
+        clear: 'Clear search',
+        suggestions: 'Search suggestions',
+        noResults: 'No results',
     },
     sidebar: {
-        panel: 'Navigation latérale',
-        menu: 'Navigation latérale principale',
-        logoAlt: 'Logo du site',
-        resize: 'Redimensionner la barre latérale',
-        opened: 'Navigation latérale ouverte',
-        closed: 'Navigation latérale fermée',
-        expandGroup: 'Ouvrir le groupe',
-        collapseGroup: 'Fermer le groupe',
-        expandIcon: 'Ouvrir',
-        collapseIcon: 'Fermer',
+        panel: 'Sidebar navigation',
+        menu: 'Main sidebar navigation',
+        logoAlt: 'Site logo',
+        resize: 'Resize the sidebar',
+        opened: 'Sidebar navigation opened',
+        closed: 'Sidebar navigation closed',
+        expandGroup: 'Expand group',
+        collapseGroup: 'Collapse group',
+        expandIcon: 'Expand',
+        collapseIcon: 'Collapse',
     },
     sidebarSwitcher: {
-        trigger: 'Sélecteur de navigation : {selection}',
-        placeholder: 'Sélectionner',
-        emptySelection: 'Aucune sélection',
-        selected: '{name} sélectionné',
+        trigger: 'Navigation switcher: {selection}',
+        placeholder: 'Select',
+        emptySelection: 'Nothing selected',
+        selected: '{name} selected',
         logoAlt: 'Logo',
     },
     topbar: {
-        nav: 'Menu de navigation',
-        resize: 'Redimensionner le menu',
-        openSubmenu: 'Ouvrir le sous-menu de {name}',
-        closeSubmenu: 'Fermer le sous-menu de {name}',
-        expandGroup: 'Développer le groupe {name}',
-        collapseGroup: 'Réduire le groupe {name}',
-        openDropdown: 'Ouvrir le menu déroulant',
-        closeDropdown: 'Fermer le menu déroulant',
-        expandMenu: 'Développer le menu',
-        collapseMenu: 'Réduire le menu',
+        nav: 'Navigation menu',
+        resize: 'Resize the menu',
+        openSubmenu: 'Open the {name} submenu',
+        closeSubmenu: 'Close the {name} submenu',
+        expandGroup: 'Expand the {name} group',
+        collapseGroup: 'Collapse the {name} group',
+        openDropdown: 'Open the dropdown menu',
+        closeDropdown: 'Close the dropdown menu',
+        expandMenu: 'Expand the menu',
+        collapseMenu: 'Collapse the menu',
     },
     navTrigger: {
-        label: 'Menu de navigation',
-        open: 'Ouvrir le menu',
-        close: 'Fermer le menu',
+        label: 'Navigation menu',
+        open: 'Open the menu',
+        close: 'Close the menu',
     },
 };
 
@@ -259,13 +259,13 @@ const HeaderContent = ({
  * @param {string} [props.siteTitle] - Site name shown in the sidebar brand. Comes from the
  *   manifest.
  * @param {string} [props.locale] - Site locale code, forwarded to the search bar so it
- *   fetches the index of the right language. Omitted, the search bar loads the French
- *   index (`'fr'`).
+ *   fetches the index of the right language. Omitted, the search bar loads the English
+ *   index (`'en'`).
  * @param {React.ReactNode} [props.actions] - Extra controls rendered next to the theme
  *   toggle, in the right-hand container. This is the slot a language switcher goes into;
  *   the header does not depend on one, so the item stays installable on its own.
  * @param {Object} [props.labels] - Wording overrides, merged per namespace over the
- *   French defaults. Namespaces: `header`, `searchBar`, `sidebar`, `sidebarSwitcher`,
+ *   English defaults. Namespaces: `header`, `searchBar`, `sidebar`, `sidebarSwitcher`,
  *   `topbar`, `navTrigger`. A partial object is fine — missing keys keep their default,
  *   and an empty or nullish override is ignored rather than blanking a label.
  * @param {string} [props.homeHref='/'] - Destination of the logo link. Defaults to the site

@@ -4,9 +4,9 @@ import { withBasePath } from '@/utils/url/withBasePath';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import './Footer.scss';
 
-// Défauts français, surchargeables par la prop `labels` (cf. src/utils/i18n/mergeLabels.js).
+// Défauts anglais, surchargeables par la prop `labels` (cf. src/utils/i18n/mergeLabels.js).
 const DEFAULT_LABELS = {
-  logoAlt: 'Logo du site',
+  logoAlt: 'Site logo',
 };
 
 /**
@@ -18,7 +18,7 @@ const DEFAULT_LABELS = {
  *   site root, which is what a third party installing this item on its own
  *   expects; this repository serves one home page per language and therefore passes
  *   `/<locale>` from `src/app/(site)/[locale]/layout.site.jsx`.
- * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
+ * @param {Object} [props.labels] - Wording overrides, merged over the English defaults.
  *   Key: `logoAlt`.
  * @returns {JSX.Element} The rendered footer.
  */

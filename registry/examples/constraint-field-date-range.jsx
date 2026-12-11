@@ -18,7 +18,7 @@ const ConstraintFieldDateRange = () => (
     rangeMode
     validate
     min="01/01/2024"
-    max="31/12/2024"
+    max="12/31/2024"
   />
 );
 

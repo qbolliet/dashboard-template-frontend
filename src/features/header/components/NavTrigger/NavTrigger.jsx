@@ -3,13 +3,13 @@
 import React from 'react';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
 
-// Défauts français, surchargeables par la prop `labels`. Ce composant est une primitive
+// Défauts anglais, surchargeables par la prop `labels`. Ce composant est une primitive
 // PARTAGÉE par les deux navigations : il ne lit pas le contexte de libellés du header,
 // pour rester utilisable seul — c'est l'appelant qui lui passe ce qu'il affiche.
 const DEFAULT_LABELS = {
-    label: 'Menu de navigation',
-    open: 'Ouvrir le menu',
-    close: 'Fermer le menu',
+    label: 'Navigation menu',
+    open: 'Open the menu',
+    close: 'Close the menu',
 };
 
 /**
@@ -27,7 +27,7 @@ const DEFAULT_LABELS = {
  * @param {string} [ariaLabel] - Accessible label for the button. Overrides the
  *   open/close wording when the caller wants to name this specific trigger.
  * @param {string} [ariaControls] - Id of the element this trigger controls.
- * @param {Object} [labels] - Wording overrides, merged over the French defaults.
+ * @param {Object} [labels] - Wording overrides, merged over the English defaults.
  *   Keys: `label` (visually-hidden helper text), `open`, `close`.
  * @param {Object} rest - Forwarded to the underlying <button> (e.g. data-* attributes).
  * @returns {JSX.Element} The rendered trigger button.

@@ -79,13 +79,13 @@ export const DEFAULT_OPERATION_LABELS = {
   GTE: '≥',
   LT: '<',
   LTE: '≤',
-  BETWEEN: 'Entre',
+  BETWEEN: 'Between',
   IN: 'IN',
   NOT_IN: 'NOT IN',
-  BEFORE: 'Avant',
-  AFTER: 'Après',
-  CONTAINS: 'Contient',
-  STARTS: 'Commence par',
+  BEFORE: 'Before',
+  AFTER: 'After',
+  CONTAINS: 'Contains',
+  STARTS: 'Starts with',
 };
 
 /**

@@ -60,7 +60,7 @@ export function confidenceInterval(config = {}) {
   return {
     id: config.id || 'confidence',
     kind: 'confidence',
-    label: config.label || 'Intervalles de confiance',
+    label: config.label || 'Confidence intervals',
     icon: 'confidence',
     roles: ['encoder', 'overlay'],
     supports: TWO_D,

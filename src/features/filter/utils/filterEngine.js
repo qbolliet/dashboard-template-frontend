@@ -318,7 +318,7 @@ function convertNode(node, dateOrder) {
  * @param {Object} [options]
  * @param {boolean} [options.balanced=true] - `balanced` flag from buildTree; `false`
  *   (an unclosed bracket) yields `null`.
- * @param {string} [options.dateOrder='DMY'] - Order the dates were typed in (locale
+ * @param {string} [options.dateOrder=DEFAULT_DATE_ORDER] - Order the dates were typed in (locale
  *   dependent), used to convert them to ISO 8601.
  * @returns {?{children: Array<object>}} Root FilterNode, or `null` for no filter.
  */
@@ -464,7 +464,7 @@ export function connectorOf(input, fallback = 'AND') {
  *
  * @param {*} input - Filter in one of the shapes above.
  * @param {Object} [options]
- * @param {string} [options.dateOrder='DMY'] - Order the dates of a `tree` were typed in.
+ * @param {string} [options.dateOrder=DEFAULT_DATE_ORDER] - Order the dates of a `tree` were typed in.
  * @returns {?{children: Array<object>}} Root FilterNode, or `null` for no filter.
  */
 export function asFilterNode(input, { dateOrder = DEFAULT_DATE_ORDER } = {}) {
@@ -627,7 +627,7 @@ function simplifyNode(node, excludedId, negated, dateOrder) {
  *   each with its `id` (same shape as buildTree's input).
  * @param {*} excludedId - Id of the card being scoped.
  * @param {Object} [options]
- * @param {string} [options.dateOrder='DMY'] - Order the dates were typed in, used to
+ * @param {string} [options.dateOrder=DEFAULT_DATE_ORDER] - Order the dates were typed in, used to
  *   convert them to ISO 8601.
  * @param {?{children: Array<object>}} [options.base=null] - Latent filter, a root
  *   FilterNode (see {@link asFilterNode}); `null` = the cards alone.

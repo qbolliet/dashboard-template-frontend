@@ -2656,6 +2656,7 @@
       ],
       "registryDependencies": [
         "api-client",
+        "date-parse",
         "filter",
         "hooks-accessibility",
         "hooks-debounce",

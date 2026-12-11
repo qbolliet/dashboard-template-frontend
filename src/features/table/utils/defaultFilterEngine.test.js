@@ -144,31 +144,39 @@ describe('evalCriterion', () => {
       expect(evalCriterion({ d: null }, leaf)).toBe(false);
     });
 
-    it('accepts ISO and French (DD/MM/YYYY) cell formats interchangeably', () => {
-      const leaf = { variable: 'd', operation: 'EQ', value: '15/03/2024', typeFamily };
+    it('accepts ISO and slash-separated (MM/DD/YYYY by default) formats interchangeably', () => {
+      const leaf = { variable: 'd', operation: 'EQ', value: '03/15/2024', typeFamily };
       expect(evalCriterion({ d: '2024-03-15' }, leaf)).toBe(true);
     });
 
+    // Même chaîne, deux dates : l'ordre de saisie vient de la langue du tableau.
+    it('reads slash-separated dates in the given dateOrder', () => {
+      const leaf = { variable: 'd', operation: 'EQ', value: '03/04/2024', typeFamily };
+      expect(evalCriterion({ d: '2024-03-04' }, leaf)).toBe(true);
+      expect(evalCriterion({ d: '2024-04-03' }, leaf, { dateOrder: 'DMY' })).toBe(true);
+      expect(evalCriterion({ d: '2024-03-04' }, leaf, { dateOrder: 'DMY' })).toBe(false);
+    });
+
     it('routes the TIMESTAMP family like a date', () => {
-      const leaf = { variable: 'd', operation: 'BEFORE', value: '15/03/2024', typeFamily: 'TIMESTAMP' };
+      const leaf = { variable: 'd', operation: 'BEFORE', value: '03/15/2024', typeFamily: 'TIMESTAMP' };
       expect(evalCriterion({ d: '2024-03-14T23:00:00' }, leaf)).toBe(true);
       expect(evalCriterion({ d: '2024-03-16T00:00:00' }, leaf)).toBe(false);
     });
 
     it.each([
-      ['EQ', '15/03/2024', '15/03/2024', true],
-      ['EQ', '15/03/2024', '16/03/2024', false],
-      ['BEFORE', '14/03/2024', '15/03/2024', true],
-      ['BEFORE', '15/03/2024', '15/03/2024', false],
-      ['AFTER', '16/03/2024', '15/03/2024', true],
+      ['EQ', '03/15/2024', '03/15/2024', true],
+      ['EQ', '03/15/2024', '03/16/2024', false],
+      ['BEFORE', '03/14/2024', '03/15/2024', true],
+      ['BEFORE', '03/15/2024', '03/15/2024', false],
+      ['AFTER', '03/16/2024', '03/15/2024', true],
     ])('%s: cell=%s vs value=%s → %s', (operation, cell, value, expected) => {
       expect(evalCriterion({ d: cell }, { variable: 'd', operation, value, typeFamily })).toBe(expected);
     });
 
     it('handles "BETWEEN" using the " → " range separator', () => {
-      const leaf = { variable: 'd', operation: 'BETWEEN', value: '01/01/2024 → 31/01/2024', typeFamily };
-      expect(evalCriterion({ d: '15/01/2024' }, leaf)).toBe(true);
-      expect(evalCriterion({ d: '01/02/2024' }, leaf)).toBe(false);
+      const leaf = { variable: 'd', operation: 'BETWEEN', value: '01/01/2024 → 01/31/2024', typeFamily };
+      expect(evalCriterion({ d: '01/15/2024' }, leaf)).toBe(true);
+      expect(evalCriterion({ d: '02/01/2024' }, leaf)).toBe(false);
     });
 
     it('treats an unparsable "BETWEEN" range as neutral', () => {
@@ -177,14 +185,14 @@ describe('evalCriterion', () => {
     });
 
     it('treats a "BETWEEN" with only a start date as an open-ended lower constraint', () => {
-      const leaf = { variable: 'd', operation: 'BETWEEN', value: '15/01/2024', typeFamily };
+      const leaf = { variable: 'd', operation: 'BETWEEN', value: '01/15/2024', typeFamily };
       expect(evalCriterion({ d: '2024-06-01' }, leaf)).toBe(true);
       expect(evalCriterion({ d: '2024-01-15' }, leaf)).toBe(true);
       expect(evalCriterion({ d: '2024-01-01' }, leaf)).toBe(false);
     });
 
     it('treats a "BETWEEN" with only an end date as an open-ended upper constraint', () => {
-      const leaf = { variable: 'd', operation: 'BETWEEN', value: ' → 15/01/2024', typeFamily };
+      const leaf = { variable: 'd', operation: 'BETWEEN', value: ' → 01/15/2024', typeFamily };
       expect(evalCriterion({ d: '2020-01-01' }, leaf)).toBe(true);
       expect(evalCriterion({ d: '2024-01-15' }, leaf)).toBe(true);
       expect(evalCriterion({ d: '2024-06-01' }, leaf)).toBe(false);

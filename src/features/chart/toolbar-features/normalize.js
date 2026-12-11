@@ -123,7 +123,7 @@ export function normalize(config = {}) {
   return {
     id: config.id || 'normalize',
     kind: 'normalize',
-    label: config.label || 'Barre de normalisation (100)',
+    label: config.label || 'Normalisation bar (100)',
     icon: 'normalize',
     roles: ['transform', 'overlay', 'interaction'],
     // 2D : barre le long de l'axe valeur. x,y,z (heatmap/density) : réticule.

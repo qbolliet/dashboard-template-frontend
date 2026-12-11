@@ -178,7 +178,7 @@ describe('toChartProps', () => {
     expect(props.fields.find((f) => f.name === 'montant_sum')).toMatchObject({
       typeFamily: 'NUMBER', isCategorical: false, unit: '€', displayFormat: ',.0f',
     });
-    expect(props.labels).toMatchObject({ x: 'Secteur', y: 'Montant (somme)' });
+    expect(props.labels).toMatchObject({ x: 'Secteur', y: 'Montant (sum)' });
   });
 
   it("COUNT : champ entier au format `,d`, sans unité", () => {

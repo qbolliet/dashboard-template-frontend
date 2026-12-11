@@ -103,7 +103,7 @@ describe('CalendarMonth — bornes', () => {
     await user.keyboard('{PageDown}');
     expect(focusedDay()).toBe('10');
     expect(tabStops()).toHaveLength(1);
-    expect(screen.getByRole('combobox', { name: 'Mois' })).toHaveValue('5');
+    expect(screen.getByRole('combobox', { name: 'Month' })).toHaveValue('5');
   });
 
   it('brings the tab stop back to the last selectable day when changing month', async () => {
@@ -112,7 +112,7 @@ describe('CalendarMonth — bornes', () => {
     focusDayButton(25);
     await user.keyboard('{PageDown}');
     // Le 25 juin dépasse maxDate : le focus tombe sur le 15
-    expect(screen.getByRole('combobox', { name: 'Mois' })).toHaveValue('5');
+    expect(screen.getByRole('combobox', { name: 'Month' })).toHaveValue('5');
     expect(focusedDay()).toBe('15');
     expect(tabStops()).toHaveLength(1);
   });
@@ -126,7 +126,7 @@ describe('CalendarMonth — bornes', () => {
     await user.keyboard('{ArrowDown}');
     expect(focusedDay()).toBe('15');
     // Le mois n'a pas bougé
-    expect(screen.getByRole('combobox', { name: 'Mois' })).toHaveValue('5');
+    expect(screen.getByRole('combobox', { name: 'Month' })).toHaveValue('5');
   });
 
   it('crosses into the previous month with the arrow keys while it stays in bounds', async () => {
@@ -134,7 +134,7 @@ describe('CalendarMonth — bornes', () => {
     render(<Harness selected={new Date(2026, 5, 1)} {...bounds} />);
     focusDayButton(1);
     await user.keyboard('{ArrowLeft}');
-    expect(screen.getByRole('combobox', { name: 'Mois' })).toHaveValue('4');
+    expect(screen.getByRole('combobox', { name: 'Month' })).toHaveValue('4');
     expect(focusedDay()).toBe('31');
   });
 
@@ -157,19 +157,19 @@ describe('CalendarMonth — bornes', () => {
 
   it('disables the next button at the last month and keeps it in the DOM', () => {
     render(<Harness {...bounds} />);
-    expect(screen.getByRole('button', { name: 'Mois suivant' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Mois précédent' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous month' })).toBeEnabled();
   });
 
   it('disables the previous button at the first month', () => {
     render(<Harness initial={{ year: 2026, month: 2 }} {...bounds} />);
-    expect(screen.getByRole('button', { name: 'Mois précédent' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Mois suivant' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeEnabled();
   });
 
   it('disables the out-of-bounds months of the month selector', () => {
     render(<Harness {...bounds} />);
-    const options = [...screen.getByRole('combobox', { name: 'Mois' }).querySelectorAll('option')];
+    const options = [...screen.getByRole('combobox', { name: 'Month' }).querySelectorAll('option')];
     expect(options.map((o) => o.disabled)).toEqual([
       true, true, false, false, false, false, true, true, true, true, true, true,
     ]);
@@ -184,9 +184,9 @@ describe('CalendarMonth — bornes', () => {
         maxDate={new Date(2027, 5, 30)}
       />,
     );
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Année' }), '2026');
-    expect(screen.getByRole('combobox', { name: 'Année' })).toHaveValue('2026');
-    expect(screen.getByRole('combobox', { name: 'Mois' })).toHaveValue('2');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Year' }), '2026');
+    expect(screen.getByRole('combobox', { name: 'Year' })).toHaveValue('2026');
+    expect(screen.getByRole('combobox', { name: 'Month' })).toHaveValue('2');
   });
 
   it('does not select an out-of-bounds day', async () => {
@@ -220,7 +220,7 @@ describe('CalendarMonth — mois sans jour sélectionnable imposé par le parent
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole('grid'));
     await user.keyboard('{PageUp}');
-    expect(screen.getByRole('combobox', { name: 'Mois' })).toHaveValue('6');
+    expect(screen.getByRole('combobox', { name: 'Month' })).toHaveValue('6');
     expect(focusedDay()).toBe('10');
   });
 });

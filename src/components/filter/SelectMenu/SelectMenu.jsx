@@ -12,21 +12,21 @@ import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import { interpolate } from '@/utils/i18n/interpolate';
 import './SelectMenu.scss';
 
-// Défauts français, surchargeables par la prop `labels` (cf. mergeLabels). La prop
+// Défauts anglais, surchargeables par la prop `labels` (cf. mergeLabels). La prop
 // `placeholder` reste distincte et prioritaire : elle nomme CE menu (« Choisir un pays »),
 // là où `labels.placeholder` est le mot générique de repli.
 const DEFAULT_LABELS = {
-  placeholder: 'Sélectionner…',
-  selectAll: 'Tout sélectionner',
-  remove: 'Retirer {value}',
-  filterField: 'Filtrer {field}',
-  filterOptions: 'Filtrer les options',
-  openList: 'Ouvrir la liste',
-  closeList: 'Fermer la liste',
-  noResults: 'Aucun résultat',
-  loading: 'Chargement…',
-  loadError: 'Impossible de charger les options.',
-  outOfScope: 'Hors périmètre',
+  placeholder: 'Select…',
+  selectAll: 'Select all',
+  remove: 'Remove {value}',
+  filterField: 'Filter {field}',
+  filterOptions: 'Filter the options',
+  openList: 'Open the list',
+  closeList: 'Close the list',
+  noResults: 'No results',
+  loading: 'Loading…',
+  loadError: 'The options could not be loaded.',
+  outOfScope: 'Out of scope',
 };
 
 // Valeur du groupe « Hors périmètre » (clé React de son en-tête), distincte des codes de
@@ -72,7 +72,7 @@ const OUT_OF_SCOPE_GROUP = '__out-of-scope__';
  *   then renders its label alone, without field nor list.
  * @param {string}   [placeholder] - Placeholder naming THIS menu. Falls back to
  *   `labels.placeholder`, the generic wording.
- * @param {Object}   [labels] - Wording overrides, merged over the French defaults.
+ * @param {Object}   [labels] - Wording overrides, merged over the English defaults.
  * @param {boolean}  [compact]    - Variante compacte (hauteur réduite, petits caractères, centré).
  * @param {boolean}  [validate]   - Active la coloration succès quand une valeur est choisie
  *   (aucune validation réelle : simple retour visuel « rempli »). Désactivé par défaut.

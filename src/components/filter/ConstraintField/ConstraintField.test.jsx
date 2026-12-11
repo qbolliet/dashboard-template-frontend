@@ -51,14 +51,14 @@ describe('ConstraintField — trackScope', () => {
     const { container } = renderField({ trackScope: FRANCE, validate: true, defaultValueLow: '111' });
     await waitFor(() => expect(track()).toEqual(['100', '111']));
     // Message du champ lui-même (l'annonceur ARIA global vit hors du conteneur)
-    expect(within(container).queryByText(/Hors de/)).toBeNull();
+    expect(within(container).queryByText(/Out of/)).toBeNull();
   });
 
   it('widens the track to the current value, within the global bounds', async () => {
     // 120 dépasse la colonne : invalide, et la piste s'arrête au maximum global
     const { container } = renderField({ trackScope: FRANCE, validate: true, defaultValueLow: '120' });
     await waitFor(() => expect(track()).toEqual(['100', '112.2']));
-    expect(within(container).getByText('Hors de 98 – 112,2')).toBeInTheDocument();
+    expect(within(container).getByText('Out of 98 – 112.2')).toBeInTheDocument();
   });
 
   it('keeps the previous track while a new scope loads', async () => {
@@ -161,16 +161,16 @@ describe('ConstraintField — empty range', () => {
   });
 
   it('emits a complete date range on the first move of either thumb', () => {
-    const DATES = { valueType: 'date', rangeMode: true, min: '01/01/2020', max: '31/12/2020' };
+    const DATES = { valueType: 'date', rangeMode: true, min: '01/01/2020', max: '12/31/2020' };
     const { onChange, onValidityChange } = renderStatic(DATES);
     fireEvent.keyDown(thumbs()[0], { key: 'ArrowRight' });
-    expect(onChange).toHaveBeenLastCalledWith({ value: '02/01/2020 → 31/12/2020' });
+    expect(onChange).toHaveBeenLastCalledWith({ value: '01/02/2020 → 12/31/2020' });
     expect(onValidityChange).toHaveBeenLastCalledWith(true);
 
     cleanup();
     const second = renderStatic(DATES);
     fireEvent.keyDown(thumbs()[1], { key: 'ArrowLeft' });
-    expect(second.onChange).toHaveBeenLastCalledWith({ value: '01/01/2020 → 30/12/2020' });
+    expect(second.onChange).toHaveBeenLastCalledWith({ value: '01/01/2020 → 12/30/2020' });
     expect(second.onValidityChange).toHaveBeenLastCalledWith(true);
   });
 });
@@ -190,9 +190,9 @@ describe('ConstraintField — out-of-bounds message', () => {
 
   it('writes date bounds in the dateOrder of the input', () => {
     const { container } = renderStatic({
-      valueType: 'date', min: '01/01/2020', max: '31/12/2020', validate: true,
-      defaultValueLow: '15/06/2021',
+      valueType: 'date', min: '01/01/2020', max: '12/31/2020', validate: true,
+      defaultValueLow: '06/15/2021',
     });
-    expect(within(container).getByText('Hors de 01/01/2020 – 31/12/2020')).toBeInTheDocument();
+    expect(within(container).getByText('Out of 01/01/2020 – 12/31/2020')).toBeInTheDocument();
   });
 });

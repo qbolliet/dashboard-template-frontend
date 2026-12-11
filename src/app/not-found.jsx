@@ -53,7 +53,7 @@ const NotFound = async () => {
             <SkipLink href="#main-content">Passer au contenu</SkipLink>
 
             <div className="not-found__bar">
-                <ThemeToggleButton />
+                <ThemeToggleButton labels={dictionary.theme} />
             </div>
 
             <main id="main-content" className="not-found">

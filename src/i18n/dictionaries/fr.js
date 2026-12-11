@@ -293,6 +293,7 @@ const fr = {
         cursor: 'Curseur',
         voronoiHover: 'Hover proximité (Voronoï)',
         pointTooltip: 'Tooltip sur points',
+        resetZoom: 'Réinitialiser le zoom',
         exportSvg: 'Exporter en SVG',
         exportPng: 'Exporter en PNG',
         expand: 'Agrandir (pleine largeur)',
@@ -320,10 +321,6 @@ const fr = {
             COUNT: 'effectif',
             MODE: 'mode',
         },
-    },
-
-    toolbar: {
-        resetZoom: 'Réinitialiser le zoom',
     },
 
     statCard: {
@@ -359,6 +356,7 @@ const fr = {
         collapse: 'Replier',
         noLegendToMove: 'Déjà en pleine largeur : aucune légende',
         legend: 'Légende du globe',
+        resetZoom: 'Réinitialiser le zoom',
     },
 
     // <docs>

@@ -263,6 +263,7 @@ const en = {
         cursor: 'Cursor',
         voronoiHover: 'Proximity hover (Voronoi)',
         pointTooltip: 'Tooltip on points',
+        resetZoom: 'Reset zoom',
         exportSvg: 'Export as SVG',
         exportPng: 'Export as PNG',
         expand: 'Expand (full width)',
@@ -289,10 +290,6 @@ const en = {
             COUNT: 'count',
             MODE: 'mode',
         },
-    },
-
-    toolbar: {
-        resetZoom: 'Reset zoom',
     },
 
     statCard: {
@@ -327,6 +324,7 @@ const en = {
         collapse: 'Collapse',
         noLegendToMove: 'Already full width: no legend',
         legend: 'Globe legend',
+        resetZoom: 'Reset zoom',
     },
 
     // <docs>

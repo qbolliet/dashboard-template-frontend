@@ -21,7 +21,7 @@ const GRADIENT_STOPS = 12;
  * @param {string} [props.format='.2~s'] - d3-format spec applied to the min/max readout.
  * @param {'horizontal'|'vertical'} [props.orientation='horizontal'] - Bar orientation;
  *   vertical reads bottom (min) to top (max).
- * @param {string} [props.locale] - Site locale code. Omitted or unknown, French ('fr')
+ * @param {string} [props.locale] - Site locale code. Omitted or unknown, English ('en')
  *   applies (see `FALLBACK_LOCALE` in src/utils/locale/formats.js).
  * @returns {JSX.Element}
  */

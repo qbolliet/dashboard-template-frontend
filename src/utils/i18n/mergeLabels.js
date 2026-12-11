@@ -2,7 +2,7 @@
 // MERGE LABELS — fusion d'un dictionnaire partiel sur les défauts d'un composant
 // =================================================================
 // Chaque composant traduisible du dépôt déclare une constante de MODULE
-// `DEFAULT_LABELS` (en français) et accepte une prop `labels`. Cette fonction est le
+// `DEFAULT_LABELS` (en anglais) et accepte une prop `labels`. Cette fonction est le
 // seul point où les deux se rencontrent.
 //
 // C'est une fusion FILTRÉE, pas un `{ ...defaults, ...overrides }` : c'est ce filtrage

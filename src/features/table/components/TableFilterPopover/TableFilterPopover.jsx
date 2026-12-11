@@ -9,14 +9,14 @@ import { DEFAULT_INTL_LOCALE } from '@/utils/format/constants';
 import './TableFilterPopover.scss';
 
 // Normalisation pour la recherche interne (comparaison insensible à la casse).
-// Défauts français, surchargeables par la prop `labels` (cf. mergeLabels).
+// Défauts anglais, surchargeables par la prop `labels` (cf. mergeLabels).
 const DEFAULT_LABELS = {
-  filterValues: 'Filtrer les valeurs…',
-  clearSearch: 'Effacer la recherche',
-  selectAll: 'Tout',
-  selectNone: 'Aucun',
-  noValue: 'Aucune valeur',
-  valueCount: { one: '{count} valeur', other: '{count} valeurs' },
+  filterValues: 'Filter values…',
+  clearSearch: 'Clear search',
+  selectAll: 'All',
+  selectNone: 'None',
+  noValue: 'No value',
+  valueCount: { one: '{count} value', other: '{count} values' },
 };
 
 const norm = (v) => (v == null ? '' : String(v).toLowerCase());
@@ -43,7 +43,7 @@ const norm = (v) => (v == null ? '' : String(v).toLowerCase());
  *   API coordinates of the column; enables the remote mode.
  * @param {string} [props.intlLocale] - Full Intl tag, driving the counter's plural form
  *   and number format.
- * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
+ * @param {Object} [props.labels] - Wording overrides, merged over the English defaults.
  * @returns {JSX.Element}
  */
 const TableFilterPopover = ({ uniqueValues, valueCounts, filter, onFilterChange, side, remote = null, intlLocale = DEFAULT_INTL_LOCALE, labels: labelOverrides }) => {

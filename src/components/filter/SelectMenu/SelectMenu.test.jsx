@@ -51,17 +51,17 @@ describe('SelectMenu — clic dans le champ', () => {
 
   it('still toggles through the chevron', () => {
     render(<Harness initial={[]} />);
-    const toggle = screen.getByRole('button', { name: /ouvrir la liste/i });
+    const toggle = screen.getByRole('button', { name: /open the list/i });
     fireEvent.click(toggle);
     expect(screen.getByRole('combobox')).toHaveAttribute('aria-expanded', 'true');
-    fireEvent.click(screen.getByRole('button', { name: /fermer la liste/i }));
+    fireEvent.click(screen.getByRole('button', { name: /close the list/i }));
     expect(screen.getByRole('combobox')).toHaveAttribute('aria-expanded', 'false');
   });
 });
 
 describe('SelectMenu — re-sélection de la valeur courante (single)', () => {
   const reclick = () => {
-    fireEvent.click(screen.getByRole('button', { name: /ouvrir la liste/i }));
+    fireEvent.click(screen.getByRole('button', { name: /open the list/i }));
     fireEvent.click(screen.getByRole('option', { name: /dans/ }));
   };
 
@@ -85,7 +85,7 @@ describe('SelectMenu — re-sélection de la valeur courante (single)', () => {
   it('still switches to another option when clearable is false', () => {
     const onChange = vi.fn();
     render(<Harness onChange={onChange} clearable={false} />);
-    fireEvent.click(screen.getByRole('button', { name: /ouvrir la liste/i }));
+    fireEvent.click(screen.getByRole('button', { name: /open the list/i }));
     fireEvent.click(screen.getByRole('option', { name: /égal à/ }));
     expect(onChange).toHaveBeenCalledWith([OPTIONS[1]]);
   });
@@ -105,19 +105,19 @@ describe('SelectMenu — scopeFilters', () => {
       <Harness options={undefined} fieldName="country" allowMulti initial={[FRANCE]} {...props} />
     </SWRConfig>,
   );
-  const open = () => fireEvent.click(screen.getByRole('button', { name: /ouvrir la liste/i }));
+  const open = () => fireEvent.click(screen.getByRole('button', { name: /open the list/i }));
   const optionNames = () => screen.getAllByRole('option').map((o) => o.textContent);
 
   it('keeps an out-of-scope selection visible and selected, listed first (flat)', async () => {
     renderScoped({ grouped: false, scopeFilters: gdpAbove(105) });
     open();
 
-    await waitFor(() => expect(optionNames()).toEqual(['Tout sélectionner', 'France', 'Allemagne']));
+    await waitFor(() => expect(optionNames()).toEqual(['Select all', 'France', 'Allemagne']));
     expect(screen.getByRole('option', { name: 'France' })).toHaveAttribute('aria-selected', 'true');
     // Italie : hors périmètre et non choisie, absente
     expect(screen.queryByRole('option', { name: 'Italie' })).not.toBeInTheDocument();
     // Le tag reste là
-    expect(screen.getByRole('button', { name: /retirer france/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /remove france/i })).toBeInTheDocument();
   });
 
   it('puts it under an « Hors périmètre » group in grouped mode', async () => {
@@ -127,7 +127,7 @@ describe('SelectMenu — scopeFilters', () => {
     await waitFor(() => expect(screen.getByText('Union européenne')).toBeInTheDocument());
     const listbox = screen.getByRole('listbox');
     const rows = [...listbox.children].map((li) => li.textContent);
-    expect(rows).toEqual(['Tout sélectionner', 'Hors périmètre', 'France', 'Union européenne', 'Allemagne']);
+    expect(rows).toEqual(['Select all', 'Out of scope', 'France', 'Union européenne', 'Allemagne']);
     expect(within(listbox).getByRole('option', { name: 'France' })).toHaveAttribute('aria-selected', 'true');
   });
 
@@ -145,7 +145,7 @@ describe('SelectMenu — scopeFilters', () => {
     renderScoped({ grouped: false, scopeFilters: gdpAbove(1000), initial: [] });
     open();
 
-    await waitFor(() => expect(screen.getByText('Aucun résultat')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('No results')).toBeInTheDocument());
     expect(screen.queryAllByRole('option')).toEqual([]);
   });
 
@@ -153,7 +153,7 @@ describe('SelectMenu — scopeFilters', () => {
     renderScoped({ grouped: false, initial: [{ value: 'Espagne', label: 'Espagne' }] });
     open();
 
-    await waitFor(() => expect(optionNames()).toEqual(['Tout sélectionner', 'France', 'Allemagne', 'Italie']));
+    await waitFor(() => expect(optionNames()).toEqual(['Select all', 'France', 'Allemagne', 'Italie']));
   });
 });
 
@@ -239,7 +239,7 @@ describe('SelectMenu — fermeture au départ du focus', () => {
 
     // Maj+Tab mène au bouton du tag, qui fait partie du composant
     await user.tab({ shift: true });
-    expect(screen.getByRole('button', { name: 'Retirer dans' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Remove dans' })).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
@@ -249,15 +249,15 @@ describe('SelectMenu — fermeture au départ du focus', () => {
 // États : chargement, erreur, liste vide
 // =================================================================
 describe('SelectMenu — chargement et erreur', () => {
-  const openList = () => fireEvent.click(screen.getByRole('button', { name: /ouvrir la liste/i }));
+  const openList = () => fireEvent.click(screen.getByRole('button', { name: /open the list/i }));
 
   it('shows « Chargement… » and aria-busy while loading an empty list', () => {
     render(<Harness options={[]} initial={[]} loading />);
     openList();
     const listbox = screen.getByRole('listbox');
     expect(listbox).toHaveAttribute('aria-busy', 'true');
-    expect(within(listbox).getByText('Chargement…')).toBeInTheDocument();
-    expect(within(listbox).queryByText('Aucun résultat')).not.toBeInTheDocument();
+    expect(within(listbox).getByText('Loading…')).toBeInTheDocument();
+    expect(within(listbox).queryByText('No results')).not.toBeInTheDocument();
   });
 
   it('keeps showing the options it has while loading, under aria-busy', () => {
@@ -266,15 +266,15 @@ describe('SelectMenu — chargement et erreur', () => {
     const listbox = screen.getByRole('listbox');
     expect(listbox).toHaveAttribute('aria-busy', 'true');
     expect(within(listbox).getAllByRole('option')).toHaveLength(2);
-    expect(within(listbox).queryByText('Chargement…')).not.toBeInTheDocument();
+    expect(within(listbox).queryByText('Loading…')).not.toBeInTheDocument();
   });
 
   it('shows the error message, never « Aucun résultat »', () => {
     render(<Harness options={[]} initial={[]} error={new Error('panne')} />);
     openList();
     const listbox = screen.getByRole('listbox');
-    expect(within(listbox).getByText('Impossible de charger les options.')).toBeInTheDocument();
-    expect(within(listbox).queryByText('Aucun résultat')).not.toBeInTheDocument();
+    expect(within(listbox).getByText('The options could not be loaded.')).toBeInTheDocument();
+    expect(within(listbox).queryByText('No results')).not.toBeInTheDocument();
     expect(listbox).not.toHaveAttribute('aria-busy');
   });
 
@@ -282,7 +282,7 @@ describe('SelectMenu — chargement et erreur', () => {
     render(<Harness options={[]} initial={[]} />);
     openList();
     const listbox = screen.getByRole('listbox');
-    expect(within(listbox).getByText('Aucun résultat')).toBeInTheDocument();
+    expect(within(listbox).getByText('No results')).toBeInTheDocument();
     expect(listbox).not.toHaveAttribute('aria-busy');
   });
 
@@ -294,11 +294,11 @@ describe('SelectMenu — chargement et erreur', () => {
     );
     openList();
     expect(screen.getByRole('listbox')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByText('Chargement…')).toBeInTheDocument();
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
 
     await waitFor(() => expect(screen.getAllByRole('option').length).toBeGreaterThan(0));
     expect(screen.getByRole('listbox')).not.toHaveAttribute('aria-busy');
-    expect(screen.queryByText('Chargement…')).not.toBeInTheDocument();
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
   });
 
   it('translates both lines through labels', () => {
@@ -342,6 +342,6 @@ describe('SelectMenu — nom accessible', () => {
 
   it('falls back to the generic name without id nor label', () => {
     render(<Harness />);
-    expect(screen.getByRole('combobox', { name: 'Filtrer les options' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Filter the options' })).toBeInTheDocument();
   });
 });

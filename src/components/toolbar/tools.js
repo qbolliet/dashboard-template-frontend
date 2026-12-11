@@ -17,7 +17,7 @@ import { CompressIcon, ExpandIcon, ResetIcon, TooltipIcon } from '@/components/i
 
 // Libellé par défaut de l'outil partagé : une seule chaîne, une prop suffit à la
 // surcharger — un objet `labels` serait une cérémonie inutile.
-const DEFAULT_RESET_LABEL = 'Réinitialiser le zoom';
+const DEFAULT_RESET_LABEL = 'Reset zoom';
 
 /**
  * Shared "reset zoom" ToolSpec factory — consumed by the chart and the globe
@@ -29,7 +29,7 @@ const DEFAULT_RESET_LABEL = 'Réinitialiser le zoom';
  * @param {boolean} [config.disabled] - Greyed-out state (globe never uses it;
  *   available for consumers that prefer an explicit disabled look).
  * @param {JSX.Element} [config.icon] - Icon override (defaults to <ResetIcon/>).
- * @param {string} [config.label] - Wording override; defaults to the French label.
+ * @param {string} [config.label] - Wording override; defaults to the English label.
  * @returns {ToolSpec}
  */
 export const resetZoomTool = ({ onClick, disabled, icon, label = DEFAULT_RESET_LABEL }) => ({
@@ -38,8 +38,8 @@ export const resetZoomTool = ({ onClick, disabled, icon, label = DEFAULT_RESET_L
 });
 
 // Libellés par défaut de l'outil « agrandir » : deux faces d'un même bouton.
-const DEFAULT_EXPAND_LABEL = 'Agrandir (pleine largeur)';
-const DEFAULT_COLLAPSE_LABEL = 'Replier';
+const DEFAULT_EXPAND_LABEL = 'Expand (full width)';
+const DEFAULT_COLLAPSE_LABEL = 'Collapse';
 
 /**
  * Shared "expand / collapse" ToolSpec factory — consumed by the chart and the
@@ -70,7 +70,7 @@ export const expandTool = ({
 
 // Libellé par défaut de l'outil « tooltips » : bascule à une seule face (l'état
 // est porté par aria-pressed).
-const DEFAULT_TOOLTIP_LABEL = 'Tooltips au survol';
+const DEFAULT_TOOLTIP_LABEL = 'Tooltips on hover';
 
 /**
  * Shared "tooltips" ToolSpec factory — consumed by the chart and the globe
@@ -81,7 +81,7 @@ const DEFAULT_TOOLTIP_LABEL = 'Tooltips au survol';
  * @param {boolean} config.active - Tooltips ON; drives `aria-pressed`.
  * @param {function(): void} config.onClick - Toggles the tooltips.
  * @param {boolean} [config.disabled] - Greyed-out state (e.g. nothing to hover).
- * @param {string} [config.label] - Wording override; defaults to the French label.
+ * @param {string} [config.label] - Wording override; defaults to the English label.
  * @returns {ToolSpec}
  */
 export const tooltipTool = ({ active, onClick, disabled, label = DEFAULT_TOOLTIP_LABEL }) => ({

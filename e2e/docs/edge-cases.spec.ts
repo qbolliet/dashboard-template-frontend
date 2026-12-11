@@ -76,7 +76,7 @@ test.describe('Table — lignes vides / branchement API', () => {
   test('data=[] affiche le message de remplacement', async ({ page }) => {
     await page.goto('/fr/features/table');
     const frame = previewFrame(page, 'Aucune ligne');
-    await expect(frame.getByText('Aucune ligne ne correspond aux filtres.')).toBeVisible();
+    await expect(frame.getByText('No row matches the filters.')).toBeVisible();
   });
 
   test('la branche succès rend des lignes', async ({ page }) => {

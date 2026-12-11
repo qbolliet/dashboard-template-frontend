@@ -11,7 +11,7 @@ import LanguageMenu from '../LanguageMenu/LanguageMenu';
 import LanguageOption from '../LanguageOption/LanguageOption';
 import './LanguageSwitcher.scss';
 
-// Libellés d'accessibilité par défaut, en français. Constante de MODULE et non
+// Libellés d'accessibilité par défaut, en anglais. Constante de MODULE et non
 // valeur par défaut de la prop `labels` : c'est ce qui rend la fusion PARTIELLE
 // possible — un appelant qui ne traduit qu'une clé sur deux garde l'autre, là où
 // un défaut de prop serait remplacé en bloc dès qu'un objet est fourni.
@@ -19,8 +19,8 @@ import './LanguageSwitcher.scss';
 // dictionnaire traverse la frontière serveur → client, où seules les chaînes
 // sérialisables passent (cf. l'en-tête de src/utils/i18n/interpolate.js).
 const DEFAULT_LABELS = {
-    button: 'Changer de langue — {language}',
-    list: 'Langues disponibles',
+    button: 'Change language — {language}',
+    list: 'Available languages',
 };
 
 /**
@@ -51,7 +51,7 @@ const DEFAULT_LABELS = {
  *   the default is the local `public/flags/<iso2>.svg` file, then flagcdn.com, then
  *   the country code as text.
  * @param {{button: string, list: string}} [props.labels] - Partial ARIA labels, merged
- *   over the French defaults. `button` accepts a `{language}` placeholder.
+ *   over the English defaults. `button` accepts a `{language}` placeholder.
  * @param {string} [props.className] - Extra class names on the root element.
  * @param {Object} [props.style] - Inline styles on the root element.
  * @returns {JSX.Element} The rendered language switcher.

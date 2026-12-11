@@ -30,60 +30,60 @@ import TableSnippetReveal from './TableSnippetReveal/TableSnippetReveal';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import { interpolate } from '@/utils/i18n/interpolate';
 import { pluralize } from '@/utils/i18n/pluralize';
-import { FALLBACK_LOCALE, intlLocaleFor } from '@/utils/locale/formats';
+import { FALLBACK_LOCALE, formatsFor } from '@/utils/locale/formats';
 import './Table.scss';
 
 // =================================================================
-// LIBELLÉS — défauts français, surchargeables par la prop `labels`
+// LIBELLÉS — défauts anglais, surchargeables par la prop `labels`
 // =================================================================
 // Un SEUL objet plat pour toute la feature, redistribué aux sous-composants par ce
 // fichier : ils sont de la présentation pure et ne sont jamais montés ailleurs qu'ici.
 // Les clés sont celles de l'espace de noms `table` du dictionnaire.
 const DEFAULT_LABELS = {
-  actions: 'Actions du tableau',
+  actions: 'Table actions',
   resetCaption: 'RESET',
-  reset: 'Réinitialiser',
-  resetTitle: 'Réinitialiser filtres, tri et colonnes supprimées',
-  exportCsv: 'Exporter en .csv (filtres + tri appliqués)',
-  exportParquet: 'Exporter en .parquet (filtres + tri appliqués)',
-  copyFetch: 'Copier la requête fetch (JavaScript)',
-  copyPython: 'Copier la requête Python (requests)',
-  copyCurl: 'Copier la commande cURL',
-  copyExport: 'Copier la commande d’export complet (.parquet, cURL)',
-  exportStarted: 'Export en cours…',
-  exportDone: 'Export terminé : {filename}',
-  exportTooLarge: 'Le jeu de données est trop volumineux pour être exporté en entier : filtrez-le pour réduire le nombre de lignes.',
-  exportRateLimited: 'Trop d’exports simultanés : réessayez dans {seconds} s.',
-  exportRateLimitedNoDelay: 'Trop d’exports simultanés : réessayez dans un instant.',
-  exportRejected: 'Export refusé : {detail}',
-  exportFailed: 'L’export a échoué (erreur {status}).',
-  exportNetworkError: 'L’export a échoué : l’API est injoignable.',
-  filtersLabel: 'Filtres',
-  removeFilter: 'Retirer le filtre {label}',
-  removeSort: 'Retirer le tri',
-  hiddenColumn: 'colonne masquée',
-  restore: 'Restaurer',
-  restoreColumn: 'Restaurer la colonne {label}',
-  clearAll: 'Tout effacer',
-  filterValues: 'Filtrer les valeurs…',
-  clearSearch: 'Effacer la recherche',
-  selectAll: 'Tout',
-  selectNone: 'Aucun',
-  noValue: 'Aucune valeur',
-  emptyRows: 'Aucune ligne ne correspond aux filtres.',
-  loadError: 'Erreur de chargement',
-  sortBy: 'Trier par {label}',
-  sortAsc: '{label} — croissant · cliquer pour décroissant',
-  sortDesc: '{label} — décroissant · cliquer pour désactiver',
-  removeColumn: 'Supprimer la colonne « {label} »',
-  removeColumnAria: 'Supprimer la colonne {label}',
-  filterColumn: 'Filtrer {label}',
-  filterByValues: 'Filtrer par valeurs',
-  copied: '{lang} · copié',
-  rowCount: { one: '{count} ligne', other: '{count} lignes' },
-  rowCountFiltered: { one: '{shown} / {count} ligne', other: '{shown} / {count} lignes' },
-  columnCount: { one: '{count} colonne', other: '{count} colonnes' },
-  valueCount: { one: '{count} valeur', other: '{count} valeurs' },
+  reset: 'Reset',
+  resetTitle: 'Reset filters, sorting and removed columns',
+  exportCsv: 'Export as .csv (filters + sorting applied)',
+  exportParquet: 'Export as .parquet (filters + sorting applied)',
+  copyFetch: 'Copy the fetch request (JavaScript)',
+  copyPython: 'Copy the Python request (requests)',
+  copyCurl: 'Copy the cURL command',
+  copyExport: 'Copy the full-export command (.parquet, cURL)',
+  exportStarted: 'Export in progress…',
+  exportDone: 'Export complete: {filename}',
+  exportTooLarge: 'The dataset is too large to export in full: filter it to reduce the number of rows.',
+  exportRateLimited: 'Too many simultaneous exports: try again in {seconds} s.',
+  exportRateLimitedNoDelay: 'Too many simultaneous exports: try again in a moment.',
+  exportRejected: 'Export rejected: {detail}',
+  exportFailed: 'The export failed (error {status}).',
+  exportNetworkError: 'The export failed: the API is unreachable.',
+  filtersLabel: 'Filters',
+  removeFilter: 'Remove the {label} filter',
+  removeSort: 'Remove sorting',
+  hiddenColumn: 'hidden column',
+  restore: 'Restore',
+  restoreColumn: 'Restore the {label} column',
+  clearAll: 'Clear all',
+  filterValues: 'Filter values…',
+  clearSearch: 'Clear search',
+  selectAll: 'All',
+  selectNone: 'None',
+  noValue: 'No value',
+  emptyRows: 'No row matches the filters.',
+  loadError: 'Loading error',
+  sortBy: 'Sort by {label}',
+  sortAsc: '{label} — ascending · click for descending',
+  sortDesc: '{label} — descending · click to clear',
+  removeColumn: 'Remove the “{label}” column',
+  removeColumnAria: 'Remove the {label} column',
+  filterColumn: 'Filter {label}',
+  filterByValues: 'Filter by values',
+  copied: '{lang} · copied',
+  rowCount: { one: '{count} row', other: '{count} rows' },
+  rowCountFiltered: { one: '{shown} / {count} row', other: '{shown} / {count} rows' },
+  columnCount: { one: '{count} column', other: '{count} columns' },
+  valueCount: { one: '{count} value', other: '{count} values' },
 };
 
 /**
@@ -162,8 +162,9 @@ const SNIPPET_BUILDERS = { js: snippetFetch, py: snippetPython, curl: snippetCur
  * @param {string} [props.className] - Additional class(es) on the root section.
  * @param {Object} [props.style] - Additional inline styles on the root section.
  * @param {string} [props.locale] - Site locale code, driving number formatting and the
- *   collation used to sort text columns. Defaults to `'fr'`.
- * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
+ *   collation used to sort text columns, and the order in which the dates of
+ *   `defaultFilter` are read. Defaults to `'en'`.
+ * @param {Object} [props.labels] - Wording overrides, merged over the English defaults.
  *   Redistributed to every sub-component; a partial object is fine.
  * @returns {JSX.Element}
  */
@@ -189,7 +190,9 @@ const Table = ({
   labels: labelOverrides,
 }) => {
   const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);
-  const intlLocale = intlLocaleFor(locale);
+  // Conventions de la langue : séparateurs et tri (Intl), et ordre des dates d'un
+  // `defaultFilter` saisi dans un champ de date de la même langue.
+  const { intlLocale, dateOrder } = formatsFor(locale);
   // ── Dérivation des colonnes ──
   // Métadonnées API → ColumnDef (type numérique si famille INTEGER/NUMBER ET non
   // catégoriel : un code numérique catégoriel reste aligné comme du texte). La prop `columns`, si fournie, fixe l'ordre et surcharge par clé.
@@ -249,6 +252,7 @@ const Table = ({
     onColumnFiltersChange,
     onSortChange,
     intlLocale,
+    dateOrder,
   });
   const remote = typeof onColumnFiltersChange === 'function';
   const announce = useAriaAnnounce();

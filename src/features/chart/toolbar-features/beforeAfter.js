@@ -30,7 +30,7 @@ export function beforeAfterLegend(ctx, channel, config) {
   const nHue = (ch.color ? 1 : 0) + (ch.style ? 1 : 0) + (ch.marker ? 1 : 0);
   const s0 = groupSeries(ctx.filteredData, ch)[0];
   const refColor = ctx.colorScale(s0 && s0.colorVal);
-  const value = config.label || (config.side === 'after' ? 'Après' : 'Avant');
+  const value = config.label || (config.side === 'after' ? 'After' : 'Before');
   const replace = !!config.replace;
   let item, channelType;
   if (replace) {
@@ -65,7 +65,7 @@ export function beforeAfter(config = {}) {
   return {
     id: config.id || 'beforeAfter',
     kind: 'beforeAfter',
-    label: config.label || 'Barre avant / après',
+    label: config.label || 'Before / after bar',
     icon: 'beforeAfter',
     roles: ['encoder', 'overlay', 'interaction'],
     supports: TWO_D,

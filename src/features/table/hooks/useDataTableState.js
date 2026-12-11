@@ -20,6 +20,7 @@
 // Importation des modules
 import { useMemo, useState } from 'react';
 import { DEFAULT_INTL_LOCALE } from '@/utils/format/constants';
+import { DEFAULT_DATE_ORDER } from '@/components/filter/utils/dateParse';
 import { isNumericCol } from '../utils/formatCell';
 import { normalizeDefaultFilter, deriveFiltersFromDefault } from '../utils/defaultFilterEngine';
 
@@ -51,6 +52,10 @@ import { normalizeDefaultFilter, deriveFiltersFromDefault } from '../utils/defau
  *   Remote mode only: receives every sort change so that the caller sends it to the API
  *   (`sort` of getFactTableWithMetadata). `data` is then shown in the order received —
  *   sorting the loaded page would only order its rows, not the dataset.
+ * @param {string} [config.intlLocale=DEFAULT_INTL_LOCALE] - Full Intl tag, driving the
+ *   collation of text values.
+ * @param {string} [config.dateOrder=DEFAULT_DATE_ORDER] - Order the dates of
+ *   `defaultFilter` were typed in ('DMY', 'MDY'…).
  * @returns {{
  *   visibleColumns: Array, hiddenColumns: Array,
  *   uniqueValues: Object<string, Array>, valueCounts: Object<string, Object>,
@@ -77,6 +82,7 @@ const useDataTableState = ({
   onColumnFiltersChange,
   onSortChange,
   intlLocale = DEFAULT_INTL_LOCALE,
+  dateOrder = DEFAULT_DATE_ORDER,
 }) => {
   // Mode distant : sélections contrôlées par le parent, qui les envoie à l'API.
   const remote = typeof onColumnFiltersChange === 'function';
@@ -137,9 +143,9 @@ const useDataTableState = ({
   // En mode distant, pas de seed : le filtre par défaut est déjà appliqué par l'API.
   const seeded = useMemo(() => {
     const tree = remote ? null : normalizeDefaultFilter(defaultFilter);
-    return deriveFiltersFromDefault(tree, data, columns);
+    return deriveFiltersFromDefault(tree, data, columns, { dateOrder });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, defaultFilter, columnKeysSig, remote]);
+  }, [data, defaultFilter, columnKeysSig, remote, dateOrder]);
   const [overrides, setOverrides] = useState({});
   // Prop contrôlée : un changement d'IDENTITÉ de `defaultFilter` réamorce le seed.
   // Ajustement d'état au rendu, sur le modèle de MultiCriterionMenu

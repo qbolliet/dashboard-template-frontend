@@ -23,13 +23,13 @@ describe('d3LocaleFor', () => {
     expect(d3LocaleFor('en').siPrefixBillion).toBe('B');
   });
 
-  it('falls back on French for a missing or unknown locale', () => {
-    expect(d3LocaleFor(undefined)).toBe(d3LocaleFor('fr'));
-    expect(d3LocaleFor('xx')).toBe(d3LocaleFor('fr'));
+  it('falls back on English for a missing or unknown locale', () => {
+    expect(d3LocaleFor(undefined)).toBe(d3LocaleFor('en'));
+    expect(d3LocaleFor('xx')).toBe(d3LocaleFor('en'));
   });
 
   it('falls back on the fallback locale given by the caller', () => {
-    expect(d3LocaleFor('xx', 'en')).toBe(d3LocaleFor('en'));
+    expect(d3LocaleFor('xx', 'fr')).toBe(d3LocaleFor('fr'));
   });
 
   it('caches the formatters per locale', () => {

@@ -14,7 +14,7 @@ export function minimaps(config = {}) {
   return {
     id: 'minimaps',
     kind: 'minimaps',
-    label: config.label || 'Afficher les mini-vues',
+    label: config.label || 'Show the minimaps',
     icon: 'minimaps',
     roles: ['interaction'],
     supports: () => true,

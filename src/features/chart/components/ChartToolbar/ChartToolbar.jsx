@@ -13,17 +13,18 @@ import HoverToolbar from '@/components/toolbar/HoverToolbar/HoverToolbar';
 import { expandTool, resetZoomTool, tooltipTool } from '@/components/toolbar/tools';
 import ToolIcon from './ToolIcon/ToolIcon';
 
-// Défauts français, surchargeables par la prop `labels` (cf. src/utils/i18n/mergeLabels.js).
+// Défauts anglais, surchargeables par la prop `labels` (cf. src/utils/i18n/mergeLabels.js).
 // Les libellés des outils de `extraTools`, eux, viennent des fabriques de
 // toolbar-features/, qui acceptent chacune un `config.label`.
 const DEFAULT_LABELS = {
-  toolbar: 'Outils du graphique',
-  voronoiHover: 'Hover proximité (Voronoï)',
-  pointTooltip: 'Tooltip sur points',
-  exportSvg: 'Exporter en SVG',
-  exportPng: 'Exporter en PNG',
-  expand: 'Agrandir (pleine largeur)',
-  collapse: 'Replier',
+  toolbar: 'Chart tools',
+  voronoiHover: 'Proximity hover (Voronoi)',
+  pointTooltip: 'Tooltip on points',
+  resetZoom: 'Reset zoom',
+  exportSvg: 'Export as SVG',
+  exportPng: 'Export as PNG',
+  expand: 'Expand (full width)',
+  collapse: 'Collapse',
 };
 
 /**
@@ -43,7 +44,7 @@ const DEFAULT_LABELS = {
  * @param {function(): void} props.onExportPng - Exports the chart to PNG.
  * @param {Array<{id: string, icon: string, label: string, on: boolean, onToggle: function(): void}>} [props.extraTools]
  *   Feature + minimap buttons (icon = ToolIcon key).
- * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
+ * @param {Object} [props.labels] - Wording overrides, merged over the English defaults.
  * @returns {JSX.Element}
  */
 const ChartToolbar = ({
@@ -66,7 +67,7 @@ const ChartToolbar = ({
       // `disabled` : la réinitialisation n'est pas une capacité indisponible).
       // Factory partagée avec le globe ; `icon` conserve le pictogramme du
       // graphique (le défaut <ResetIcon/> a un tracé légèrement différent).
-      resetZoomTool({ onClick: canReset ? onReset : undefined, icon: ToolIcon.Reset }),
+      resetZoomTool({ onClick: canReset ? onReset : undefined, icon: ToolIcon.Reset, label: labels.resetZoom }),
     ],
     [
       { id: 'svg', icon: ToolIcon.Svg, label: labels.exportSvg, onClick: onExportSvg },

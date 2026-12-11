@@ -6,9 +6,10 @@ import { formatStatValue } from './utils/formatStatValue';
 import './StatCard.scss';
 import { interpolate } from '@/utils/i18n/interpolate';
 
-// Libellé unique : une prop simple suffit. L'espace fine avant le deux-points est une
-// convention FRANÇAISE, d'où sa place dans le gabarit et non dans le JSX.
-const DEFAULT_SUMMARY_LABEL = '{title} : {value}';
+// Libellé unique : une prop simple suffit. La ponctuation dépend de la langue (le
+// français met une espace fine avant le deux-points), d'où sa place dans le gabarit
+// et non dans le JSX.
+const DEFAULT_SUMMARY_LABEL = '{title}: {value}';
 
 /**
  * Metric card: small header, large formatted value with an optional icon,
