@@ -13,6 +13,6 @@
 // Importation des modules
 import ThemeToggleButton from '@/features/theme/components/ThemeToggleButton/ThemeToggleButton';
 
-const ThemeToggleBasic = () => <ThemeToggleButton />;
+const ThemeToggleBasic = ({ dictionary } = {}) => <ThemeToggleButton labels={dictionary?.theme} />;
 
 export default ThemeToggleBasic;

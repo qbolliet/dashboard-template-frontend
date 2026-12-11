@@ -12,13 +12,21 @@
  * refermeraient sur la sélection.
  *
  * @item constraint-field
+ * @item utils-locale
  */
 
 // Importation des modules
 import ConstraintField from '@/components/filter/ConstraintField/ConstraintField';
+import { intlLocaleFor } from '@/utils/locale/formats';
 
-const ConstraintFieldApiBounds = () => (
-  <ConstraintField valueType="float" rangeMode fieldName="gdp" />
+const ConstraintFieldApiBounds = ({ locale, dictionary } = {}) => (
+  <ConstraintField
+    labels={{ ...dictionary?.typeAwareInput, ...dictionary?.constraintField }}
+    intlLocale={intlLocaleFor(locale)}
+    valueType="float"
+    rangeMode
+    fieldName="gdp"
+  />
 );
 
 export default ConstraintFieldApiBounds;

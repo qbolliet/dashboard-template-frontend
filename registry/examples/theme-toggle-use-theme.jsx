@@ -19,14 +19,14 @@ import { useTheme } from '@/features/theme/hooks/useTheme';
 const subscribe = () => () => {};
 const useHydrated = () => useSyncExternalStore(subscribe, () => true, () => false);
 
-const ThemeToggleUseTheme = () => {
+const ThemeToggleUseTheme = ({ dictionary } = {}) => {
   const { theme } = useTheme();
   const hydrated = useHydrated();
 
   return (
     <>
       <p>Thème actif : <code>{hydrated ? theme : '…'}</code></p>
-      <ThemeToggleButton />
+      <ThemeToggleButton labels={dictionary?.theme} />
     </>
   );
 };

@@ -17,8 +17,10 @@ import factTable from '@/lib/api/fixtures/factTable.json';
 
 const { data: rows, columnsMetadata } = factTable;
 
-const TableReadonly = () => (
+const TableReadonly = ({ locale, dictionary } = {}) => (
   <Table
+    locale={locale}
+    labels={dictionary?.table}
     title="Indicateurs — lecture seule"
     data={rows}
     columnsMetadata={columnsMetadata}

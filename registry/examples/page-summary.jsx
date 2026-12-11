@@ -28,9 +28,6 @@ import { intlLocaleFor } from '@/utils/locale/formats';
 import PageBody from '@/page-templates/components/PageBody/PageBody';
 import PageHeader from '@/page-templates/components/PageHeader/PageHeader';
 
-// Langue des nombres de l'exemple, celle de ses textes. Un site passe celle de la page.
-const INTL_LOCALE = intlLocaleFor('fr');
-
 // Mesure résumée en tête de page, et les agrégats qui la résument. Chacun reçoit un alias,
 // sous lequel l'API rend sa valeur : la ligne unique de getAggregates se lit alors comme un
 // objet.
@@ -46,9 +43,12 @@ const AGGREGATES = STATS.map(({ aggregation }) => ({
   alias: `${MEASURE}_${aggregation.toLowerCase()}`,
 }));
 
-const PageSummary = () => {
+const PageSummary = ({ locale, dictionary } = {}) => {
   // Lignes et métadonnées de colonnes : celles de la mesure donnent aux cartes leur
   // libellé (`label`) et leur format (`unit`, `displayFormat`).
+  // Nombres dans les conventions de la langue de la page.
+  const intlLocale = intlLocaleFor(locale);
+
   const { data, columnsMetadata, loading, error } = useFactTableWithMetadata();
   const field = columnsMetadata.find(({ name }) => name === MEASURE);
 
@@ -73,7 +73,7 @@ const PageSummary = () => {
         <StatCard
           title="Observations"
           value={row?.row_count}
-          format={{ compact: true, locale: INTL_LOCALE }}
+          format={{ compact: true, locale: intlLocale }}
           footerNote="Lignes du jeu de données"
         />
         {AGGREGATES.map(({ alias }, index) => {
@@ -84,7 +84,7 @@ const PageSummary = () => {
               title={STATS[index].title}
               // formatValue ne traite pas les valeurs vides, et rend `null` pour une colonne
               // sans `displayFormat` : la carte retombe alors sur la valeur brute.
-              value={value == null ? value : (formatValue(value, field, INTL_LOCALE) ?? value)}
+              value={value == null ? value : (formatValue(value, field, intlLocale) ?? value)}
               footerNote={field?.label ?? MEASURE}
             />
           );
@@ -94,7 +94,13 @@ const PageSummary = () => {
       {loading ? (
         <p>Chargement des données…</p>
       ) : (
-        <Table title="Observations" data={data} columnsMetadata={columnsMetadata} />
+        <Table
+          title="Observations"
+          data={data}
+          columnsMetadata={columnsMetadata}
+          locale={locale}
+          labels={dictionary?.table}
+        />
       )}
     </PageBody>
   );

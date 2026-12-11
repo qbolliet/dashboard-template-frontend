@@ -25,7 +25,11 @@ import { expr } from '@/features/docs/utils/serializeJsx';
 const BOUNDS = {
     integer: { min: 0, max: 100, step: 1 },
     float: { min: 0, max: 50, step: 0.1 },
-    date: { min: '01/01/2024', max: '12/31/2024' },
+    // Horodatages : une borne écrite en chaîne se lirait dans l'ordre de la langue.
+    date: {
+        min: expr('new Date(2024, 0, 1).getTime()', new Date(2024, 0, 1).getTime()),
+        max: expr('new Date(2024, 11, 31).getTime()', new Date(2024, 11, 31).getTime()),
+    },
 };
 
 export const controls = {
@@ -127,6 +131,21 @@ const ConstraintFieldCard = (props) => {
         </>
     );
 };
+
+/**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The wording and the date conventions of `<ConstraintField>`.
+ */
+export const i18n = ({ dictionary, formats }) => ({
+    labels: { ...dictionary.calendar, ...dictionary.typeAwareInput, ...dictionary.constraintField },
+    intlLocale: formats.intlLocale,
+    dateMask: formats.dateMask,
+    dateOrder: formats.dateOrder,
+    firstDayOfWeek: formats.firstDayOfWeek,
+});
 
 /**
  * Live preview of the constraint-field playground.

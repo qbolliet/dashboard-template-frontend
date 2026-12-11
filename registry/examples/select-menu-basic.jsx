@@ -22,11 +22,12 @@ const options = [
   { value: 'pt', label: 'Portugal' },
 ];
 
-const SelectMenuBasic = () => {
+const SelectMenuBasic = ({ dictionary } = {}) => {
   const [selection, setSelection] = useState([]);
 
   return (
     <SelectMenu
+      labels={dictionary?.selectMenu}
       options={options}
       value={selection}
       onChange={setSelection}

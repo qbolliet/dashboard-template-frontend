@@ -123,6 +123,27 @@ distributable component:
    imports from, it imports a component by its own path rather than through a
    barrel such as `@/components/ui`, and it imports nothing from `src/i18n/` or
    `config/`.
+
+   An example receives the language of the documentation page as props and
+   passes it on the way the site does:
+
+   ```jsx
+   const TableBasic = ({ locale, dictionary } = {}) => (
+     <Table locale={locale} labels={dictionary?.table} data={rows} columnsMetadata={columnsMetadata} />
+   );
+   ```
+
+   - `dictionary` holds the component namespaces of the page's dictionary
+     (`table`, `filter`, `chart`…); a filter example also takes
+     `operationLabels`, the operation wording in the page language.
+   - Date and number conventions come from `formatsFor(locale)` or
+     `intlLocaleFor(locale)` in `@/utils/locale/formats`; the header then
+     declares `@item utils-locale`. Never write a `'fr-FR'` or a date string
+     in one language's order: a date bound is a `new Date(…).getTime()`.
+   - Only the components' wording and formats follow the language. The
+     example's own content (titles, data, navigation tree) stays as written.
+   - Rendered without props, which is what someone installing it gets, the
+     example keeps the components' English defaults.
 4. Run `node scripts/build-registry.js --sync` to regenerate
    `registry/registry.json`'s mechanical fields (`type`, `files`,
    `dependencies`, `registryDependencies`) from the inventory and examples.

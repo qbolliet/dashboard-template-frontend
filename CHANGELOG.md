@@ -301,6 +301,26 @@ since the copy they took.
 
 ### Changed
 
+- **Documentation — examples and playgrounds follow the language of the page.** On /fr,
+  previews and playgrounds show French wording, French separators, `DD/MM/YYYY` dates and
+  weeks starting on Monday; on /en, English ones.
+  - `<ComponentPreview>` and `<PagePreview>` render an example as
+    `<Example locale dictionary operationLabels />`. `DocsLocaleProvider` receives the
+    component namespaces of the dictionary and the operation labels.
+  - Every example that renders a translatable component takes
+    `({ locale, dictionary } = {})` and passes them on as the site does (`locale`,
+    `labels={dictionary?.table}`, `uiLabels={dictionary?.chart}`, `formatsFor(locale)`…).
+    Rendered without props, as installed, it keeps the English defaults. Its content
+    (titles, data, navigation tree) is not translated.
+  - A playground declares its language props in an `i18n` export. They are injected
+    into the preview and left out of the generated code.
+  - Date bounds of the date examples are timestamps (`new Date(2024, 0, 1).getTime()`),
+    so their meaning no longer depends on the date order.
+- **`filterLabels` moves to `src/features/filter/utils/filterLabels.js`** and ships with
+  the `filter` item instead of `pages`. Without a dictionary it returns `{}`, which leaves
+  every filter control on its English defaults.
+- **`connectorsFrom` accepts missing wording.** `connectorsFrom()` or
+  `connectorsFrom(dictionary?.filter)` falls back on `AND` / `OR`.
 - **Error and warning messages are in English.** The output of every script in
   `scripts/` (including `eject.js`, whose prompt is now `Continue? [y/N]`) and the
   runtime errors and warnings of `src/` (`throw`, `console.warn`, `console.error`, the
@@ -518,6 +538,12 @@ since the copy they took.
 
 ### Fixed
 
+- **The last French fallbacks of the components are English.** Without wording, the
+  connectors of `<MultiCriterionMenu>` read `AND` / `OR` (was `ET` / `OU`), the
+  confidence-interval legend reads `Interval`, the drag bar of a chart is named `Cursor`,
+  and the minimap toggle reads `Collapse the minimap` / `Expand the minimap`. The toggle
+  takes its wording from `uiLabels.expandMinimap` and `uiLabels.collapseMinimap` of
+  `<Chart>` (keys already in the `chart` namespace).
 - **`<Table>` reads the dates of `defaultFilter` in the order of its `locale`.** The
   static filter engine read `DD/MM/YYYY` whatever the language; `deriveFiltersFromDefault`,
   `evalFilterNode` and `evalCriterion` now take a `{ dateOrder }` option, which

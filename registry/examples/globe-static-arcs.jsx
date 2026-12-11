@@ -16,8 +16,10 @@
 import { Globe } from '@/features/globe';
 import { GLOBE_POINTS, GLOBE_ARCS, demoPointIcon } from '@/features/globe/sources/demoData';
 
-const GlobeStaticArcs = () => (
+const GlobeStaticArcs = ({ locale, dictionary } = {}) => (
   <Globe
+    locale={locale}
+    uiLabels={dictionary?.globe}
     points={{ data: GLOBE_POINTS, icon: demoPointIcon }}
     arcs={{ data: GLOBE_ARCS, z: 'volume' }}
     defaults={{ tooltips: false }}

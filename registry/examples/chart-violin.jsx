@@ -25,11 +25,19 @@ import { makeViolinData } from '@/features/chart/sources/demoData';
 
 const rows = makeViolinData();
 
-// Référence de module figée : cf. chart-bar-full.jsx pour la raison.
-const toolbar = [F.zoom(), F.minimaps()];
+// Barre d'outils dans la langue de la page : les outils prennent leur libellé dans
+// l'espace `chart` du dictionnaire, et retombent sur l'anglais sans lui. Appelée dans le
+// rendu, elle garde une identité stable tant que le dictionnaire ne change pas (le React
+// Compiler la mémoïse), ce que demande la prop `toolbar` de <Chart>.
+const toolbarFor = (chartLabels) => [
+  F.zoom({ label: chartLabels?.wheelZoom }),
+  F.minimaps({ label: chartLabels?.showMinimaps }),
+];
 
-const ChartViolin = () => (
+const ChartViolin = ({ locale, dictionary } = {}) => (
   <Chart
+    locale={locale}
+    uiLabels={dictionary?.chart}
     data={rows}
     x="Modèle"
     y="RMSE"
@@ -45,7 +53,7 @@ const ChartViolin = () => (
       marker: 'Initialisation',
     }}
     title="Distribution de RMSE par modèle"
-    toolbar={toolbar}
+    toolbar={toolbarFor(dictionary?.chart)}
     height={460}
   />
 );

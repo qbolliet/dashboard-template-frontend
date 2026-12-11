@@ -30,8 +30,10 @@ const rows = [
   { nc8: '04012011', nc8_label: 'Lait demi-écrémé', montant: 301500, part: 0.063 },
 ];
 
-const TableCodeLabels = () => (
+const TableCodeLabels = ({ locale, dictionary } = {}) => (
   <Table
+    locale={locale}
+    labels={dictionary?.table}
     title="Échanges par produit — codeLabels"
     data={rows}
     columnsMetadata={columnsMetadata}

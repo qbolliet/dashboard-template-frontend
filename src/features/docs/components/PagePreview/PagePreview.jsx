@@ -46,7 +46,7 @@ import './PagePreview.scss';
  * @returns {JSX.Element} The rendered preview, or an explicit message for an unknown name.
  */
 const PagePreview = ({ example: name, height }) => {
-    const { labels } = useDocsLocale();
+    const { locale, dictionary, operationLabels, labels } = useDocsLocale();
     const example = examples[name];
 
     if (!example) {
@@ -77,7 +77,9 @@ const PagePreview = ({ example: name, height }) => {
                     {/* React.lazy impose une frontière de suspension : l'exemple n'est
                         chargé qu'à l'affichage de la page de doc qui le montre. */}
                     <Suspense fallback={<p className="docs-page-preview__loading">{labels.preview.loading}</p>}>
-                        <Example />
+                        {/* Langue de la page, passée comme le site la passe : l'exemple
+                            habille ses composants avec, son contenu reste tel quel. */}
+                        <Example locale={locale} dictionary={dictionary} operationLabels={operationLabels} />
                     </Suspense>
                 </div>
             </PreviewFrame>

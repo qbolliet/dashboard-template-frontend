@@ -8,19 +8,23 @@
  * pose que lorsque sa règle échoue.
  *
  * @item type-aware-input
+ * @item utils-locale
  */
 
 // Importation des modules
 import { useState } from 'react';
 import TypeAwareInput from '@/components/filter/TypeAwareInput/TypeAwareInput';
+import { intlLocaleFor } from '@/utils/locale/formats';
 
-const TypeAwareInputRule = () => {
+const TypeAwareInputRule = ({ locale, dictionary } = {}) => {
   const [share, setShare] = useState('120');
   // Un champ vide n'est pas une erreur : il n'y a encore rien à juger.
   const tooHigh = share !== '' && Number(share) > 100;
 
   return (
     <TypeAwareInput
+      labels={dictionary?.typeAwareInput}
+      intlLocale={intlLocaleFor(locale)}
       inputType="float"
       validate
       value={share}

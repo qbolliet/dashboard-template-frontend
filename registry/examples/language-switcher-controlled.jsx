@@ -16,7 +16,7 @@
 import { useState } from 'react';
 import { LanguageSwitcher } from '@/features/i18n/components/LanguageSwitcher';
 
-const LanguageSwitcherControlled = () => {
+const LanguageSwitcherControlled = ({ dictionary } = {}) => {
   const [language, setLanguage] = useState('fr');
 
   return (
@@ -24,7 +24,7 @@ const LanguageSwitcherControlled = () => {
       {/* Écho de l'état du parent : preuve que la langue active est bien
           pilotée depuis l'extérieur du composant, pas depuis un state interne. */}
       <p>Langue active : <code>{language}</code></p>
-      <LanguageSwitcher value={language} onChange={setLanguage} />
+      <LanguageSwitcher value={language} onChange={setLanguage} labels={dictionary?.localeSwitcher} />
     </>
   );
 };

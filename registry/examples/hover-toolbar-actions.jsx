@@ -19,7 +19,7 @@ import { CopyIcon } from '@/components/icons';
 
 const SERIES = 'annee;pib\n2022;2655\n2023;2822';
 
-const HoverToolbarActions = () => {
+const HoverToolbarActions = ({ dictionary } = {}) => {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -31,7 +31,13 @@ const HoverToolbarActions = () => {
 
   const groups = [
     [{ id: 'copy', icon: <CopyIcon />, label: 'Copier les données', caption: 'CSV', done: copied, onClick: copy }],
-    [expandTool({ expanded, onClick: () => setExpanded(!expanded) })],
+    [expandTool({
+      expanded,
+      onClick: () => setExpanded(!expanded),
+      // Libellés de l'outil dans la langue de la page ; sans eux, ceux de l'outil (anglais).
+      expandLabel: dictionary?.chart?.expand,
+      collapseLabel: dictionary?.chart?.collapse,
+    })],
   ];
 
   return (

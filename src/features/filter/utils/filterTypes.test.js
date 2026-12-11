@@ -11,6 +11,8 @@ import {
   DEFAULT_OPERATION_LABELS,
   defaultValue,
   isComplete,
+  connectorsFrom,
+  DEFAULT_CONNECTORS,
 } from './filterTypes';
 
 // Champ de la fixture macro (contrat 0.3.0 : typeFamily / filterOperations dérivés du sqlType).
@@ -165,5 +167,16 @@ describe('isComplete', () => {
   it('requires a non-blank string for text', () => {
     expect(isComplete({ typeFamily: 'TEXT', operation: 'CONTAINS', value: '  ' })).toBe(false);
     expect(isComplete({ typeFamily: 'TEXT', operation: 'CONTAINS', value: 'PIB' })).toBe(true);
+  });
+});
+
+describe('connectorsFrom', () => {
+  it('falls back on the English enum values without wording', () => {
+    expect(connectorsFrom()).toEqual([{ value: 'AND', label: 'AND' }, { value: 'OR', label: 'OR' }]);
+    expect(DEFAULT_CONNECTORS).toEqual(connectorsFrom());
+  });
+
+  it('uses the wording it is given', () => {
+    expect(connectorsFrom({ and: 'ET', or: 'OU' }).map((c) => c.label)).toEqual(['ET', 'OU']);
   });
 });

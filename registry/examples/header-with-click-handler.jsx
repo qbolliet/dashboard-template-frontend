@@ -60,7 +60,7 @@ const NAVIGATION_TREE = [
 
 const navigationData = resolveNavigationTree(NAVIGATION_TREE);
 
-const HeaderWithClickHandler = () => {
+const HeaderWithClickHandler = ({ locale, dictionary } = {}) => {
     const [lastClicked, setLastClicked] = useState(null);
 
     /**
@@ -78,7 +78,12 @@ const HeaderWithClickHandler = () => {
 
     return (
         <>
-            <Header navigationData={navigationData} onNavigationItemClick={handleNavigationClick} />
+            <Header
+                navigationData={navigationData}
+                onNavigationItemClick={handleNavigationClick}
+                locale={locale}
+                labels={dictionary}
+            />
             <p>Dernier élément cliqué : {lastClicked ?? '—'}</p>
         </>
     );

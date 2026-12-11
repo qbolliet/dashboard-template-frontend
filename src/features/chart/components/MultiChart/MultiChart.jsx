@@ -697,6 +697,7 @@ const MultiChartCanvas = ({
             open={xMinimapOpen}
             direction="x"
             onToggle={() => setXMinimapOpen((o) => !o)}
+            labels={uiLabels}
             style={{
               left: margin.left + innerWidth / 2,
               top: xToggleY,

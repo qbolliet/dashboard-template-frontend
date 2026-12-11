@@ -46,7 +46,7 @@ const availableNames = () => Object.keys(examples).sort();
  * @returns {JSX.Element} The rendered preview, or an explicit message.
  */
 const ComponentPreview = ({ name }) => {
-    const { labels } = useDocsLocale();
+    const { locale, dictionary, operationLabels, labels } = useDocsLocale();
     const example = examples[name];
 
     if (!example) {
@@ -77,7 +77,9 @@ const ComponentPreview = ({ name }) => {
                             d'exemple n'est chargé que si l'onglet Aperçu est ouvert, ce
                             qui évite d'embarquer les vingt exemples dans chaque page. */}
                         <Suspense fallback={<p className="doc-preview__loading">{labels.preview.loading}</p>}>
-                            <Example />
+                            {/* Langue de la page, passée comme le site la passe : l'exemple
+                                habille ses composants avec, son contenu reste tel quel. */}
+                            <Example locale={locale} dictionary={dictionary} operationLabels={operationLabels} />
                         </Suspense>
                     </PreviewFrame>
                 </TabPanel>

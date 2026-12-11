@@ -18,16 +18,20 @@ import { makeHeatmapData } from '@/features/chart/sources/demoData';
 
 const rows = makeHeatmapData();
 
-// Référence de module figée : cf. chart-bar-full.jsx pour la raison (stabilité
-// d'identité requise par le React Compiler).
-const toolbar = [
+// Barre d'outils dans la langue de la page : les outils prennent leur libellé dans
+// l'espace `chart` du dictionnaire, et retombent sur l'anglais sans lui. Appelée dans le
+// rendu, elle garde une identité stable tant que le dictionnaire ne change pas (le React
+// Compiler la mémoïse), ce que demande la prop `toolbar` de <Chart>.
+const toolbarFor = (chartLabels) => [
   F.normalize({ value: { x: 'Juin', y: 'France' }, draggable: true, color: '#7C4DBE', dash: '5 4', label: '100' }),
-  F.zoom(),
-  F.minimaps(),
+  F.zoom({ label: chartLabels?.wheelZoom }),
+  F.minimaps({ label: chartLabels?.showMinimaps }),
 ];
 
-const ChartHeatmap = () => (
+const ChartHeatmap = ({ locale, dictionary } = {}) => (
   <Chart
+    locale={locale}
+    uiLabels={dictionary?.chart}
     data={rows}
     x="Mois"
     y="Pays"
@@ -36,7 +40,7 @@ const ChartHeatmap = () => (
     format={{ z: '.2f' }}
     labels={{ x: 'Mois', y: 'Pays', z: 'Inflation (%)' }}
     title="Inflation mensuelle par pays"
-    toolbar={toolbar}
+    toolbar={toolbarFor(dictionary?.chart)}
     height={460}
   />
 );

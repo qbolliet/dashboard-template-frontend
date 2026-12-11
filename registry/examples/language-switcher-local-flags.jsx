@@ -13,6 +13,6 @@
 // Importation des modules
 import { LanguageSwitcher, flagCdnSrc } from '@/features/i18n/components/LanguageSwitcher';
 
-const LanguageSwitcherLocalFlags = () => <LanguageSwitcher flagSrc={flagCdnSrc} />;
+const LanguageSwitcherLocalFlags = ({ dictionary } = {}) => <LanguageSwitcher flagSrc={flagCdnSrc} labels={dictionary?.localeSwitcher} />;
 
 export default LanguageSwitcherLocalFlags;

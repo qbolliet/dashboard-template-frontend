@@ -22,8 +22,10 @@ const FIELDS = [
   { name: 'value', typeFamily: 'NUMBER', displayFormat: ',.0f', unit: 'pts' },
 ];
 
-const GlobeBubbleHue = () => (
+const GlobeBubbleHue = ({ locale, dictionary } = {}) => (
   <Globe
+    locale={locale}
+    uiLabels={dictionary?.globe}
     title="Sources statistiques et échanges de données"
     points={{
       data: GLOBE_POINTS,

@@ -32,7 +32,7 @@ import { andNodes, columnCriteria } from '@/features/filter/utils/filterEngine';
 
 const CATALOG = 'catalogue';
 
-const TableApi = () => {
+const TableApi = ({ locale, dictionary } = {}) => {
   // Sélections de colonne, par nom de colonne ; `null` ou `[]` = aucun filtre sur la colonne
   const [columnFilters, setColumnFilters] = useState({});
 
@@ -58,6 +58,8 @@ const TableApi = () => {
 
   return (
     <Table
+      locale={locale}
+      labels={dictionary?.table}
       title="Catalogue — useFactTableWithMetadata"
       data={data}
       columnsMetadata={columnsMetadata}

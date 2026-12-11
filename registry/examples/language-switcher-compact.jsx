@@ -11,6 +11,6 @@
 // Importation des modules
 import { LanguageSwitcher } from '@/features/i18n/components/LanguageSwitcher';
 
-const LanguageSwitcherCompact = () => <LanguageSwitcher compact />;
+const LanguageSwitcherCompact = ({ dictionary } = {}) => <LanguageSwitcher compact labels={dictionary?.localeSwitcher} />;
 
 export default LanguageSwitcherCompact;

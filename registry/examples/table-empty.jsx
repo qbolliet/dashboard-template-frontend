@@ -16,8 +16,14 @@ import factTable from '@/lib/api/fixtures/factTable.json';
 
 const { columnsMetadata } = factTable;
 
-const TableEmpty = () => (
-  <Table data={[]} columnsMetadata={columnsMetadata} title="Catalogue des indicateurs" />
+const TableEmpty = ({ locale, dictionary } = {}) => (
+  <Table
+    locale={locale}
+    labels={dictionary?.table}
+    data={[]}
+    columnsMetadata={columnsMetadata}
+    title="Catalogue des indicateurs"
+  />
 );
 
 export default TableEmpty;

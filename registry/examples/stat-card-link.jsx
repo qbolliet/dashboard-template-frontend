@@ -7,25 +7,33 @@
  * natif de `<a href>`.
  *
  * @item stat-card
+ * @item utils-locale
  */
 
 // Importation des modules
 import StatCard from '@/components/ui/StatCard/StatCard';
 import { PulseIcon } from '@/components/icons';
+import { intlLocaleFor } from '@/utils/locale/formats';
 
-const StatCardLink = () => (
-  // Branche href : rendue en <Link>, focusable nativement (Tab, anneau de focus).
-  <StatCard
-    title="Disponibilité"
-    value={99.98}
-    format={{ style: 'percent', decimals: 2 }}
-    href="#"
-    icon={<PulseIcon />}
-    iconTone="positive"
-    badge={{ value: 'SLA', tone: 'positive', showArrow: false }}
-    footerTitle="Voir le détail →"
-    footerNote="Survolez, ou Tab pour l'anneau de focus"
-  />
-);
+const StatCardLink = ({ locale, dictionary } = {}) => {
+  // Nombres dans les conventions de la langue : séparateurs, devise, pourcent.
+  const intlLocale = intlLocaleFor(locale);
+
+  return (
+    // Branche href : rendue en <Link>, focusable nativement (Tab, anneau de focus).
+    <StatCard
+      summaryLabel={dictionary?.statCard?.summary}
+      title="Disponibilité"
+      value={99.98}
+      format={{ style: 'percent', decimals: 2, locale: intlLocale }}
+      href="#"
+      icon={<PulseIcon />}
+      iconTone="positive"
+      badge={{ value: 'SLA', tone: 'positive', showArrow: false }}
+      footerTitle="Voir le détail →"
+      footerNote="Survolez, ou Tab pour l'anneau de focus"
+    />
+  );
+};
 
 export default StatCardLink;

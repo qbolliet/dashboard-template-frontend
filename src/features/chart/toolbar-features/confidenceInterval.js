@@ -47,7 +47,7 @@ export function confidenceLegend(ctx, channel, config) {
     const lab = (labels.bands && labels.bands[i]) || `±${i + 1}`;
     items.push({ key: lab, color: refColor, opacity: opFor(i), dash, hatch: showHatch ? hatch : null, marker, ciMode });
   }
-  return { channel: 'ciband', label: labels.legend || 'Intervalle', items, __feature: true };
+  return { channel: 'ciband', label: labels.legend || 'Interval', items, __feature: true };
 }
 
 /**

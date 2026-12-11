@@ -8,11 +8,15 @@
  * `dependentValues={false}` rend à chaque carte les valeurs de toute la colonne.
  *
  * @item filter
+ * @item utils-locale
  */
 
 // Importation des modules
 import MultiCriterionMenu from '@/features/filter/components/MultiCriterionMenu/MultiCriterionMenu';
+import { filterLabels } from '@/features/filter/utils/filterLabels';
+import { connectorsFrom } from '@/features/filter/utils/filterTypes';
 import { useVariableMetadata, metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
+import { formatsFor } from '@/utils/locale/formats';
 
 // « PIB > 105 ET pays dans (…) » : avec les valeurs dépendantes, le menu des pays ne
 // proposerait que les pays dont une observation dépasse 105. Indépendantes, il les propose
@@ -25,12 +29,22 @@ const DEFAULT_CRITERIA = [
   },
 ];
 
-const MultiCriterionMenuIndependentValues = () => {
+const MultiCriterionMenuIndependentValues = ({ locale, dictionary, operationLabels } = {}) => {
+  // Conventions de date de la langue : masque, ordre de lecture, premier jour de semaine.
+  const { intlLocale, dateMask, dateOrder, firstDayOfWeek } = formatsFor(locale);
+
   const { fields } = useVariableMetadata();
   const variables = metadataToVariables(fields);
 
   return (
     <MultiCriterionMenu
+      labels={filterLabels(dictionary)}
+      operationLabels={operationLabels}
+      connectorOptions={connectorsFrom(dictionary?.filter)}
+      intlLocale={intlLocale}
+      dateMask={dateMask}
+      dateOrder={dateOrder}
+      firstDayOfWeek={firstDayOfWeek}
       variables={variables}
       defaultCriteria={DEFAULT_CRITERIA}
       dependentValues={false}

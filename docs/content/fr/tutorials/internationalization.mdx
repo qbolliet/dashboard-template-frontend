@@ -226,11 +226,32 @@ La commande liste les pages servies en repli et les liens internes morts, ancres
 
 Les libellés des playgrounds (`docs/playgrounds/*.jsx`) acceptent une chaîne ou un objet par langue, résolu comme celui du manifeste. Les sources des exemples (`registry/examples/*.jsx`) ne sont pas traduites : ce sont les fichiers que la CLI installe. La documentation traduit tout ce qui les entoure.
 
+Les aperçus parlent pourtant la langue de la page. Chaque exemple reçoit la langue en props et la transmet à ses composants, comme le fait le site :
+
+```jsx title="registry/examples/table-empty.jsx"
+const TableEmpty = ({ locale, dictionary } = {}) => (
+  <Table locale={locale} labels={dictionary?.table} data={[]} columnsMetadata={columnsMetadata} />
+);
+```
+
+- `dictionary` porte les espaces de noms des composants (`table`, `filter`, `chart`…). Un exemple de filtre reçoit aussi `operationLabels`.
+- Les conventions de date et de nombre viennent de `formatsFor(locale)` (`@/utils/locale/formats`).
+- Seul l'habillage suit la langue : libellés, séparateurs, dates, premier jour de la semaine. Le contenu de l'exemple (titres, données, arbre de navigation) reste tel qu'il est écrit.
+- Installé seul et rendu sans props, l'exemple garde les défauts anglais des composants.
+
+Un playground déclare ses props de langue dans un export `i18n`, une fonction de `{ locale, dictionary, formats, operationLabels }` :
+
+```jsx title="docs/playgrounds/table.jsx"
+export const i18n = ({ locale, dictionary }) => ({ locale, labels: dictionary.table });
+```
+
+Ces props sont injectées à l'aperçu et n'apparaissent pas dans le code généré, qui ne montre que les props explorées par les contrôles.
+
 ## Ce qui reste monolingue
 
 | Élément | Pourquoi |
 |---|---|
-| Sources des exemples du registry | Ce sont les fichiers installés tels quels chez vous. |
+| Contenu des exemples du registry | Ce sont les fichiers installés tels quels chez vous. Seuls les libellés et les formats de leurs composants suivent la langue de la page. |
 | Jeux de démonstration (`src/features/chart/sources/demoData.js`) | Ce sont des données d'exemple, pas de l'interface. Ils ne servent qu'aux playgrounds et aux exemples, et `npm run eject` les supprime. |
 | Libellés de colonnes | Ils viennent de l'API (`Metadata.label`) et gardent la langue que l'API renvoie. |
 

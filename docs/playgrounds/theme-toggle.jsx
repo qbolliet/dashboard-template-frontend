@@ -11,24 +11,25 @@ import { localizeText } from '@/features/docs/utils/localizeText';
 // =================================================================
 // PLAYGROUND — ThemeToggleButton
 // =================================================================
-// La seule prop du bouton est `labels`. `labelsLanguage` la pilote : en français, les
-// défauts du composant s'appliquent et la prop disparaît du code ; en anglais, l'objet
-// complet est écrit. `showTheme` est une molette de démonstration, qui affiche le thème lu
-// par `useTheme()`.
+// La seule prop du bouton est `labels`. `labelsLanguage` la pilote : en anglais, les
+// défauts du composant s'appliquent et la prop disparaît du code ; en français, l'objet
+// complet est écrit, comme un site le passe depuis son dictionnaire. Le contrôle part de
+// la langue de la page. `showTheme` est une molette de démonstration, qui affiche le thème
+// lu par `useTheme()`.
 //
 // Le cadre d'aperçu fournit son propre <ThemeScope> : le bouton ne bascule que le cadre.
 
-const ENGLISH_LABELS = {
-    light: 'light',
-    dark: 'dark',
-    toggle: 'Toggle between light and dark theme',
-    switchTo: 'Switch to {next} theme',
-    current: 'Change theme. Current theme: {current}. Activate the {next} theme.',
+const FRENCH_LABELS = {
+    light: 'clair',
+    dark: 'sombre',
+    toggle: 'Basculer entre thème clair et sombre',
+    switchTo: 'Passer au thème {next}',
+    current: 'Changer de thème. Thème actuel : {current}. Activer le thème {next}.',
 };
 
-const ENGLISH_LABELS_CODE = [
+const FRENCH_LABELS_CODE = [
     '{',
-    ...Object.entries(ENGLISH_LABELS).map(([key, value]) => `    ${key}: '${value}',`),
+    ...Object.entries(FRENCH_LABELS).map(([key, value]) => `    ${key}: '${value}',`),
     '  }',
 ].join('\n');
 
@@ -43,7 +44,8 @@ export const controls = {
         options: ['fr', 'en'],
         labels: { fr: { fr: 'Français', en: 'French' }, en: { fr: 'Anglais', en: 'English' } },
         label: { fr: 'Libellés du bouton', en: 'Button wording' },
-        default: 'fr',
+        // La langue de la page : en français, l'objet de libellés apparaît dans le code.
+        default: { fr: 'fr', en: 'en' },
         row: 0,
     },
     showTheme: { type: 'boolean', label: { fr: 'Afficher le thème actif', en: 'Show the active theme' }, default: true, row: 0 },
@@ -58,6 +60,8 @@ export const scaffold = {
         "import ThemeToggleButton from '@/features/theme/components/ThemeToggleButton/ThemeToggleButton';",
     ],
     omit: ['labelsLanguage', 'showTheme'],
+    // Écrit même au défaut du contrôle : sur une page française, c'est l'objet français.
+    always: ['labels'],
     // Le bouton lit le thème d'un fournisseur : le code collé le monte.
     wrap: (element, indent) => ['<ThemeProvider>', indent(element, 2), '</ThemeProvider>'].join('\n'),
 };
@@ -86,7 +90,7 @@ const subscribe = () => () => {};
  * @returns {Object} Props handed to both the preview and the serializer.
  */
 export const toProps = ({ labelsLanguage, showTheme }) => ({
-    labels: labelsLanguage === 'en' ? expr(ENGLISH_LABELS_CODE, ENGLISH_LABELS) : undefined,
+    labels: labelsLanguage === 'fr' ? expr(FRENCH_LABELS_CODE, FRENCH_LABELS) : undefined,
     labelsLanguage,
     showTheme,
 });

@@ -1,6 +1,6 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-11T14:23:03.016Z",
+  "generatedAt": "2026-12-11T16:45:07.791Z",
   "unitCount": 68,
   "fileCount": 610,
   "fanoutThreshold": 3,
@@ -1463,6 +1463,7 @@
         "utils-format",
         "utils-highlight",
         "utils-i18n",
+        "utils-locale",
         "utils-url"
       ],
       "internalCode": [
@@ -1476,6 +1477,7 @@
         "utils-format",
         "utils-highlight",
         "utils-i18n",
+        "utils-locale",
         "utils-url"
       ],
       "internalTokens": [
@@ -1506,6 +1508,7 @@
         "utils-highlight",
         "utils-html",
         "utils-i18n",
+        "utils-locale",
         "utils-url",
         "visually-hidden"
       ],
@@ -1527,7 +1530,7 @@
         "src/features/filter"
       ],
       "clientBoundary": true,
-      "fileCount": 19,
+      "fileCount": 20,
       "files": [
         {
           "path": "src/features/filter/components/CriterionMenu/_colors.scss",
@@ -1599,6 +1602,10 @@
         },
         {
           "path": "src/features/filter/utils/filterEngine.js",
+          "kind": "util"
+        },
+        {
+          "path": "src/features/filter/utils/filterLabels.js",
           "kind": "util"
         },
         {
@@ -3320,7 +3327,7 @@
         "src/page-templates"
       ],
       "clientBoundary": true,
-      "fileCount": 19,
+      "fileCount": 18,
       "files": [
         {
           "path": "src/page-templates/_tokens.scss",
@@ -3388,10 +3395,6 @@
         },
         {
           "path": "src/page-templates/utils/deriveEncoding.js",
-          "kind": "util"
-        },
-        {
-          "path": "src/page-templates/utils/filterLabels.js",
           "kind": "util"
         },
         {
@@ -5084,7 +5087,7 @@
       },
       {
         "unit": "docs",
-        "count": 11,
+        "count": 12,
         "dependencies": [
           "common",
           "icons",
@@ -5096,6 +5099,7 @@
           "utils-format",
           "utils-highlight",
           "utils-i18n",
+          "utils-locale",
           "utils-url"
         ]
       },

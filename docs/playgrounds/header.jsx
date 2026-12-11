@@ -6,7 +6,6 @@ import Header from '@/features/header/components/Header/Header';
 import { resolveNavigationTree } from '@/utils/navigation/resolveNavigationTree';
 import siteConfig from '@config/site.config.json';
 import { resolveLocalizedTree } from '@/utils/i18n/resolveLocalized';
-import { DEFAULT_LOCALE } from '@/i18n/config';
 import { expr } from '@/features/docs/utils/serializeJsx';
 import { useDocsLocale } from '@/features/docs/providers/DocsLocaleProvider';
 import { localizeText } from '@/features/docs/utils/localizeText';
@@ -122,19 +121,30 @@ export const toProps = ({ levels, navigationType, logClicks }) => ({
 });
 
 /**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The `locale` and `labels` props of `<Header>`, the whole dictionary.
+ */
+export const i18n = ({ locale, dictionary }) => ({ locale, labels: dictionary });
+
+/**
  * Live preview of the header playground.
  *
  * @param {Object} props - Props derived from the controls.
  * @param {string} props.levels - Demo-only knob: depth of the navigation tree.
  * @param {string} props.navigationType - `auto`, `topbar` or `sidebar`.
  * @param {boolean} props.logClicks - Demo-only knob toggling the click callback.
+ * @param {string} props.locale - Page locale (see `i18n`), also the language of the tree.
+ * @param {Object} props.labels - The page's dictionary, for the header's wording.
  * @returns {JSX.Element} The rendered header, with a click readout underneath.
  */
-const HeaderPlayground = ({ levels, navigationType, logClicks }) => {
-    const { locale, defaultLocale } = useDocsLocale();
+const HeaderPlayground = ({ levels, navigationType, logClicks, locale, labels }) => {
+    const { defaultLocale } = useDocsLocale();
     const [lastClicked, setLastClicked] = useState(null);
     const navigationData = resolveNavigationTree(
-        resolveLocalizedTree(pruneTree(siteConfig.navigation.tree, Number(levels)), locale, defaultLocale ?? DEFAULT_LOCALE),
+        resolveLocalizedTree(pruneTree(siteConfig.navigation.tree, Number(levels)), locale, defaultLocale),
     );
 
     return (
@@ -144,6 +154,8 @@ const HeaderPlayground = ({ levels, navigationType, logClicks }) => {
                 key={`${levels}-${navigationType}`}
                 navigationData={navigationData}
                 navigationType={navigationType}
+                locale={locale}
+                labels={labels}
                 onNavigationItemClick={logClicks ? (item) => setLastClicked(item.name) : undefined}
             />
             {logClicks && (

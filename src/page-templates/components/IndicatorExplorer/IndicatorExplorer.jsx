@@ -38,7 +38,7 @@ import { metadataToVariables } from '@/features/filter/sources/useVariableMetada
 import { interpolate } from '@/utils/i18n/interpolate';
 import { intlLocaleFor, formatsFor } from '@/utils/locale/formats';
 import { deriveEncoding } from '../../utils/deriveEncoding';
-import { filterLabels } from '../../utils/filterLabels';
+import { filterLabels } from '@/features/filter/utils/filterLabels';
 import './IndicatorExplorer.scss';
 
 // Barre d'outils du graphique. Elle ne peut pas être en portée MODULE :

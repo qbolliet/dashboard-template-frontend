@@ -17,9 +17,14 @@
 // Importation des modules
 import { Chart, ChartsFeatures as F } from '@/features/chart';
 
-// Référence de module figée : cf. les autres exemples chart-*.jsx pour la raison
-// (stabilité d'identité requise par le React Compiler pour la prop `toolbar`).
-const toolbar = [F.zoom(), F.minimaps()];
+// Barre d'outils dans la langue de la page : les outils prennent leur libellé dans
+// l'espace `chart` du dictionnaire, et retombent sur l'anglais sans lui. Appelée dans le
+// rendu, elle garde une identité stable tant que le dictionnaire ne change pas (le React
+// Compiler la mémoïse), ce que demande la prop `toolbar` de <Chart>.
+const toolbarFor = (chartLabels) => [
+  F.zoom({ label: chartLabels?.wheelZoom }),
+  F.minimaps({ label: chartLabels?.showMinimaps }),
+];
 
 // Jeu fictif : indice mensuel sur deux ans, dates en chaînes ISO.
 const rows = Array.from({ length: 24 }, (_, i) => ({
@@ -27,13 +32,15 @@ const rows = Array.from({ length: 24 }, (_, i) => ({
   indice: Math.round(100 + i * 1.8 + 6 * Math.sin(i / 2)),
 }));
 
-const ChartDefaultZoom = () => (
+const ChartDefaultZoom = ({ locale, dictionary } = {}) => (
   <Chart
+    locale={locale}
+    uiLabels={dictionary?.chart}
     data={rows}
     x="mois"
     y="indice"
     labels={{ x: 'Mois', y: 'Indice' }}
-    toolbar={toolbar}
+    toolbar={toolbarFor(dictionary?.chart)}
     defaultZoom={{ x: { last: 5 } }}
     title="Les 5 derniers mois"
     height={360}

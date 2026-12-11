@@ -48,11 +48,24 @@ export const toProps = ({ copyrightText, logoAlt }) => ({
 });
 
 /**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The `footer` namespace, merged under the `labels` the controls build.
+ */
+export const i18n = ({ dictionary }) => ({ pageLabels: dictionary.footer });
+
+/**
  * Live preview of the footer playground.
  *
  * @param {Object} props - Props derived from the controls.
+ * @param {Object} props.pageLabels - Footer wording in the page language.
+ * @param {Object} props.labels - Wording built from the controls, which wins.
  * @returns {JSX.Element} The rendered footer.
  */
-const FooterPlayground = (props) => <Footer {...props} />;
+const FooterPlayground = ({ pageLabels, labels, ...props }) => (
+    <Footer {...props} labels={{ ...pageLabels, ...labels }} />
+);
 
 export default FooterPlayground;

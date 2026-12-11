@@ -43,12 +43,36 @@ const shared = {
   height: 320,
 };
 
-const ChartValueAxis = () => (
+const ChartValueAxis = ({ locale, dictionary } = {}) => (
   <section className="grid gap-6 md:grid-cols-2">
-    <Chart {...shared} fields={barFields} title="Barres : ancrées à 0 (défaut)" />
-    <Chart {...shared} fields={barFields} zeroBaseline={false} title="Barres : zeroBaseline={false}" />
-    <Chart {...shared} title="Courbe : étendue des données (défaut)" />
-    <Chart {...shared} zeroBaseline title="Courbe : zeroBaseline" />
+    <Chart
+      locale={locale}
+      uiLabels={dictionary?.chart}
+      {...shared}
+      fields={barFields}
+      title="Barres : ancrées à 0 (défaut)"
+    />
+    <Chart
+      locale={locale}
+      uiLabels={dictionary?.chart}
+      {...shared}
+      fields={barFields}
+      zeroBaseline={false}
+      title="Barres : zeroBaseline={false}"
+    />
+    <Chart
+      locale={locale}
+      uiLabels={dictionary?.chart}
+      {...shared}
+      title="Courbe : étendue des données (défaut)"
+    />
+    <Chart
+      locale={locale}
+      uiLabels={dictionary?.chart}
+      {...shared}
+      zeroBaseline
+      title="Courbe : zeroBaseline"
+    />
   </section>
 );
 

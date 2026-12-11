@@ -117,22 +117,25 @@ export function resolveOperations(field, operationLabels = {}) {
 // =================================================================
 // Un appelant qui veut d'autres libellés passe sa propre liste à `connectorOptions` de
 // <MultiCriterionMenu> — c'est ce que fait l'application, avec les valeurs du
-// dictionnaire.
-export const DEFAULT_CONNECTORS = [
-  { value: 'AND', label: 'ET' },
-  { value: 'OR', label: 'OU' },
-];
+// dictionnaire (`connectorsFrom(dictionary.filter)`).
 
 /**
- * Builds the default connector list with caller-supplied wording.
+ * Builds the logical connector list with caller-supplied wording.
  *
- * @param {{and: string, or: string}} labels - Connector wording.
+ * A missing wording falls back on the English enum value, so the call is safe without
+ * a dictionary: `connectorsFrom(dictionary?.filter)`.
+ *
+ * @param {{and?: string, or?: string}} [labels] - Connector wording, e.g. the `filter`
+ *   namespace of a dictionary.
  * @returns {{value: string, label: string}[]} The two logical connectors.
  */
-export const connectorsFrom = (labels) => [
-  { value: 'AND', label: labels.and },
-  { value: 'OR', label: labels.or },
+export const connectorsFrom = (labels = {}) => [
+  { value: 'AND', label: labels.and || 'AND' },
+  { value: 'OR', label: labels.or || 'OR' },
 ];
+
+// Connecteurs anglais, ceux d'un <MultiCriterionMenu> sans `connectorOptions`.
+export const DEFAULT_CONNECTORS = connectorsFrom();
 
 /**
  * Flattens the localized labels of the operations catalogue.

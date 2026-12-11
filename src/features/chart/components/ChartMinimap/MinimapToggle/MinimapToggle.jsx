@@ -9,7 +9,15 @@
 
 // Importation des modules
 import { ChevronIcon } from '@/components/icons';
+import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import './MinimapToggle.scss';
+
+// Défauts anglais, surchargeables par la prop `labels`. Les clés sont celles de l'espace
+// `chart` du dictionnaire : <Chart> transmet ses `uiLabels` tels quels.
+const DEFAULT_LABELS = {
+  expandMinimap: 'Expand the minimap',
+  collapseMinimap: 'Collapse the minimap',
+};
 
 /**
  * Collapse/expand toggle for one axis' brush minimap.
@@ -19,7 +27,7 @@ import './MinimapToggle.scss';
  * y ancre la boîte par `transform` — haut-centre pour `direction="x"`, centre
  * exact puis rotation -90° pour `direction="y"`. Le centre étant invariant par
  * rotation, la position affichée ne dépend pas de la largeur du texte
- * (« Replier »/« Déplier ») : aucune mesure JS n'est nécessaire.
+ * (« Collapse »/« Expand ») : aucune mesure JS n'est nécessaire.
  *
  * @param {object} props
  * @param {boolean} props.open - Whether the axis' minimap band is expanded.
@@ -28,10 +36,14 @@ import './MinimapToggle.scss';
  * @param {object} [props.style] - Inline anchor point, relative to the positioned
  *   chart body: `left` = axis-title center (+ `top` = button top edge for "x",
  *   button center for "y"). See MinimapToggle.scss.
+ * @param {Object} [props.labels] - Wording overrides (`expandMinimap`, `collapseMinimap`),
+ *   merged over the English defaults. Other keys are ignored, so a chart's whole
+ *   `uiLabels` can be passed as is.
  * @returns {JSX.Element}
  */
-const MinimapToggle = ({ open, direction = 'both', onToggle, style }) => {
-  const label = open ? 'Replier la mini-vue' : 'Déplier la mini-vue';
+const MinimapToggle = ({ open, direction = 'both', onToggle, style, labels: labelOverrides }) => {
+  const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);
+  const label = open ? labels.collapseMinimap : labels.expandMinimap;
 
   return (
     <button

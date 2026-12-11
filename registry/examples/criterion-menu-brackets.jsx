@@ -13,11 +13,14 @@
  * cliqués, ils deviennent actifs.
  *
  * @item filter
+ * @item utils-locale
  */
 
 // Importation des modules
 import { useState } from 'react';
 import CriterionMenu from '@/features/filter/components/CriterionMenu/CriterionMenu';
+import { filterLabels } from '@/features/filter/utils/filterLabels';
+import { formatsFor } from '@/utils/locale/formats';
 
 // Variable catégorielle : le widget (menu de valeurs) découle de `isCategorical`, quelle que
 // soit sa famille de type ; les opérations offertes sont l'intersection de
@@ -42,12 +45,21 @@ const INITIAL = {
   bracketRight: false,
 };
 
-const CriterionMenuBrackets = () => {
+const CriterionMenuBrackets = ({ locale, dictionary, operationLabels } = {}) => {
+  // Conventions de date de la langue : masque, ordre de lecture, premier jour de semaine.
+  const { intlLocale, dateMask, dateOrder, firstDayOfWeek } = formatsFor(locale);
+
   const [criterion, setCriterion] = useState(INITIAL);
 
   return (
     <>
       <CriterionMenu
+        labels={filterLabels(dictionary)}
+        operationLabels={operationLabels}
+        intlLocale={intlLocale}
+        dateMask={dateMask}
+        dateOrder={dateOrder}
+        firstDayOfWeek={firstDayOfWeek}
         criterion={criterion}
         onChange={setCriterion}
         variables={VARIABLES}

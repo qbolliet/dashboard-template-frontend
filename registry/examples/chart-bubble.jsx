@@ -27,12 +27,20 @@ const models = makeViolinData()
   .filter((_, i) => i % 8 === 0);
 const cloud = makeDensityData().slice(0, 120);
 
-// Référence de module figée : cf. chart-bar-full.jsx pour la raison.
-const toolbar = [F.zoom(), F.minimaps()];
+// Barre d'outils dans la langue de la page : les outils prennent leur libellé dans
+// l'espace `chart` du dictionnaire, et retombent sur l'anglais sans lui. Appelée dans le
+// rendu, elle garde une identité stable tant que le dictionnaire ne change pas (le React
+// Compiler la mémoïse), ce que demande la prop `toolbar` de <Chart>.
+const toolbarFor = (chartLabels) => [
+  F.zoom({ label: chartLabels?.wheelZoom }),
+  F.minimaps({ label: chartLabels?.showMinimaps }),
+];
 
-const ChartBubble = () => (
+const ChartBubble = ({ locale, dictionary } = {}) => (
   <>
     <Chart
+      locale={locale}
+      uiLabels={dictionary?.chart}
       data={grid}
       x="Mois"
       y="Pays"
@@ -42,10 +50,12 @@ const ChartBubble = () => (
       format={{ z: '.1f' }}
       labels={{ x: 'Mois', y: 'Pays', z: 'Inflation (%)' }}
       title="Catégorie × catégorie : une bulle par cellule"
-      toolbar={toolbar}
+      toolbar={toolbarFor(dictionary?.chart)}
       height={420}
     />
     <Chart
+      locale={locale}
+      uiLabels={dictionary?.chart}
       data={models}
       x="Modèle"
       y="RMSE"
@@ -56,10 +66,12 @@ const ChartBubble = () => (
       format={{ y: '.2f', z: ',.0f' }}
       labels={{ x: 'Modèle', y: 'RMSE', z: 'Taille d’échantillon', color: 'Jeu' }}
       title="Catégorie × nombre : séries décalées dans la bande"
-      toolbar={toolbar}
+      toolbar={toolbarFor(dictionary?.chart)}
       height={420}
     />
     <Chart
+      locale={locale}
+      uiLabels={dictionary?.chart}
       data={cloud}
       x="ChômageTaux"
       y="EmploiTaux"
@@ -72,7 +84,7 @@ const ChartBubble = () => (
         x: 'Taux de chômage (%)', y: "Taux d'emploi (%)", z: 'Densité', color: 'Type', style: 'Source',
       }}
       title="Nombre × nombre : contours pointillés par source"
-      toolbar={toolbar}
+      toolbar={toolbarFor(dictionary?.chart)}
       height={460}
     />
   </>

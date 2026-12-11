@@ -12,8 +12,9 @@
 // Importation des modules
 import SelectMenu from '@/components/filter/SelectMenu/SelectMenu';
 
-const SelectMenuDisabled = () => (
+const SelectMenuDisabled = ({ dictionary } = {}) => (
   <SelectMenu
+    labels={dictionary?.selectMenu}
     disabled
     value={[{ value: 'fr', label: 'France' }]}
     onChange={() => {}}

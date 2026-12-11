@@ -355,6 +355,8 @@ const DEFAULT_UI_LABELS = {
   expand: 'Expand (full width)',
   collapse: 'Collapse',
   noPositiveZ: 'No positive z value to plot',
+  expandMinimap: 'Expand the minimap',
+  collapseMinimap: 'Collapse the minimap',
 };
 
 const ChartCanvas = ({
@@ -1023,6 +1025,7 @@ const ChartCanvas = ({
           open={xMinimapOpen}
           direction="x"
           onToggle={() => setXMinimapOpen((o) => !o)}
+          labels={uiLabels}
           style={{
             left: margins.left + innerWidth / 2,
             top: xToggleY,
@@ -1034,6 +1037,7 @@ const ChartCanvas = ({
           open={yMinimapOpen}
           direction="y"
           onToggle={() => setYMinimapOpen((o) => !o)}
+          labels={uiLabels}
           style={{
             left: yToggleW / 2,
             top: margins.top + innerHeight / 2,

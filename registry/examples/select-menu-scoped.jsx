@@ -15,7 +15,7 @@
 import { useState } from 'react';
 import SelectMenu from '@/components/filter/SelectMenu/SelectMenu';
 
-const SelectMenuScoped = () => {
+const SelectMenuScoped = ({ dictionary } = {}) => {
   const [sources, setSources] = useState([]);
   const [sectors, setSectors] = useState([]);
 
@@ -27,6 +27,7 @@ const SelectMenuScoped = () => {
   return (
     <>
       <SelectMenu
+        labels={dictionary?.selectMenu}
         catalog="catalogue"
         fieldName="source"
         allowMulti
@@ -35,6 +36,7 @@ const SelectMenuScoped = () => {
         placeholder="Choisir des sources…"
       />
       <SelectMenu
+        labels={dictionary?.selectMenu}
         catalog="catalogue"
         fieldName="sector"
         allowMulti

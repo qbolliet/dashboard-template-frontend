@@ -9,22 +9,28 @@
  * d'activations, ce qui rend visible les deux modes d'activation.
  *
  * @item stat-card
+ * @item utils-locale
  */
 
 // Importation des modules
 import { useState } from 'react';
 import StatCard from '@/components/ui/StatCard/StatCard';
 import { ChartIcon } from '@/components/icons';
+import { intlLocaleFor } from '@/utils/locale/formats';
 
-const StatCardButton = () => {
+const StatCardButton = ({ locale, dictionary } = {}) => {
+  // Nombres dans les conventions de la langue : séparateurs, devise, pourcent.
+  const intlLocale = intlLocaleFor(locale);
+
   const [activations, setActivations] = useState(0);
 
   return (
     // Branche onClick : rendue en <article role="button">, activable au clavier.
     <StatCard
+      summaryLabel={dictionary?.statCard?.summary}
       title="Carte bouton (onClick)"
       value={activations}
-      format={{ unit: 'activations' }}
+      format={{ unit: 'activations', locale: intlLocale }}
       onClick={() => setActivations((n) => n + 1)}
       icon={<ChartIcon />}
       iconTone="warning"

@@ -21,7 +21,7 @@ import factTable from '@/lib/api/fixtures/factTable.json';
 
 const { data: rows, columnsMetadata } = factTable;
 
-const TableExtraTools = () => {
+const TableExtraTools = ({ locale, dictionary } = {}) => {
   const [dense, setDense] = useState(false);
 
   const extraTools = [
@@ -38,6 +38,8 @@ const TableExtraTools = () => {
   return (
     <>
       <Table
+        locale={locale}
+        labels={dictionary?.table}
         title="Indicateurs — densité modulable"
         data={rows}
         columnsMetadata={columnsMetadata}

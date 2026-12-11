@@ -200,9 +200,10 @@ export const hint = {
 /**
  * Maps the control values onto real `<Chart>` props.
  *
- * The toolbar descriptors are tagged with `expr()`: their runtime form is an array of
- * factory results, which would serialize to unreadable object literals, while the code
- * to write is the factory call itself.
+ * The toolbar descriptors are tagged with `expr()`: their runtime form is a function of
+ * the `chart` labels returning the factory results, which would serialize to unreadable
+ * object literals, while the code to write is the factory call itself. The preview calls
+ * it with the labels of the page language.
  *
  * @param {Object} values - Current control values.
  * @returns {Object} Props handed to both the preview and the serializer.
@@ -214,10 +215,14 @@ export const toProps = (values) => {
         tickDensity, overlap, title,
     } = values;
 
-    const toolbarValue = [
+    // Fonction des libellés de l'espace `chart` : l'aperçu l'appelle avec ceux de la langue
+    // de la page (cf. ChartPlayground). Le code généré, lui, garde les libellés par défaut
+    // des outils, comme le ferait un site qui ne les traduit pas.
+    const toolbarValue = (chartLabels) => [
         F.confidenceInterval({
             data: LINE_CI[nHue], ...CI_BOUNDS, fill: ciFill,
-            labels: { legend: 'Intervalle', bands: ['68 %', '95 %'] },
+            label: chartLabels?.confidenceIntervals,
+            labels: { legend: chartLabels?.interval, bands: ['68 %', '95 %'] },
         }),
         F.beforeAfter({
             data: LINE_FORECAST[nHue], value: new Date(2023, 4, 1), side: baSide,
@@ -229,14 +234,14 @@ export const toProps = (values) => {
             value: new Date(2020, 0, 1), draggable,
             color: normColor, dash: normDash || undefined, label: normName,
         }),
-        F.zoom(),
-        F.minimaps(),
+        F.zoom({ label: chartLabels?.wheelZoom }),
+        F.minimaps({ label: chartLabels?.showMinimaps }),
     ];
 
     const toolbarCode = `[
     F.confidenceInterval({
       data: ci, below: ['lo1', 'lo2'], above: ['hi1', 'hi2'], fill: '${ciFill}',
-      labels: { legend: 'Intervalle', bands: ['68 %', '95 %'] },
+      labels: { bands: ['68 %', '95 %'] },
     }),
     F.beforeAfter({
       data: forecast, value: new Date(2023, 4, 1), side: '${baSide}',
@@ -271,14 +276,26 @@ export const toProps = (values) => {
 };
 
 /**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page.
+ * @param {string} context.locale - Page locale, for the number and date formats.
+ * @param {Object} context.dictionary - Component namespaces of the page's dictionary.
+ * @returns {Object} The `locale` and `uiLabels` props of `<Chart>`.
+ */
+export const i18n = ({ locale, dictionary }) => ({ locale, uiLabels: dictionary.chart });
+
+/**
  * Live preview of the chart playground.
  *
  * @param {Object} props - Props derived from the controls.
  * @param {number} props.nHue - Demo-only knob picking the matching dataset.
+ * @param {Function} props.toolbar - Builds the toolbar from the `chart` labels.
+ * @param {Object} props.uiLabels - Interface wording, also used for the tool labels.
  * @returns {JSX.Element} The rendered chart.
  */
-const ChartPlayground = ({ nHue, ...chartProps }) => (
-    <Chart data={LINE_BY_HUE[nHue]} {...chartProps} />
+const ChartPlayground = ({ nHue, toolbar, uiLabels, ...chartProps }) => (
+    <Chart data={LINE_BY_HUE[nHue]} {...chartProps} uiLabels={uiLabels} toolbar={toolbar(uiLabels)} />
 );
 
 export default ChartPlayground;

@@ -10,6 +10,8 @@
 // Importation des modules
 import Footer from '@/features/footer/components/Footer/Footer';
 
-const FooterBasic = () => <Footer copyrightText="© 2026 Mon observatoire" homeHref="/" />;
+const FooterBasic = ({ dictionary } = {}) => (
+  <Footer copyrightText="© 2026 Mon observatoire" homeHref="/" labels={dictionary?.footer} />
+);
 
 export default FooterBasic;

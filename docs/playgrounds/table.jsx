@@ -138,6 +138,15 @@ export const toProps = (values) => {
 };
 
 /**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The `locale` and `labels` props of `<Table>`.
+ */
+export const i18n = ({ locale, dictionary }) => ({ locale, labels: dictionary.table });
+
+/**
  * Live preview of the table playground.
  *
  * @param {Object} props - Props derived from the controls.

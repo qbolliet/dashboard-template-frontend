@@ -45,8 +45,10 @@ const ICONS = {
 
 const pointIcon = (point) => (point.value >= 60 ? ICONS.up : ICONS.down);
 
-const GlobeCustomMarkers = () => (
+const GlobeCustomMarkers = ({ locale, dictionary } = {}) => (
   <Globe
+    locale={locale}
+    uiLabels={dictionary?.globe}
     points={{
       data: POINTS,
       icon: pointIcon,

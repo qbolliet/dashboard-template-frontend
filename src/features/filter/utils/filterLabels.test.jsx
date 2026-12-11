@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { SWRConfig } from 'swr';
 import MultiCriterionMenu from '@/features/filter/components/MultiCriterionMenu/MultiCriterionMenu';
 import en from '@/i18n/dictionaries/en';
+import fr from '@/i18n/dictionaries/fr';
 import { filterLabels } from './filterLabels';
 
 // =================================================================
@@ -26,6 +27,18 @@ const renderMenu = (props) => render(
 const GDP = { variable: 'gdp', operation: 'GT', typeFamily: 'NUMBER' };
 
 afterEach(cleanup);
+
+describe('filterLabels', () => {
+  it('is empty without a dictionary, so the controls keep their defaults', () => {
+    expect(filterLabels()).toEqual({});
+    expect(filterLabels({})).toEqual({});
+  });
+
+  it('merges the namespaces of the filter controls', () => {
+    expect(filterLabels(fr).valid).toBe(fr.filter.valid);
+    expect(filterLabels(fr).openCalendar).toBe(fr.typeAwareInput.openCalendar);
+  });
+});
 
 describe('filter menu — English site labels', () => {
   it('asks to choose a variable first', () => {

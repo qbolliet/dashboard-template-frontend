@@ -24,10 +24,11 @@
 // Importation des modules
 import { Chart, useAggregatedChart, useFactTable } from '@/features/chart';
 
-const ChartAggregated = () => {
+const ChartAggregated = ({ locale, dictionary } = {}) => {
   // Les lignes brutes ne servent qu'au repli côté client ; `fields` décide du mode.
   const { rows, fields, loading: rowsLoading, error: rowsError } = useFactTable();
-  const chart = useAggregatedChart({ x: 'country', measures: ['gdp'], fields, rows });
+  // `labels` nomme les axes et séries agrégés (« PIB (moyenne) ») dans la langue de la page.
+  const chart = useAggregatedChart({ x: 'country', measures: ['gdp'], fields, rows, labels: dictionary?.chart });
 
   const error = rowsError ?? chart.error;
   if (error) {
@@ -40,7 +41,13 @@ const ChartAggregated = () => {
 
   return (
     <>
-      <Chart {...chart.chartProps} title="PIB moyen par pays — getAggregates" height={360} />
+      <Chart
+        locale={locale}
+        uiLabels={dictionary?.chart}
+        {...chart.chartProps}
+        title="PIB moyen par pays — getAggregates"
+        height={360}
+      />
       {chart.truncated && <p>Le graphique est tronqué au plafond de groupes d’une requête.</p>}
     </>
   );

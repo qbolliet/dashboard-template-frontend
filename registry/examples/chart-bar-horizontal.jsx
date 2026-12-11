@@ -19,19 +19,25 @@ const rows = makeBarHData();
 // Bornes d'IC alignées sur (Région, Année) — indépendantes de Scénario/Méthode.
 const ci = makeBarHCI();
 
-// Référence de module figée pour la même raison que dans chart-bar-full.jsx.
-const toolbar = [
+// Barre d'outils dans la langue de la page : les outils prennent leur libellé dans
+// l'espace `chart` du dictionnaire, et retombent sur l'anglais sans lui. Appelée dans le
+// rendu, elle garde une identité stable tant que le dictionnaire ne change pas (le React
+// Compiler la mémoïse), ce que demande la prop `toolbar` de <Chart>.
+const toolbarFor = (chartLabels) => [
   F.confidenceInterval({
     data: ci, below: ['lo1', 'lo2'], above: ['hi1', 'hi2'], fill: 'line',
-    labels: { legend: 'Intervalle', bands: ['±1', '±2'] },
+    label: chartLabels?.confidenceIntervals,
+    labels: { legend: chartLabels?.interval, bands: ['±1', '±2'] },
   }),
   F.normalize({ value: 'Île-de-France', draggable: true, color: '#7C4DBE', dash: '5 4', label: '100' }),
-  F.zoom(),
-  F.minimaps(),
+  F.zoom({ label: chartLabels?.wheelZoom }),
+  F.minimaps({ label: chartLabels?.showMinimaps }),
 ];
 
-const ChartBarHorizontal = () => (
+const ChartBarHorizontal = ({ locale, dictionary } = {}) => (
   <Chart
+    locale={locale}
+    uiLabels={dictionary?.chart}
     data={rows}
     x="Adoption"
     y="Région"
@@ -40,7 +46,7 @@ const ChartBarHorizontal = () => (
     maxLabelLength={{ y: 22 }}
     labels={{ x: "Taux d'adoption (%)", y: 'Région', color: 'Année', style: 'Scénario', marker: 'Méthode' }}
     title="Taux d'adoption par région (axes inversés)"
-    toolbar={toolbar}
+    toolbar={toolbarFor(dictionary?.chart)}
     height={460}
   />
 );

@@ -14,7 +14,8 @@
 import { useState } from 'react';
 import TypeAwareInput from '@/components/filter/TypeAwareInput/TypeAwareInput';
 
-// Les clés absentes gardent leur défaut français : traduisez-les toutes.
+// Libellés du composant, écrits pour cette démonstration. Les clés absentes gardent leur
+// défaut anglais.
 const LABELS = {
   rangePending: ' → …',
   dateFormat: 'Use {mask}',

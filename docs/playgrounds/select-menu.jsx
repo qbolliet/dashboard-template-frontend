@@ -92,9 +92,10 @@ export const toProps = ({ grouped, ...rest }) => ({
  * @param {boolean} props.allowMulti - Whether multi-selection is enabled.
  * @param {boolean} props.disabled - Whether the menu is disabled.
  * @param {boolean} props.validate - Whether success styling is enabled.
+ * @param {Object} props.labels - Wording in the page language.
  * @returns {JSX.Element} The rendered select menu.
  */
-const SelectMenuCard = ({ fieldName, allowMulti, disabled, validate }) => {
+const SelectMenuCard = ({ fieldName, allowMulti, disabled, validate, labels }) => {
     const [value, setValue] = useState([]);
 
     return (
@@ -103,10 +104,20 @@ const SelectMenuCard = ({ fieldName, allowMulti, disabled, validate }) => {
             allowMulti={allowMulti}
             disabled={disabled}
             validate={validate}
+            labels={labels}
             value={value}
             onChange={setValue} />
     );
 };
+
+/**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The `labels` prop of `<SelectMenu>`.
+ */
+export const i18n = ({ dictionary }) => ({ labels: dictionary.selectMenu });
 
 /**
  * Live preview of the select-menu playground.
@@ -116,13 +127,14 @@ const SelectMenuCard = ({ fieldName, allowMulti, disabled, validate }) => {
  * @param {string} props.fieldName - Field, translated from the `grouped` control.
  * @returns {JSX.Element} The rendered select card.
  */
-const SelectMenuPlayground = ({ fieldName, allowMulti, disabled, validate }) => (
+const SelectMenuPlayground = ({ fieldName, allowMulti, disabled, validate, labels }) => (
     <SelectMenuCard
         key={`${allowMulti}-${fieldName}`}
         fieldName={fieldName}
         allowMulti={allowMulti}
         disabled={disabled}
-        validate={validate} />
+        validate={validate}
+        labels={labels} />
 );
 
 export default SelectMenuPlayground;

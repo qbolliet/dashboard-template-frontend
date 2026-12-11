@@ -16,6 +16,7 @@
  * @item chart
  * @item table
  * @item tabs
+ * @item utils-locale
  */
 
 // Importation des modules
@@ -25,15 +26,21 @@ import { ChartIcon, TableIcon } from '@/components/icons';
 import { Chart, useAggregatedChart } from '@/features/chart';
 import { Table, useFactTableWithMetadata } from '@/features/table';
 import MultiCriterionMenu from '@/features/filter/components/MultiCriterionMenu/MultiCriterionMenu';
+import { filterLabels } from '@/features/filter/utils/filterLabels';
+import { connectorsFrom } from '@/features/filter/utils/filterTypes';
 import { metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
 import { andNodes, columnCriteria } from '@/features/filter/utils/filterEngine';
 import { deriveEncoding } from '@/page-templates/utils/deriveEncoding';
 import PageBody from '@/page-templates/components/PageBody/PageBody';
 import PageHeader from '@/page-templates/components/PageHeader/PageHeader';
+import { formatsFor } from '@/utils/locale/formats';
 
 const TITLE = 'Indicateurs macroéconomiques';
 
-const PageDetail = () => {
+const PageDetail = ({ locale, dictionary, operationLabels } = {}) => {
+  // Conventions de date de la langue : masque, ordre de lecture, premier jour de semaine.
+  const { intlLocale, dateMask, dateOrder, firstDayOfWeek } = formatsFor(locale);
+
   // Résultat du menu de filtres : `structuredFilters` est le FilterNode prêt pour l'API
   // (critères incomplets omis, parenthèses non équilibrées → aucun filtre).
   const [filter, setFilter] = useState(null);
@@ -71,6 +78,8 @@ const PageDetail = () => {
     fill: 'line',
     grain,
     structuredFilters,
+    // Axes et séries agrégés nommés dans la langue de la page (« PIB (moyenne) »).
+    labels: dictionary?.chart,
   });
   const chartLabels = chart.mode === 'server' && chart.chartProps.labels ? chart.chartProps.labels : axisLabels;
 
@@ -91,6 +100,13 @@ const PageDetail = () => {
       <MultiCriterionMenu
         variables={metadataToVariables(schema)}
         onChange={setFilter}
+        labels={filterLabels(dictionary)}
+        operationLabels={operationLabels}
+        connectorOptions={connectorsFrom(dictionary?.filter)}
+        intlLocale={intlLocale}
+        dateMask={dateMask}
+        dateOrder={dateOrder}
+        firstDayOfWeek={firstDayOfWeek}
       />
 
       {/* Filtre refusé par l'API : le menu reste en place pour que le lecteur le corrige. */}
@@ -113,6 +129,8 @@ const PageDetail = () => {
                 labels={chartLabels}
                 title={TITLE}
                 height={380}
+                locale={locale}
+                uiLabels={dictionary?.chart}
               />
             ) : (
               <p>{baseline.loading ? 'Chargement du graphique…' : 'Aucune mesure continue à tracer.'}</p>
@@ -130,6 +148,8 @@ const PageDetail = () => {
               onColumnFiltersChange={setColumnFilters}
               onSortChange={setTableSort}
               queryHint={{ operation: 'getFactTableWithMetadata', limit: 100, structuredFilters: menuNode }}
+              locale={locale}
+              labels={dictionary?.table}
             />
           </TabPanel>
         </TabPanels>

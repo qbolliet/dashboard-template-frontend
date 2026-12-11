@@ -10,19 +10,23 @@
  * connues). Cet exemple répercute les deux dans un état React affiché sous le champ.
  *
  * @item constraint-field
+ * @item utils-locale
  */
 
 // Importation des modules
 import { useState } from 'react';
 import ConstraintField from '@/components/filter/ConstraintField/ConstraintField';
+import { intlLocaleFor } from '@/utils/locale/formats';
 
-const ConstraintFieldControlled = () => {
+const ConstraintFieldControlled = ({ locale, dictionary } = {}) => {
   const [range, setRange] = useState(null);
   const [valid, setValid] = useState(null);
 
   return (
     <>
       <ConstraintField
+        labels={{ ...dictionary?.typeAwareInput, ...dictionary?.constraintField }}
+        intlLocale={intlLocaleFor(locale)}
         valueType="float"
         rangeMode
         min={0}

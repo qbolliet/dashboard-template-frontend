@@ -4,10 +4,9 @@
 import { useState } from 'react';
 import CriterionMenu from '@/features/filter/components/CriterionMenu/CriterionMenu';
 import { useVariableMetadata, metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
-import operations from '@config/filter/operations.json';
-import { isDateFamily, isNumericFamily, resolveOperationLabels } from '@/features/filter/utils/filterTypes';
+import { isDateFamily, isNumericFamily } from '@/features/filter/utils/filterTypes';
+import { filterLabels } from '@/features/filter/utils/filterLabels';
 import { expr } from '@/features/docs/utils/serializeJsx';
-import { useDocsLocale } from '@/features/docs/providers/DocsLocaleProvider';
 
 // =================================================================
 // PLAYGROUND — CriterionMenu
@@ -127,18 +126,36 @@ const CriterionCard = ({ seed, ...rest }) => {
 };
 
 /**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The wording, operation labels and date conventions of `<CriterionMenu>`.
+ */
+export const i18n = ({ dictionary, formats, operationLabels }) => ({
+    labels: filterLabels(dictionary),
+    operationLabels,
+    intlLocale: formats.intlLocale,
+    dateMask: formats.dateMask,
+    dateOrder: formats.dateOrder,
+    firstDayOfWeek: formats.firstDayOfWeek,
+});
+
+/**
  * Live preview of the criterion-menu playground.
  *
  * @param {Object} props - Props derived from the controls.
  * @param {string} props.kind - Demo-only knob selecting the seeded variable type.
  * @param {boolean} props.lockedVariable - Disables the variable select; the preview then
  *   offers the seeded variable alone.
+ * @param {Object} props.labels - Wording of the page language (see `i18n`), like the
+ *   operation labels and the four date conventions below it.
  * @returns {JSX.Element} The rendered criterion card.
  */
 const CriterionMenuPlayground = ({
     kind, validate, footer, showLabels, showSlider, parentheses, showOperation, lockedVariable,
+    labels, operationLabels, intlLocale, dateMask, dateOrder, firstDayOfWeek,
 }) => {
-    const { locale, defaultLocale } = useDocsLocale();
     const { fields } = useVariableMetadata();
     const allVars = metadataToVariables(fields);
 
@@ -161,7 +178,12 @@ const CriterionMenuPlayground = ({
             key={kind}
             seed={SEEDS[kind]}
             variables={variables}
-            operationLabels={resolveOperationLabels(operations, locale, defaultLocale)}
+            labels={labels}
+            operationLabels={operationLabels}
+            intlLocale={intlLocale}
+            dateMask={dateMask}
+            dateOrder={dateOrder}
+            firstDayOfWeek={firstDayOfWeek}
             validate={validate}
             footer={footer}
             showLabels={showLabels}

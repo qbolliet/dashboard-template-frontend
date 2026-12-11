@@ -5,8 +5,8 @@ import { useState } from 'react';
 import MultiCriterionMenu from '@/features/filter/components/MultiCriterionMenu/MultiCriterionMenu';
 import { useVariableMetadata, metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
 import { treeToSQL } from '@/features/filter/utils/filterEngine';
-import operations from '@config/filter/operations.json';
-import { resolveOperationLabels } from '@/features/filter/utils/filterTypes';
+import { connectorsFrom } from '@/features/filter/utils/filterTypes';
+import { filterLabels } from '@/features/filter/utils/filterLabels';
 import { expr } from '@/features/docs/utils/serializeJsx';
 import { useDocsLocale } from '@/features/docs/providers/DocsLocaleProvider';
 import { localizeText } from '@/features/docs/utils/localizeText';
@@ -148,6 +148,24 @@ export const toProps = ({ maxCriteria, ...rest }) => ({
 });
 
 /**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The wording, operation labels, connectors and date conventions of
+ *   `<MultiCriterionMenu>`.
+ */
+export const i18n = ({ dictionary, formats, operationLabels }) => ({
+    labels: filterLabels(dictionary),
+    operationLabels,
+    connectorOptions: connectorsFrom(dictionary.filter),
+    intlLocale: formats.intlLocale,
+    dateMask: formats.dateMask,
+    dateOrder: formats.dateOrder,
+    firstDayOfWeek: formats.firstDayOfWeek,
+});
+
+/**
  * Live preview of the multi-criterion-menu playground.
  *
  * @param {Object} props - Props derived from the controls.
@@ -159,6 +177,8 @@ const MultiCriterionMenuPlayground = ({
     showFilter, showClause, defaultCriteria, maxCriteria,
     orientation, wrap, addMode, parentheses, showConnectors,
     validate, footer, showLabels, showOperations, showSlider, dependentValues,
+    // Langue de la page (cf. `i18n`) : libellés, opérations, connecteurs, dates.
+    labels, operationLabels, connectorOptions, intlLocale, dateMask, dateOrder, firstDayOfWeek,
 }) => {
     const { locale, defaultLocale } = useDocsLocale();
     const text = (value) => localizeText(value, locale, defaultLocale);
@@ -177,7 +197,13 @@ const MultiCriterionMenuPlayground = ({
         <>
             <MultiCriterionMenu
                 variables={variables}
-                operationLabels={resolveOperationLabels(operations, locale, defaultLocale)}
+                labels={labels}
+                operationLabels={operationLabels}
+                connectorOptions={connectorOptions}
+                intlLocale={intlLocale}
+                dateMask={dateMask}
+                dateOrder={dateOrder}
+                firstDayOfWeek={firstDayOfWeek}
                 defaultCriteria={defaultCriteria}
                 onChange={setResult}
                 maxCriteria={maxCriteria}

@@ -16,8 +16,10 @@
 import { Globe } from '@/features/globe';
 import { GLOBE_POINTS, GLOBE_ARCS, GLOBE_POINT_LABELS, GLOBE_ARC_LABELS } from '@/features/globe/sources/demoData';
 
-const GlobeSoberPoints = () => (
+const GlobeSoberPoints = ({ locale, dictionary } = {}) => (
   <Globe
+    locale={locale}
+    uiLabels={dictionary?.globe}
     points={{ data: GLOBE_POINTS, mark: 'bubble', hue: 'region', z: 'value', labels: GLOBE_POINT_LABELS }}
     arcs={{ data: GLOBE_ARCS, hue: 'mode', z: 'volume', labels: GLOBE_ARC_LABELS }}
     defaults={{ mode: 'plane' }}

@@ -46,8 +46,8 @@ const DEFAULT_LABELS = {
  *
  * @param {"integer"|"float"|"date"} [valueType] - Value type fed to TypeAwareInput.
  * @param {boolean}  [rangeMode]   - false = single value, true = low/high range.
- * @param {number|string} [min]    - Lower bound (number, or DD/MM/YYYY for dates).
- *   Takes precedence over the API-loaded bound.
+ * @param {number|string} [min]    - Lower bound. For dates, a timestamp in ms, or a
+ *   string written in the `dateOrder` order. Takes precedence over the API-loaded bound.
  * @param {number|string} [max]    - Upper bound (same format as `min`).
  * @param {number}   [step]        - Slider step (ms for dates).
  * @param {string}   [fieldName]   - API field name for `useRangeBounds`.
@@ -143,7 +143,8 @@ const ConstraintField = ({
     enabled: !!fieldName && trackScope != null,
   });
 
-  // Convertit une borne (nombre, ou date JJ/MM/AAAA) en nombre de l'axe slider
+  // Convertit une borne (nombre ou horodatage, ou date écrite dans l'ordre `dateOrder`)
+  // en nombre de l'axe slider
   const boundToNum = (b) => {
     if (b == null || b === '') return NaN;
     if (typeof b === 'number') return b;

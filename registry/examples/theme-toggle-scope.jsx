@@ -22,7 +22,7 @@ const subscribe = () => () => {};
 const useHydrated = () => useSyncExternalStore(subscribe, () => true, () => false);
 
 // La zone lit le thème de SON périmètre : elle doit être rendue sous <ThemeScope>.
-const Zone = () => {
+const Zone = ({ labels }) => {
   const { theme } = useTheme();
   const hydrated = useHydrated();
 
@@ -40,15 +40,15 @@ const Zone = () => {
         color: 'hsl(var(--color-text-primary))',
       }}
     >
-      <ThemeToggleButton />
+      <ThemeToggleButton labels={labels} />
       <span>Cette zone a son propre thème.</span>
     </section>
   );
 };
 
-const ThemeToggleScope = () => (
+const ThemeToggleScope = ({ dictionary } = {}) => (
   <ThemeScope>
-    <Zone />
+    <Zone labels={dictionary?.theme} />
   </ThemeScope>
 );
 

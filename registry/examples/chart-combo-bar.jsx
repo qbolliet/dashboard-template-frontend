@@ -22,8 +22,10 @@ const monthly = makeComboMonthly();
 // Moyenne trimestrielle du même jeu, positionnée mi-trimestre.
 const quarterly = makeComboQuarterly(monthly);
 
-const ChartComboBar = () => (
+const ChartComboBar = ({ locale, dictionary } = {}) => (
   <Chart
+    locale={locale}
+    uiLabels={dictionary?.chart}
     x="Date"
     y="Croissance"
     data={[

@@ -9,18 +9,25 @@
  * que le filtre de A laisse passer.
  *
  * @item filter
+ * @item utils-locale
  */
 
 // Importation des modules
 import { useState } from 'react';
 import MultiCriterionMenu from '@/features/filter/components/MultiCriterionMenu/MultiCriterionMenu';
+import { filterLabels } from '@/features/filter/utils/filterLabels';
+import { connectorsFrom } from '@/features/filter/utils/filterTypes';
 import { useVariableMetadata, metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
+import { formatsFor } from '@/utils/locale/formats';
 
 // Menu A : « PIB > 101 ». Menu B : un choix de pays, borné par A.
 const CRITERIA_A = [{ variable: 'gdp', operation: 'GT', value: '101', typeFamily: 'NUMBER' }];
 const CRITERIA_B = [{ variable: 'country', operation: 'IN', value: [], typeFamily: 'TEXT', isCategorical: true }];
 
-const MultiCriterionMenuBaseFilter = () => {
+const MultiCriterionMenuBaseFilter = ({ locale, dictionary, operationLabels } = {}) => {
+  // Conventions de date de la langue : masque, ordre de lecture, premier jour de semaine.
+  const { intlLocale, dateMask, dateOrder, firstDayOfWeek } = formatsFor(locale);
+
   const [filterA, setFilterA] = useState(null);
   const [filterB, setFilterB] = useState(null);
 
@@ -30,6 +37,13 @@ const MultiCriterionMenuBaseFilter = () => {
   return (
     <>
       <MultiCriterionMenu
+        labels={filterLabels(dictionary)}
+        operationLabels={operationLabels}
+        connectorOptions={connectorsFrom(dictionary?.filter)}
+        intlLocale={intlLocale}
+        dateMask={dateMask}
+        dateOrder={dateOrder}
+        firstDayOfWeek={firstDayOfWeek}
         variables={variables}
         defaultCriteria={CRITERIA_A}
         onChange={setFilterA}
@@ -39,6 +53,13 @@ const MultiCriterionMenuBaseFilter = () => {
           latent de A, ce qui permet d'enchaîner autant de menus que nécessaire. Elle est
           jointe en ET aux cartes de B ; `{ ...filterA, connector: 'OR' }` la joindrait en OU. */}
       <MultiCriterionMenu
+        labels={filterLabels(dictionary)}
+        operationLabels={operationLabels}
+        connectorOptions={connectorsFrom(dictionary?.filter)}
+        intlLocale={intlLocale}
+        dateMask={dateMask}
+        dateOrder={dateOrder}
+        firstDayOfWeek={firstDayOfWeek}
         variables={variables}
         defaultCriteria={CRITERIA_B}
         baseFilter={filterA}

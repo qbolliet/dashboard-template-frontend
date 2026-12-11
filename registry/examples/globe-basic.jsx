@@ -31,6 +31,8 @@ const ARCS = [
   { from: 'nyc', to: 'sao' },
 ];
 
-const GlobeBasic = () => <Globe points={POINTS} arcs={ARCS} height={420} />;
+const GlobeBasic = ({ locale, dictionary } = {}) => (
+  <Globe locale={locale} uiLabels={dictionary?.globe} points={POINTS} arcs={ARCS} height={420} />
+);
 
 export default GlobeBasic;

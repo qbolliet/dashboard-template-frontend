@@ -25,11 +25,16 @@
 import { Chart, ChartsFeatures as F, useFactTable } from '@/features/chart';
 import { TRANSPORT_NAME } from '@/lib/api/client';
 
-// Référence de module figée : cf. les autres exemples chart-*.jsx pour la raison
-// (stabilité d'identité requise par le React Compiler pour la prop `toolbar`).
-const toolbar = [F.zoom(), F.minimaps()];
+// Barre d'outils dans la langue de la page : les outils prennent leur libellé dans
+// l'espace `chart` du dictionnaire, et retombent sur l'anglais sans lui. Appelée dans le
+// rendu, elle garde une identité stable tant que le dictionnaire ne change pas (le React
+// Compiler la mémoïse), ce que demande la prop `toolbar` de <Chart>.
+const toolbarFor = (chartLabels) => [
+  F.zoom({ label: chartLabels?.wheelZoom }),
+  F.minimaps({ label: chartLabels?.showMinimaps }),
+];
 
-const ChartApi = () => {
+const ChartApi = ({ locale, dictionary } = {}) => {
   const { rows, fields, metadata, loading, error } = useFactTable();
 
   if (error) {
@@ -43,6 +48,8 @@ const ChartApi = () => {
   return (
     <>
       <Chart
+        locale={locale}
+        uiLabels={dictionary?.chart}
         data={rows}
         x="date_obs"
         y="gdp"
@@ -51,7 +58,7 @@ const ChartApi = () => {
         format={{ x: '%Y-%m' }}
         labels={{ x: "Date d'observation", y: 'PIB (indice)', color: 'Pays' }}
         title={`PIB par pays — getFactTableWithMetadata (${TRANSPORT_NAME})`}
-        toolbar={toolbar}
+        toolbar={toolbarFor(dictionary?.chart)}
         height={420}
       />
       {metadata && (

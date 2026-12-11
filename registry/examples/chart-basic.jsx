@@ -18,8 +18,10 @@ import { makeLineByHue } from '@/features/chart/sources/demoData';
 // les données ne dépendent d'aucun état, leur identité doit rester stable.
 const rows = makeLineByHue()[0];
 
-const ChartBasic = () => (
+const ChartBasic = ({ locale, dictionary } = {}) => (
   <Chart
+    locale={locale}
+    uiLabels={dictionary?.chart}
     data={rows}
     x="Date"
     y="PIB"

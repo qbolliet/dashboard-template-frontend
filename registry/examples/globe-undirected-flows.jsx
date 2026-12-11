@@ -17,8 +17,10 @@
 import { Globe } from '@/features/globe';
 import { GLOBE_POINTS, GLOBE_ARCS, GLOBE_ARC_LABELS, demoPointIcon } from '@/features/globe/sources/demoData';
 
-const GlobeUndirectedFlows = () => (
+const GlobeUndirectedFlows = ({ locale, dictionary } = {}) => (
   <Globe
+    locale={locale}
+    uiLabels={dictionary?.globe}
     points={{ data: GLOBE_POINTS, icon: demoPointIcon }}
     arcs={{ data: GLOBE_ARCS, mark: 'line', hue: 'mode', z: 'volume', labels: GLOBE_ARC_LABELS }}
     defaults={{ mode: 'plane', expanded: true }}

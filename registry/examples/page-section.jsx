@@ -76,7 +76,7 @@ const ARCS = [
   { from: 'allemagne', to: 'zone-euro' },
 ];
 
-const PageSection = () => (
+const PageSection = ({ locale, dictionary } = {}) => (
   <PageBody>
     <PageHeader name={SECTION.name} description={SECTION.description} />
 
@@ -87,6 +87,8 @@ const PageSection = () => (
       defaults={{ arcsDynamic: true }}
       ariaLabel={`Pages de la section ${SECTION.name}, situées sur le globe`}
       height={360}
+      locale={locale}
+      uiLabels={dictionary?.globe}
     />
 
     {/* Une navigation nommée : un lecteur d'écran la liste parmi les régions de la page. */}

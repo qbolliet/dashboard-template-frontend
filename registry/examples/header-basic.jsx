@@ -57,6 +57,8 @@ const NAVIGATION_TREE = [
 
 const navigationData = resolveNavigationTree(NAVIGATION_TREE);
 
-const HeaderBasic = () => <Header navigationData={navigationData} />;
+const HeaderBasic = ({ locale, dictionary } = {}) => (
+    <Header navigationData={navigationData} locale={locale} labels={dictionary} />
+);
 
 export default HeaderBasic;

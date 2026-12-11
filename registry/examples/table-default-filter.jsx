@@ -58,8 +58,10 @@ const DEFAULT_FILTER = {
   },
 };
 
-const TableDefaultFilter = () => (
+const TableDefaultFilter = ({ locale, dictionary } = {}) => (
   <Table
+    locale={locale}
+    labels={dictionary?.table}
     title="Indicateurs — secteur filtré"
     data={rows}
     columnsMetadata={columnsMetadata}

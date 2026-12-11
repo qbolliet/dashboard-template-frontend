@@ -20,8 +20,10 @@ import { makeAreaSeries } from '@/features/chart/sources/demoData';
 
 const rows = makeAreaSeries();
 
-const ChartComboArea = () => (
+const ChartComboArea = ({ locale, dictionary } = {}) => (
   <Chart
+    locale={locale}
+    uiLabels={dictionary?.chart}
     x="Date"
     y="Production"
     data={[

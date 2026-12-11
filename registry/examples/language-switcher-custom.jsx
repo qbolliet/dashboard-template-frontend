@@ -18,6 +18,8 @@ const LANGUAGES = [
   { code: 'de', country: 'DE', name: 'Deutsch' },
 ];
 
-const LanguageSwitcherCustom = () => <LanguageSwitcher languages={LANGUAGES} menuAlign="right" />;
+const LanguageSwitcherCustom = ({ dictionary } = {}) => (
+  <LanguageSwitcher languages={LANGUAGES} menuAlign="right" labels={dictionary?.localeSwitcher} />
+);
 
 export default LanguageSwitcherCustom;

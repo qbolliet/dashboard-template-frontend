@@ -120,6 +120,15 @@ export const toProps = ({ captions, withExport, resetDisabled, label }) => ({
 });
 
 /**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The `chart` namespace, whose keys name the shared tools.
+ */
+export const i18n = ({ dictionary }) => ({ toolLabels: dictionary.chart });
+
+/**
  * Live preview of the toolbar playground.
  *
  * @param {Object} props - Props derived from the controls.
@@ -127,9 +136,10 @@ export const toProps = ({ captions, withExport, resetDisabled, label }) => ({
  * @param {boolean} props.captions - Demo-only knob adding visible captions.
  * @param {boolean} props.withExport - Demo-only knob adding the export group.
  * @param {boolean} props.resetDisabled - Demo-only knob greying the reset tool.
+ * @param {Object} props.toolLabels - Tool wording in the page language (see `i18n`).
  * @returns {JSX.Element} A host box revealing the toolbar.
  */
-const ToolbarPlayground = ({ label, captions, withExport, resetDisabled }) => {
+const ToolbarPlayground = ({ label, captions, withExport, resetDisabled, toolLabels }) => {
     const { locale, defaultLocale } = useDocsLocale();
     const invite = localizeText(INVITE, locale, defaultLocale);
     const [tooltips, setTooltips] = useState(true);
@@ -138,13 +148,18 @@ const ToolbarPlayground = ({ label, captions, withExport, resetDisabled }) => {
 
     const groups = [
         [
-            tool(tooltipTool({ active: tooltips, onClick: () => setTooltips(!tooltips) }), 'Info'),
-            tool(resetZoomTool({ onClick: () => {}, disabled: resetDisabled }), 'Zoom'),
+            tool(tooltipTool({ active: tooltips, onClick: () => setTooltips(!tooltips), label: toolLabels.pointTooltip }), 'Info'),
+            tool(resetZoomTool({ onClick: () => {}, disabled: resetDisabled, label: toolLabels.resetZoom }), 'Zoom'),
         ],
         withExport
             ? [tool({ id: 'csv', icon: <DownloadIcon />, label: 'Exporter en CSV', onClick: () => {} }, 'CSV')]
             : [],
-        [expandTool({ expanded, onClick: () => setExpanded(!expanded) })],
+        [expandTool({
+            expanded,
+            onClick: () => setExpanded(!expanded),
+            expandLabel: toolLabels.expand,
+            collapseLabel: toolLabels.collapse,
+        })],
     ];
 
     return (

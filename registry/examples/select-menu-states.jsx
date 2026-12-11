@@ -15,7 +15,7 @@
 import { useId, useState } from 'react';
 import SelectMenu from '@/components/filter/SelectMenu/SelectMenu';
 
-const SelectMenuStates = () => {
+const SelectMenuStates = ({ dictionary } = {}) => {
   const [selection, setSelection] = useState([]);
   const loadingId = useId();
   const errorId = useId();
@@ -24,6 +24,7 @@ const SelectMenuStates = () => {
     <>
       <label htmlFor={loadingId}>Pays (chargement en cours)</label>
       <SelectMenu
+        labels={dictionary?.selectMenu}
         id={loadingId}
         options={[]}
         loading
@@ -33,6 +34,7 @@ const SelectMenuStates = () => {
       />
       <label htmlFor={errorId}>Pays (échec du chargement)</label>
       <SelectMenu
+        labels={dictionary?.selectMenu}
         id={errorId}
         options={[]}
         error

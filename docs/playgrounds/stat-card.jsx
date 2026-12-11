@@ -150,11 +150,26 @@ export const toProps = ({
 });
 
 /**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The `summaryLabel` of `<StatCard>`, and the Intl tag of the numbers.
+ */
+export const i18n = ({ dictionary, formats }) => ({
+    summaryLabel: dictionary.statCard.summary,
+    intlLocale: formats.intlLocale,
+});
+
+/**
  * Live preview of the stat-card playground.
  *
  * @param {Object} props - Props derived from the controls.
  * @returns {JSX.Element} The rendered card.
  */
-const StatCardPlayground = (props) => <StatCard {...props} />;
+const StatCardPlayground = ({ intlLocale, format, ...props }) => (
+    // Une spécification de format reçoit la langue de la page ; une fonction reste telle quelle.
+    <StatCard {...props} format={format && typeof format === 'object' ? { locale: intlLocale, ...format } : format} />
+);
 
 export default StatCardPlayground;

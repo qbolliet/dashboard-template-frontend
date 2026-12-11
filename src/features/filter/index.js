@@ -9,3 +9,4 @@ export { default as CriterionMenu } from './components/CriterionMenu/CriterionMe
 export { default as MultiCriterionMenu } from './components/MultiCriterionMenu/MultiCriterionMenu';
 export * from './utils/filterTypes';
 export * from './utils/filterEngine';
+export * from './utils/filterLabels';

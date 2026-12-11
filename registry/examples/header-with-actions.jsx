@@ -58,10 +58,12 @@ const NAVIGATION_TREE = [
 
 const navigationData = resolveNavigationTree(NAVIGATION_TREE);
 
-const HeaderWithActions = () => (
+const HeaderWithActions = ({ locale, dictionary } = {}) => (
     <Header
+        locale={locale}
+        labels={dictionary}
         navigationData={navigationData}
-        actions={<LanguageSwitcher compact menuAlign="right" />}
+        actions={<LanguageSwitcher compact menuAlign="right" labels={dictionary?.localeSwitcher} />}
     />
 );
 

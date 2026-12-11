@@ -7,12 +7,14 @@
  *
  * @item stat-card
  * @item card-grid
+ * @item utils-locale
  */
 
 // Importation des modules
 import StatCard from '@/components/ui/StatCard/StatCard';
 import CardGrid from '@/components/ui/CardGrid/CardGrid';
 import { UsersIcon, PulseIcon, ChartIcon } from '@/components/icons';
+import { intlLocaleFor } from '@/utils/locale/formats';
 
 const KPIS = [
   {
@@ -43,23 +45,28 @@ const KPIS = [
   },
 ];
 
-const StatCardGrid = () => (
-  <CardGrid perRow={3}>
-    {KPIS.map(({ title, value, format, icon, tone, badge, footerNote }) => (
-      <StatCard
-        key={title}
-        title={title}
-        value={value}
-        format={format}
-        icon={icon}
-        iconTone={tone}
-        tone={tone}
-        badge={badge}
-        footerNote={footerNote}
-        accent
-      />
-    ))}
-  </CardGrid>
-);
+const StatCardGrid = ({ locale } = {}) => {
+  // Nombres dans les conventions de la langue : séparateurs, devise, pourcent.
+  const intlLocale = intlLocaleFor(locale);
+
+  return (
+    <CardGrid perRow={3}>
+      {KPIS.map(({ title, value, format, icon, tone, badge, footerNote }) => (
+        <StatCard
+          key={title}
+          title={title}
+          value={value}
+          format={format && { ...format, locale: intlLocale }}
+          icon={icon}
+          iconTone={tone}
+          tone={tone}
+          badge={badge}
+          footerNote={footerNote}
+          accent
+        />
+      ))}
+    </CardGrid>
+  );
+};
 
 export default StatCardGrid;

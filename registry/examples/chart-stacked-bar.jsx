@@ -17,8 +17,10 @@ import { makeBarData } from '@/features/chart/sources/demoData';
 // pour que l'empilement se lise (une barre par secteur, une part par année).
 const rows = makeBarData().filter((row) => row.Scénario === 'Central' && row.Méthode === 'INSEE');
 
-const ChartStackedBar = () => (
+const ChartStackedBar = ({ locale, dictionary } = {}) => (
   <Chart
+    locale={locale}
+    uiLabels={dictionary?.chart}
     data={rows}
     x="Secteur"
     y="ValeurAjoutée"

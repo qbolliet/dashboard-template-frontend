@@ -14,11 +14,12 @@
 import { useState } from 'react';
 import SelectMenu from '@/components/filter/SelectMenu/SelectMenu';
 
-const SelectMenuMulti = () => {
+const SelectMenuMulti = ({ dictionary } = {}) => {
   const [selection, setSelection] = useState([]);
 
   return (
     <SelectMenu
+      labels={dictionary?.selectMenu}
       fieldName="indicator"
       allowMulti
       value={selection}

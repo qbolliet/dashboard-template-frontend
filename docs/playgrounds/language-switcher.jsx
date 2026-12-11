@@ -105,6 +105,15 @@ export const hint = {
 };
 
 /**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The `labels` prop of `<LanguageSwitcher>`.
+ */
+export const i18n = ({ dictionary }) => ({ labels: dictionary.localeSwitcher });
+
+/**
  * Live preview of the language-switcher playground.
  *
  * @param {Object} props - Props derived from the controls by `toProps`.

@@ -1006,6 +1006,11 @@
           "target": "~/src/features/filter/utils/filterEngine.js"
         },
         {
+          "path": "src/features/filter/utils/filterLabels.js",
+          "type": "registry:file",
+          "target": "~/src/features/filter/utils/filterLabels.js"
+        },
+        {
           "path": "src/features/filter/utils/filterTypes.js",
           "type": "registry:file",
           "target": "~/src/features/filter/utils/filterTypes.js"
@@ -2439,11 +2444,6 @@
           "target": "~/src/page-templates/utils/deriveEncoding.js"
         },
         {
-          "path": "src/page-templates/utils/filterLabels.js",
-          "type": "registry:file",
-          "target": "~/src/page-templates/utils/filterLabels.js"
-        },
-        {
           "path": "src/page-templates/utils/rowsExtent.js",
           "type": "registry:file",
           "target": "~/src/page-templates/utils/rowsExtent.js"
@@ -3641,7 +3641,8 @@
       "dependencies": [],
       "registryDependencies": [
         "calendar-month",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4015,7 +4016,8 @@
       "dependencies": [],
       "registryDependencies": [
         "constraint-field",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4037,7 +4039,8 @@
       "dependencies": [],
       "registryDependencies": [
         "constraint-field",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4055,11 +4058,12 @@
       "name": "constraint-field-date-range",
       "type": "registry:block",
       "title": "Plage de dates avec calendrier double et curseur partagé",
-      "description": "`valueType=\"date\"` combiné à `rangeMode` compose un unique calendrier double (une plage \"JJ/MM/AAAA → JJ/MM/AAAA\") ; le slider projette les deux bornes sur un axe en millisecondes (pas par défaut : un jour). `min`/`max` acceptent le même format JJ/MM/AAAA que la saisie manuelle.",
+      "description": "`valueType=\"date\"` combiné à `rangeMode` compose un unique calendrier double (une plage « date → date », écrite selon `dateMask`) ; le slider projette les deux bornes sur un axe en millisecondes (pas par défaut : un jour). `min`/`max` acceptent une date écrite dans l'ordre `dateOrder`, ou un horodatage en millisecondes, qui ne dépend d'aucune langue.",
       "dependencies": [],
       "registryDependencies": [
         "constraint-field",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4081,7 +4085,8 @@
       "dependencies": [],
       "registryDependencies": [
         "constraint-field",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4103,7 +4108,8 @@
       "dependencies": [],
       "registryDependencies": [
         "constraint-field",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4125,7 +4131,8 @@
       "dependencies": [],
       "registryDependencies": [
         "filter",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4147,7 +4154,8 @@
       "dependencies": [],
       "registryDependencies": [
         "filter",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4169,7 +4177,8 @@
       "dependencies": [],
       "registryDependencies": [
         "filter",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4905,7 +4914,8 @@
       "dependencies": [],
       "registryDependencies": [
         "filter",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4927,7 +4937,8 @@
       "dependencies": [],
       "registryDependencies": [
         "filter",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4949,7 +4960,8 @@
       "dependencies": [],
       "registryDependencies": [
         "filter",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4971,7 +4983,8 @@
       "dependencies": [],
       "registryDependencies": [
         "filter",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -4997,7 +5010,8 @@
         "pages",
         "table",
         "tabs",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5284,7 +5298,8 @@
       "registryDependencies": [
         "card-grid",
         "stat-card",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5306,7 +5321,8 @@
       "dependencies": [],
       "registryDependencies": [
         "stat-card",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5328,7 +5344,8 @@
       "dependencies": [],
       "registryDependencies": [
         "stat-card",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5351,7 +5368,8 @@
       "registryDependencies": [
         "card-grid",
         "stat-card",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5374,7 +5392,8 @@
       "registryDependencies": [
         "card-grid",
         "stat-card",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5396,7 +5415,8 @@
       "dependencies": [],
       "registryDependencies": [
         "stat-card",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5486,7 +5506,8 @@
       "registryDependencies": [
         "badge",
         "table",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5597,7 +5618,8 @@
       "registryDependencies": [
         "filter",
         "table",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5757,7 +5779,8 @@
       "registryDependencies": [
         "chart",
         "tabs",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5912,7 +5935,8 @@
       "dependencies": [],
       "registryDependencies": [
         "tokens-global",
-        "type-aware-input"
+        "type-aware-input",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5956,7 +5980,8 @@
       "dependencies": [],
       "registryDependencies": [
         "tokens-global",
-        "type-aware-input"
+        "type-aware-input",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5978,7 +6003,8 @@
       "dependencies": [],
       "registryDependencies": [
         "tokens-global",
-        "type-aware-input"
+        "type-aware-input",
+        "utils-locale"
       ],
       "files": [
         {

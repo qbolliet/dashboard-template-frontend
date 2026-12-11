@@ -21,20 +21,25 @@ const rows = makeBarData();
 // Bornes d'IC alignées sur (Secteur, Année) — indépendantes de Scénario/Méthode.
 const ci = makeBarCI();
 
-// Référence de module figée : une nouvelle identité de tableau à chaque rendu
-// empêcherait le React Compiler d'éviter le re-rendu du <Chart>.
-const toolbar = [
+// Barre d'outils dans la langue de la page : les outils prennent leur libellé dans
+// l'espace `chart` du dictionnaire, et retombent sur l'anglais sans lui. Appelée dans le
+// rendu, elle garde une identité stable tant que le dictionnaire ne change pas (le React
+// Compiler la mémoïse), ce que demande la prop `toolbar` de <Chart>.
+const toolbarFor = (chartLabels) => [
   F.confidenceInterval({
     data: ci, below: ['lo1', 'lo2'], above: ['hi1', 'hi2'], fill: 'line',
-    labels: { legend: 'Intervalle', bands: ['±1', '±2'] },
+    label: chartLabels?.confidenceIntervals,
+    labels: { legend: chartLabels?.interval, bands: ['±1', '±2'] },
   }),
   F.normalize({ value: 'Industrie', draggable: true, color: '#7C4DBE', dash: '5 4', label: '100' }),
-  F.zoom(),
-  F.minimaps(),
+  F.zoom({ label: chartLabels?.wheelZoom }),
+  F.minimaps({ label: chartLabels?.showMinimaps }),
 ];
 
-const ChartBarFull = () => (
+const ChartBarFull = ({ locale, dictionary } = {}) => (
   <Chart
+    locale={locale}
+    uiLabels={dictionary?.chart}
     data={rows}
     x="Secteur"
     y="ValeurAjoutée"
@@ -43,7 +48,7 @@ const ChartBarFull = () => (
     maxLabelLength={{ x: 14 }}
     labels={{ x: 'Secteur (NAF A06)', y: 'Valeur ajoutée (Md€)', color: 'Année', style: 'Scénario', marker: 'Méthode' }}
     title="Valeur ajoutée brute par secteur"
-    toolbar={toolbar}
+    toolbar={toolbarFor(dictionary?.chart)}
     height={440}
   />
 );

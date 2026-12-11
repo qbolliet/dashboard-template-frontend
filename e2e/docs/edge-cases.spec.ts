@@ -76,8 +76,22 @@ test.describe('Table — lignes vides / branchement API', () => {
   test('data=[] affiche le message de remplacement', async ({ page }) => {
     await page.goto('/fr/features/table');
     const frame = previewFrame(page, 'Aucune ligne');
-    await expect(frame.getByText('No row matches the filters.')).toBeVisible();
+    await expect(frame.getByText('Aucune ligne ne correspond aux filtres.')).toBeVisible();
   });
+
+  // L'aperçu reçoit la langue de la page : le même exemple parle français sur /fr et
+  // anglais sur /en, son contenu (titre « Catalogue des indicateurs ») restant tel quel.
+  for (const [locale, message] of [
+    ['fr', 'Aucune ligne ne correspond aux filtres.'],
+    ['en', 'No row matches the filters.'],
+  ] as const) {
+    test(`le message vide suit la langue de la page (/${locale})`, async ({ page }) => {
+      await page.goto(`/${locale}/features/table`);
+      const frame = previewFrame(page, 'Aucune ligne');
+      await expect(frame.getByText(message)).toBeVisible();
+      await expect(frame.getByText('Catalogue des indicateurs')).toBeVisible();
+    });
+  }
 
   test('la branche succès rend des lignes', async ({ page }) => {
     await page.goto('/fr/features/table');

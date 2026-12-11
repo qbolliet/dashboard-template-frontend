@@ -18,8 +18,10 @@
 import { Globe } from '@/features/globe';
 import { GLOBE_POINTS, GLOBE_ARCS, GLOBE_ARC_LABELS, demoPointIcon } from '@/features/globe/sources/demoData';
 
-const GlobeArcHue = () => (
+const GlobeArcHue = ({ locale, dictionary } = {}) => (
   <Globe
+    locale={locale}
+    uiLabels={dictionary?.globe}
     points={{ data: GLOBE_POINTS, icon: demoPointIcon }}
     arcs={{ data: GLOBE_ARCS, hue: ['mode', 'kind'], z: 'volume', labels: GLOBE_ARC_LABELS }}
     defaults={{ mode: 'plane' }}

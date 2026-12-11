@@ -4,6 +4,7 @@
 import { Suspense, use, useState } from 'react';
 import { PLAYGROUND_MODULES } from '@docs/playgrounds';
 import { interpolate } from '@/utils/i18n/interpolate';
+import { formatsFor } from '@/utils/locale/formats';
 import { serializeJsx, unwrapExpr, defaultsOf } from '../../utils/serializeJsx';
 import { localizeText } from '../../utils/localizeText';
 import { useDocsLocale } from '../../providers/DocsLocaleProvider';
@@ -34,6 +35,14 @@ import './ComponentPlayground.scss';
 // marques), d'où le `toProps` du schéma : c'est SON résultat qui part au rendu et au
 // sérialiseur. La règle « les props à leur défaut sont omises » s'applique donc dans
 // l'espace des props, en comparant à `toProps(défauts)`.
+//
+// LANGUE DE LA PAGE — l'export facultatif `i18n` d'un schéma reçoit
+// `{ locale, dictionary, formats, operationLabels }` et rend les props de langue du
+// composant (`labels`, `locale`, `intlLocale`…). Elles sont injectées AU RENDU seulement,
+// sous les props des contrôles : une prop dérivée des contrôles l'emporte, sauf si sa
+// valeur rendue est `undefined` (une `expr('operationLabels', undefined)` n'écrit que du
+// code). Elles ne passent jamais par le sérialiseur : le code généré montre les props
+// explorées, pas l'habillage que la documentation ajoute pour parler la langue de la page.
 
 // Promesses de chargement mémorisées : `use()` exige une promesse STABLE entre les
 // rendus, sinon chaque re-rendu (donc chaque frappe dans un contrôle) relancerait une
@@ -63,8 +72,8 @@ const loadPlayground = (name) => {
  */
 const PlaygroundBody = ({ name }) => {
     const schema = use(loadPlayground(name));
-    const { controls: schemaControls, scaffold, toProps, default: Render, hint, frame } = schema;
-    const { locale, defaultLocale, labels } = useDocsLocale();
+    const { controls: schemaControls, scaffold, toProps, default: Render, hint, frame, i18n } = schema;
+    const { locale, defaultLocale, labels, dictionary, operationLabels } = useDocsLocale();
 
     // Valeurs par défaut TEXTUELLES déclarées `{ fr, en }` (un titre de démonstration) :
     // résolues dans la langue de la page AVANT d'entrer dans l'état et dans le code
@@ -87,6 +96,14 @@ const PlaygroundBody = ({ name }) => {
 
     const code = serializeJsx(scaffold, props, defaults);
 
+    // Props de langue, hors du code généré (cf. en-tête), puis les props des contrôles
+    // dont la valeur rendue existe.
+    const localeProps = i18n?.({ locale, dictionary, formats: formatsFor(locale), operationLabels }) ?? {};
+    const renderProps = { ...localeProps };
+    for (const [key, value] of Object.entries(unwrapExpr(props))) {
+        if (value !== undefined) renderProps[key] = value;
+    }
+
     return (
         <section className="doc-playground" aria-label={interpolate(labels.playground.label, { component: scaffold.component })}>
             <PlaygroundControlPanel
@@ -98,7 +115,7 @@ const PlaygroundBody = ({ name }) => {
             <PreviewFrame label={interpolate(labels.playground.render, { component: scaffold.component })} style={frame}>
                 {/* unwrapExpr : les valeurs marquées par expr() sortent verbatim dans le
                     code mais doivent arriver au composant sous leur forme réelle. */}
-                <Render {...unwrapExpr(props)} />
+                <Render {...renderProps} />
             </PreviewFrame>
 
             <DocsCodeBlock

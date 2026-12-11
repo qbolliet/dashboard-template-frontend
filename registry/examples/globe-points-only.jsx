@@ -15,8 +15,10 @@
 import { Globe } from '@/features/globe';
 import { GLOBE_POINTS, demoPointIcon } from '@/features/globe/sources/demoData';
 
-const GlobePointsOnly = () => (
+const GlobePointsOnly = ({ locale, dictionary } = {}) => (
   <Globe
+    locale={locale}
+    uiLabels={dictionary?.globe}
     points={{ data: GLOBE_POINTS, icon: demoPointIcon }}
     defaults={{ rotate: false }}
     toolbar={['mode', 'points', 'rotate', 'wheelZoom', 'resetZoom', 'tooltips']}

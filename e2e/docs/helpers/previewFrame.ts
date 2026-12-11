@@ -30,9 +30,13 @@ export function playgroundFrame(page: Page, componentName: string): Locator {
   return page.getByRole('figure', { name: `Rendu — ${componentName}`, exact: true });
 }
 
-/** Locates a `<ComponentPreview name="…">`'s preview frame by a substring of its example title. */
+/**
+ * Locates a `<ComponentPreview name="…">`'s preview frame by a substring of its example title.
+ * The frame is named in the page language (`Aperçu — …` on /fr, `Preview — …` on /en); the
+ * title itself comes from the example's header and is never translated.
+ */
 export function previewFrame(page: Page, titleSubstring: string): Locator {
-  return page.getByRole('figure', { name: new RegExp(`Aperçu — .*${titleSubstring}`) });
+  return page.getByRole('figure', { name: new RegExp(`(?:Aperçu|Preview) — .*${titleSubstring}`) });
 }
 
 /**

@@ -170,7 +170,7 @@ const DragBar = ({
           style={{ cursor }} onPointerDown={onPointerDown}
           tabIndex={0} role="slider" onKeyDown={onKeyDown}
           aria-orientation={isX ? 'horizontal' : 'vertical'}
-          aria-label={label != null ? String(label) : 'Curseur'}
+          aria-label={label != null ? String(label) : 'Cursor'}
           {...ariaProps}
         />
       )}

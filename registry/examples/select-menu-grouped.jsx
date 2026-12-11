@@ -17,11 +17,12 @@
 import { useState } from 'react';
 import SelectMenu from '@/components/filter/SelectMenu/SelectMenu';
 
-const SelectMenuGrouped = () => {
+const SelectMenuGrouped = ({ dictionary } = {}) => {
   const [selection, setSelection] = useState([]);
 
   return (
     <SelectMenu
+      labels={dictionary?.selectMenu}
       fieldName="country"
       value={selection}
       onChange={setSelection}

@@ -60,7 +60,7 @@ export const scaffold = {
         "import TypeAwareInput from '@/components/filter/TypeAwareInput/TypeAwareInput';",
     ],
     dataCode: `// \`value\` est un état contrôlé ; sa forme dépend d'inputType/dateMode (chaîne
-// simple, ou "JJ/MM/AAAA → JJ/MM/AAAA" en plage de dates).
+// simple, ou « date → date » en plage de dates, écrite selon dateMask).
 const [value, setValue] = useState('');`,
     always: ['value', 'onChange'],
 };
@@ -104,9 +104,10 @@ export const toProps = (values) => ({
  * @param {string} props.inputType - Expected value type.
  * @param {string} props.dateMode - Date selection mode (date type only).
  * @param {boolean} props.validate - Whether real-time validation feedback is enabled.
+ * @param {Object} props.localeProps - Wording and date conventions of the page language.
  * @returns {JSX.Element} The rendered input.
  */
-const TypeAwareInputCard = ({ inputType, dateMode, validate }) => {
+const TypeAwareInputCard = ({ inputType, dateMode, validate, ...localeProps }) => {
     const [value, setValue] = useState('');
 
     return (
@@ -114,10 +115,26 @@ const TypeAwareInputCard = ({ inputType, dateMode, validate }) => {
             inputType={inputType}
             dateMode={dateMode}
             validate={validate}
+            {...localeProps}
             value={value}
             onChange={setValue} />
     );
 };
+
+/**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The wording and the date conventions of `<TypeAwareInput>`.
+ */
+export const i18n = ({ dictionary, formats }) => ({
+    labels: { ...dictionary.calendar, ...dictionary.typeAwareInput },
+    intlLocale: formats.intlLocale,
+    dateMask: formats.dateMask,
+    dateOrder: formats.dateOrder,
+    firstDayOfWeek: formats.firstDayOfWeek,
+});
 
 /**
  * Live preview of the type-aware-input playground.
@@ -126,8 +143,13 @@ const TypeAwareInputCard = ({ inputType, dateMode, validate }) => {
  * @param {string} props.inputType - Expected value type, also the remount key.
  * @returns {JSX.Element} The rendered input card.
  */
-const TypeAwareInputPlayground = ({ inputType, dateMode, validate }) => (
-    <TypeAwareInputCard key={inputType} inputType={inputType} dateMode={dateMode} validate={validate} />
+const TypeAwareInputPlayground = ({ inputType, dateMode, validate, ...localeProps }) => (
+    <TypeAwareInputCard
+        key={inputType}
+        inputType={inputType}
+        dateMode={dateMode}
+        validate={validate}
+        {...localeProps} />
 );
 
 export default TypeAwareInputPlayground;

@@ -217,6 +217,15 @@ export const toProps = (values) => {
 };
 
 /**
+ * Language props of the preview, injected at render and absent from the generated code.
+ *
+ * @param {Object} context - Language of the documentation page (`locale`, `dictionary`,
+ *   `formats`, `operationLabels`).
+ * @returns {Object} The `locale` and `uiLabels` props of `<Globe>`.
+ */
+export const i18n = ({ locale, dictionary }) => ({ locale, uiLabels: dictionary.globe });
+
+/**
  * Live preview of the globe playground.
  *
  * @param {Object} props - Props derived from the controls: the two layer specs
