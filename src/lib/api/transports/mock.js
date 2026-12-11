@@ -63,7 +63,7 @@ export async function mockTransport({ operationName, variables = {} }) {
   const rootField = OPERATIONS[operationName];
 
   if (!rootField) {
-    throw new Error(`Transport mock : aucune fixture pour l'opération « ${operationName} ».`);
+    throw new Error(`Mock transport: no fixture for operation "${operationName}".`);
   }
 
   return { [rootField]: resolvers[rootField](variables) };

@@ -50,7 +50,7 @@ async function downloadReleaseSchema(ref) {
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(
-        `asset introuvable (${url} → HTTP ${response.status}) ; "gh release download" a aussi échoué : ${String(ghError.message).split('\n')[0]}`,
+        `asset not found (${url} → HTTP ${response.status}); "gh release download" also failed: ${String(ghError.message).split('\n')[0]}`,
       );
     }
     return response.text();
@@ -66,10 +66,10 @@ async function main() {
   if (localPath) {
     const resolved = path.resolve(process.cwd(), localPath);
     sdl = fs.readFileSync(resolved, 'utf8');
-    origin = `source locale ${localPath}`;
+    origin = `local source ${localPath}`;
   } else {
     sdl = await downloadReleaseSchema(ref);
-    origin = `release ${ref} de ${REPO}`;
+    origin = `release ${ref} of ${REPO}`;
   }
 
   // Un SDL tronqué ou une page d'erreur HTML ne doit jamais remplacer la copie saine.
@@ -85,7 +85,7 @@ async function main() {
   ].join('\n');
 
   fs.writeFileSync(OUTPUT_PATH, `${header}${sdl}`, 'utf8');
-  console.log(`sync-schema: scripts/schema.graphql écrit (${origin}).`);
+  console.log(`sync-schema: scripts/schema.graphql written (${origin}).`);
 }
 
 main().catch((error) => {

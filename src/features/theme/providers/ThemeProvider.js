@@ -15,9 +15,9 @@ import {
 /**
  * Theme context shared by the site-wide provider and by local scopes.
  *
- * Exporté pour que ThemeScope (providers/ThemeScope.js) fournisse CE MÊME contexte avec une
- * valeur locale : tout descendant qui appelle `useTheme()` lit alors le thème du scope le
- * plus proche, sans savoir s'il est dans un cadre d'aperçu ou dans la page.
+ * Exported so that ThemeScope (providers/ThemeScope.js) provides THIS SAME context with a
+ * local value: any descendant calling `useTheme()` then reads the theme of the nearest
+ * scope, without knowing whether it sits in a preview frame or in the page.
  *
  * @type {React.Context<Object|undefined>}
  */
@@ -41,10 +41,12 @@ export const ThemeContext = createContext();
 // ET l'attribut. Elle est écrite sur le chemin du GESTE (runThemeTransition).
 
 /**
- * Provider pour la gestion des thèmes de l'application
- * Gère le changement entre thème clair et sombre avec persistance dans le localStorage
- * 
- * @param {Object} children - Les composants enfants
+ * Provider of the application theme.
+ *
+ * Switches between the light and dark themes, persisted in localStorage.
+ *
+ * @param {Object} props - Component props.
+ * @param {React.ReactNode} props.children - Child components.
  */
 export const ThemeProvider = ({ children }) => {
     // Thème courant : lu depuis le DOM, jamais copié dans un état local.
@@ -135,13 +137,14 @@ export const ThemeProvider = ({ children }) => {
     };
 
     /**
-     * Définir un thème spécifique
-     * @param {string} newTheme - Le nouveau thème ('light' ou 'dark')
-     * @param {boolean} [persist] - Mémoriser le choix (défaut : oui, c'est un choix explicite).
+     * Sets a specific theme.
+     *
+     * @param {string} newTheme - The new theme ('light' or 'dark').
+     * @param {boolean} [persist] - Whether to remember the choice (default: yes, it is explicit).
      */
     const setSpecificTheme = (newTheme, persist = true) => {
         if (newTheme !== 'light' && newTheme !== 'dark') {
-            console.warn('Thème non valide. Utilisez "light" ou "dark".');
+            console.warn('Invalid theme. Use "light" or "dark".');
             return;
         }
 
@@ -169,7 +172,7 @@ export const ThemeProvider = ({ children }) => {
     }, []);
 
     /**
-     * Détecter si le thème système a changé et l'adapter si aucun thème manuel n'est défini
+     * Follows system theme changes as long as no theme was chosen manually.
      */
     const syncWithSystemTheme = () => {
         if (typeof window === 'undefined') return;
@@ -244,15 +247,16 @@ export const ThemeProvider = ({ children }) => {
 };
 
 /**
- * Hook pour utiliser le contexte de thème
- * @returns {Object} Contexte du thème avec toutes les fonctions utiles
+ * Reads the theme context.
+ *
+ * @returns {Object} The theme context, with its helper functions.
  */
 export const useTheme = () => {
     const context = useContext(ThemeContext);
     
     if (context === undefined) {
         throw new Error(
-            'useTheme doit être utilisé dans un composant enfant de ThemeProvider'
+            'useTheme must be used within a child component of ThemeProvider'
         );
     }
     

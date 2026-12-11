@@ -199,7 +199,7 @@ describe('résolveurs mock', () => {
   });
 
   it("rejette une colonne inconnue et une colonne de libellés qui n'en est pas une", () => {
-    expect(() => resolvers.getFieldStats({ fieldName: 'nope' })).toThrow(/inconnue/);
+    expect(() => resolvers.getFieldStats({ fieldName: 'nope' })).toThrow(/Unknown column/);
     expect(() => resolvers.getSelectOptions({ fieldName: 'sector', labelField: 'region_label' })).toThrow();
   });
 

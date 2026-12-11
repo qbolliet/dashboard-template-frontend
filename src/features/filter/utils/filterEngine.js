@@ -440,7 +440,7 @@ export function connectorOf(input, fallback = 'AND') {
   if (FILTER_CONNECTORS.includes(connector)) return connector;
   // Connecteur inconnu : refusé par l'API, on retombe sur le défaut (signalé en dev)
   if (process.env.NODE_ENV !== 'production') {
-    console.warn(`[connectorOf] connecteur « ${connector} » non reconnu, remplacé par ${fallback}.`);
+    console.warn(`[connectorOf] unrecognised connector "${connector}", replaced with ${fallback}.`);
   }
   return fallback;
 }
@@ -495,7 +495,7 @@ export function asFilterNode(input, { dateOrder = DEFAULT_DATE_ORDER } = {}) {
   }
   // Forme inconnue : aucun filtre plutôt qu'une requête refusée par l'API, signalée en dev
   if (process.env.NODE_ENV !== 'production') {
-    console.warn('[asFilterNode] forme de filtre non reconnue, ignorée :', input);
+    console.warn('[asFilterNode] unrecognised filter shape, ignored:', input);
   }
   return null;
 }

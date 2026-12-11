@@ -106,8 +106,8 @@ const conflict = (message) => { conflicts.push(message); };
 /**
  * Finds the delimiter closing the one that opens at `start`.
  *
- * Comptage de profondeur plutôt qu'expression régulière : les types du dépôt
- * imbriquent les accolades sur plusieurs niveaux et plusieurs lignes.
+ * Counts depth rather than using a regular expression: the types in this repository
+ * nest braces over several levels and several lines.
  *
  * @param {string} text - Text to scan.
  * @param {number} start - Index of the opening delimiter.
@@ -151,8 +151,8 @@ const defaultSeparatorIndex = (text) => {
 /**
  * Collapses a docblock fragment to a single line.
  *
- * Le retour à la ligne d'une docstring est un accident de largeur de colonne, pas
- * une intention : dans une cellule de tableau il doit disparaître.
+ * A line break in a docstring is an accident of column width, not an intention: it
+ * must disappear inside a table cell.
  *
  * @param {string} text - Raw fragment.
  * @returns {string} The fragment on one line, trimmed.
@@ -162,9 +162,8 @@ const collapse = (text) => text.replace(/\s+/g, ' ').trim();
 /**
  * Splits a docblock into its leading description and its tags.
  *
- * Une balise commence à une ligne débutant par `@` ; tout ce qui suit lui appartient
- * jusqu'à la balise suivante — c'est ainsi que les types et les descriptions
- * multilignes restent entiers.
+ * A tag starts on a line beginning with `@`; everything after it belongs to it up to
+ * the next tag, which keeps multi-line types and descriptions whole.
  *
  * @param {string} raw - The docblock text, as react-docgen returns it.
  * @returns {{description: string, tags: Array<{tag: string, body: string}>}} The split.
@@ -269,9 +268,8 @@ const readPropName = (raw) => {
 /**
  * Lists the component files the registry distributes, mapped to their item.
  *
- * Les items d'EXEMPLE sont écartés : `registry/examples/chart-hue.jsx` est une
- * démonstration d'usage, pas une unité réutilisable, et sa « table de props » serait
- * systématiquement vide.
+ * EXAMPLE items are left out: `registry/examples/chart-hue.jsx` is a usage demo, not a
+ * reusable unit, and its props table would always be empty.
  *
  * @returns {Map<string, string[]>} Repository-relative .jsx path → item names.
  */
@@ -297,10 +295,10 @@ const listComponentFiles = () => {
 /**
  * Builds the react-docgen handler that records the destructured signature.
  *
- * Enregistrer chaque clé par `getPropDescriptor` suffirait à faire exister la prop,
- * mais react-docgen élague en fin de course tout descripteur sans type ni valeur par
- * défaut : la liste est donc AUSSI posée telle quelle sous une clé personnalisée, que
- * `toObject()` recopie sans y toucher.
+ * Registering each key through `getPropDescriptor` would be enough to create the prop,
+ * but react-docgen eventually prunes any descriptor with neither type nor default
+ * value: the list is therefore ALSO stored as is under a custom key, which
+ * `toObject()` copies untouched.
  *
  * @returns {Function} A react-docgen handler.
  */
@@ -368,7 +366,7 @@ const buildComponent = (docgen, file, items) => {
 
         const parsed = parseParamTag(tag.body);
         if (!parsed) {
-            conflict(`${file} — ${docgen.displayName} : balise @param illisible (« ${collapse(tag.body).slice(0, 60)}… »).`);
+            conflict(`${file} — ${docgen.displayName}: unreadable @param tag ("${collapse(tag.body).slice(0, 60)}…").`);
             continue;
         }
 
@@ -382,7 +380,7 @@ const buildComponent = (docgen, file, items) => {
             // Un nom SOUS le namespace `props.` affirme l'existence d'une prop : s'il
             // n'est pas dans la signature, la docstring a survécu à la prop.
             if (prefixed && docgen.destructured) {
-                conflict(`${file} — ${docgen.displayName} : \`${name}\` est documentée mais absente de la signature.`);
+                conflict(`${file} — ${docgen.displayName}: \`${name}\` is documented but absent from the signature.`);
             }
             // Un nom PLAT qui ne correspond à rien documente autre chose qu'une prop —
             // le `ref` de TopbarToggleButton, typiquement. Silence volontaire.
@@ -404,7 +402,7 @@ const buildComponent = (docgen, file, items) => {
         const fromDoc = parsed?.defaultValue ?? null;
 
         if (fromCode !== null && fromDoc !== null && collapse(fromCode) !== collapse(fromDoc)) {
-            conflict(`${file} — ${docgen.displayName} : \`${name}\` vaut \`${fromCode}\` par défaut, la docstring annonce \`${fromDoc}\`.`);
+            conflict(`${file} — ${docgen.displayName}: \`${name}\` defaults to \`${fromCode}\`, the docstring says \`${fromDoc}\`.`);
         }
 
         return {
@@ -480,7 +478,7 @@ async function main() {
             // Deux composants de même nom se masqueraient l'un l'autre dans la table :
             // `<PropsTable name="…">` n'a que le nom pour les distinguer.
             if (origins.has(name)) {
-                conflict(`Nom de composant en double : \`${name}\` est défini dans ${origins.get(name)} et dans ${file}. Le second est ignoré.`);
+                conflict(`Duplicate component name: \`${name}\` is defined in ${origins.get(name)} and in ${file}. The second one is ignored.`);
                 continue;
             }
             origins.set(name, file);
@@ -508,13 +506,13 @@ async function main() {
 
     // ===== RAPPORT =====
     console.log(
-        `${path.relative(PROJECT_ROOT, OUTPUT_PATH).replace(/\\/g, '/')} : `
-        + `${Object.keys(sorted).length} composants, ${propCount} props `
-        + `(${fileCount} fichiers analysés, ${skipped} sans composant).`,
+        `${path.relative(PROJECT_ROOT, OUTPUT_PATH).replace(/\\/g, '/')}: `
+        + `${Object.keys(sorted).length} components, ${propCount} props `
+        + `(${fileCount} files parsed, ${skipped} without a component).`,
     );
 
     if (checklist.length > 0) {
-        console.log(`\nProps sans description — ${undocumentedCount} sur ${propCount} :`);
+        console.log(`\nProps without a description — ${undocumentedCount} of ${propCount}:`);
         for (const entry of checklist.sort((a, b) => b.props.length - a.props.length)) {
             console.log(`  ${entry.name} (${entry.file})`);
             console.log(`    ${entry.props.join(', ')}`);
@@ -522,11 +520,11 @@ async function main() {
     }
 
     if (conflicts.length > 0) {
-        console.log(`\nIncohérences entre le code et les docstrings — ${conflicts.length} :`);
+        console.log(`\nMismatches between code and docstrings — ${conflicts.length}:`);
         for (const message of conflicts) console.log(`  • ${message}`);
 
         if (STRICT) {
-            console.error('\nÉchec : --strict refuse toute docstring en contradiction avec le code.');
+            console.error('\nFailed: --strict rejects any docstring that contradicts the code.');
             process.exitCode = 1;
         }
     }

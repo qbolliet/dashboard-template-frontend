@@ -172,7 +172,7 @@ const GeneratedPage = async ({ params }) => {
         // est une erreur de configuration, pas une URL erronée — elle doit être visible
         // dans la sortie de `next build` plutôt que silencieuse.
         console.error(
-            `[pageTypes] type « ${node.type} » absent du registre pour ${path} — page introuvable.`,
+            `[pageTypes] type "${node.type}" missing from the registry for ${path} — page not found.`,
         );
         notFound();
     }

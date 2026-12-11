@@ -108,6 +108,6 @@ describe('<MultiChart defaultZoom>', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { container } = renderMulti({ data: sets(12), defaultZoom: { y: [10, 12] } });
     expect(plotted(container)).toBe(12);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('spec y ignorée'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('y spec ignored'));
   });
 });

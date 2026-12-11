@@ -92,7 +92,7 @@ const writeFile = (repoPath, contents) => {
   fs.writeFileSync(absolute, contents, 'utf8');
 };
 
-/** Comparaison structurelle stable — sert au contrôle de péremption. */
+/** Stable structural comparison, used by the staleness check. */
 const stableStringify = (value) => {
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
   if (value && typeof value === 'object') {
@@ -111,16 +111,15 @@ const sortedUnique = (values) => [...new Set(values)].sort();
 // =====================================================================
 
 /**
- * Traduit le type d'unité de l'inventaire en type d'item shadcn.
+ * Maps an inventory unit type to a shadcn item type.
  *
- * Les trois types imposés par la consigne (`registry:ui` pour src/components/,
- * `registry:block` pour les features, `registry:file` pour les tokens) ne
- * couvrent pas les unités `lib` de l'inventaire : on les répartit entre
- * `registry:hook` et `registry:lib`, qui sont les types idiomatiques.
+ * The three base types (`registry:ui` for src/components/, `registry:block` for
+ * features, `registry:file` for tokens) do not cover the `lib` units of the inventory:
+ * those are split between `registry:hook` and `registry:lib`, the idiomatic types.
  *
- * @param {string} name - Nom de l'unité.
- * @param {string} unitType - Type d'unité (`component`, `feature`, `lib`, `tokens`).
- * @returns {string} Le type d'item shadcn.
+ * @param {string} name - Unit name.
+ * @param {string} unitType - Unit type (`component`, `feature`, `lib`, `tokens`).
+ * @returns {string} The shadcn item type.
  */
 const itemTypeOf = (name, unitType) => {
   if (unitType === 'component') return 'registry:ui';
@@ -130,13 +129,13 @@ const itemTypeOf = (name, unitType) => {
 };
 
 /**
- * Construit l'entrée `files` d'un fichier du dépôt.
+ * Builds the `files` entry of a repository file.
  *
- * Le `target` reproduit le chemin source à l'identique sous `~/` (racine du
- * projet consommateur) : c'est la condition d'universalité, et la seule façon
- * de garder intacts les imports `@/features/...` entre les fichiers installés.
+ * `target` mirrors the source path under `~/` (the root of the consuming project):
+ * this is what makes the item universal, and the only way to keep the
+ * `@/features/...` imports between installed files intact.
  *
- * @param {string} repoPath - Chemin du fichier, relatif à la racine du dépôt.
+ * @param {string} repoPath - File path, relative to the repository root.
  * @returns {{path: string, type: string, target: string}}
  */
 const fileEntry = (repoPath) => ({
@@ -146,12 +145,12 @@ const fileEntry = (repoPath) => ({
 });
 
 /**
- * Dérive la partie mécanique d'un item depuis une unité de l'inventaire.
+ * Derives the mechanical part of an item from an inventory unit.
  *
- * @param {string} name - Nom de l'unité.
- * @param {Object} unit - Unité telle que produite par build-inventory.js.
- * @param {string[]} warnings - Collecteur d'avertissements non fatals.
- * @returns {Object} Les champs dérivés de l'item.
+ * @param {string} name - Unit name.
+ * @param {Object} unit - Unit as produced by build-inventory.js.
+ * @param {string[]} warnings - Collector of non-fatal warnings.
+ * @returns {Object} The derived fields of the item.
  */
 const deriveUnitItem = (name, unit, warnings) => {
   const files = unit.files.map((file) => fileEntry(file.path));
@@ -162,7 +161,7 @@ const deriveUnitItem = (name, unit, warnings) => {
   for (const asset of unit.assets) {
     const repoPath = `public${asset}`;
     if (!fs.existsSync(toAbsolute(repoPath))) {
-      warnings.push(`${name} : ressource référencée mais absente — ${repoPath}`);
+      warnings.push(`${name}: referenced asset is missing — ${repoPath}`);
       continue;
     }
     if (TEXT_ASSET_EXTENSIONS.has(path.extname(asset).toLowerCase())) {
@@ -177,7 +176,7 @@ const deriveUnitItem = (name, unit, warnings) => {
   // plutôt que de laisser l'import cassé chez le consommateur.
   for (const configPath of unit.externalConfig) {
     if (fs.existsSync(toAbsolute(configPath))) files.push(fileEntry(configPath));
-    else warnings.push(`${name} : configuration référencée mais absente — ${configPath}`);
+    else warnings.push(`${name}: referenced config file is missing — ${configPath}`);
   }
 
   // Dépendances internes DIRECTES : la CLI shadcn résout récursivement, la
@@ -201,17 +200,17 @@ const deriveUnitItem = (name, unit, warnings) => {
 // =====================================================================
 
 /**
- * Extrait les métadonnées du bloc de commentaire de tête d'un exemple.
+ * Extracts the metadata from the header comment block of an example.
  *
- * Le format attendu — titre, description, puis une ou plusieurs balises
- * `@item` nommant les items de registry démontrés, et éventuellement des balises
- * `@asset /chemin/depuis/public.svg` pour les fichiers de `public/` que l'exemple
- * sert lui-même (ils sont installés avec lui, sous le même chemin) :
+ * Expected format: a title, a description, then one or more `@item` tags naming the
+ * registry items being demonstrated, and optionally `@asset /path/from/public.svg` tags
+ * for the `public/` files the example serves itself (they are installed with it, under
+ * the same path).
  *
- * Chaque `@item` devient une dépendance de l'exemple, et le PREMIER désigne l'item dont
- * l'exemple illustre la documentation (`meta.of`). Une balise `@of <item>` fixe ce
- * rattachement sans ajouter de dépendance : les exemples de la section Pages se
- * rattachent ainsi à l'item `pages` sans tirer, à l'installation, tous ses gabarits.
+ * Each `@item` becomes a dependency of the example, and the FIRST one names the item
+ * whose documentation the example illustrates (`meta.of`). An `@of <item>` tag sets that
+ * link without adding a dependency: the examples of the Pages section are attached to
+ * the `pages` item that way, without pulling all its templates on install.
  *
  * ```
  * /**
@@ -224,10 +223,9 @@ const deriveUnitItem = (name, unit, warnings) => {
  *  *\/
  * ```
  *
- * Garder la métadonnée dans le fichier qu'elle décrit évite un second fichier
- * à tenir synchronisé.
+ * Keeping the metadata in the file it describes avoids a second file to keep in sync.
  *
- * @param {string} source - Contenu brut du fichier d'exemple.
+ * @param {string} source - Raw content of the example file.
  * @returns {{title: string, description: string, items: string[], assets: string[],
  *   of: (string|null)}}
  */
@@ -264,13 +262,13 @@ const parseExampleHeader = (source) => {
 };
 
 /**
- * Liste les exemples de registry/examples/ et en dérive un item chacun.
+ * Lists the examples of registry/examples/ and derives one item from each.
  *
- * Un exemple est un cas d'usage figé : il est à la fois affiché dans la
- * documentation et installable, d'où sa présence dans le registry.
+ * An example is a frozen use case: it is both shown in the documentation and
+ * installable, hence its place in the registry.
  *
- * @param {string[]} warnings - Collecteur d'avertissements non fatals.
- * @returns {Object[]} Les items d'exemple, triés par nom.
+ * @param {string[]} warnings - Collector of non-fatal warnings.
+ * @returns {Object[]} The example items, sorted by name.
  */
 const deriveExampleItems = (warnings) => {
   const directory = toAbsolute(EXAMPLES_DIR);
@@ -291,7 +289,7 @@ const deriveExampleItems = (warnings) => {
       const assetFiles = header.assets.map((asset) => {
         const assetPath = `public${asset}`;
         if (!fs.existsSync(toAbsolute(assetPath))) {
-          warnings.push(`${name} : @asset déclaré mais absent — ${assetPath}`);
+          warnings.push(`${name}: declared @asset is missing — ${assetPath}`);
         }
         return fileEntry(assetPath);
       });
@@ -315,8 +313,8 @@ const deriveExampleItems = (warnings) => {
 // =====================================================================
 
 /**
- * Régénère registry.json depuis l'inventaire et les exemples, en préservant
- * les champs éditoriaux de la version précédente.
+ * Regenerates registry.json from the inventory and the examples, preserving the
+ * editorial fields of the previous version.
  *
  * @returns {{registry: Object, warnings: string[], preserved: Object}}
  */
@@ -376,11 +374,11 @@ const syncRegistry = () => {
 // =====================================================================
 
 /**
- * Vérifie les invariants du registry. Chaque manquement est fatal : un
- * registry invalide s'installe en silence et casse chez le consommateur.
+ * Checks the registry invariants. Every breach is fatal: an invalid registry installs
+ * silently and breaks in the consuming project.
  *
- * @param {Object} registry - Contenu de registry.json.
- * @returns {string[]} La liste des erreurs, vide si tout est valide.
+ * @param {Object} registry - Content of registry.json.
+ * @returns {string[]} The errors, empty when everything is valid.
  */
 const validate = (registry) => {
   const errors = [];
@@ -391,20 +389,20 @@ const validate = (registry) => {
 
   for (const item of items) {
     // 8 — unicité et forme du nom
-    if (names.has(item.name)) errors.push(`nom d'item dupliqué : ${item.name}`);
+    if (names.has(item.name)) errors.push(`duplicate item name: ${item.name}`);
     names.add(item.name);
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(item.name)) {
-      errors.push(`nom d'item non kebab-case : ${item.name}`);
+      errors.push(`item name is not kebab-case: ${item.name}`);
     }
 
     for (const file of item.files || []) {
       // 1 — le fichier existe
       if (!fs.existsSync(toAbsolute(file.path))) {
-        errors.push(`${item.name} : fichier introuvable — ${file.path}`);
+        errors.push(`${item.name}: file not found — ${file.path}`);
       }
       // 5 — target explicite (invariant d'universalité)
       if (!file.target) {
-        errors.push(`${item.name} : fichier sans target — ${file.path} (rompt l'universalité de l'item)`);
+        errors.push(`${item.name}: file without target — ${file.path} (the item would no longer be universal)`);
       }
       // 9 — aucune configuration du site : installée, elle écraserait celle du
       // consommateur (même chemin). Les données de config/ arrivent aux composants en
@@ -420,7 +418,7 @@ const validate = (registry) => {
     // 3 — toute dépendance npm est déclarée dans package.json
     for (const dependency of item.dependencies || []) {
       if (!declaredPackages.has(dependency)) {
-        errors.push(`${item.name} : dépendance npm « ${dependency} » absente de package.json`);
+        errors.push(`${item.name}: npm dependency "${dependency}" is missing from package.json`);
       }
     }
   }
@@ -429,12 +427,12 @@ const validate = (registry) => {
     // 2 — toute dépendance interne pointe vers un item déclaré
     for (const dependency of item.registryDependencies || []) {
       if (!names.has(dependency)) {
-        errors.push(`${item.name} : registryDependency non déclarée — ${dependency}`);
+        errors.push(`${item.name}: undeclared registryDependency — ${dependency}`);
       }
     }
     // 4 — chaîne des tokens
     if (item.name !== TOKENS_ITEM && !(item.registryDependencies || []).includes(TOKENS_ITEM)) {
-      errors.push(`${item.name} : ne dépend pas de ${TOKENS_ITEM} (ses variables CSS n'existeraient pas)`);
+      errors.push(`${item.name}: does not depend on ${TOKENS_ITEM} (its CSS variables would not exist)`);
     }
   }
 
@@ -445,7 +443,7 @@ const validate = (registry) => {
   const visit = (name) => {
     if (state.get(name) === 'done') return;
     if (state.get(name) === 'visiting') {
-      errors.push(`cycle de registryDependencies : ${[...stack.slice(stack.indexOf(name)), name].join(' -> ')}`);
+      errors.push(`registryDependencies cycle: ${[...stack.slice(stack.indexOf(name)), name].join(' -> ')}`);
       return;
     }
     state.set(name, 'visiting');
@@ -462,12 +460,12 @@ const validate = (registry) => {
 };
 
 /**
- * Compare la partie mécanique de registry.json à ce que l'inventaire produirait
- * aujourd'hui. C'est le contrôle de péremption : registry.json est committé, il
- * doit être resynchronisé quand le code bouge.
+ * Compares the mechanical part of registry.json with what the inventory would produce
+ * today. This is the staleness check: registry.json is committed, and must be synced
+ * again when the code moves.
  *
- * @param {Object} registry - Contenu de registry.json.
- * @returns {string[]} La liste des écarts, vide si le fichier est à jour.
+ * @param {Object} registry - Content of registry.json.
+ * @returns {string[]} The differences, empty when the file is up to date.
  */
 const detectDrift = (registry) => {
   const { registry: expected } = syncRegistry();
@@ -476,17 +474,17 @@ const detectDrift = (registry) => {
   const drift = [];
 
   for (const name of expectedByName.keys()) {
-    if (!actualByName.has(name)) drift.push(`item manquant : ${name}`);
+    if (!actualByName.has(name)) drift.push(`missing item: ${name}`);
   }
   for (const name of actualByName.keys()) {
-    if (!expectedByName.has(name)) drift.push(`item obsolète : ${name}`);
+    if (!expectedByName.has(name)) drift.push(`obsolete item: ${name}`);
   }
   for (const [name, expectedItem] of expectedByName) {
     const actualItem = actualByName.get(name);
     if (!actualItem) continue;
     for (const field of ['type', 'dependencies', 'registryDependencies', 'files']) {
       if (stableStringify(actualItem[field]) !== stableStringify(expectedItem[field])) {
-        drift.push(`${name} : « ${field} » a changé`);
+        drift.push(`${name}: "${field}" has changed`);
       }
     }
   }
@@ -499,14 +497,14 @@ const detectDrift = (registry) => {
 // =====================================================================
 
 /**
- * Émet un item prêt à être consommé par `npx shadcn add <url>` : contenu des
- * fichiers inliné, dépendances internes réécrites en URLs absolues.
+ * Emits an item ready for `npx shadcn add <url>`: file contents inlined, internal
+ * dependencies rewritten as absolute URLs.
  *
- * La réécriture n'est pas cosmétique — dans la CLI shadcn, un nom nu comme
- * « tokens-global » désigne un item du registry OFFICIEL, pas le nôtre.
+ * The rewrite is not cosmetic: in the shadcn CLI, a bare name such as "tokens-global"
+ * refers to an item of the OFFICIAL registry, not ours.
  *
- * @param {Object} item - Item tel que déclaré dans registry.json.
- * @returns {Object} L'item résolu.
+ * @param {Object} item - Item as declared in registry.json.
+ * @returns {Object} The resolved item.
  */
 const resolveItem = (item) => ({
   $schema: ITEM_SCHEMA,
@@ -537,12 +535,11 @@ const resolveItem = (item) => ({
 });
 
 /**
- * Émet registry/__registry__.js : le pont entre les exemples et la
- * documentation. Chaque entrée porte le composant (chargé paresseusement) ET
- * son code source brut, lu au build — c'est ce que <ComponentPreview>
- * consomme pour ses onglets rendu / code.
+ * Emits registry/__registry__.js, the bridge between the examples and the
+ * documentation. Each entry carries the component (lazily loaded) AND its raw source,
+ * read at build time, which <ComponentPreview> uses for its preview / code tabs.
  *
- * @param {Object[]} examples - Les items d'exemple.
+ * @param {Object[]} examples - The example items.
  */
 const emitGeneratedModule = (examples) => {
   const entries = examples.map((item) => {
@@ -602,10 +599,10 @@ export default examples;
 };
 
 /**
- * Émet public/r/ : un fichier par item plus l'index.
+ * Emits public/r/: one file per item plus the index.
  *
- * @param {Object} registry - Contenu de registry.json.
- * @returns {number} Le nombre d'items émis.
+ * @param {Object} registry - Content of registry.json.
+ * @returns {number} The number of items emitted.
  */
 const emitRegistry = (registry) => {
   const published = (registry.items || []).filter((item) => item.published !== false);
@@ -653,9 +650,9 @@ const main = () => {
     writeFile(REGISTRY_PATH, `${JSON.stringify(registry, null, 2)}\n`);
 
     const fileCount = registry.items.reduce((total, item) => total + item.files.length, 0);
-    console.log(`✓ ${REGISTRY_PATH} synchronisé (${registry.items.length} items, ${fileCount} fichiers)`);
+    console.log(`✓ ${REGISTRY_PATH} synced (${registry.items.length} items, ${fileCount} files)`);
     console.log(
-      `  champs éditoriaux préservés : ${preserved.title} title, ` +
+      `  editorial fields preserved: ${preserved.title} title, ` +
         `${preserved.description} description, ${preserved.docs} docs`,
     );
     for (const warning of warnings) console.warn(`  ! ${warning}`);
@@ -663,7 +660,7 @@ const main = () => {
   }
 
   if (!fs.existsSync(toAbsolute(REGISTRY_PATH))) {
-    fail(`${REGISTRY_PATH} est absent`, ['Lance `npm run build:registry -- --sync` pour le générer.']);
+    fail(`${REGISTRY_PATH} is missing`, ['Run `npm run build:registry -- --sync` to generate it.']);
   }
 
   const registry = readJson(REGISTRY_PATH);
@@ -672,13 +669,13 @@ const main = () => {
   // plus utile que « ce registry est en retard », et un fichier supprimé du
   // disque produit les deux à la fois.
   const errors = validate(registry);
-  if (errors.length > 0) fail('Registry invalide :', errors);
+  if (errors.length > 0) fail('Invalid registry:', errors);
 
   const drift = detectDrift(registry);
   if (drift.length > 0) {
-    fail(`${REGISTRY_PATH} est périmé vis-à-vis de ${INVENTORY_PATH} :`, [
+    fail(`${REGISTRY_PATH} is out of date with ${INVENTORY_PATH}:`, [
       ...drift,
-      'Lance `npm run build:registry -- --sync`.',
+      'Run `npm run build:registry -- --sync`.',
     ]);
   }
 
@@ -688,15 +685,15 @@ const main = () => {
     const binaries = item.meta?.binaryAssets;
     if (binaries?.length && !item.docs) {
       console.warn(
-        `  ! ${item.name} : ${binaries.length} ressource(s) binaire(s) non transportable(s) ` +
-          `(${binaries.join(', ')}) et aucun champ « docs » pour l'expliquer.`,
+        `  ! ${item.name}: ${binaries.length} binary asset(s) cannot be shipped ` +
+          `(${binaries.join(', ')}) and no "docs" field explains it.`,
       );
     }
   }
 
   const count = emitRegistry(registry);
-  console.log(`✓ ${OUTPUT_DIR}/ émis (${count} items) — base ${BASE_URL}`);
-  console.log(`✓ ${GENERATED_MODULE_PATH} émis`);
+  console.log(`✓ ${OUTPUT_DIR}/ emitted (${count} items) — base ${BASE_URL}`);
+  console.log(`✓ ${GENERATED_MODULE_PATH} emitted`);
 };
 
 main();

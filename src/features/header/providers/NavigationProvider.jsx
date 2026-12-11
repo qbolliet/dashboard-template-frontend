@@ -155,7 +155,7 @@ const NavigationProvider = ({ labels, children }) => {
 export const useNavigationRoute = () => {
     const context = useContext(NavigationRouteContext);
     if (context === null) {
-        throw new Error('useNavigationRoute doit être utilisé dans un NavigationProvider');
+        throw new Error('useNavigationRoute must be used within a NavigationProvider');
     }
     return context;
 };
@@ -181,7 +181,7 @@ export const useNavigationRoute = () => {
 export const useNavigationUI = () => {
     const context = useContext(NavigationUIContext);
     if (context === null) {
-        throw new Error('useNavigationUI doit être utilisé dans un NavigationProvider');
+        throw new Error('useNavigationUI must be used within a NavigationProvider');
     }
     return context;
 };
@@ -199,7 +199,7 @@ export const useNavigationUI = () => {
 export const useNavigationLabels = (namespace) => {
     const context = useContext(NavigationLabelsContext);
     if (context === null) {
-        throw new Error('useNavigationLabels doit être utilisé dans un NavigationProvider');
+        throw new Error('useNavigationLabels must be used within a NavigationProvider');
     }
     return context[namespace] ?? {};
 };

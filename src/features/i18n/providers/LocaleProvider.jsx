@@ -98,7 +98,7 @@ export const useLocale = () => {
     const context = useContext(LocaleContext);
 
     if (context === null) {
-        throw new Error('useLocale doit être utilisé dans un LocaleProvider');
+        throw new Error('useLocale must be used within a LocaleProvider');
     }
 
     return context;

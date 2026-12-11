@@ -605,7 +605,7 @@ function build() {
         const record = { unit: unitName, file: repoPath, specifier };
         diagnostics.unresolvedImports.push(record);
         if (classifyFile(repoPath) === 'barrel') diagnostics.brokenBarrels.push(record);
-        unit.warnings.push(`Import non résolu : '${specifier}'`);
+        unit.warnings.push(`Unresolved import: '${specifier}'`);
         continue;
       }
 
@@ -740,7 +740,7 @@ function build() {
   // Seul l'invariant de couche est bloquant : aucun refactor ne doit le rompre en
   // silence. Les autres diagnostics sont de simples constats, non bloquants.
   const fatal = diagnostics.layerViolations.map(
-    (violation) => `src/components/ importe src/features/ : ${violation.from} → ${violation.specifier}`,
+    (violation) => `src/components/ imports src/features/: ${violation.from} → ${violation.specifier}`,
   );
 
   return { inventory, fatal };
@@ -760,7 +760,7 @@ function report(inventory) {
   const { units, graph, diagnostics } = inventory;
   const names = Object.keys(units);
 
-  console.log(`\nInventaire : ${inventory.unitCount} unités, ${inventory.fileCount} fichiers.\n`);
+  console.log(`\nInventory: ${inventory.unitCount} units, ${inventory.fileCount} files.\n`);
 
   const rows = names.map((name) => {
     const unit = units[name];
@@ -772,7 +772,7 @@ function report(inventory) {
       unit.internalCode.join(' ') || '—',
     ];
   });
-  const headers = ['unité', 'type', 'n', 'npm', 'dépendances internes (code)'];
+  const headers = ['unit', 'type', 'n', 'npm', 'internal dependencies (code)'];
   const widths = headers.map((header, column) => Math.max(
     header.length,
     ...rows.map((row) => row[column].length),
@@ -782,42 +782,42 @@ function report(inventory) {
   console.log(widths.map((width) => '-'.repeat(width)).join('  '));
   for (const row of rows) console.log(line(row));
 
-  console.log('\n--- Signalements ---');
-  console.log(`Cycles de dépendances internes : ${graph.cycles.length === 0 ? 'aucun' : ''}`);
+  console.log('\n--- Findings ---');
+  console.log(`Internal dependency cycles: ${graph.cycles.length === 0 ? 'none' : ''}`);
   for (const cycle of graph.cycles) console.log(`  ! ${cycle.join(' -> ')}`);
 
-  console.log(`Fan-out > ${inventory.fanoutThreshold} (candidates au regroupement) : ${graph.highFanout.length}`);
+  console.log(`Fan-out > ${inventory.fanoutThreshold} (candidates for grouping): ${graph.highFanout.length}`);
   for (const entry of graph.highFanout) {
     console.log(`  - ${entry.unit} (${entry.count}) : ${entry.dependencies.join(', ')}`);
   }
 
-  console.log(`Violations de couche components/ -> features/ : ${diagnostics.layerViolations.length === 0 ? 'aucune' : diagnostics.layerViolations.length}`);
+  console.log(`Layer violations components/ -> features/: ${diagnostics.layerViolations.length === 0 ? 'none' : diagnostics.layerViolations.length}`);
   for (const violation of diagnostics.layerViolations) {
     console.log(`  ! ${violation.from} -> ${violation.to}`);
   }
 
   console.log('\n--- Diagnostics ---');
   for (const entry of diagnostics.phantomDependencies) {
-    console.log(`  npm fantôme  : ${entry.package} (importé par ${entry.units.join(', ') || 'src/app'}, absent de package.json)`);
+    console.log(`  phantom npm  : ${entry.package} (imported by ${entry.units.join(', ') || 'src/app'}, missing from package.json)`);
   }
   for (const packageName of diagnostics.orphanDependencies) {
-    console.log(`  npm orphelin : ${packageName} (déclaré dans package.json, jamais importé)`);
+    console.log(`  orphan npm   : ${packageName} (declared in package.json, never imported)`);
   }
   for (const entry of diagnostics.brokenBarrels) {
-    console.log(`  baril cassé  : ${entry.file} -> '${entry.specifier}' introuvable`);
+    console.log(`  broken barrel: ${entry.file} -> '${entry.specifier}' not found`);
   }
   for (const entry of diagnostics.unresolvedImports) {
     if (diagnostics.brokenBarrels.includes(entry)) continue;
-    console.log(`  non résolu   : ${entry.file} -> '${entry.specifier}'`);
+    console.log(`  unresolved   : ${entry.file} -> '${entry.specifier}'`);
   }
   for (const entry of diagnostics.fixtures) {
-    console.log(`  fixture      : ${entry.path} (unité ${entry.unit})`);
+    console.log(`  fixture      : ${entry.path} (unit ${entry.unit})`);
   }
   for (const entry of diagnostics.externalConfig) {
-    console.log(`  config hors src/ : ${entry.file} -> ${entry.target}`);
+    console.log(`  config outside src/: ${entry.file} -> ${entry.target}`);
   }
   for (const repoPath of diagnostics.unownedFiles) {
-    console.log(`  fichier orphelin : ${repoPath} (aucune unité ne le revendique)`);
+    console.log(`  orphan file  : ${repoPath} (no unit claims it)`);
   }
   console.log('');
 }
@@ -827,10 +827,10 @@ const { inventory, fatal } = build();
 fs.mkdirSync(path.dirname(toAbsolute(OUTPUT_PATH)), { recursive: true });
 fs.writeFileSync(toAbsolute(OUTPUT_PATH), `${JSON.stringify(inventory, null, 2)}\n`, 'utf8');
 report(inventory);
-console.log(`Écrit : ${OUTPUT_PATH}`);
+console.log(`Wrote: ${OUTPUT_PATH}`);
 
 if (fatal.length > 0) {
-  console.error('\nÉCHEC — invariant de couche rompu :');
+  console.error('\nFAILED — layer invariant broken:');
   for (const message of fatal) console.error(`  ${message}`);
   process.exit(1);
 }

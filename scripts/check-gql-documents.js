@@ -60,7 +60,7 @@ function main() {
   const documents = loadDocuments();
 
   if (documents.length === 0) {
-    console.error('check-gql: aucun document `export const … = gql\\`…\\`;` trouvé dans src/lib/api/documents/.');
+    console.error('check-gql: no `export const … = gql\\`…\\`;` document found in src/lib/api/documents/.');
     process.exit(1);
   }
 
@@ -70,7 +70,7 @@ function main() {
     try {
       ast = parse(source);
     } catch (err) {
-      errors.push(`${name}: document illisible (parse GraphQL) — ${err.message}`);
+      errors.push(`${name}: unreadable document (GraphQL parse) — ${err.message}`);
       continue;
     }
     const validationErrors = validate(schema, ast);
@@ -80,12 +80,12 @@ function main() {
   }
 
   if (errors.length > 0) {
-    console.error(`check-gql: ${errors.length} erreur(s) de validation contre scripts/schema.graphql :\n`);
+    console.error(`check-gql: ${errors.length} validation error(s) against scripts/schema.graphql:\n`);
     for (const err of errors) console.error(`  - ${err}`);
     process.exit(1);
   }
 
-  console.log(`check-gql: ${documents.length} document(s) GraphQL valides contre scripts/schema.graphql.`);
+  console.log(`check-gql: ${documents.length} GraphQL document(s) valid against scripts/schema.graphql.`);
 }
 
 // Importé (test vitest des documents) le module n'exécute rien.

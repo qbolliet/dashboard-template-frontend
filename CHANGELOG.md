@@ -301,6 +301,12 @@ since the copy they took.
 
 ### Changed
 
+- **Error and warning messages are in English.** The output of every script in
+  `scripts/` (including `eject.js`, whose prompt is now `Continue? [y/N]`) and the
+  runtime errors and warnings of `src/` (`throw`, `console.warn`, `console.error`, the
+  errors of the mock API transport) were in French. A tool that matches one of these
+  messages must be updated. Interface labels are unaffected: they come from the
+  dictionaries.
 - **Formatting conventions move to `src/utils/locale/`.** `FORMATS`, `formatsFor`,
   `intlLocaleFor` and `d3LocaleFor` live in `src/utils/locale/formats.js` and
   `src/utils/locale/d3Locale.js`. `src/i18n/formats.js` and `src/i18n/d3Locale.js` stay

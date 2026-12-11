@@ -92,7 +92,7 @@ const evalCriterion = (row, { variable, operation, value }) => {
     case 'NOT_IN': return !value.some((v) => cmp(v) === 0);
     case 'CONTAINS': return String(cell).includes(String(value));
     case 'STARTS': return String(cell).startsWith(String(value));
-    default: throw badUserInput(`Opération « ${operation} » non prise en charge par le mock.`);
+    default: throw badUserInput(`Operation "${operation}" is not supported by the mock.`);
   }
 };
 
@@ -102,21 +102,21 @@ const checkNode = (node, checkVariable) => {
   const hasCriterion = node.criterion !== null && node.criterion !== undefined;
   const hasChildren = node.children !== null && node.children !== undefined;
   if (hasCriterion === hasChildren) {
-    throw badUserInput('Un nœud de filtre porte exactement un de criterion ou children.');
+    throw badUserInput('A filter node carries exactly one of criterion or children.');
   }
   if (hasChildren) {
-    if (node.children.length === 0) throw badUserInput('Un groupe de filtres ne peut pas être vide.');
+    if (node.children.length === 0) throw badUserInput('A filter group cannot be empty.');
     node.children.forEach((child) => checkNode(child, checkVariable));
     return;
   }
   const { variable, operation, value } = node.criterion;
   checkVariable(variable);
   if ((operation === 'IN' || operation === 'NOT_IN') && (!Array.isArray(value) || value.length === 0)) {
-    throw badUserInput(`${operation} attend un tableau non vide.`);
+    throw badUserInput(`${operation} expects a non-empty array.`);
   }
   if ((operation === 'BETWEEN' || operation === 'NOT_BETWEEN')
     && (value === null || typeof value !== 'object' || !('min' in value) || !('max' in value))) {
-    throw badUserInput(`${operation} attend une valeur {min, max}.`);
+    throw badUserInput(`${operation} expects a {min, max} value.`);
   }
 };
 
@@ -130,7 +130,7 @@ const evalNode = (row, node) => {
     node.children.forEach((child, i) => {
       const connector = i === 0 ? 'AND' : (child.connector ?? 'AND');
       if (!['AND', 'OR', 'AND_NOT', 'OR_NOT'].includes(connector)) {
-        throw badUserInput(`Connecteur « ${connector} » non pris en charge par le mock.`);
+        throw badUserInput(`Connector "${connector}" is not supported by the mock.`);
       }
       let v = evalNode(row, child);
       if (connector.endsWith('_NOT')) v = !v;
@@ -158,7 +158,7 @@ const evalNode = (row, node) => {
  */
 const applyFilterNode = (rows, node, checkVariable) => {
   if (node === null || node === undefined) return rows;
-  if (!node.children) throw badUserInput('La racine de structuredFilters doit être un groupe.');
+  if (!node.children) throw badUserInput('The root of structuredFilters must be a group.');
   checkNode(node, checkVariable);
   return rows.filter((row) => evalNode(row, node));
 };
@@ -381,7 +381,7 @@ export function createMockResolvers(fixtures) {
 
   const fieldOf = (dataset, fieldName) => {
     const field = dataset.schema.find((f) => f.name === fieldName);
-    if (!field) throw badUserInput(`Colonne inconnue : « ${fieldName} ».`);
+    if (!field) throw badUserInput(`Unknown column: "${fieldName}".`);
     return field;
   };
 
@@ -463,7 +463,7 @@ export function createMockResolvers(fixtures) {
       const field = fieldOf(dataset, fieldName);
 
       if (labelField && !field.labelFields.includes(labelField)) {
-        throw badUserInput(`« ${labelField} » n'est pas une colonne de libellés de « ${fieldName} ».`);
+        throw badUserInput(`"${labelField}" is not a label column of "${fieldName}".`);
       }
 
       const column = labelField ?? defaultLabelField(field);
@@ -484,7 +484,7 @@ export function createMockResolvers(fixtures) {
       fieldOf(dataset, fieldName);
 
       if (maxDepth !== null && maxDepth !== undefined && maxDepth < 1) {
-        throw badUserInput('maxDepth doit être supérieur ou égal à 1.');
+        throw badUserInput('maxDepth must be greater than or equal to 1.');
       }
 
       const chain = chainOf(dataset, fieldName);
@@ -550,10 +550,10 @@ export function createMockResolvers(fixtures) {
 
       // ── Validation des arguments, comme le constructeur SQL de l'API ──────────
       if (groupBy.length > MAX_GROUP_BY) {
-        throw badUserInput(`groupBy accepte au plus ${MAX_GROUP_BY} colonnes.`);
+        throw badUserInput(`groupBy accepts at most ${MAX_GROUP_BY} columns.`);
       }
       if (!aggregates || aggregates.length === 0 || aggregates.length > MAX_AGGREGATES) {
-        throw badUserInput(`aggregates attend de 1 à ${MAX_AGGREGATES} agrégats.`);
+        throw badUserInput(`aggregates expects 1 to ${MAX_AGGREGATES} aggregates.`);
       }
 
       // Colonnes de groupe : grain réservé aux dates, colonne de libellés sans grain.
@@ -561,13 +561,13 @@ export function createMockResolvers(fixtures) {
         const field = fieldOf(dataset, name);
         if (grain && (!TEMPORAL_FAMILIES.has(field.typeFamily)
           || (field.typeFamily === 'DATE' && SUB_DAY_GRAINS.has(grain)))) {
-          throw badUserInput(`Le grain ${grain} ne s'applique pas à la colonne « ${name} » (${field.sqlType}).`);
+          throw badUserInput(`Grain ${grain} does not apply to column "${name}" (${field.sqlType}).`);
         }
         const labelField = grain ? null : defaultLabelField(field);
         return { name, grain: grain ?? null, field, labelField, labelColumn: labelField ? `${name}__label` : null };
       });
       if (new Set(groups.map((g) => g.name)).size !== groups.length) {
-        throw badUserInput('Une colonne apparaît au plus une fois dans groupBy.');
+        throw badUserInput('A column appears at most once in groupBy.');
       }
 
       // Agrégats : agrégation effective (argument, sinon defaultAggregation, sinon SUM
@@ -578,14 +578,14 @@ export function createMockResolvers(fixtures) {
           ?? field.defaultAggregation
           ?? (NUMERIC_FAMILIES.has(field.typeFamily) ? 'SUM' : null);
         if (!effective) {
-          throw badUserInput(`La mesure « ${measure} » n'est pas numérique : précisez son agrégation.`);
+          throw badUserInput(`Measure "${measure}" is not numeric: specify its aggregation.`);
         }
         const allowed = allowedAggregations(field.typeFamily);
         if (!allowed.includes(effective)) {
-          throw badUserInput(`${effective} ne s'applique pas à « ${measure} » ; autorisées : ${allowed.join(', ')}.`);
+          throw badUserInput(`${effective} does not apply to "${measure}"; allowed: ${allowed.join(', ')}.`);
         }
         const name = alias ?? `${measure}_${effective.toLowerCase()}`;
-        if (!ALIAS_PATTERN.test(name)) throw badUserInput(`Alias invalide : « ${name} ».`);
+        if (!ALIAS_PATTERN.test(name)) throw badUserInput(`Invalid alias: "${name}".`);
         return { name, measure, aggregation: effective, field };
       });
 
@@ -597,13 +597,13 @@ export function createMockResolvers(fixtures) {
         ...(includeRowCount ? ['row_count'] : []),
       ];
       if (new Set(outputNames).size !== outputNames.length) {
-        throw badUserInput('Les noms des colonnes de sortie doivent être uniques.');
+        throw badUserInput('Output column names must be unique.');
       }
       if (format === 'LONG' && groups.some((g) => ['measure', 'value'].includes(g.name) || ['measure', 'value'].includes(g.labelColumn))) {
-        throw badUserInput('En format LONG, une colonne de groupe ne peut pas s\'appeler measure ou value.');
+        throw badUserInput('In LONG format, a group column cannot be named measure or value.');
       }
       for (const { by } of sort ?? []) {
-        if (!outputNames.includes(by)) throw badUserInput(`Tri sur une colonne inconnue : « ${by} ».`);
+        if (!outputNames.includes(by)) throw badUserInput(`Sort on an unknown column: "${by}".`);
       }
 
       // ── Regroupement sur TOUT le jeu filtré (jamais une page de lignes) ──────

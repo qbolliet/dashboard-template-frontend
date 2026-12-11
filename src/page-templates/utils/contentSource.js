@@ -40,13 +40,13 @@ export const resolveContentSource = (source, root = process.cwd()) => {
     // `path.resolve` absorbe les `..` et les chemins absolus : on compare donc le
     // RÉSULTAT au dossier racine, ce qui couvre toutes les formes d'évasion d'un coup.
     if (!file.startsWith(base + path.sep)) {
-        throw new Error(`[content] « ${source} » sort de ${CONTENT_DIR} : écrivez un chemin relatif à ce dossier.`);
+        throw new Error(`[content] "${source}" is outside ${CONTENT_DIR}: write a path relative to that folder.`);
     }
 
     const format = FORMATS[path.extname(file)];
 
     if (!format) {
-        throw new Error(`[content] « ${source} » : extension non prise en charge (attendu : .md ou .mdx).`);
+        throw new Error(`[content] "${source}": unsupported extension (expected: .md or .mdx).`);
     }
 
     return { file, format };

@@ -361,11 +361,11 @@ const MultiChartCanvas = ({
   // la vue complète sans spec), zoom de l'utilisateur gardé à domaine égal. Seul x,
   // en continu, est zoomable ici : toute autre spec est ignorée (signalée en dev).
   const seedX = () => {
-    if (defaultZoom?.y != null) warnZoom('une liste de jeux ne zoome que x : spec y ignorée.');
+    if (defaultZoom?.y != null) warnZoom('a list of datasets only zooms x: y spec ignored.');
     const spec = defaultZoom?.x;
     if (spec == null) return null;
     if (xTypeAxis === 'categorical') {
-      warnZoom("l'axe x d'une liste de jeux n'est zoomable qu'en continu : spec x ignorée.");
+      warnZoom('the x axis of a list of datasets is only zoomable when continuous: x spec ignored.');
       return null;
     }
     return resolveZoomSpec(spec, { type: xType, baseScale: baseXScale, data: allRows, col: x });
@@ -767,9 +767,9 @@ const MultiChartCanvas = ({
  * @param {object} [props.defaults={}] - Initial frame state ({ expanded?, voronoi?,
  *   tooltips?, minimaps? }).
  * @param {Array<object>} [props.toolbar=[]] - Toolbar feature descriptors, forwarded by
- *   <Chart>. Seule la feature « mini-vues » (`isMinimaps`) est prise en compte : les
- *   autres (IC, avant/après, normalisation, zoom) n'ont pas de rendu sur la branche
- *   multi-jeux et sont ignorées.
+ *   <Chart>. Only the "minimaps" feature (`isMinimaps`) is honoured: the others
+ *   (confidence interval, before/after, normalisation, zoom) have no rendering on the
+ *   multi-dataset branch and are ignored.
  * @returns {JSX.Element}
  */
 const MultiChart = ({
@@ -785,7 +785,7 @@ const MultiChart = ({
   const [tooltipsOn, setTooltipsOn] = useState(defaults.tooltips != null ? !!defaults.tooltips : true);
   const [hovered, setHovered] = useState(null);
 
-  if (!y) throw new Error("<Chart>: l'argument `y` est requis.");
+  if (!y) throw new Error('<Chart>: the `y` prop is required.');
 
   // ── Jeux résolus + types d'axes partagés ──────────────────────────────────
   const datasets = resolveDatasets(data, fill, stack, hue, aggregate);

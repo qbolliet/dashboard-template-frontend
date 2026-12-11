@@ -20,11 +20,11 @@ const EPSILON = 1e-6;
  * (i.e. before the first `[data-theme="…"]` override block), since PALETTE/SEQUENTIAL
  * only mirror theme-invariant tokens.
  *
- * La coupure vise un sélecteur d'ATTRIBUT VALUÉ (`[data-theme=`) et non `[data-theme`
- * tout court : le bloc de base est déclaré `:root, [data-theme] { … }` pour que la
- * cascade se ré-résolve sur un conteneur portant son propre thème (cf. l'en-tête de
- * primitives/colors.scss). Couper au premier `[data-theme` viderait donc le bloc, et ce
- * script signalerait toute la palette comme absente.
+ * The cut targets a VALUED ATTRIBUTE selector (`[data-theme=`) rather than a bare
+ * `[data-theme`: the base block is declared `:root, [data-theme] { … }` so that the
+ * cascade resolves again on a container carrying its own theme (see the header of
+ * primitives/colors.scss). Cutting at the first `[data-theme` would therefore empty the
+ * block, and this script would report the whole palette as missing.
  *
  * @param {string} scss - Full contents of primitives/colors.scss.
  * @returns {Map<string, {h: number, s: number, l: number}>} Token name -> HSL triple.
@@ -66,7 +66,7 @@ function main() {
   const jsEntries = parseJsEntries(fs.readFileSync(ENCODING_JS, 'utf8'));
 
   if (jsEntries.length === 0) {
-    console.error('check-palette-sync: aucune entrée --color-* trouvée dans scales.js, regex à vérifier.');
+    console.error('check-palette-sync: no --color-* entry found in scales.js, check the regex.');
     process.exit(1);
   }
 
@@ -74,7 +74,7 @@ function main() {
   for (const entry of jsEntries) {
     const token = scssTokens.get(entry.name);
     if (!token) {
-      errors.push(`--color-${entry.name} référencé dans scales.js mais absent de primitives/colors.scss.`);
+      errors.push(`--color-${entry.name} is referenced in scales.js but missing from primitives/colors.scss.`);
       continue;
     }
     const drifted =
@@ -83,20 +83,20 @@ function main() {
       Math.abs(token.l - entry.l) > EPSILON;
     if (drifted) {
       errors.push(
-        `--color-${entry.name} désynchronisé : primitives/colors.scss = ${token.h} ${token.s}% ${token.l}%, ` +
+        `--color-${entry.name} is out of sync: primitives/colors.scss = ${token.h} ${token.s}% ${token.l}%, ` +
         `scales.js = ${entry.h} ${entry.s}% ${entry.l}%.`
       );
     }
   }
 
   if (errors.length > 0) {
-    console.error('check-palette-sync: primitives/colors.scss et scales.js ont divergé :\n');
+    console.error('check-palette-sync: primitives/colors.scss and scales.js have diverged:\n');
     for (const err of errors) console.error(`  - ${err}`);
-    console.error('\nRéaligne les valeurs HSL dans les deux fichiers (voir le commentaire en tête de scales.js).');
+    console.error('\nRealign the HSL values in both files (see the comment at the top of scales.js).');
     process.exit(1);
   }
 
-  console.log(`check-palette-sync: ${jsEntries.length} teintes synchronisées entre primitives/colors.scss et scales.js.`);
+  console.log(`check-palette-sync: ${jsEntries.length} colors in sync between primitives/colors.scss and scales.js.`);
 }
 
 main();

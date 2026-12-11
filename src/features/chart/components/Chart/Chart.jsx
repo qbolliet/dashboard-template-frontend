@@ -1223,7 +1223,7 @@ const Chart = ({
       />
     );
   }
-  if (!y) throw new Error("<Chart>: l'argument `y` est requis.");
+  if (!y) throw new Error('<Chart>: the `y` prop is required.');
 
   const isViolinKind = chartKind === 'violin-v' || chartKind === 'violin-h';
   const isContinuousZ = chartKind === 'heatmap' || chartKind === 'density' || isViolinKind;

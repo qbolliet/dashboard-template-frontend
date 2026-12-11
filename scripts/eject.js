@@ -55,31 +55,31 @@ const options = {
 };
 
 const HELP = `
-Usage : node scripts/eject.js [options]
+Usage: node scripts/eject.js [options]
 
-Repart d'un site vierge : l'arbre de démonstration de config/site.config.json est
-remplacé par un manifeste minimal (accueil + « À propos ») et conservé en
-config/site.config.example.json. La documentation du template est retirée : le dépôt
-ne sert plus que le site, à la racine (\`npm run dev\`, port 3000). Pour publier votre
-propre texte (méthodologie, sources…), ajoutez des pages de type \`content\` au
-manifeste : la page « À propos » du manifeste minimal en est un exemple.
+Starts over from a blank site: the demo tree of config/site.config.json is replaced
+with a minimal manifest (home + "About") and kept as
+config/site.config.example.json. The template's documentation is removed: the
+repository only serves the site, at the root (\`npm run dev\`, port 3000). To publish
+your own text (methodology, sources…), add pages of type \`content\` to the manifest:
+the "About" page of the minimal manifest is one example.
 
-Opération unique et irréversible — le script se supprime lui-même à la fin. Il retire
-aussi ce qui ne concerne que le template : CHANGELOG et CONTRIBUTING, notes de chantier
-(docs-internal/, RECETTE_*, PROMPTS_*, DOCS_REFONTE_*…), dossier assets/ s'il n'est
-référencé nulle part, et le job \`eject\` de la CI.
+One-off, irreversible operation — the script deletes itself at the end. It also removes
+what only concerns the template: CHANGELOG and CONTRIBUTING, working notes
+(docs-internal/, RECETTE_*, PROMPTS_*, DOCS_REFONTE_*…), the assets/ folder if nothing
+refers to it, and the \`eject\` CI job.
 
 Options
-  --dry-run     Déroule l'opération complète sans rien écrire : tous les motifs de
-                remplacement sont vérifiés et chaque suppression est listée. C'est la
-                forme utilisée en CI pour détecter qu'un renommage a désynchronisé ce
-                script. (Une exécution réelle commence toujours par cette passe à blanc.)
-  -y, --yes     N'attend pas de confirmation.
-  --force       N'exige pas un arbre git propre.
-  -h, --help    Affiche cette aide.
+  --dry-run     Runs the whole operation without writing anything: every replacement
+                pattern is checked and every deletion is listed. This is the form used
+                in CI to detect that a rename has put this script out of sync. (A real
+                run always starts with this dry pass.)
+  -y, --yes     Does not wait for confirmation.
+  --force       Does not require a clean git tree.
+  -h, --help    Shows this help.
 
-Ce qui est conservé ou retiré, dossier par dossier, et la procédure complète : guide
-« Partir du template » (docs/content/fr/tutorials/start-from-template.mdx).
+What is kept or removed, folder by folder, and the full procedure: the
+"Partir du template" guide (docs/content/fr/tutorials/start-from-template.mdx).
 `;
 
 // =================================================================
@@ -198,7 +198,7 @@ function exists(relative) {
  * @param {string} message - What went wrong, and what to do about it.
  */
 function fail(message) {
-    console.error(`\neject : ${message}\n`);
+    console.error(`\neject: ${message}\n`);
     process.exit(1);
 }
 
@@ -218,11 +218,11 @@ function detectEol(raw) {
 /**
  * Reads a text file, normalised to LF.
  *
- * Tout le script raisonne en LF : les motifs sont écrits avec des `\n`, et un clone
- * Windows (`core.autocrlf=true`) pose des `\r\n` dans les fichiers. On normalise donc à la
- * lecture et on RESTITUE la fin de ligne d'origine à l'écriture (cf. writeText) — le diff
- * git ne contient ainsi que les lignes réellement modifiées. Un fichier à fins de ligne
- * mélangées est ramené à son EOL majoritaire.
+ * The whole script works in LF: patterns are written with `\n`, and a Windows clone
+ * (`core.autocrlf=true`) puts `\r\n` in the files. Content is therefore normalised on
+ * read and the original line ending is RESTORED on write (see writeText), so the git
+ * diff only holds the lines actually changed. A file with mixed line endings is brought
+ * back to its dominant one.
  *
  * @param {string} relative - Project-relative path, expressed AFTER the renames.
  * @returns {{ text: string, eol: '\r\n' | '\n' }} The LF-normalised content and its original EOL.
@@ -260,8 +260,8 @@ function writeText(relative, text, eol) {
  * @param {string} to - Project-relative destination path.
  */
 function move(from, to) {
-    if (!exists(from)) fail(`${from} est introuvable — le dépôt a-t-il déjà été éjecté ?`);
-    log('renommé', `${from} → ${to}`);
+    if (!exists(from)) fail(`${from} not found — has the repository already been ejected?`);
+    log('renamed', `${from} → ${to}`);
 
     if (simulating) {
         virtualMoves.set(to, from);
@@ -273,14 +273,14 @@ function move(from, to) {
 }
 
 /**
- * Deletes a file or directory, recursively. Silent when already absent — les artefacts
- * générés (public/r/, docs/__docs__.js…) ne sont pas là sur un dépôt jamais lancé.
+ * Deletes a file or directory, recursively. Silent when already absent: generated
+ * artefacts (public/r/, docs/__docs__.js…) are not there in a repository never run.
  *
  * @param {string} target - Project-relative path.
  */
 function remove(target) {
     if (!exists(target)) return;
-    log('supprimé', target);
+    log('removed', target);
     removedPaths.push(target);
 
     if (simulating) {
@@ -301,7 +301,7 @@ function remove(target) {
  * @param {string} target - Project-relative path.
  */
 function removeExisting(target) {
-    if (!exists(target)) fail(`${target} est introuvable — mettez scripts/eject.js à jour.`);
+    if (!exists(target)) fail(`${target} not found — update scripts/eject.js.`);
     remove(target);
 }
 
@@ -309,10 +309,10 @@ function removeExisting(target) {
  * Writes a new file (or replaces one), creating its parent directory as needed.
  *
  * @param {string} target - Project-relative path.
- * @param {string} content - Full file content, in LF — le script le convertit à l'EOL du dépôt.
+ * @param {string} content - Full file content, in LF; converted to the repository's EOL.
  */
 function write(target, content) {
-    log('écrit', target);
+    log('wrote', target);
     writeText(target, content.replace(/\r\n/g, '\n'), projectEol);
 }
 
@@ -327,30 +327,30 @@ function write(target, content) {
 function patternMissing(target, search, eol) {
     const crlf =
         eol === '\r\n'
-            ? `\nCe fichier est en CRLF (fins de ligne Windows) : le script les normalise en LF ` +
-              `avant de comparer, ce n'est donc PAS la cause — le contenu a réellement changé.\n`
+            ? `\nThis file uses CRLF (Windows line endings): the script normalises them to LF ` +
+              `before comparing, so that is NOT the cause — the content really has changed.\n`
             : '';
 
     return (
-        `motif introuvable dans ${target} :\n\n${search}\n${crlf}\n` +
-        'Le fichier a changé depuis la dernière mise à jour de scripts/eject.js. ' +
-        'Corrigez le script plutôt que de contourner ce message.'
+        `pattern not found in ${target}:\n\n${search}\n${crlf}\n` +
+        'The file has changed since scripts/eject.js was last updated. ' +
+        'Fix the script rather than working around this message.'
     );
 }
 
 /**
  * Applies ordered literal replacements to a file.
  *
- * Chaque remplacement est VÉRIFIÉ : si la chaîne recherchée est absente, le script
- * s'arrête. C'est la garantie qu'un renommage en amont ne laisse pas passer un eject
- * silencieusement incomplet. La comparaison se fait en LF quelle que soit la fin de ligne
- * du fichier, qui est restituée à l'écriture.
+ * Every replacement is CHECKED: the script stops when the searched string is absent.
+ * This guarantees that an upstream rename cannot let a silently incomplete eject
+ * through. The comparison is made in LF whatever the file's line ending, which is
+ * restored on write.
  *
  * @param {string} target - Project-relative path.
  * @param {Array<[string, string]>} replacements - Pairs of exact search and replacement.
  */
 function patch(target, replacements) {
-    if (!exists(target)) fail(`${target} est introuvable.`);
+    if (!exists(target)) fail(`${target} not found.`);
 
     const { text, eol } = readText(target);
     let content = text;
@@ -360,7 +360,7 @@ function patch(target, replacements) {
         content = content.split(search).join(replacement);
     }
 
-    log('modifié', target);
+    log('updated', target);
     writeText(target, content, eol);
 }
 
@@ -372,20 +372,20 @@ function patch(target, replacements) {
  *   content and must call `fail()` itself when its expectations are not met.
  */
 function patchWith(target, transform) {
-    if (!exists(target)) fail(`${target} est introuvable.`);
+    if (!exists(target)) fail(`${target} not found.`);
 
     const { text, eol } = readText(target);
 
-    log('modifié', target);
+    log('updated', target);
     writeText(target, transform(text, eol), eol);
 }
 
 /**
  * Replaces a whole block of a file, from a start marker to an end marker, both included.
  *
- * Pour les blocs trop longs pour être recopiés en motif : seules leurs bornes sont
- * vérifiées. Elles sont choisies sur des bandeaux de commentaire, qui ne changent pas au
- * gré des retouches du texte qu'ils encadrent.
+ * For blocks too long to be copied as a pattern: only their bounds are checked. Those
+ * are picked on comment banners, which do not change when the text they frame is
+ * edited.
  *
  * @param {string} target - Project-relative path.
  * @param {string} start - Exact text opening the block.
@@ -411,7 +411,7 @@ function replaceBlock(target, start, end, replacement) {
  * @param {(value: Object) => Object} transform - Pure transformation of the parsed value.
  */
 function patchJson(target, transform) {
-    if (!exists(target)) fail(`${target} est introuvable.`);
+    if (!exists(target)) fail(`${target} not found.`);
 
     const { text, eol } = readText(target);
 
@@ -419,10 +419,10 @@ function patchJson(target, transform) {
     try {
         next = transform(JSON.parse(text));
     } catch (error) {
-        fail(`${target} n'a pas la structure attendue : ${error.message}`);
+        fail(`${target} does not have the expected structure: ${error.message}`);
     }
 
-    log('modifié', target);
+    log('updated', target);
     writeText(target, `${JSON.stringify(next, null, 2)}\n`, eol);
 }
 
@@ -465,15 +465,15 @@ function assertCleanTree() {
     } catch {
         // Pas de dépôt git (archive téléchargée) : on ne peut pas offrir de retour
         // arrière, mais on ne peut pas non plus l'exiger. On prévient et on continue.
-        console.warn('\neject : pas de dépôt git détecté — aucun retour arrière possible.\n');
+        console.warn('\neject: no git repository detected — there is no way to roll back.\n');
         return;
     }
 
     if (status.trim() !== '') {
         fail(
-            'l\'arbre de travail n\'est pas propre. Committez ou remisez vos changements ' +
-            'd\'abord : le diff git est le SEUL moyen d\'annuler un eject.\n' +
-            'Passez --force pour ignorer cet avertissement.',
+            'the working tree is not clean. Commit or stash your changes first: ' +
+            'the git diff is the ONLY way to undo an eject.\n' +
+            'Pass --force to ignore this warning.',
         );
     }
 }
@@ -490,33 +490,32 @@ function assertNotEjected() {
 
     if (!config.includes(TEMPLATE_SURFACE_DEFAULT)) {
         fail(
-            'next.config.ts ne choisit plus de surface ' +
-            `(\`${TEMPLATE_SURFACE_DEFAULT}\` absent) : ce dépôt a déjà été éjecté.`,
+            'next.config.ts no longer selects a surface ' +
+            `(\`${TEMPLATE_SURFACE_DEFAULT}\` is missing): this repository has already been ejected.`,
         );
     }
 }
 
 /**
- * Refuses the options this script no longer understands, with what replaced them.
+ * Refuses unsupported options, saying what to do instead.
  *
- * `--keep-docs` conservait la documentation du template comme seconde surface ; elle
- * documentait une bibliothèque de composants (registry, tables de props, playgrounds),
- * rarement ce dont un site a besoin. Un appel resté dans une CI ou une note échoue donc
- * en disant quoi faire, plutôt que d'éjecter en silence dans un autre mode.
+ * The template documentation describes a component library (registry, props tables,
+ * playgrounds), rarely what a site needs: there is no mode that keeps it. A
+ * `--keep-docs` call therefore fails with instructions, rather than silently ejecting.
  */
 function assertKnownOptions() {
     if (argv.includes('--keep-docs')) {
         fail(
-            "l'option --keep-docs n'existe plus : la documentation du template part toujours. " +
-            'Rédigez votre propre texte dans le site, en pages de type `content` ' +
-            '(cf. docs/content/fr/tutorials/pages-from-json.mdx).',
+            'the --keep-docs option does not exist: the template documentation is always removed. ' +
+            'Write your own text in the site, as pages of type `content` ' +
+            '(see docs/content/fr/tutorials/pages-from-json.mdx).',
         );
     }
 
     const known = new Set(['--yes', '-y', '--force', '--dry-run', '--help', '-h']);
     const unknown = argv.filter((arg) => !known.has(arg));
 
-    if (unknown.length > 0) fail(`option(s) inconnue(s) : ${unknown.join(' ')} — voir --help.`);
+    if (unknown.length > 0) fail(`unknown option(s): ${unknown.join(' ')} — see --help.`);
 }
 
 /**
@@ -525,7 +524,7 @@ function assertKnownOptions() {
 function confirm() {
     if (options.yes || options.dryRun) return;
 
-    process.stdout.write('\nContinuer ? [o/N] ');
+    process.stdout.write('\nContinue? [y/N] ');
 
     let answer = '';
     try {
@@ -533,11 +532,11 @@ function confirm() {
         const read = fs.readSync(0, buffer, 0, 8, null);
         answer = buffer.toString('utf8', 0, read).trim().toLowerCase();
     } catch {
-        fail('impossible de lire la confirmation — relancez avec --yes.');
+        fail('cannot read the confirmation — run again with --yes.');
     }
 
     if (answer !== 'o' && answer !== 'oui' && answer !== 'y' && answer !== 'yes') {
-        console.log('\nAnnulé, rien n\'a été modifié.\n');
+        console.log('\nCancelled, nothing was changed.\n');
         process.exit(0);
     }
 }
@@ -780,10 +779,10 @@ function resetManifest() {
 /**
  * Removes the site's visual-regression suite, whose baselines picture the demo manifest.
  *
- * Les instantanés du header montrent l'arbre de DÉMONSTRATION : contre le manifeste
- * minimal, ils échoueraient au premier run, sans rien dire d'une régression. La spec part
- * avec eux plutôt que de laisser un test rouge par construction — un consommateur la
- * rebâtira sur SON chrome (`npm run test:e2e:update`).
+ * The header snapshots show the DEMO tree: against the minimal manifest they would fail
+ * on the first run, without signalling any regression. The spec goes with them rather
+ * than leaving a test that is red by construction; a consumer rebuilds it on their own
+ * chrome (`npm run test:e2e:update`).
  */
 function removeDemoBaselines() {
     removeExisting('e2e/site/visual.spec.ts');
@@ -855,15 +854,15 @@ function removeDocsSurface() {
 /**
  * Removes the `docs` namespace from every dictionary.
  *
- * Le chrome de la documentation lit ses libellés dans le namespace `docs` des
- * dictionnaires de l'application (src/i18n/dictionaries/). La documentation partie, ce bloc
- * n'a plus de lecteur : il est retiré entre ses deux marqueurs `// <docs>` et
- * `// </docs>`, ligne vide qui le précède comprise. Un marqueur absent fait échouer
- * l'éjection (replaceBlock), plutôt que de laisser des libellés orphelins.
+ * The documentation chrome reads its labels from the `docs` namespace of the
+ * application dictionaries (src/i18n/dictionaries/). Once the documentation is gone,
+ * nothing reads that block: it is removed between its `// <docs>` and `// </docs>`
+ * markers, preceding blank line included. A missing marker makes the eject fail
+ * (replaceBlock) rather than leave orphan labels behind.
  */
 function removeDocsDictionaries() {
     const dictionaries = listFiles('src/i18n/dictionaries').filter((file) => /\/[a-z]{2}(-[A-Z]{2})?\.js$/.test(file));
-    if (dictionaries.length === 0) fail('aucun dictionnaire sous src/i18n/dictionaries/ — mettez scripts/eject.js à jour.');
+    if (dictionaries.length === 0) fail('no dictionary under src/i18n/dictionaries/ — update scripts/eject.js.');
 
     for (const dictionary of dictionaries) {
         replaceBlock(dictionary, '\n    // <docs>\n', '    // </docs>\n', '');
@@ -873,14 +872,14 @@ function removeDocsDictionaries() {
 /**
  * Turns every `*.site.jsx` route file into a plain `*.jsx` one.
  *
- * Le suffixe ne servait qu'à distinguer les routes du site de celles de la documentation
- * (cf. le bloc SURFACES de next.config.ts) ; la documentation partie, il n'est plus qu'un
- * piège pour qui ajoute une route. Les fichiers sont trouvés en parcourant le dossier, pas
- * listés : une route ajoutée au site suit sans retoucher ce script.
+ * The suffix only tells the site routes apart from the documentation ones (see the
+ * SURFACES block of next.config.ts); without the documentation it is just a trap for
+ * whoever adds a route. Files are found by walking the folder rather than listed: a
+ * route added to the site follows without touching this script.
  */
 function renameSiteRoutes() {
     const routes = listFiles('src/app/(site)').filter((file) => file.endsWith('.site.jsx'));
-    if (routes.length === 0) fail('aucun fichier *.site.jsx sous src/app/(site)/ — mettez scripts/eject.js à jour.');
+    if (routes.length === 0) fail('no *.site.jsx file under src/app/(site)/ — update scripts/eject.js.');
 
     for (const route of routes) move(route, route.replace(/\.site\.jsx$/, '.jsx'));
 
@@ -996,8 +995,8 @@ const SURFACES_END = '// =======================================================
 /**
  * Strips next.config.ts down to the site: no surface switch, no MDX.
  *
- * De tout le bloc SURFACES, une seule règle survit : les serveurs de Playwright
- * construisent dans leur propre dossier, pour tourner à côté de `npm run dev`.
+ * A single rule of the SURFACES block survives: the Playwright servers build into
+ * their own folder, so they can run next to `npm run dev`.
  */
 function stripNextConfig() {
     patch('next.config.ts', [
@@ -1117,20 +1116,20 @@ const DOCS_URL = \`http://localhost:\${DOCS_PORT}\`;
 /**
  * Rewrites package.json: scripts, then the dependencies the removed surface carried.
  *
- * `npm run dev` sert déjà le site dans le dépôt template, et le reste. `npm run build`
- * devient un build serveur (`npm run start`) ; l'export statique passe sur
- * `build:static`, qui reprend la commande de `build:site`. Le sous-chemin de déploiement
- * (NEXT_PUBLIC_BASE_PATH) n'est plus posé par aucun script : il valait celui du dépôt
- * template.
+ * `npm run dev` already serves the site in the template repository, and keeps doing
+ * so. `npm run build` becomes a server build (`npm run start`); the static export moves
+ * to `build:static`, which takes the command of `build:site`. No script sets the
+ * deployment subpath (NEXT_PUBLIC_BASE_PATH): its value was that of the template
+ * repository.
  *
- * Les dépendances MDX de la PAGE `content` restent (@mdx-js/mdx, remark-frontmatter,
- * remark-gfm) : seules partent celles du chargeur de modules MDX de la documentation.
+ * The MDX dependencies of the `content` PAGE stay (@mdx-js/mdx, remark-frontmatter,
+ * remark-gfm): only those of the documentation's MDX module loader go.
  */
 function rewritePackageJson() {
     patchJson('package.json', (pkg) => {
         const scripts = pkg.scripts;
         for (const name of ['dev', 'dev:docs', 'build', 'build:site', 'build:docs', 'dev:api', 'eject']) {
-            if (!(name in scripts)) throw new Error(`script « ${name} » absent`);
+            if (!(name in scripts)) throw new Error(`missing script "${name}"`);
         }
 
         scripts.build = 'npm run build:search && next build';
@@ -1170,11 +1169,11 @@ function rewritePackageJson() {
             '@next/mdx',
             '@fontsource-variable/jetbrains-mono',
         ]) {
-            if (!(dep in pkg.dependencies)) throw new Error(`dépendance « ${dep} » absente`);
+            if (!(dep in pkg.dependencies)) throw new Error(`missing dependency "${dep}"`);
             delete pkg.dependencies[dep];
         }
         for (const dep of ['react-docgen', 'acorn', 'acorn-jsx']) {
-            if (!(dep in pkg.devDependencies)) throw new Error(`dépendance de développement « ${dep} » absente`);
+            if (!(dep in pkg.devDependencies)) throw new Error(`missing dev dependency "${dep}"`);
             delete pkg.devDependencies[dep];
         }
 
@@ -1221,8 +1220,8 @@ function envStaticExportSection() {
 /**
  * Rewrites the configuration files that describe the machinery the eject removed or renamed.
  *
- * Réécritures LITTÉRALES et ciblées — pas de substitution générique, qui laisserait passer
- * des phrases devenues fausses en ne changeant qu'un mot.
+ * LITERAL, targeted rewrites — no generic substitution, which would let through
+ * sentences made false by changing a single word.
  */
 function rewriteConfigFiles() {
     patchWith('.env.example', (text, eol) => {
@@ -1260,11 +1259,11 @@ function rewriteConfigFiles() {
 /**
  * Rewrites the CI workflows so that they stay true in the ejected repository.
  *
- * Deux défauts, tous deux invisibles tant qu'on reste dans le dépôt template :
- *   • verify.yml garde le job `eject`, qui appelle un script que cette opération supprime :
- *     la CI du dépôt éjecté échouerait au premier push ;
- *   • il enchaîne des commandes isolées au lieu de `npm run verify`, et laisse donc passer
- *     tout ce que la barrière complète vérifie (ex. `check:i18n --strict`).
+ * Two defects to prevent, both invisible inside the template repository:
+ *   • verify.yml holds the `eject` job, which calls a script this operation deletes:
+ *     the CI of the ejected repository would fail on the first push;
+ *   • it chains individual commands instead of `npm run verify`, and so lets through
+ *     what the full gate checks (e.g. `check:i18n --strict`).
  */
 function rewriteWorkflows() {
     patch('.github/workflows/verify.yml', [
@@ -1319,9 +1318,9 @@ function rewriteWorkflows() {
         const jobs = tail.match(/^ {2}[A-Za-z0-9_-]+:[ \t]*$/gm) ?? [];
         if (jobs.length !== 1 || jobs[0].trim() !== 'eject:') {
             fail(
-                `.github/workflows/verify.yml : le bandeau EJECT doit introduire UN SEUL job, \`eject\`, ` +
-                `dernier du fichier (trouvé : ${jobs.map((job) => job.trim()).join(', ') || 'aucun'}). ` +
-                'Adaptez rewriteWorkflows() dans scripts/eject.js.',
+                `.github/workflows/verify.yml: the EJECT banner must introduce a SINGLE job, \`eject\`, ` +
+                `last in the file (found: ${jobs.map((job) => job.trim()).join(', ') || 'none'}). ` +
+                'Adapt rewriteWorkflows() in scripts/eject.js.',
             );
         }
 
@@ -1344,9 +1343,9 @@ const TEMPLATE_PROSE_DIR = 'docs-internal';
 /**
  * Removes the template's own prose and changelog.
  *
- * CONTRIBUTING.md se présente comme « pour qui travaille sur le template lui-même » et
- * renvoie à un CLAUDE.md ignoré par git ; CHANGELOG.md raconte l'histoire du template. Ni
- * l'un ni l'autre n'est celui du consommateur.
+ * CONTRIBUTING.md is meant for people working on the template itself and points to a
+ * git-ignored CLAUDE.md; CHANGELOG.md is the history of the template. Neither belongs
+ * to the consumer.
  */
 function removeTemplateProse() {
     remove('CONTRIBUTING.md');
@@ -1361,11 +1360,10 @@ function removeTemplateProse() {
 /**
  * Removes the .gitignore entries whose target no longer exists after the eject.
  *
- * Seules les entrées dont l'objet disparaît sont retirées : les artefacts générés par le
- * registry, l'index de documentation et les tables de props partent avec leurs
- * générateurs, comme les dossiers de la seconde surface. Les entrées d'ordre personnel
- * (CLAUDE.md, .claude/…, TODO…) ne concernent pas le template et sont laissées telles
- * quelles.
+ * Only entries whose target disappears are removed: the artefacts generated for the
+ * registry, the documentation index and the props tables go with their generators, as
+ * do the folders of the second surface. Personal entries (CLAUDE.md, .claude/…, TODO…)
+ * are unrelated to the template and left as they are.
  */
 function cleanGitignore() {
     // Les notes de chantier vivent dans docs-internal/, versionné : plus aucune entrée
@@ -1374,7 +1372,7 @@ function cleanGitignore() {
     // de docs-internal/ (cf. removeTemplateProse) ne serait plus jamais exercée.
     patchWith('.gitignore', (text) => {
         if (/^\/?docs-internal/m.test(text) || /^(POST_)?TEMPLATIZATION_\w+\.md$/m.test(text)) {
-            fail('.gitignore ignore à nouveau les notes de chantier : docs-internal/ doit rester versionné.');
+            fail('.gitignore ignores the working notes again: docs-internal/ must stay under version control.');
         }
         return text;
     });
@@ -1425,10 +1423,9 @@ const SCAN_BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|pdf|mp4|w
 /**
  * Lists the files that will still exist at the end of the operation, with their content.
  *
- * Lit l'arbre tel qu'il sera, pas tel qu'il est : en simulation, les fichiers supprimés ou
- * renommés plus tôt sont écartés ou rebaptisés, et les contenus réécrits ou créés sont
- * lus depuis l'état virtuel. C'est ce qui rend les contrôles de `--dry-run` identiques à
- * ceux de l'exécution réelle.
+ * Reads the tree as it will be, not as it is: in a dry run, files deleted or renamed
+ * earlier are skipped or renamed, and rewritten or created contents are read from the
+ * virtual state. This makes the `--dry-run` checks identical to those of a real run.
  *
  * @returns {Array<{ file: string, text: string }>} Project-relative path and LF content.
  */
@@ -1485,10 +1482,10 @@ const SITE_ROUTE_REFERENCE = /\b(page|layout|not-found)\.site\.jsx\b/g;
 /**
  * Points every reference to a renamed route file at its new, suffix-free name.
  *
- * Des dizaines de commentaires et de docstrings citent le chemin d'une route du site
- * (« cf. src/app/(site)/[locale]/layout.site.jsx »). Une fois les fichiers renommés, le
- * motif est sans ambiguïté — seuls les paragraphes qui EXPLIQUAIENT le suffixe auraient
- * pu en souffrir, et ils ont été réécrits avant ce passage (cf. renameSiteRoutes).
+ * Dozens of comments and docstrings quote the path of a site route
+ * ("src/app/(site)/[locale]/layout.site.jsx"). Once the files are renamed the pattern
+ * is unambiguous; only the paragraphs that EXPLAIN the suffix would suffer, and they
+ * are rewritten before this pass (see renameSiteRoutes).
  */
 function retargetSiteRouteReferences() {
     for (const { file, text } of survivingTextFiles()) {
@@ -1506,9 +1503,9 @@ const SURFACE_LEFTOVER = /\.(site|docs)\.jsx\b|process\.env\.SURFACE|\bSURFACE=|
 /**
  * Fails when a project file still refers to the surface machinery the eject removed.
  *
- * Filet de fin : un fichier qui nomme encore `SURFACE` ou un suffixe de
- * surface a été ajouté au template sans que ce script le sache. Mieux vaut un échec en CI
- * qu'un dépôt éjecté dont les commentaires, ou pire les scripts, mentent.
+ * Last safety net: a file still naming `SURFACE` or a surface suffix was added to the
+ * template without this script knowing. A CI failure is better than an ejected
+ * repository whose comments, or worse its scripts, lie.
  */
 function assertNoSurfaceLeftovers() {
     const leftovers = survivingTextFiles()
@@ -1517,8 +1514,8 @@ function assertNoSurfaceLeftovers() {
 
     if (leftovers.length > 0) {
         fail(
-            `ces fichiers citent encore les surfaces du dépôt template : ${leftovers.join(', ')}. ` +
-            'Ajoutez leur réécriture à scripts/eject.js.',
+            `these files still mention the template's surfaces: ${leftovers.join(', ')}. ` +
+            'Add their rewrite to scripts/eject.js.',
         );
     }
 }
@@ -1531,12 +1528,11 @@ const ASSETS_REFERENCE = /(^|[^\w.-])assets[\\/]/;
 /**
  * Removes the root `assets/` folder, after checking that nothing refers to it.
  *
- * Ce dossier d'icônes ne figure dans aucun import, alias ni configuration du dépôt ; il
- * est resté d'une époque antérieure. La suppression n'est pourtant PAS présumée sûre : le
- * contrôle lit tous les fichiers texte qui survivront à l'eject et conserve le dossier,
- * avec un avertissement, au premier qui le cite. Doit s'exécuter EN DERNIER, une fois les
- * autres suppressions et réécritures faites, sans quoi il verrait des fichiers qui ne
- * seront plus là (le script lui-même, la prose du template…).
+ * This icon folder appears in no import, alias or configuration of the repository.
+ * Deleting it is still NOT assumed safe: the check reads every text file that will
+ * survive the eject and keeps the folder, with a warning, if one refers to it. Must run
+ * LAST, after the other deletions and rewrites, otherwise it would see files that are
+ * about to disappear (this script itself, the template prose…).
  */
 function removeAssetsIfUnreferenced() {
     if (!exists('assets')) return;
@@ -1551,10 +1547,10 @@ function removeAssetsIfUnreferenced() {
     }
 
     warnings.push(
-        `assets/ est conservé : il est cité par ${referrers.slice(0, 5).join(', ')}` +
-        `${referrers.length > 5 ? `… (+${referrers.length - 5})` : ''}. Supprimez-le à la main s'il est inutile.`,
+        `assets/ is kept: it is referenced by ${referrers.slice(0, 5).join(', ')}` +
+        `${referrers.length > 5 ? `… (+${referrers.length - 5})` : ''}. Delete it by hand if you do not need it.`,
     );
-    log('conservé', `assets/ (référencé par ${referrers.length} fichier${referrers.length > 1 ? 's' : ''})`);
+    log('kept', `assets/ (referenced by ${referrers.length} file${referrers.length > 1 ? 's' : ''})`);
 }
 
 /**
@@ -1575,10 +1571,10 @@ function finalise() {
 /**
  * Runs every operation of the eject, in order.
  *
- * Appelée deux fois pour une exécution réelle — à blanc d'abord, pour de bon ensuite —
- * et une seule pour `--dry-run`. L'ordre compte : le retour des références aux routes
- * renommées suit les suppressions (il ne lit que ce qui survit), et le contrôle des
- * références à `assets/` passe en dernier (cf. removeAssetsIfUnreferenced).
+ * Called twice for a real run (dry first, then for good) and once for `--dry-run`.
+ * Order matters: retargeting the references to renamed routes follows the deletions
+ * (it only reads what survives), and the check for `assets/` references comes last
+ * (see removeAssetsIfUnreferenced).
  */
 function runOperations() {
     resetManifest();
@@ -1640,13 +1636,13 @@ function main() {
         resetState();
         simulating = false;
         quiet = false;
-        console.log(`\nContrôle préalable : ${checked} opérations vérifiées à blanc, arbre intact.`);
+        console.log(`\nPre-flight check: ${checked} operations dry-run, tree untouched.`);
     }
 
-    console.log(`\neject${options.dryRun ? ' (simulation)' : ''}`);
-    console.log('  Toute la surface de documentation est retirée : le dépôt ne sert plus que le site.');
-    console.log('  Le manifeste de démonstration est remplacé par un manifeste minimal.');
-    console.log('  Cette opération est IRRÉVERSIBLE (hors `git checkout .`).');
+    console.log(`\neject${options.dryRun ? ' (dry run)' : ''}`);
+    console.log('  The whole documentation surface is removed: the repository only serves the site.');
+    console.log('  The demo manifest is replaced with a minimal one.');
+    console.log('  This operation is IRREVERSIBLE (apart from `git checkout .`).');
 
     confirm();
     console.log('');
@@ -1656,35 +1652,35 @@ function main() {
     } catch (error) {
         // Les motifs ont tous été vérifiés : ce qui échoue ici est le système de fichiers
         // (droits, fichier verrouillé par un éditeur ou un antivirus sous Windows).
-        console.error(`\neject : erreur système en cours d'exécution — ${error.message}`);
+        console.error(`\neject: system error during execution — ${error.message}`);
         console.error(
-            "L'arbre est à moitié éjecté. Revenez en arrière avec `git checkout . && git clean -fd`, " +
-            'puis relancez (fermez les programmes qui ouvrent le dépôt).\n',
+            'The tree is half ejected. Roll back with `git checkout . && git clean -fd`, ' +
+            'then run again (close the programs that have the repository open).\n',
         );
         process.exit(1);
     }
 
-    console.log(`\n${performed.length} opérations${options.dryRun ? ' simulées' : ''}.`);
+    console.log(`\n${performed.length} operations${options.dryRun ? ' simulated' : ''}.`);
 
-    for (const warning of warnings) console.warn(`\nAvertissement : ${warning}`);
+    for (const warning of warnings) console.warn(`\nWarning: ${warning}`);
 
     if (options.dryRun) {
-        console.log('\nSimulation : rien n\'a été écrit.\n');
+        console.log('\nDry run: nothing was written.\n');
         return;
     }
 
     console.log(`
-Terminé. Vos trois gestes suivants :
+Done. Your next three steps:
 
-  1. npm install                      (les dépendances retirées disparaissent du lock)
-  2. éditer config/site.config.json   (l'arbre de démonstration est conservé en
+  1. npm install                      (the removed dependencies leave the lock file)
+  2. edit config/site.config.json     (the demo tree is kept as
                                        config/site.config.example.json)
-  3. cp .env.example .env.local       et renseigner NEXT_PUBLIC_API_URL
+  3. cp .env.example .env.local       and set NEXT_PUBLIC_API_URL
 
-Puis « npm run dev » : votre site est servi sur http://localhost:3000.
-Vos pages de texte (méthodologie, sources…) sont des nœuds « content » du manifeste :
-config/content/pages/a-propos.fr.md montre comment en rédiger une.
-Relisez « git diff » avant de committer.
+Then "npm run dev": your site is served at http://localhost:3000.
+Your text pages (methodology, sources…) are "content" nodes of the manifest:
+config/content/pages/a-propos.fr.md shows how to write one.
+Review "git diff" before committing.
 `);
 }
 

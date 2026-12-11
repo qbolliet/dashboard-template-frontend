@@ -110,13 +110,13 @@ function walkConfig(value, pointer, locales, problems) {
   if (isLocaleMap) {
     const missing = locales.filter((code) => !keys.includes(code));
     if (missing.length > 0) {
-      problems.push(`${pointer} : langue(s) manquante(s) — ${missing.join(', ')}`);
+      problems.push(`${pointer}: missing locale(s) — ${missing.join(', ')}`);
     }
 
     const extra = keys.filter((code) => !locales.includes(code));
     if (extra.length > 0) {
       problems.push(
-        `${pointer} : langue(s) traduite(s) mais non déclarée(s) dans site.locales — ${extra.join(', ')}`,
+        `${pointer}: translated locale(s) not declared in site.locales — ${extra.join(', ')}`,
       );
     }
     return;
@@ -163,7 +163,7 @@ async function main() {
 
   for (const [dotted, value] of referenceLeaves) {
     if (typeof value === 'string' && value.trim() === '') {
-      problems.push(`${defaultLocale}.js → ${dotted} : libellé vide dans la RÉFÉRENCE`);
+      problems.push(`${defaultLocale}.js → ${dotted}: empty label in the REFERENCE`);
     }
   }
 
@@ -173,8 +173,8 @@ async function main() {
     const file = path.join(DICT_DIR, `${locale}.js`);
     if (!fs.existsSync(file)) {
       problems.push(
-        `src/i18n/dictionaries/${locale}.js est introuvable alors que « ${locale} » ` +
-          'est déclaré dans site.locales',
+        `src/i18n/dictionaries/${locale}.js not found although "${locale}" ` +
+          'is declared in site.locales',
       );
       continue;
     }
@@ -183,14 +183,14 @@ async function main() {
 
     for (const [dotted, expected] of referenceLeaves) {
       if (!translationLeaves.has(dotted)) {
-        problems.push(`${locale}.js → ${dotted} : clé manquante`);
+        problems.push(`${locale}.js → ${dotted}: missing key`);
         continue;
       }
 
       const actual = translationLeaves.get(dotted);
 
       if (typeof actual === 'string' && actual.trim() === '') {
-        problems.push(`${locale}.js → ${dotted} : libellé vide`);
+        problems.push(`${locale}.js → ${dotted}: empty label`);
         continue;
       }
 
@@ -198,8 +198,8 @@ async function main() {
       const actualHoles = placeholders(actual).join(',');
       if (expectedHoles !== actualHoles) {
         problems.push(
-          `${locale}.js → ${dotted} : trous « ${actualHoles || '—'} » ` +
-            `au lieu de « ${expectedHoles || '—'} »`,
+          `${locale}.js → ${dotted}: placeholders "${actualHoles || '—'}" ` +
+            `instead of "${expectedHoles || '—'}"`,
         );
       }
     }
@@ -208,7 +208,7 @@ async function main() {
       if (!referenceLeaves.has(dotted)) {
         // En trop plutôt que manquant : jamais lu, donc non bloquant, mais c'est le
         // symptôme d'une clé supprimée du composant sans nettoyage.
-        warnings.push(`${locale}.js → ${dotted} : clé absente de la référence (jamais lue)`);
+        warnings.push(`${locale}.js → ${dotted}: key absent from the reference (never read)`);
       }
     }
   }
@@ -219,7 +219,7 @@ async function main() {
     const code = entry.replace(/\.js$/, '');
     if (entry.endsWith('.js') && !locales.includes(code)) {
       warnings.push(
-        `src/i18n/dictionaries/${entry} existe mais « ${code} » n'est pas dans site.locales`,
+        `src/i18n/dictionaries/${entry} exists but "${code}" is not in site.locales`,
       );
     }
   }
@@ -248,14 +248,14 @@ async function main() {
   // ---------------------------------------------------------------
   // 4. Rapport
   // ---------------------------------------------------------------
-  for (const warning of warnings) console.warn(`check:i18n : ${warning}`);
+  for (const warning of warnings) console.warn(`check:i18n: ${warning}`);
 
   if (problems.length > 0) {
-    console.error(`\ncheck:i18n : ${problems.length} problème(s) :\n`);
+    console.error(`\ncheck:i18n: ${problems.length} problem(s):\n`);
     for (const problem of problems) console.error(`  - ${problem}`);
     console.error(
-      '\nRappel : ajouter une chaîne = une clé dans DEFAULT_LABELS du composant, la même ' +
-        `dans ${defaultLocale}.js, puis dans chaque traduction.\n`,
+      '\nReminder: adding a string = a key in the DEFAULT_LABELS of the component, the same one ' +
+        `in ${defaultLocale}.js, then in every translation.\n`,
     );
 
     if (STRICT) process.exit(1);
@@ -263,12 +263,12 @@ async function main() {
   }
 
   console.log(
-    `check:i18n : ${referenceLeaves.size} libellé(s) × ${locales.length} langue(s) ` +
-      `(${locales.join(', ')}) — cohérents.`,
+    `check:i18n: ${referenceLeaves.size} label(s) × ${locales.length} locale(s) ` +
+      `(${locales.join(', ')}) — consistent.`,
   );
 }
 
 main().catch((err) => {
-  console.error('check:i18n : échec —', err.message);
+  console.error('check:i18n: failed —', err.message);
   process.exit(1);
 });

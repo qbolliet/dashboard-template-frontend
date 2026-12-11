@@ -182,7 +182,7 @@ describe('buildLocaleIndex', () => {
   it("reprend le libellé de section de la référence quand _meta.json manque, et l'annonce", () => {
     const index = build('en', en);
     expect(index.sections.map((s) => s.title)).toEqual(['Introduction', 'Components']);
-    expect(index.warnings.join('\n')).toMatch(/en\/introduction\/_meta\.json manquant/);
+    expect(index.warnings.join('\n')).toMatch(/en\/introduction\/_meta\.json is missing/);
   });
 
   it('contrôle les pages et les ancres des liens internes', () => {

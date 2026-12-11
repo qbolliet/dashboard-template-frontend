@@ -46,14 +46,13 @@ const importEsm = (filePath) => import(pathToFileURL(filePath).href);
  *
  * @param {Object} node - Entry produced by `flattenNavigation`.
  * @returns {{title: string, path: string, type: string, description: string, keywords: string[], breadcrumb: string[]}}
- *   The index entry. `keywords` porte les synonymes déclarés sur le nœud —
- *   « GDP » sur la page « PIB » —, déjà résolus dans la langue de l'index.
- *   `breadcrumb` porte les LIBELLÉS des pages parentes, racine d'abord : c'est
- *   lui qui permet à « pib france » de trouver la page, et à trois pages « PIB »
- *   homonymes de s'afficher de façon distinguable.
+ *   The index entry. `keywords` holds the synonyms declared on the node ("GDP" on the
+ *   "PIB" page), already resolved in the language of the index. `breadcrumb` holds the
+ *   LABELS of the parent pages, root first: it is what lets "pib france" find the page,
+ *   and three pages all named "PIB" be told apart.
  *
- *   La PROFONDEUR n'est pas stockée : elle est le nombre d'ancêtres, et le
- *   consommateur la lit sur `breadcrumb.length` (cf. `depthOf` dans SearchBar).
+ *   The DEPTH is not stored: it is the number of ancestors, which the consumer reads
+ *   from `breadcrumb.length` (see `depthOf` in SearchBar).
  */
 function toIndexEntry(node) {
   return {
@@ -156,12 +155,12 @@ async function main() {
   }
 
   console.log(
-    `build:search : ${indexes.length} index écrit(s) — `
+    `build:search: ${indexes.length} index(es) written — `
       + indexes.map(({ locale, entries }) => `${locale} (${entries.length})`).join(', '),
   );
 }
 
 main().catch((err) => {
-  console.error('build:search : échec —', err.message);
+  console.error('build:search: failed —', err.message);
   process.exit(1);
 });

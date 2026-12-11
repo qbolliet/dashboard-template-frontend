@@ -113,12 +113,12 @@ function readMetas(localeDir, locale) {
     try {
       const meta = JSON.parse(fs.readFileSync(file, 'utf8'));
       if (typeof meta.title !== 'string' || meta.title.trim() === '') {
-        errors.push(`docs/content/${locale}/${entry.name}/_meta.json : champ « title » manquant.`);
+        errors.push(`docs/content/${locale}/${entry.name}/_meta.json: missing "title" field.`);
         continue;
       }
       metas[entry.name] = { title: meta.title, order: Number.isFinite(meta.order) ? meta.order : undefined };
     } catch (err) {
-      errors.push(`docs/content/${locale}/${entry.name}/_meta.json illisible : ${err.message}`);
+      errors.push(`docs/content/${locale}/${entry.name}/_meta.json cannot be read: ${err.message}`);
     }
   }
 
@@ -143,11 +143,11 @@ function readLocale(locale, helpers) {
     const parsed = parsePage({ relative, source: fs.readFileSync(path.join(localeDir, relative), 'utf8') }, helpers);
 
     if (parsed.error) {
-      errors.push(`docs/content/${file} : ${parsed.error}.`);
+      errors.push(`docs/content/${file}: ${parsed.error}.`);
       continue;
     }
     if (pages.has(parsed.path)) {
-      errors.push(`docs/content/${file} et docs/content/${pages.get(parsed.path).file} produisent le même chemin « ${parsed.path} ».`);
+      errors.push(`docs/content/${file} and docs/content/${pages.get(parsed.path).file} produce the same path "${parsed.path}".`);
       continue;
     }
 
@@ -167,7 +167,7 @@ const literal = (value) => JSON.stringify(value);
 
 async function main() {
   if (!fs.existsSync(CONTENT_DIR)) {
-    console.error(`build:docs-index : ${path.relative(PROJECT_ROOT, CONTENT_DIR)} est introuvable.`);
+    console.error(`build:docs-index: ${path.relative(PROJECT_ROOT, CONTENT_DIR)} not found.`);
     process.exit(1);
   }
 
@@ -183,12 +183,12 @@ async function main() {
   // ---------------------------------------------------------------
   for (const entry of fs.readdirSync(CONTENT_DIR, { withFileTypes: true })) {
     if (entry.isDirectory() && !entry.name.startsWith('_') && !locales.includes(entry.name)) {
-      warnings.push(`docs/content/${entry.name}/ ne correspond à aucune langue de site.locales : ignoré.`);
+      warnings.push(`docs/content/${entry.name}/ matches no locale of site.locales: ignored.`);
     }
   }
 
   if (!fs.existsSync(path.join(CONTENT_DIR, referenceLocale))) {
-    console.error(`build:docs-index : docs/content/${referenceLocale}/ (langue de référence) est introuvable.`);
+    console.error(`build:docs-index: docs/content/${referenceLocale}/ (reference locale) not found.`);
     process.exit(1);
   }
 
@@ -204,28 +204,28 @@ async function main() {
   const referencePages = pagesByLocale[referenceLocale];
   const referenceMetas = metasByLocale[referenceLocale];
 
-  if (!referencePages.has('/')) errors.push(`docs/content/${referenceLocale}/index.mdx (la Présentation) est introuvable.`);
+  if (!referencePages.has('/')) errors.push(`docs/content/${referenceLocale}/index.mdx (the overview page) not found.`);
 
   for (const page of referencePages.values()) {
     if (page.section && !referenceMetas[page.section]) {
-      errors.push(`docs/content/${referenceLocale}/${page.section}/_meta.json est introuvable (section de ${page.file}).`);
+      errors.push(`docs/content/${referenceLocale}/${page.section}/_meta.json not found (section of ${page.file}).`);
     }
   }
 
   for (const locale of locales) {
     if (locale === referenceLocale) continue;
     if (!fs.existsSync(path.join(CONTENT_DIR, locale))) {
-      warnings.push(`docs/content/${locale}/ est introuvable : toute la doc ${locale} est servie en ${referenceLocale}.`);
+      warnings.push(`docs/content/${locale}/ not found: the whole ${locale} documentation is served in ${referenceLocale}.`);
     }
     for (const page of pagesByLocale[locale].values()) {
       if (!referencePages.has(page.path)) {
-        errors.push(`docs/content/${page.file} n'a pas d'original en ${referenceLocale} (docs/content/${referenceLocale}${page.path}.mdx) : la langue de référence fixe la structure.`);
+        errors.push(`docs/content/${page.file} has no ${referenceLocale} original (docs/content/${referenceLocale}${page.path}.mdx): the reference locale sets the structure.`);
       }
     }
   }
 
   if (errors.length > 0) {
-    for (const message of errors) console.error(`build:docs-index : ${message}`);
+    for (const message of errors) console.error(`build:docs-index: ${message}`);
     process.exit(1);
   }
 
@@ -259,7 +259,7 @@ async function main() {
     });
 
     for (const link of checkLinks(index.entries, sources, splitDocsLink)) {
-      deadLinks.push(`[${locale}] docs/content/${link.file} → ${link.href} : ${link.reason}`);
+      deadLinks.push(`[${locale}] docs/content/${link.file} → ${link.href}: ${link.reason}`);
     }
   }
 
@@ -270,15 +270,15 @@ async function main() {
   // sert, et le même lien mort y apparaîtrait autant de fois.
   const uniqueDead = [...new Set(deadLinks)];
 
-  for (const message of warnings) console.warn(`build:docs-index : ${message}`);
+  for (const message of warnings) console.warn(`build:docs-index: ${message}`);
 
   if (fallbacks.length > 0) {
-    console.warn(`build:docs-index : ${fallbacks.length} page(s) servie(s) en repli (${referenceLocale}) : ${fallbacks.join(', ')}`);
+    console.warn(`build:docs-index: ${fallbacks.length} page(s) served from the fallback locale (${referenceLocale}): ${fallbacks.join(', ')}`);
   }
-  for (const message of uniqueDead) console.warn(`build:docs-index : lien mort ${message}`);
+  for (const message of uniqueDead) console.warn(`build:docs-index: dead link ${message}`);
 
   if (STRICT && (fallbacks.length > 0 || uniqueDead.length > 0)) {
-    console.error('build:docs-index : échec en mode --strict (pages non traduites ou liens morts ci-dessus).');
+    console.error('build:docs-index: failed in --strict mode (untranslated pages or dead links above).');
     process.exit(1);
   }
 
@@ -347,12 +347,12 @@ ${loaderBlocks}
   fs.writeFileSync(MODULES_PATH, modulesModule, 'utf8');
 
   const summary = locales
-    .map((locale) => `${locale} : ${indexes[locale].reading.length} page(s), ${indexes[locale].sections.length} section(s)`)
-    .join(' ; ');
-  console.log(`build:docs-index : ${summary} → docs/__docs__.js + docs/__docs-pages__.js`);
+    .map((locale) => `${locale}: ${indexes[locale].reading.length} page(s), ${indexes[locale].sections.length} section(s)`)
+    .join('; ');
+  console.log(`build:docs-index: ${summary} → docs/__docs__.js + docs/__docs-pages__.js`);
 }
 
 main().catch((err) => {
-  console.error('build:docs-index : échec —', err.message);
+  console.error('build:docs-index: failed —', err.message);
   process.exit(1);
 });

@@ -84,7 +84,7 @@ export function resolveZoomSpec(spec, { type, baseScale, data, col }) {
   const count = parseCount(spec);
   const isRange = Array.isArray(spec) && spec.length === 2 && spec[0] != null && spec[1] != null;
   if (!count && !isRange) {
-    warnZoom(`spec invalide (${JSON.stringify(spec)}) : attendu [from, to], { last: n } ou { first: n }, n entier ≥ 1.`);
+    warnZoom(`invalid spec (${JSON.stringify(spec)}): expected [from, to], { last: n } or { first: n }, n an integer ≥ 1.`);
     return null;
   }
 
@@ -97,11 +97,11 @@ export function resolveZoomSpec(spec, { type, baseScale, data, col }) {
     if (!categorical) {
       const [a, b] = bounds.map(Number);
       if (!Number.isFinite(a) || !Number.isFinite(b)) {
-        warnZoom(`bornes illisibles sur un axe ${type} : ${JSON.stringify(spec)}.`);
+        warnZoom(`unreadable bounds on a ${type} axis: ${JSON.stringify(spec)}.`);
         return null;
       }
       if (a === b) {
-        warnZoom(`bornes égales (${JSON.stringify(spec)}) : un domaine de largeur nulle est interdit.`);
+        warnZoom(`equal bounds (${JSON.stringify(spec)}): a zero-width domain is not allowed.`);
         return null;
       }
     }

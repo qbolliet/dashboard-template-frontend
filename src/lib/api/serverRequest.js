@@ -31,7 +31,7 @@ export async function requestSafe(document, variables = {}) {
     } catch (error) {
         // Journalisé, jamais propagé : visible dans la sortie de `next build` sans
         // l'interrompre.
-        console.warn(`[requestSafe] appel API échoué, rendu dégradé — ${error.message}`);
+        console.warn(`[requestSafe] API call failed, degraded rendering — ${error.message}`);
         return null;
     }
 }

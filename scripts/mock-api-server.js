@@ -139,14 +139,14 @@ async function main() {
   const server = http.createServer(yoga);
 
   server.listen(PORT, () => {
-    console.log(`Mock GraphQL API prête sur http://localhost:${PORT}/graphql`);
+    console.log(`Mock GraphQL API ready on http://localhost:${PORT}/graphql`);
   });
 }
 
 // Importé (test vitest) le module ne démarre rien ; lancé par `npm run mock:api` il écoute.
 if (require.main === module) {
   main().catch((error) => {
-    console.error('Échec du démarrage du serveur mock :', error);
+    console.error('Failed to start the mock server:', error);
     process.exit(1);
   });
 }

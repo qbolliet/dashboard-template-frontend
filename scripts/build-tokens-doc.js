@@ -120,7 +120,7 @@ const readBreakpoints = () => {
     const source = stripComments(fs.readFileSync(BREAKPOINTS_PATH, 'utf8'));
     const block = /\$breakpoints-down-px\s*:\s*\(([\s\S]*?)\)\s*;/.exec(source);
     if (!block) {
-        warn(`${path.relative(PROJECT_ROOT, BREAKPOINTS_PATH)} : map $breakpoints-down-px introuvable, les tokens --breakpoint-* seront manquants.`);
+        warn(`${path.relative(PROJECT_ROOT, BREAKPOINTS_PATH)}: $breakpoints-down-px map not found, the --breakpoint-* tokens will be missing.`);
         return {};
     }
 
@@ -252,7 +252,7 @@ const parseFile = (file, source) => {
             : [{ name: rawName, value: rawValue }];
 
         if (!pairs) {
-            warn(`${file} : déclaration à nom interpolé non dépliée « ${rawName} » — émise telle quelle.`);
+            warn(`${file}: interpolated declaration name "${rawName}" not expanded — emitted as is.`);
             declarations.push({ file, name: rawName, value: rawValue, selector, medias, generated: true });
             return;
         }
@@ -541,7 +541,7 @@ const inferKind = (name, literal, quantity) => {
  */
 const main = () => {
     if (!fs.existsSync(SRC_DIR)) {
-        console.error('build:tokens : src/ est introuvable.');
+        console.error('build:tokens: src/ not found.');
         process.exit(1);
     }
 
@@ -575,8 +575,8 @@ const main = () => {
 
             if (medias.length > 0) {
                 // Variante d'écran : relevée à part, elle ne remplace jamais la valeur de base.
-                const query = medias.map((media) => media.label).join(' et ');
-                entry.responsive.push({ query: isDarkSelector(selector) ? `${query} — thème sombre` : query, value });
+                const query = medias.map((media) => media.label).join(' and ');
+                entry.responsive.push({ query: isDarkSelector(selector) ? `${query} — dark theme` : query, value });
             } else if (isDarkSelector(selector)) {
                 entry.dark = value;
             } else if (isRootSelector(selector)) {
@@ -584,7 +584,7 @@ const main = () => {
                 // sources globales sont importées dans cet ordre.
                 if (entry.light === null) entry.light = value;
             } else {
-                warn(`${file} : ${name} déclaré sous « ${selector} », hors des formes :root / [data-theme] — ignoré.`);
+                warn(`${file}: ${name} is declared under "${selector}", neither :root nor [data-theme] — ignored.`);
             }
         }
     }
@@ -688,7 +688,7 @@ const main = () => {
     for (const [name, entry] of globals) {
         const base = entry.light ?? entry.dark;
         if (base === null) {
-            warn(`${entry.file} : ${name} n'a qu'une variante d'écran, sans valeur de base — ignoré.`);
+            warn(`${entry.file}: ${name} only has a screen variant, no base value — ignored.`);
             continue;
         }
 
@@ -699,7 +699,7 @@ const main = () => {
         const chain = chainOf(base, 'light', new Set([name]));
         const darkChain = chainOf(darkSource, 'dark', new Set([name]));
 
-        if (light === null) warn(`${entry.file} : ${name} ne se résout pas jusqu'à une valeur littérale.`);
+        if (light === null) warn(`${entry.file}: ${name} does not resolve to a literal value.`);
 
         // Champs sombres émis seulement quand ils diffèrent : leur absence se lit
         // « identique en thème sombre », et le JSON reste lisible en revue.
@@ -733,17 +733,17 @@ const main = () => {
     // ---------------------------------------------------------------
     // Rapport
     // ---------------------------------------------------------------
-    for (const message of warnings) console.warn(`build:tokens : ${message}`);
+    for (const message of warnings) console.warn(`build:tokens: ${message}`);
 
     if (conflicts.length > 0) {
-        console.warn(`build:tokens : ${conflicts.length} propriété(s) déclarée(s) dans plusieurs fichiers —`);
-        for (const conflict of conflicts) console.warn(`  ${conflict.name} : ${conflict.files.join(', ')}`);
+        console.warn(`build:tokens: ${conflicts.length} property(ies) declared in several files —`);
+        for (const conflict of conflicts) console.warn(`  ${conflict.name}: ${conflict.files.join(', ')}`);
     }
 
     console.log(
-        `build:tokens : ${Object.keys(tokens).length} token(s) globaux → `
+        `build:tokens: ${Object.keys(tokens).length} global token(s) → `
         + `${path.relative(PROJECT_ROOT, OUTPUT_PATH).replace(/\\/g, '/')}, `
-        + `${conflicts.length} conflit(s) sur ${declaringFiles.size} propriété(s) publiées`,
+        + `${conflicts.length} conflict(s) across ${declaringFiles.size} published property(ies)`,
     );
 
     // Le compte de conflits est un test de non-régression : il doit rester à zéro. Il ne

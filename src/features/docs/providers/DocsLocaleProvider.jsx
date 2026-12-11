@@ -57,7 +57,7 @@ export const useDocsLocale = () => {
     const context = useContext(DocsLocaleContext);
 
     if (context === null) {
-        throw new Error('useDocsLocale doit être utilisé dans un DocsLocaleProvider');
+        throw new Error('useDocsLocale must be used within a DocsLocaleProvider');
     }
 
     return context;

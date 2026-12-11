@@ -135,7 +135,7 @@ describe('<Chart defaultZoom>', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { container } = renderChart({ data: monthly(12), defaultZoom: { y: [10, 12] } });
     expect(plotted(container)).toHaveLength(12);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("l'axe y n'est pas zoomable"));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('the y axis is not zoomable'));
   });
 
   it('barres horizontales : la spec porte sur y (axe principal)', () => {

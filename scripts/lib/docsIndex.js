@@ -59,15 +59,15 @@ function classifyFile(relative) {
   if (segments.length === 1) {
     return segments[0] === 'index'
       ? { path: '/', section: null }
-      : { error: 'une page hors section doit être index.mdx (la Présentation)' };
+      : { error: 'a page outside any section must be index.mdx (the overview page)' };
   }
 
   if (segments.length > 2) {
-    return { error: 'une page vit directement dans le dossier de sa section, sans sous-dossier' };
+    return { error: 'a page sits directly in its section folder, without subfolders' };
   }
 
   if (segments[1] === 'index') {
-    return { error: "une section n'est pas une page : son libellé vient de _meta.json, pas d'un index.mdx" };
+    return { error: 'a section is not a page: its label comes from _meta.json, not from an index.mdx' };
   }
 
   return { path: `/${segments[0]}/${segments[1]}`, section: segments[0] };
@@ -194,7 +194,7 @@ function parsePage({ relative, source }, { slugify, isDocsLink }) {
   if (placement.error) return { error: placement.error };
 
   const { data, body } = readFrontmatter(source);
-  if (!data.title) return { error: "le frontmatter n'a pas de champ « title »" };
+  if (!data.title) return { error: 'the frontmatter has no "title" field' };
 
   return {
     ...placement,
@@ -261,14 +261,14 @@ function buildLocaleIndex({ locale, referenceLocale, pages, referencePages, meta
     const members = published.filter((page) => page.section === slug).sort(byOrder);
 
     if (members.length === 0) {
-      warnings.push(`section « ${slug} » sans aucune page publiée : absente de la sidebar.`);
+      warnings.push(`section "${slug}" has no published page: left out of the sidebar.`);
       continue;
     }
 
     let title = metas[slug]?.title;
     if (!title) {
       title = referenceMetas[slug].title;
-      if (locale !== referenceLocale) warnings.push(`${locale}/${slug}/_meta.json manquant : libellé de section repris de ${referenceLocale}.`);
+      if (locale !== referenceLocale) warnings.push(`${locale}/${slug}/_meta.json is missing: section label taken from ${referenceLocale}.`);
     }
 
     sections.push({
@@ -348,9 +348,9 @@ function checkLinks(entries, sources, splitDocsLink) {
       const entry = entries[target];
 
       if (!entry) {
-        dead.push({ file, href, reason: 'aucune page à ce chemin' });
+        dead.push({ file, href, reason: 'no page at this path' });
       } else if (hash && !entry.headings.some((heading) => heading.id === hash)) {
-        dead.push({ file, href, reason: `aucun titre h2/h3 d'identifiant « ${hash} » sur cette page` });
+        dead.push({ file, href, reason: `no h2/h3 heading with id "${hash}" on this page` });
       }
     }
   }

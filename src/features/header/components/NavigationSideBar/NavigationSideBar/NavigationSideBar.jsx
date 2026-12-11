@@ -17,7 +17,7 @@ const SidebarContext = createContext();
 export const useSidebar = () => {
     const context = useContext(SidebarContext);
     if (!context) {
-        throw new Error('useSidebar doit être utilisé dans un SidebarProvider');
+        throw new Error('useSidebar must be used within a SidebarProvider');
     }
     return context;
 };

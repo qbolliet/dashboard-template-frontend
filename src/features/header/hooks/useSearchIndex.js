@@ -51,7 +51,7 @@ export const useSearchIndex = (locale) => {
                 return data;
             })
             .catch((err) => {
-                console.error("useSearchIndex : échec du chargement de l'index de recherche —", err.message);
+                console.error('useSearchIndex: failed to load the search index —', err.message);
                 setIndex([]);
                 return [];
             })

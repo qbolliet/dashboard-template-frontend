@@ -207,7 +207,7 @@ export function useSeededSelection(signature, seed) {
  * @param {number} params.width - Outer SVG width (px, CSS-scale correction).
  * @param {{current: SVGSVGElement|null}} params.svgRef - Ref of the chart SVG (wheel target + bounding rect).
  * @param {boolean} [params.zoomOn=true] - Whether the wheel gesture zooms. TODO(step 7):
- *   piloté par l'outil « zoom » de la barre d'outils (activé par défaut pour l'instant).
+ *   driven by the "zoom" tool of the toolbar (enabled by default for now).
  * @param {Array<{current: ?SVGGElement}>} [params.previewTargets=[]] - Refs of the
  *   SVG groups whose `transform` attribute mirrors the in-gesture draft selection
  *   (imperative preview layer). Unmounted refs (null current) are skipped.
@@ -246,7 +246,7 @@ export function useBrushZoom({
     const spec = defaultZoom?.[axis];
     if (spec == null) return null;
     if (!zoomable[axis]) {
-      warnZoom(`l'axe ${axis} n'est pas zoomable sur ce graphique (${chartKind}) : spec ignorée.`);
+      warnZoom(`the ${axis} axis is not zoomable on this chart (${chartKind}): spec ignored.`);
       return null;
     }
     return resolveZoomSpec(spec, { type, baseScale, data, col });

@@ -72,10 +72,10 @@ const Z_MARKS = ['density', 'bubble'];
 export function detectChart({ xType, yType, zType, hasZ, zMark = 'density' }) {
   if (hasZ) {
     if (zType !== 'number') {
-      throw new Error("L'argument z doit être numérique.");
+      throw new Error('The z argument must be numeric.');
     }
     if (!Z_MARKS.includes(zMark)) {
-      throw new Error(`L'argument zMark doit valoir ${Z_MARKS.map((m) => `'${m}'`).join(' ou ')}.`);
+      throw new Error(`The zMark argument must be ${Z_MARKS.map((m) => `'${m}'`).join(' or ')}.`);
     }
     // Bulles : un seul kind, les échelles se déduisent ensuite des types d'axes
     if (zMark === 'bubble') return 'bubble';

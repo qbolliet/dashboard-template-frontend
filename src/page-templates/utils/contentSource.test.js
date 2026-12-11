@@ -18,9 +18,9 @@ describe('resolveContentSource', () => {
   });
 
   it('refuses a path that leaves config/content/', () => {
-    expect(() => resolveContentSource('../site.config.json.md', ROOT)).toThrow(/sort de/);
-    expect(() => resolveContentSource('pages/../../../secret.md', ROOT)).toThrow(/sort de/);
-    expect(() => resolveContentSource(path.resolve('/etc/passwd.md'), ROOT)).toThrow(/sort de/);
+    expect(() => resolveContentSource('../site.config.json.md', ROOT)).toThrow(/is outside/);
+    expect(() => resolveContentSource('pages/../../../secret.md', ROOT)).toThrow(/is outside/);
+    expect(() => resolveContentSource(path.resolve('/etc/passwd.md'), ROOT)).toThrow(/is outside/);
   });
 
   it('refuses an extension other than .md and .mdx', () => {

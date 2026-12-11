@@ -34,7 +34,7 @@ const CONTENT_DIR = path.join(__dirname, '../config/content');
  *
  * @param {string} filePath - Absolute path to the JSON file.
  * @param {string} label - Capitalized, human-readable role of the file, used to open the
- *     error message (e.g. "Le manifeste").
+ *     error message (e.g. "The manifest").
  * @returns {Object} The parsed JSON value.
  */
 function readJson(filePath, label) {
@@ -42,13 +42,13 @@ function readJson(filePath, label) {
   try {
     source = fs.readFileSync(filePath, 'utf8');
   } catch {
-    console.error(`validate:config: ${label} est introuvable — ${path.relative(process.cwd(), filePath)}`);
+    console.error(`validate:config: ${label} not found — ${path.relative(process.cwd(), filePath)}`);
     process.exit(1);
   }
   try {
     return JSON.parse(source);
   } catch (err) {
-    console.error(`validate:config: ${label} est illisible (JSON invalide) — ${err.message}`);
+    console.error(`validate:config: ${label} cannot be read (invalid JSON) — ${err.message}`);
     process.exit(1);
   }
 }
@@ -84,7 +84,7 @@ function collectLocaleProblems(config) {
 
   if (!locales.includes(defaultLocale)) {
     problems.push(
-      `/site/defaultLocale "${defaultLocale}" ne figure pas dans /site/locales ` +
+      `/site/defaultLocale "${defaultLocale}" is not listed in /site/locales ` +
         `(${locales.join(', ')})`
     );
   }
@@ -108,8 +108,8 @@ function collectLocaleProblems(config) {
     if (isLocaleMap) {
       if (!keys.includes(defaultLocale)) {
         problems.push(
-          `${pointer} est traduit en ${keys.join(', ')} mais pas dans la langue par ` +
-            `défaut "${defaultLocale}", qui sert de repli`
+          `${pointer} is translated into ${keys.join(', ')} but not into the default ` +
+            `locale "${defaultLocale}", which serves as the fallback`
         );
       }
       return;
@@ -131,33 +131,33 @@ function collectLocaleProblems(config) {
  * @returns {string} The formatted message.
  */
 function formatError(error) {
-  const where = error.instancePath || '<racine>';
+  const where = error.instancePath || '<root>';
   const details = [];
 
   if (error.keyword === 'enum' && error.params.allowedValues) {
-    details.push(`valeurs acceptées : ${error.params.allowedValues.join(', ')}`);
+    details.push(`allowed values: ${error.params.allowedValues.join(', ')}`);
   }
   if (error.keyword === 'additionalProperties') {
-    details.push(`propriété inconnue : "${error.params.additionalProperty}"`);
+    details.push(`unknown property: "${error.params.additionalProperty}"`);
   }
   if (error.keyword === 'pattern') {
-    details.push(`motif attendu : ${error.params.pattern}`);
+    details.push(`expected pattern: ${error.params.pattern}`);
   }
   if (error.keyword === 'required') {
-    details.push(`propriété manquante : "${error.params.missingProperty}"`);
+    details.push(`missing property: "${error.params.missingProperty}"`);
   }
 
-  const suffix = details.length > 0 ? ` (${details.join(' ; ')})` : '';
+  const suffix = details.length > 0 ? ` (${details.join('; ')})` : '';
   return `${where} ${error.message}${suffix}`;
 }
 
 /**
  * Lists the absolute paths of every node of the navigation tree.
  *
- * Les `path` du manifeste sont relatifs à leur parent : on les recompose comme le fait
- * resolveNavigationTree (src/utils/navigation), dont ce script CommonJS ne peut pas
- * importer le module ESM sans drapeau. Seul le cas utile ici est reproduit : le
- * nœud racine '/' vaut '/', un enfant se concatène à son parent.
+ * Manifest `path`s are relative to their parent: they are recomposed the way
+ * resolveNavigationTree (src/utils/navigation) does it, as this CommonJS script cannot
+ * import that ESM module without a flag. Only the case useful here is reproduced: the
+ * root node '/' is '/', and a child is appended to its parent.
  *
  * @param {Array<Object>} nodes - Navigation nodes to walk.
  * @param {string} [parent=''] - Absolute path of the parent ('' at the top level).
@@ -197,8 +197,8 @@ function collectNavigationProblems(config) {
   for (const [full, count] of seen) {
     if (count > 1) {
       problems.push(
-        `${count} nœuds résolvent vers la même URL "${full}" : donnez un \`path\` à un ` +
-          'dossier pour séparer ses enfants, ou renommez un segment'
+        `${count} nodes resolve to the same URL "${full}": give a folder a \`path\` ` +
+          'to separate its children, or rename a segment'
       );
     }
   }
@@ -209,8 +209,8 @@ function collectNavigationProblems(config) {
         const here = `${pointer}/${index}`;
         if (Array.isArray(node.children) && typeof node.path !== 'string') {
           problems.push(
-            `${here} a des enfants mais pas de \`path\` alors que /navigation/linkedNodes ` +
-              'vaut "all" : tous les nœuds internes doivent être des liens'
+            `${here} has children but no \`path\` while /navigation/linkedNodes ` +
+              'is "all": every internal node must be a link'
           );
         }
         walk(node.children ?? [], `${here}/children`);
@@ -241,9 +241,9 @@ function collectHomeLinks(home) {
 /**
  * Reports the home page links that point to no manifest node.
  *
- * Un lien de home.json s'écrit comme un chemin du manifeste, sans langue ni point de
- * montage (homeConfig.js y ajoute le préfixe). Une URL externe, une ancre ou un lien
- * mailto/tel sortent du périmètre et sont acceptés tels quels.
+ * A home.json link is written as a manifest path, without locale or mount point
+ * (homeConfig.js adds the prefix). An external URL, an anchor or a mailto/tel link is
+ * out of scope and accepted as is.
  *
  * @param {Object} config - The parsed manifest.
  * @param {Object} home - The parsed home page content.
@@ -253,23 +253,24 @@ function collectHomeLinkProblems(config, home) {
   const known = new Set(collectNodePaths(config.navigation.tree));
   return collectHomeLinks(home).flatMap(({ pointer, link }) => {
     if (typeof link !== 'string' || link === '') {
-      return [`${pointer} est vide : une carte ou un bouton sans destination`];
+      return [`${pointer} is empty: a card or a button without a destination`];
     }
     if (!link.startsWith('/')) return [];
     const normalised = link.length > 1 ? link.replace(/\/+$/, '') : link;
     return known.has(normalised)
       ? []
-      : [`${pointer} pointe vers "${link}", qui n'est pas un nœud du manifeste`];
+      : [`${pointer} points to "${link}", which is not a node of the manifest`];
   });
 }
 
 /**
  * Reports the `content` pages whose source file does not exist.
  *
- * Le schéma garantit la FORME du chemin (relatif, sans `..`, en .md ou .mdx) ; seul ce
- * contrôle sait si le fichier est là. Sans lui, la page manquante ne casserait qu'au
- * rendu — au build pour l'export statique, à la première visite en développement.
- * Chaque langue est vérifiée : un fichier par langue, c'est autant de fichiers à oublier.
+ * The schema guarantees the SHAPE of the path (relative, without `..`, .md or .mdx);
+ * only this check knows whether the file is there. Without it, a missing page would
+ * only break at render time — at build time for the static export, on the first visit
+ * in development. Every locale is checked: one file per locale means as many files to
+ * forget.
  *
  * @param {Object} config - The parsed manifest.
  * @param {string} [contentDir=CONTENT_DIR] - Absolute path of config/content/.
@@ -290,8 +291,8 @@ function collectContentProblems(config, contentDir = CONTENT_DIR) {
         for (const [locale, source] of sources) {
           if (!fs.existsSync(path.join(contentDir, source))) {
             problems.push(
-              `${here}/source${locale ? `/${locale}` : ''} désigne config/content/${source}, ` +
-                'qui est introuvable'
+              `${here}/source${locale ? `/${locale}` : ''} names config/content/${source}, ` +
+                'which does not exist'
             );
           }
         }
@@ -306,8 +307,8 @@ function collectContentProblems(config, contentDir = CONTENT_DIR) {
 }
 
 function main() {
-  const schema = readJson(SCHEMA_PATH, 'Le schéma');
-  const config = readJson(CONFIG_PATH, 'Le manifeste');
+  const schema = readJson(SCHEMA_PATH, 'The schema');
+  const config = readJson(CONFIG_PATH, 'The manifest');
 
   const ajv = new Ajv({ allErrors: true, strict: true });
   addFormats(ajv);
@@ -316,14 +317,14 @@ function main() {
   try {
     validate = ajv.compile(schema);
   } catch (err) {
-    console.error(`validate:config: schéma non compilable — ${err.message}`);
+    console.error(`validate:config: the schema does not compile — ${err.message}`);
     process.exit(1);
   }
 
   if (!validate(config)) {
     console.error(
-      `validate:config: ${validate.errors.length} erreur(s) dans config/site.config.json ` +
-        'vis-à-vis de config/schema/site.schema.json :\n'
+      `validate:config: ${validate.errors.length} error(s) in config/site.config.json ` +
+        'against config/schema/site.schema.json:\n'
     );
     for (const error of validate.errors) console.error(`  - ${formatError(error)}`);
     process.exit(1);
@@ -332,8 +333,8 @@ function main() {
   const localeProblems = collectLocaleProblems(config);
   if (localeProblems.length > 0) {
     console.error(
-      `validate:config: ${localeProblems.length} incohérence(s) de langue dans ` +
-        'config/site.config.json :\n'
+      `validate:config: ${localeProblems.length} locale inconsistency(ies) in ` +
+        'config/site.config.json:\n'
     );
     for (const problem of localeProblems) console.error(`  - ${problem}`);
     process.exit(1);
@@ -342,8 +343,8 @@ function main() {
   const navigationProblems = collectNavigationProblems(config);
   if (navigationProblems.length > 0) {
     console.error(
-      `validate:config: ${navigationProblems.length} incohérence(s) de navigation dans ` +
-        'config/site.config.json :\n'
+      `validate:config: ${navigationProblems.length} navigation inconsistency(ies) in ` +
+        'config/site.config.json:\n'
     );
     for (const problem of navigationProblems) console.error(`  - ${problem}`);
     process.exit(1);
@@ -352,18 +353,18 @@ function main() {
   const contentProblems = collectContentProblems(config);
   if (contentProblems.length > 0) {
     console.error(
-      `validate:config: ${contentProblems.length} fichier(s) de contenu manquant(s) pour ` +
-        'les pages de type `content` :\n'
+      `validate:config: ${contentProblems.length} missing content file(s) for ` +
+        'the pages of type `content`:\n'
     );
     for (const problem of contentProblems) console.error(`  - ${problem}`);
     process.exit(1);
   }
 
-  const home = readJson(HOME_PATH, "Le contenu de l'accueil");
+  const home = readJson(HOME_PATH, 'The home page content');
   const homeProblems = collectHomeLinkProblems(config, home);
   if (homeProblems.length > 0) {
     console.error(
-      `validate:config: ${homeProblems.length} lien(s) mort(s) dans config/content/home.json :\n`
+      `validate:config: ${homeProblems.length} dead link(s) in config/content/home.json:\n`
     );
     for (const problem of homeProblems) console.error(`  - ${problem}`);
     process.exit(1);
@@ -371,8 +372,8 @@ function main() {
 
   const nodeCount = countNodes(config.navigation.tree);
   console.log(
-    `validate:config: manifeste valide — ${nodeCount} nœud(s) de navigation, ` +
-      `${config.site.locales.length} langue(s) (${config.site.locales.join(', ')}).`
+    `validate:config: valid manifest — ${nodeCount} navigation node(s), ` +
+      `${config.site.locales.length} locale(s) (${config.site.locales.join(', ')}).`
   );
 }
 

@@ -92,7 +92,7 @@ const ThemeScope = ({ children }) => {
      */
     const setTheme = (newTheme) => {
         if (newTheme !== 'light' && newTheme !== 'dark') {
-            console.warn('Thème non valide. Utilisez "light" ou "dark".');
+            console.warn('Invalid theme. Use "light" or "dark".');
             return;
         }
         setOverride(newTheme);
