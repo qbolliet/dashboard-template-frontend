@@ -27,6 +27,10 @@
 //      attrape ce que l'inventaire laisse passer en silence : une cible qu'aucun item ne
 //      distribue (hors de ses racines) ou un import qui ne se résout pas.
 //
+// Tout défaut fait échouer le script. Un cas légitime se règle par un repli
+// (`var(--x, …)`), par une dépendance de l'item ou, pour une variable que fournit le site
+// hôte, par une entrée dans HOST_PROVIDED.
+//
 // Chaque fichier est vérifié une seule fois, dans le contexte de l'item qui le possède.
 // La fermeture d'un item contient celle de chacune de ses dépendances : un partiel valide
 // pour son propriétaire l'est donc pour tout item qui l'`@use`. Conséquence : un partiel
@@ -71,14 +75,6 @@ const MAX_SUGGESTIONS = 3;
 // une entrée, préférer un repli (`var(--x, …)`) : il documente la valeur attendue et
 // garde l'item autonome. Forme : nom (avec ses deux tirets) → raison.
 const HOST_PROVIDED = new Map();
-
-// Défauts connus, que la correction ne tient pas en une ligne. Le contrôle les tolère et
-// bloque tout nouveau cas. Une entrée qui ne correspond plus à aucun défaut fait échouer
-// le script : la liste ne peut que rétrécir. Pas de numéro de ligne, pour qu'une
-// retouche du fichier ne rende pas l'entrée périmée.
-//   rule    : 'variable' | 'class' | 'import'
-//   subject : `--nom`, `.classe` ou le spécificateur d'import tel qu'écrit
-const KNOWN_GAPS = [];
 
 // =====================================================================
 // ANALYSE D'UN FICHIER
@@ -344,11 +340,10 @@ function closureOf(name, byName) {
  *   Resolves a specifier written in a file, as scripts/lib/resolveImports.js does.
  * @param {Array<string>} project.styleFiles - Every stylesheet under src/, distributed or not.
  * @param {Map<string, string>} [project.hostProvided] - Custom properties the host provides.
- * @param {Array<Object>} [project.knownGaps] - Tolerated problems.
- * @returns {{problems: Array<Object>, staleGaps: Array<Object>, stats: Object}} Problems
- *   left after the known gaps, known gaps that matched nothing, and counters.
+ * @returns {{problems: Array<Object>, stats: Object}} Every problem found, and
+ *   counters.
  */
-function checkRegistry({ items, readSource, resolveImport, styleFiles, hostProvided = new Map(), knownGaps = [] }) {
+function checkRegistry({ items, readSource, resolveImport, styleFiles, hostProvided = new Map() }) {
   const checked = items.filter((item) => item.published !== false);
   const byName = new Map(checked.map((item) => [item.name, item]));
 
@@ -491,16 +486,7 @@ function checkRegistry({ items, readSource, resolveImport, styleFiles, hostProvi
     }
   }
 
-  // Exceptions connues : appariées sans tenir compte de la ligne.
-  const matches = (gap, problem) => gap.rule === problem.rule
-    && gap.item === problem.item
-    && gap.file === problem.file
-    && gap.subject === problem.subject;
-  const staleGaps = knownGaps.filter((gap) => !problems.some((problem) => matches(gap, problem)));
-  const remaining = problems.filter((problem) => !knownGaps.some((gap) => matches(gap, problem)));
-  stats.knownGaps = knownGaps.length - staleGaps.length;
-
-  return { problems: remaining, staleGaps, stats };
+  return { problems, stats };
 }
 
 // =====================================================================
@@ -510,41 +496,32 @@ function checkRegistry({ items, readSource, resolveImport, styleFiles, hostProvi
 /**
  * Renders the result of {@link checkRegistry} for the console.
  *
- * @param {{problems: Array<Object>, staleGaps: Array<Object>, stats: Object}} result -
- *   Result of the check.
+ * @param {{problems: Array<Object>, stats: Object}} result - Result of the check.
  * @returns {{ok: boolean, text: string}} Whether the check passed, and the report.
  */
-function formatReport({ problems, staleGaps, stats }) {
-  if (problems.length === 0 && staleGaps.length === 0) {
+function formatReport({ problems, stats }) {
+  if (problems.length === 0) {
     const dynamic = stats.dynamicReads > 0 ? `, ${stats.dynamicReads} interpolated read(s) not checked` : '';
     return {
       ok: true,
       text: `check-registry-closure: OK — ${stats.items} items, ${stats.files} files, ${stats.reads} variable reads, `
-        + `${stats.classes} class names, ${stats.imports} imports (${stats.knownGaps} known gaps${dynamic}).`,
+        + `${stats.classes} class names, ${stats.imports} imports${dynamic}.`,
     };
   }
 
-  const lines = [];
-  if (problems.length > 0) {
-    const byItem = new Map();
-    for (const problem of problems) {
-      if (!byItem.has(problem.item)) byItem.set(problem.item, []);
-      byItem.get(problem.item).push(problem);
-    }
-    lines.push(`check-registry-closure: ${problems.length} problem(s) in ${byItem.size} item(s).`, '');
-    for (const [item, list] of [...byItem].sort(([a], [b]) => a.localeCompare(b))) {
-      lines.push(`  ${item}`);
-      list.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
-      for (const problem of list) {
-        lines.push(`    ${problem.file}:${problem.line} — ${problem.message}`);
-        lines.push(`      ${problem.hint}`);
-      }
-    }
+  const byItem = new Map();
+  for (const problem of problems) {
+    if (!byItem.has(problem.item)) byItem.set(problem.item, []);
+    byItem.get(problem.item).push(problem);
   }
-  if (staleGaps.length > 0) {
-    if (lines.length > 0) lines.push('');
-    lines.push('check-registry-closure: stale known gaps — they match no problem anymore; remove them from KNOWN_GAPS:');
-    for (const gap of staleGaps) lines.push(`  ${gap.rule} · ${gap.item} · ${gap.file} · ${gap.subject}`);
+  const lines = [`check-registry-closure: ${problems.length} problem(s) in ${byItem.size} item(s).`, ''];
+  for (const [item, list] of [...byItem].sort(([a], [b]) => a.localeCompare(b))) {
+    lines.push(`  ${item}`);
+    list.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+    for (const problem of list) {
+      lines.push(`    ${problem.file}:${problem.line} — ${problem.message}`);
+      lines.push(`      ${problem.hint}`);
+    }
   }
   lines.push(
     '',
@@ -595,7 +572,6 @@ function loadProject() {
       : resolveJsSpecifier(specifier, toAbsolute(file))),
     styleFiles: listStylesheets(STYLE_ROOT),
     hostProvided: HOST_PROVIDED,
-    knownGaps: KNOWN_GAPS,
   };
 }
 

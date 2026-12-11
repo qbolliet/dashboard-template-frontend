@@ -106,8 +106,7 @@ since the copy they took.
   It fails when a stylesheet reads a `var(--x)` without a fallback that nothing in the
   item's closure declares, when a `className` names a class defined only in a stylesheet
   no item distributes (such as `.sr-only`), or when an import resolves to a file outside
-  the closure or to no file at all. Known gaps are listed in the script and must shrink:
-  an entry that no longer matches fails the check.
+  the closure or to no file at all.
 - **Registry item `utils-locale`** (`src/utils/locale/`): the per-locale formatting
   conventions (`FORMATS`, `formatsFor`, `intlLocaleFor`) and the d3 formatters bound to a
   locale (`d3LocaleFor`). It reads no site configuration: an unknown locale falls back on
@@ -521,8 +520,7 @@ since the copy they took.
 - **`chart`, `globe`, `header`, `table` and `pages` install on their own.** They
   imported `src/i18n/` (`DEFAULT_LOCALE`, `intlLocaleFor`, `formatsFor`, `d3LocaleFor`),
   which no registry item ships: an install outside this repository had broken imports.
-  They now import `utils-locale` or receive the default locale as a prop, and
-  `check:registry` passes with no known gap.
+  They now import `utils-locale` or receive the default locale as a prop.
 - **`pages` no longer ships `config/content/home.json` and `config/filter/operations.json`.**
   `shadcn add pages` overwrote the installing site's own files with the template's.
 - **Registry examples install on their own.** 29 examples imported a module that their

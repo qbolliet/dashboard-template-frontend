@@ -179,18 +179,6 @@ describe('checkRegistry — item invalide', () => {
   });
 });
 
-describe('checkRegistry — exceptions connues', () => {
-  it('masque une exception qui correspond, et signale une exception périmée', () => {
-    const gap = { rule: 'import', item: 'invalid', file: 'src/invalid/Invalid.jsx', subject: '@/i18n/config', reason: 'test' };
-    const stale = { rule: 'variable', item: 'valid', file: 'src/valid/Valid.scss', subject: '--gone', reason: 'test' };
-    const result = checkRegistry(project({ knownGaps: [gap, stale] }));
-
-    expect(result.problems.some((problem) => problem.subject === '@/i18n/config')).toBe(false);
-    expect(result.staleGaps).toEqual([stale]);
-    expect(result.stats.knownGaps).toBe(1);
-  });
-});
-
 describe('formatReport', () => {
   it('groupe par item et donne fichier:ligne, la variable et la suggestion', () => {
     const { ok, text } = formatReport(checkRegistry(project()));
@@ -200,14 +188,6 @@ describe('formatReport', () => {
     expect(text).toContain("Declare it in the example's header (@item other)");
     expect(text).toContain('src/invalid/Invalid.scss:6 — reads var(--other-token) without a fallback');
     expect(text).toContain('Declared by: other.');
-  });
-
-  it('liste les exceptions périmées', () => {
-    const stale = { rule: 'import', item: 'valid', file: 'src/valid/Valid.jsx', subject: '@/gone', reason: 'test' };
-    const { ok, text } = formatReport(checkRegistry(project({ items: SOUND_ITEMS, knownGaps: [stale] })));
-    expect(ok).toBe(false);
-    expect(text).toContain('stale known gaps');
-    expect(text).toContain('import · valid · src/valid/Valid.jsx · @/gone');
   });
 
   it('résume un contrôle réussi', () => {
