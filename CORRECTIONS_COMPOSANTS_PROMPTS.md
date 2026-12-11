@@ -6,7 +6,7 @@ Architecture de référence :
 
 Chaque prompt se lance **dans une session neuve**, dans le dépôt
 `dashboard-template-frontend` (le seul concerné). Relisez le diff et commitez entre deux
-prompts : aucune session ne commite. Une fois le prompt 13 commité, reprenez
+prompts : aucune session ne commite. Une fois le prompt 15 commité, reprenez
 [DOCS_REFONTE_PROMPTS.md](./DOCS_REFONTE_PROMPTS.md) au prompt 16.
 
 ## Mode d'emploi
@@ -28,10 +28,12 @@ prompts : aucune session ne commite. Une fois le prompt 13 commité, reprenez
 | 11 | Items installables sans `src/i18n/` : vider `KNOWN_GAPS`, inventaire de `src/i18n/` | A26 | Opus 5.5 | high | **oui** | dashboard-template-frontend |
 | 12 | Retirer la liste d'exceptions de `check:registry` | A26 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
 | 13 | Messages d'erreur et d'avertissement en anglais | A27 | Sonnet 5.5 | medium | non | dashboard-template-frontend |
+| 14 | Exemples et playgrounds dans la langue de la doc | — | Opus 5.5 | high | **oui** | dashboard-template-frontend |
+| 15 | Devise : une donnée, pas une convention de langue | — | Sonnet 5.5 | high | non | dashboard-template-frontend |
 
 A3 (PropsTable) est déjà corrigé : aucun prompt.
 
-Ordre : 1 → 2 → … → 13, sans parallélisme. Les prompts 2, 4, 6 et 8 modifient tous les
+Ordre : 1 → 2 → … → 15, sans parallélisme. Les prompts 2, 4, 6 et 8 modifient tous les
 dictionnaires, `registry/registry.json` ou `CHANGELOG.md`. Le prompt 7 peut être sauté.
 Dans ce cas, le prompt 6 reste suffisant pour les anomalies relevées, et les prompts 10 à
 12, qui reprennent ce que le garde-fou du prompt 7 a trouvé, sont sans objet.
@@ -40,8 +42,12 @@ Le prompt 10 finit ce que le prompt 7 a seulement contourné par des replis : le
 de couleur des icônes et la place de `nav-base.scss`. Les prompts 11 et 12 passent après 8
 et 9 : ces deux prompts modifient `Table.jsx` et `IndicatorExplorer.jsx`, que le prompt 11
 retouche aussi. Le prompt 11 part ainsi de leur version finale. Le prompt 12 ne se lance
-que si le prompt 11 a vidé `KNOWN_GAPS`. Le prompt 13 est indépendant ; il passe en
-dernier pour traduire aussi les messages écrits par les prompts précédents.
+que si le prompt 11 a vidé `KNOWN_GAPS`. Le prompt 13 est indépendant ; il passe après
+les prompts 1 à 12 pour traduire aussi leurs messages. Les prompts 14 et 15 suivent le
+passage des composants au repli anglais (commit `e24b1e1`) et écrivent leurs messages
+directement en anglais. Le prompt 14 passe avant la traduction de la doc
+(DOCS_REFONTE_PROMPTS.md, prompts 16 à 18) : les pages anglaises montreront alors des
+aperçus en anglais.
 
 ### Choix du modèle
 
@@ -49,9 +55,10 @@ dernier pour traduire aussi les messages écrits par les prompts précédents.
   interaction de la piste et de la validation (2), sémantique ARIA d'un combobox partagé
   par six appelants (4), cascade CSS entre items du registry et rendu serveur du `<head>`
   (6), heuristiques d'un script d'analyse (7), état dérivé pendant le rendu (9),
-  découpage d'une couche d'application en partie distribuable sans changer le rendu (11).
+  découpage d'une couche d'application en partie distribuable sans changer le rendu (11),
+  convention d'API de 107 exemples installables et du rendu des playgrounds (14).
 - **Sonnet 5.5** quand la solution est entièrement décrite et le périmètre étroit (1, 3,
-  5, 8, 10, 12, 13).
+  5, 8, 10, 12, 13, 15).
 - **Haiku 5.5** n'est conseillé pour aucune session. Même les plus petites demandent de
   lancer des tests e2e et de juger une capture (1), ou de suivre la convention de
   libellés sur plusieurs fichiers (5, 8).
@@ -60,8 +67,9 @@ dernier pour traduire aussi les messages écrits par les prompts précédents.
 
 Activé pour 7 (le script crée une règle que `verify` imposera ensuite), 9 (l'état du
 menu se réinitialise à plusieurs endroits, et une mauvaise signature viderait les cartes
-de l'utilisateur) et 11 (l'emplacement des conventions de format et la langue par défaut
-des composants engagent l'API publique de plusieurs items). Relisez le plan avant de l'accepter. Ailleurs, l'architecture fixe
+de l'utilisateur), 11 (l'emplacement des conventions de format et la langue par défaut
+des composants engagent l'API publique de plusieurs items) et 14 (la signature des
+exemples est le code que la CLI installe). Relisez le plan avant de l'accepter. Ailleurs, l'architecture fixe
 déjà la conception.
 
 ### Actions manuelles
@@ -894,4 +902,154 @@ déjà en anglais (prompt 7). Le reste écrit encore ses messages en français :
 Vérifications : §3 de l'architecture (dont `npm run verify`), plus
 `node scripts/eject.js --dry-run`. Lancer chaque script modifié au moins une fois et
 relire sa sortie.
+```
+
+---
+
+## Prompt 14 — Exemples et playgrounds dans la langue de la doc
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Opus 5.5 | high | **oui** | `feat(docs): render examples and playgrounds in the language of the documentation` |
+
+Prérequis : prompt 12 commité. Indépendant du prompt 13.
+
+```text
+Lis d'abord CLAUDE.md (sections src/i18n/ et « Formatage localisé »),
+DOCS_REFONTE_ARCHITECTURE.md (décision D7), puis
+src/features/docs/providers/DocsLocaleProvider.jsx,
+src/app/(docs)/[locale]/layout.docs.jsx,
+src/features/docs/components/ComponentPreview/ComponentPreview.jsx,
+src/features/docs/components/PagePreview/PagePreview.jsx,
+src/features/docs/components/ComponentPlayground/ComponentPlayground.jsx, deux
+playgrounds (docs/playgrounds/select-menu.jsx, docs/playgrounds/header.jsx) et trois
+exemples (registry/examples/table-empty.jsx, criterion-menu-basic.jsx,
+page-summary.jsx). Ne commite pas. Termine par un résumé, le résultat des vérifications
+et le message de commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Constat (vérifié, ne pas re-déduire) :
+- Sans `labels` ni `locale`, un composant parle anglais et suit les conventions
+  anglaises : DEFAULT_LABELS, FALLBACK_LOCALE = 'en' (src/utils/locale/formats.js),
+  DEFAULT_DATE_ORDER = 'MDY', dateMask MM/DD/YYYY, firstDayOfWeek 0,
+  search-index.en.json pour SearchBar. Le site passe partout libellés et langue.
+- La doc, elle, ne passe rien. ComponentPreview et PagePreview rendent `<Example />`
+  sans props ; ComponentPlayground rend `<Render {...unwrapExpr(props)} />` avec les
+  seules props dérivées des contrôles (`toProps`). Sur /fr, les aperçus affichent donc
+  des boutons, messages et dates à l'anglaise autour d'un contenu français.
+- Le layout de la doc charge le dictionnaire complet (`getDictionary(locale)`) mais ne
+  transmet au DocsLocaleProvider que `dictionary.docs` : les espaces de noms des
+  composants (table, selectMenu, filter, chart…) n'atteignent pas les clients.
+- 107 exemples dans registry/examples, 22 playgrounds dans docs/playgrounds. Les
+  exemples sont des items `registry:block` : leur source est installée par la CLI et
+  affichée dans l'onglet Code. Ils ne peuvent importer ni src/i18n/ (unité
+  non distribuable `i18n-app`) ni src/features/docs/ (`check:registry` les vérifie).
+- D7 : la source d'un exemple n'est pas traduite. Son contenu (titres, données, noms
+  de pays, arbre de navigation inline) reste tel quel ; seul l'habillage des composants
+  (libellés, formats) doit suivre la langue de la doc.
+- Deux attentes e2e de la doc ont été passées en anglais pour accepter cet état :
+  e2e/docs/edge-cases.spec.ts ('No row matches the filters.') et e2e/docs/pages.spec.ts
+  (combobox 'Value'). Les dates de registry/examples/constraint-field-date-range.jsx et
+  docs/playgrounds/constraint-field.jsx sont écrites MM/DD/YYYY.
+- registry/examples/page-summary.jsx fige `intlLocaleFor('fr')` ;
+  registry/examples/type-aware-input-locale.jsx passe volontairement des conventions
+  en-US (c'est sa démonstration : le garder tel quel).
+- docs/playgrounds/header.jsx importe encore `@/i18n/config` alors qu'il lit déjà
+  `defaultLocale` dans useDocsLocale().
+
+Le plan doit trancher :
+- comment un exemple reçoit la langue. Recommandation à confirmer : ComponentPreview et
+  PagePreview rendent `<Example locale={locale} dictionary={dictionary} />`, et un
+  exemple concerné devient `const Example = ({ locale, dictionary } = {}) => …`, qui
+  passe `locale` et `labels={dictionary?.table}` (même forme que le site, donc un
+  onglet Code qui montre l'usage canonique). Installé seul et rendu sans props, il garde
+  les défauts anglais. Écarter tout contexte lu par les composants : un composant ne lit
+  jamais le dictionnaire (CLAUDE.md) ;
+- la liste exacte des exemples concernés : ceux qui rendent un composant à
+  DEFAULT_LABELS ou à `locale`/`intlLocale`/`dateMask`/`dateOrder`/`firstDayOfWeek`.
+  Les autres ne changent pas. Pour les conventions de date et de nombre, passer
+  `formatsFor(locale)` de `@/utils/locale/formats` (l'exemple déclare alors
+  `@item utils-locale`) ;
+- comment la doc transmet le dictionnaire aux clients : prop `dictionary` (complète ou
+  limitée aux espaces de noms des composants) du DocsLocaleProvider, en plus de
+  `labels` ;
+- les playgrounds : comment chacun déclare l'espace de noms de son composant et ses
+  props de langue (par exemple `scaffold.labelsKey` et `scaffold.locale`), et si ces
+  props apparaissent dans le code généré. Recommandation : injectées au rendu, absentes
+  du code généré, qui montre les props explorées ;
+- les bornes de date des démos : écrites dans l'ordre de la langue de la doc, ou en
+  `Date` / ISO converties par l'exemple. Une borne écrite JJ/MM lue MDY est invalide.
+
+Ensuite :
+1. Implémenter selon le plan. Sur /fr, les aperçus et playgrounds sont en français
+   (libellés, séparateurs, dates JJ/MM/AAAA, semaine du lundi) ; sur /en, en anglais.
+2. Remettre en français les deux attentes e2e citées. Ajouter un test e2e : un même
+   aperçu (par exemple table-empty) affiche son message vide en français sur /fr et en
+   anglais sur /en. Ajouter un test unitaire : un exemple modifié, rendu sans props,
+   affiche les défauts anglais (c'est ce que reçoit celui qui l'installe).
+3. `npm run build:registry -- --sync` puis `npm run build:registry` si des `@item`
+   changent ; `npm run check:registry` vert.
+4. docs/playgrounds/header.jsx : retirer l'import de `@/i18n/config`.
+5. CONTRIBUTING.md (rédaction d'un exemple) et
+   docs/content/fr/tutorials/internationalization.mdx : décrire la convention
+   `({ locale, dictionary })` des exemples, en décrivant l'état actuel seulement.
+6. CHANGELOG [Unreleased] › Changed (documentation) ; `npm run build:props`.
+
+Vérifications : `npm run lint`, `npm run verify`, `npm run check:registry`,
+`node scripts/eject.js --dry-run`, `npm run test:e2e`. Contrôle visuel de la doc
+(localhost:3001, lancée par l'utilisateur), /fr et /en, clair et sombre : une page
+Table, CriterionMenu, MultiCriterionMenu, TypeAwareInput (calendrier), Chart, Header
+(recherche), la section Pages et un playground de chacun.
+```
+
+---
+
+## Prompt 15 — Devise : une donnée, pas une convention de langue
+
+| Modèle | Effort | Plan mode | Commit suggéré |
+|---|---|---|---|
+| Sonnet 5.5 | high | non | `fix(format): stop deriving the currency from the locale` |
+
+Indépendant des prompts 12 à 14.
+
+```text
+Lis d'abord CLAUDE.md (règle « Formatage localisé »), puis src/utils/locale/formats.js,
+src/utils/locale/d3Locale.js, src/utils/format/formatNumber.js,
+src/features/chart/utils/formatters.js et
+docs/content/fr/tutorials/internationalization.mdx (étape « Déclarer les formats »).
+Ne commite pas. Termine par un résumé, le résultat des vérifications et le message de
+commit proposé dans CORRECTIONS_COMPOSANTS_PROMPTS.md.
+
+Constat (vérifié, ne pas re-déduire) :
+- `FORMATS[l].currency` ('EUR' pour fr, 'USD' pour en) n'est lu par aucun code. Le
+  tutoriel d'internationalisation l'affiche dans l'exemple d'ajout d'une langue.
+- formatNumber utilise `f.currency || 'EUR'` pour `style: 'currency'`. Tous les exemples
+  et le site passent `currency` explicitement.
+- Les définitions d3 viennent de `d3-format/locale/fr-FR` et `en-US` : un spécificateur
+  avec `$` (par exemple un `displayFormat` d'API `$,.0f`) affiche « € » après le nombre
+  en français et « $ » devant en anglais.
+
+Décision (prise, ne pas rediscuter) : la devise appartient à la donnée, pas à la langue.
+Changer de langue ne doit jamais changer la valeur affichée : 1 000 € reste 1 000 € (ou
+€1,000) sur /en, jamais $1,000. Seuls la position du symbole et les séparateurs suivent
+la langue, et Intl s'en charge.
+
+À faire :
+1. Retirer `currency` de FORMATS, de son typedef et du tutoriel.
+2. formatNumber : plus de devise implicite. `style: 'currency'` sans `currency` formate
+   un nombre décimal et émet une fois, hors production, un `console.warn` en anglais
+   qui nomme l'option manquante. Docstring à jour.
+3. d3 : construire les locales de d3LocaleFor avec une devise neutre (`['', '']`), pour
+   que `$` n'invente aucun symbole ; le symbole d'une mesure vient de son `unit`
+   (suffixe déjà géré par les formateurs). Le commenter dans d3Locale.js et le dire
+   dans la doc du Chart (section format) en une phrase.
+4. Tests : formatNumber (devise explicite en fr et en ; devise absente → nombre et
+   avertissement unique) ; d3LocaleFor (`$,.0f` ne produit ni « € » ni « $ »).
+5. CHANGELOG [Unreleased] › Breaking (devise implicite retirée) ; `npm run build:props`.
+
+Hors périmètre, à citer dans le résumé : une devise portée par les métadonnées de champ
+de l'API (code ISO), que les formateurs du graphique et du tableau liraient. Cela
+demande une évolution de dashboard-template-api.
+
+Vérifications : `npm run lint`, `npm run verify`, `npm run check:registry`,
+`npm run test:e2e`.
 ```
