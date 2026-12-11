@@ -298,6 +298,7 @@
         "utils-encoding",
         "utils-format",
         "utils-i18n",
+        "utils-locale",
         "utils-text"
       ],
       "files": [
@@ -1111,6 +1112,7 @@
         "utils-format",
         "utils-html",
         "utils-i18n",
+        "utils-locale",
         "utils-math",
         "utils-url"
       ],
@@ -2347,6 +2349,7 @@
         "ui",
         "utils-format",
         "utils-i18n",
+        "utils-locale",
         "utils-url"
       ],
       "files": [
@@ -2674,7 +2677,8 @@
         "utils-clipboard",
         "utils-format",
         "utils-highlight",
-        "utils-i18n"
+        "utils-i18n",
+        "utils-locale"
       ],
       "files": [
         {
@@ -3420,6 +3424,31 @@
           "path": "src/utils/i18n/resolveLocalized.js",
           "type": "registry:file",
           "target": "~/src/utils/i18n/resolveLocalized.js"
+        }
+      ]
+    },
+    {
+      "name": "utils-locale",
+      "title": "Conventions de format par langue",
+      "description": "Table des conventions de nombre, de date et de calendrier par langue (séparateurs, masque de date, premier jour de la semaine), tag Intl d'une langue et formateurs d3 liés à une langue sans toucher à l'état global de d3. Sans configuration : une langue inconnue retombe sur le français, ou sur la langue de repli passée en argument.",
+      "type": "registry:lib",
+      "dependencies": [
+        "d3-format",
+        "d3-time-format"
+      ],
+      "registryDependencies": [
+        "tokens-global"
+      ],
+      "files": [
+        {
+          "path": "src/utils/locale/d3Locale.js",
+          "type": "registry:file",
+          "target": "~/src/utils/locale/d3Locale.js"
+        },
+        {
+          "path": "src/utils/locale/formats.js",
+          "type": "registry:file",
+          "target": "~/src/utils/locale/formats.js"
         }
       ]
     },

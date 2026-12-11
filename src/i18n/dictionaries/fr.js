@@ -23,7 +23,7 @@
 //     prop à des composants clients ; une fonction ne franchit pas cette frontière.
 //     D'où les gabarits.
 //   • des NOMBRES ou des DATES mis en forme. Ils dépendent de la locale mais pas de la
-//     traduction : ils vivent dans src/i18n/formats.js.
+//     traduction : ils vivent dans src/utils/locale/formats.js.
 //   • du CONTENU. Les titres de pages, la prose d'accueil et les libellés d'opérateurs
 //     sont dans config/ — voir le guide d'internationalisation de la documentation en ligne du template.
 //
@@ -245,7 +245,7 @@ const fr = {
 
     typeAwareInput: {
         textPlaceholder: 'Texte libre…',
-        // {mask} vient de src/i18n/formats.js : la forme de la date n'est pas une
+        // {mask} vient de src/utils/locale/formats.js : la forme de la date n'est pas une
         // traduction, c'est une convention de locale.
         datePlaceholder: '{mask}',
         rangePending: ' → …',

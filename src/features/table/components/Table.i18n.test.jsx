@@ -42,3 +42,13 @@ describe('<Table> — row counter', () => {
     expect(screen.getByText('2 values')).toBeInTheDocument();
   });
 });
+
+// Installé seul, sans configuration de site : la table reste en français.
+describe('<Table> — without a locale', () => {
+  it('falls back on French separators and plural rules', () => {
+    const { container } = render(<Table columns={columns} data={rows(1200)} />);
+    // textContent brut : toHaveTextContent ramènerait l'espace fine (U+202F) à une espace.
+    expect(meta(container).textContent).toBe('1\u202f200 lignes');
+    expect(container.querySelector('.data-table-footer').textContent).toContain('1\u202f200 lignes');
+  });
+});

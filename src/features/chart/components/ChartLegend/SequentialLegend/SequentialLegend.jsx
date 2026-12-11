@@ -1,6 +1,6 @@
 // Importation des modules
 import { range } from 'd3-array';
-import { d3LocaleFor } from '@/i18n/d3Locale';
+import { d3LocaleFor } from '@/utils/locale/d3Locale';
 import './SequentialLegend.scss';
 
 // Nombre de paliers du dégradé (barre lisse par
@@ -21,8 +21,8 @@ const GRADIENT_STOPS = 12;
  * @param {string} [props.format='.2~s'] - d3-format spec applied to the min/max readout.
  * @param {'horizontal'|'vertical'} [props.orientation='horizontal'] - Bar orientation;
  *   vertical reads bottom (min) to top (max).
- * @param {string} [props.locale] - Site locale code. Omitted, the template's default
- *   language applies — what a chart installed on its own in another project needs.
+ * @param {string} [props.locale] - Site locale code. Omitted or unknown, French ('fr')
+ *   applies (see `FALLBACK_LOCALE` in src/utils/locale/formats.js).
  * @returns {JSX.Element}
  */
 const SequentialLegend = ({ scale, label, format = '.2~s', orientation = 'horizontal', locale }) => {

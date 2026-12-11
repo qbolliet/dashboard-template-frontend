@@ -37,7 +37,7 @@ const TYPE_CONFIG = {
 const DEFAULT_LABELS = {
   textPlaceholder: 'Texte libre…',
   // Le masque vient de la LOCALE et non de la traduction : voir `dateMask` dans
-  // src/i18n/formats.js. Le français écrit JJ/MM/AAAA, l'anglais MM/DD/YYYY.
+  // src/utils/locale/formats.js. Le français écrit JJ/MM/AAAA, l'anglais MM/DD/YYYY.
   datePlaceholder: '{mask}',
   rangePending: ' → …',
   integerRequired: 'Entier requis',

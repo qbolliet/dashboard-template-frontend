@@ -19,8 +19,8 @@ export const EMPTY_PLACEHOLDER = '—';
  * This is the LIBRARY-level default, deliberately a literal rather than a read of
  * `config/site.config.json`: `src/utils/` must stay free of configuration imports, and a
  * component installed on its own in another project has no manifest to read. The
- * application overrides it by passing `locale` down — see `src/i18n/formats.js`, which is
- * the single place that maps a site locale to its Intl tag.
+ * application overrides it by passing `locale` down — see `src/utils/locale/formats.js`,
+ * the single table that maps a site locale to its Intl tag.
  *
  * @type {string}
  */

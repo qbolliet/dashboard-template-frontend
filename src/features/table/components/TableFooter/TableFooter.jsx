@@ -1,8 +1,7 @@
 // Importation des modules
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import { pluralize } from '@/utils/i18n/pluralize';
-import { DEFAULT_LOCALE } from '@/i18n/config';
-import { intlLocaleFor } from '@/i18n/formats';
+import { FALLBACK_LOCALE, intlLocaleFor } from '@/utils/locale/formats';
 import './TableFooter.scss';
 
 // Les deux compteurs sont des libellés ACCORDÉS : un objet de catégories CLDR, pas une
@@ -20,11 +19,12 @@ const DEFAULT_LABELS = {
  * @param {string} props.sqlHint - Query hint text (e.g. summarized filters/sort).
  * @param {number} props.rowCount - Number of rows currently displayed (post filter/sort).
  * @param {number} props.columnCount - Number of visible columns.
- * @param {string} [props.locale] - Site locale code, driving the plural rules.
+ * @param {string} [props.locale] - Site locale code, driving the plural rules and the
+ *   number separators. Defaults to `'fr'`.
  * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
  * @returns {JSX.Element}
  */
-const TableFooter = ({ sqlHint, rowCount, columnCount, locale = DEFAULT_LOCALE, labels: labelOverrides }) => {
+const TableFooter = ({ sqlHint, rowCount, columnCount, locale = FALLBACK_LOCALE, labels: labelOverrides }) => {
   const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);
   const intlLocale = intlLocaleFor(locale);
   // Compteur accordé sur le nombre brut, affiché avec les séparateurs de la langue

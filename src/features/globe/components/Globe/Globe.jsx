@@ -166,7 +166,7 @@ const TOGGLES = {
  *   DatasetWithMetadata, as on `<Chart>`): the `displayFormat` and `unit` of a `z`
  *   column format it in the tooltip and the size legend, unless `format.z` is set.
  * @param {string} [props.locale] - Site locale code. Formats the `z` values; without
- *   it they fall back to the template's default language.
+ *   it they fall back to French ('fr').
  * @param {object} [props.defaults] - Initial state of each tool, keyed like `toolbar`:
  *   `mode` ('globe' | 'plane', default 'globe'), `rotate` (true), `wheelZoom` (true),
  *   `points` (true), `arcs` (true), `arcsDynamic` (false), `tooltips` (true) and

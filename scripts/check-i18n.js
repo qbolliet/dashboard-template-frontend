@@ -8,7 +8,7 @@
 // `getDictionary` retombe silencieusement sur le français — et la langue se dégrade
 // page après page sans que personne ne le remarque.
 //
-// Quatre vérifications, dans l'ordre de gravité :
+// Cinq vérifications, dans l'ordre de gravité :
 //
 //   1. CLÉS  — chaque dictionnaire de src/i18n/dictionaries/ est compare à `fr.js`, la
 //      référence. Clés manquantes et clés en trop sont listées.
@@ -20,6 +20,10 @@
 //      mutilée que rien ne signale à l'exécution.
 //   4. CONTENU — dans config/**.json, tout objet de traduction doit couvrir toutes les
 //      langues déclarées dans `site.locales`.
+//   5. FORMATS — chaque langue de `site.locales` a une entrée dans la table FORMATS de
+//      src/utils/locale/formats.js (séparateurs, masque de date, locale d3). Sans elle,
+//      l'application retomberait sur la langue par défaut du manifeste et les composants
+//      distribués sur le français : deux conventions sur un même écran.
 //
 // Sans `--strict`, le script AVERTIT et sort en 0 : ajouter une langue ne doit pas
 // bloquer le travail en cours. Avec `--strict` (chaîne `verify` et CI), il échoue.
@@ -35,6 +39,9 @@ const PROJECT_ROOT = path.join(__dirname, '..');
 const DICT_DIR = path.join(PROJECT_ROOT, 'src/i18n/dictionaries');
 const CONFIG_DIR = path.join(PROJECT_ROOT, 'config');
 const SITE_CONFIG = path.join(CONFIG_DIR, 'site.config.json');
+// Table unique des conventions de format. Le module n'a aucun import : il se charge
+// tel quel dans Node, comme les dictionnaires.
+const FORMATS_FILE = path.join(PROJECT_ROOT, 'src/utils/locale/formats.js');
 
 const STRICT = process.argv.includes('--strict');
 
@@ -226,7 +233,20 @@ async function main() {
   }
 
   // ---------------------------------------------------------------
-  // 3. Rapport
+  // 3. Conventions de format
+  // ---------------------------------------------------------------
+  const { FORMATS } = await importEsm(FORMATS_FILE);
+  for (const locale of locales) {
+    if (!FORMATS[locale]) {
+      problems.push(
+        `src/utils/locale/formats.js → FORMATS has no entry for "${locale}", ` +
+          'which site.locales declares',
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // 4. Rapport
   // ---------------------------------------------------------------
   for (const warning of warnings) console.warn(`check:i18n : ${warning}`);
 

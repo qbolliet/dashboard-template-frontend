@@ -77,24 +77,7 @@ const HOST_PROVIDED = new Map();
 // retouche du fichier ne rende pas l'entrée périmée.
 //   rule    : 'variable' | 'class' | 'import'
 //   subject : `--nom`, `.classe` ou le spécificateur d'import tel qu'écrit
-const I18N_REASON =
-  'src/i18n/ is bound to the site configuration (config/site.config.json); no item distributes it.';
-const i18nGap = (item, file, subject) => ({ rule: 'import', item, file, subject, reason: I18N_REASON });
-const KNOWN_GAPS = [
-  i18nGap('chart', 'src/features/chart/components/ChartLegend/SequentialLegend/SequentialLegend.jsx', '@/i18n/d3Locale'),
-  i18nGap('chart', 'src/features/chart/utils/fieldTypes.js', '@/i18n/formats'),
-  i18nGap('chart', 'src/features/chart/utils/formatters.js', '@/i18n/d3Locale'),
-  i18nGap('globe', 'src/features/globe/utils/zFormat.js', '@/i18n/formats'),
-  i18nGap('header', 'src/features/header/components/SearchBar/SearchBar.jsx', '@/i18n/config'),
-  i18nGap('pages', 'src/page-templates/components/ContentPage/ContentPage.jsx', '@/i18n/config'),
-  i18nGap('pages', 'src/page-templates/components/HomePage/homeConfig.js', '@/i18n/config'),
-  i18nGap('pages', 'src/page-templates/components/IndicatorExplorer/IndicatorExplorer.jsx', '@/i18n/config'),
-  i18nGap('pages', 'src/page-templates/components/IndicatorExplorer/IndicatorExplorer.jsx', '@/i18n/formats'),
-  i18nGap('table', 'src/features/table/components/Table.jsx', '@/i18n/config'),
-  i18nGap('table', 'src/features/table/components/Table.jsx', '@/i18n/formats'),
-  i18nGap('table', 'src/features/table/components/TableFooter/TableFooter.jsx', '@/i18n/config'),
-  i18nGap('table', 'src/features/table/components/TableFooter/TableFooter.jsx', '@/i18n/formats'),
-];
+const KNOWN_GAPS = [];
 
 // =====================================================================
 // ANALYSE D'UN FICHIER

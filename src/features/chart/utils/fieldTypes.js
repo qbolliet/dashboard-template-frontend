@@ -14,7 +14,7 @@
 
 import { valueFormatter } from '@/utils/format/formatValue';
 import { fieldOf, typeFromField } from '@/utils/format/fields';
-import { intlLocaleFor } from '@/i18n/formats';
+import { intlLocaleFor } from '@/utils/locale/formats';
 
 /**
  * Resolves the type of a column: from its metadata when `fields` describes it, by sampling

@@ -73,9 +73,9 @@ case 'es': {
 </Step>
 <Step title="Déclarer les formats">
 
-Les conventions de nombre, de date et de monnaie ne sont pas des traductions. Elles vivent dans `FORMATS` et pilotent `Intl` comme d3.
+Les conventions de nombre, de date et de monnaie ne sont pas des traductions. Elles vivent dans `FORMATS` et pilotent `Intl` comme d3. `check:i18n` signale une langue de `site.locales` absente de cette table.
 
-```js title="src/i18n/formats.js"
+```js title="src/utils/locale/formats.js"
 es: {
   intlLocale: 'es-ES', currency: 'EUR', percentSuffix: ' %',
   dateMask: 'DD/MM/AAAA', dateOrder: 'DMY', firstDayOfWeek: 1,
@@ -88,7 +88,7 @@ es: {
 
 Deux tables associent une langue à sa définition d3. Ajoutez l'import et l'entrée dans chacune.
 
-```js title="src/i18n/d3Locale.js"
+```js title="src/utils/locale/d3Locale.js"
 import esFormat from 'd3-format/locale/es-ES';
 import esTime from 'd3-time-format/locale/es-ES';
 // …
@@ -240,9 +240,11 @@ Les libellés des playgrounds (`docs/playgrounds/*.jsx`) acceptent une chaîne o
 
 ### Formater nombres et dates
 
-`1 234,5` contre `1,234.5`, `31/12/2026` contre `12/31/2026`, une semaine qui commence le lundi ou le dimanche : ces conventions vivent dans `src/i18n/formats.js`. `d3-format` et `d3-time-format` ont leur propre notion de locale, qui vaut `en-US` par défaut. Un axe de graphique afficherait sinon `1,234.5` à côté d'un tableau formaté `1 234,5`.
+`1 234,5` contre `1,234.5`, `31/12/2026` contre `12/31/2026`, une semaine qui commence le lundi ou le dimanche : ces conventions vivent dans `src/utils/locale/formats.js`. `d3-format` et `d3-time-format` ont leur propre notion de locale, qui vaut `en-US` par défaut. Un axe de graphique afficherait sinon `1,234.5` à côté d'un tableau formaté `1 234,5`.
 
 Pour l'éviter, n'écrivez jamais `import { format } from 'd3-format'`. Passez par `d3LocaleFor(locale)`, qui renvoie des formateurs liés à une langue sans toucher à l'état global de d3. Cette garantie compte au build, où les pages de toutes les langues sont rendues dans le même processus Node.
+
+Le code de l'application importe `d3LocaleFor` et `intlLocaleFor` de `src/i18n/`, où une langue inconnue retombe sur `site.defaultLocale`. Un composant installable depuis le registry les importe de `@/utils/locale/`, qui ne lit pas la configuration du site : il reçoit la langue en prop `locale` et retombe sur le français sans elle.
 
 ### Choisir la langue d'un visiteur
 

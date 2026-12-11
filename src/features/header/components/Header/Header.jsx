@@ -259,7 +259,8 @@ const HeaderContent = ({
  * @param {string} [props.siteTitle] - Site name shown in the sidebar brand. Comes from the
  *   manifest.
  * @param {string} [props.locale] - Site locale code, forwarded to the search bar so it
- *   fetches the index of the right language.
+ *   fetches the index of the right language. Omitted, the search bar loads the French
+ *   index (`'fr'`).
  * @param {React.ReactNode} [props.actions] - Extra controls rendered next to the theme
  *   toggle, in the right-hand container. This is the slot a language switcher goes into;
  *   the header does not depend on one, so the item stays installable on its own.

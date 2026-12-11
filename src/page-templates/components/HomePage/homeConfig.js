@@ -2,7 +2,6 @@
 import homeData from '@config/content/home.json';
 import { resolveLocalized } from '@/utils/i18n/resolveLocalized';
 import { localizePath } from '@/utils/i18n/localePath';
-import { DEFAULT_LOCALE } from '@/i18n/config';
 
 // =================================================================
 // HOME CONFIG — lecture du contenu rédigé de la page d'accueil
@@ -26,65 +25,73 @@ import { DEFAULT_LOCALE } from '@/i18n/config';
  * Resolves the localized fields of every card.
  *
  * @param {string} locale - Site locale code.
+ * @param {string} defaultLocale - Site's default locale, standing in for a missing translation.
  * @returns {Array<Object>} The cards, with plain-string title and description.
  */
-const resolveCards = (locale) =>
+const resolveCards = (locale, defaultLocale) =>
   homeData.cards.map((card) => ({
     ...card,
     link: localizePath(card.link, locale),
-    title: resolveLocalized(card.title, locale, DEFAULT_LOCALE),
-    description: resolveLocalized(card.description, locale, DEFAULT_LOCALE),
+    title: resolveLocalized(card.title, locale, defaultLocale),
+    description: resolveLocalized(card.description, locale, defaultLocale),
   }));
 
 /**
  * Resolves the localized fields of the cards section header.
  *
  * @param {string} locale - Site locale code.
+ * @param {string} defaultLocale - Site's default locale, standing in for a missing translation.
  * @returns {Object} The section config, with plain-string title and description.
  */
-const resolveCardsSection = (locale) => ({
+const resolveCardsSection = (locale, defaultLocale) => ({
   ...homeData.cardsSection,
-  title: resolveLocalized(homeData.cardsSection.title, locale, DEFAULT_LOCALE),
-  description: resolveLocalized(homeData.cardsSection.description, locale, DEFAULT_LOCALE),
+  title: resolveLocalized(homeData.cardsSection.title, locale, defaultLocale),
+  description: resolveLocalized(homeData.cardsSection.description, locale, defaultLocale),
 });
 
 /**
  * Get home page configuration data, resolved for a locale.
  *
- * @param {string} [locale=DEFAULT_LOCALE] - Site locale code.
+ * @param {string} locale - Site locale code.
+ * @param {string} defaultLocale - Site's default locale, standing in for a missing
+ *   translation. The page template receives it from the catch-all route.
  * @returns {Object} Home page data including hero and cards sections, every text field
  *   collapsed to a plain string.
  */
-export const getHomeConfig = (locale = DEFAULT_LOCALE) => ({
-  hero: getHeroConfig(locale),
-  cards: resolveCards(locale),
-  cardsSection: resolveCardsSection(locale),
+export const getHomeConfig = (locale, defaultLocale) => ({
+  hero: getHeroConfig(locale, defaultLocale),
+  cards: resolveCards(locale, defaultLocale),
+  cardsSection: resolveCardsSection(locale, defaultLocale),
 });
 
 /**
  * Get hero section data, resolved for a locale.
  *
- * @param {string} [locale=DEFAULT_LOCALE] - Site locale code.
+ * @param {string} locale - Site locale code.
+ * @param {string} defaultLocale - Site's default locale, standing in for a missing
+ *   translation. The page template receives it from the catch-all route.
  * @returns {Object} Hero section configuration.
  */
-export const getHeroConfig = (locale = DEFAULT_LOCALE) => ({
+export const getHeroConfig = (locale, defaultLocale) => ({
   ...homeData.hero,
-  title: resolveLocalized(homeData.hero.title, locale, DEFAULT_LOCALE),
-  description: resolveLocalized(homeData.hero.description, locale, DEFAULT_LOCALE),
+  title: resolveLocalized(homeData.hero.title, locale, defaultLocale),
+  description: resolveLocalized(homeData.hero.description, locale, defaultLocale),
   ctaButton: {
     ...homeData.hero.ctaButton,
     link: localizePath(homeData.hero.ctaButton.link, locale),
-    text: resolveLocalized(homeData.hero.ctaButton.text, locale, DEFAULT_LOCALE),
+    text: resolveLocalized(homeData.hero.ctaButton.text, locale, defaultLocale),
   },
 });
 
 /**
  * Get cards data and configuration, resolved for a locale.
  *
- * @param {string} [locale=DEFAULT_LOCALE] - Site locale code.
+ * @param {string} locale - Site locale code.
+ * @param {string} defaultLocale - Site's default locale, standing in for a missing
+ *   translation. The page template receives it from the catch-all route.
  * @returns {Object} Cards section data and configuration.
  */
-export const getCardsConfig = (locale = DEFAULT_LOCALE) => ({
-  cards: resolveCards(locale),
-  ...resolveCardsSection(locale),
+export const getCardsConfig = (locale, defaultLocale) => ({
+  cards: resolveCards(locale, defaultLocale),
+  ...resolveCardsSection(locale, defaultLocale),
 });

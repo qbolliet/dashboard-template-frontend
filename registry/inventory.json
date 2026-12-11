@@ -1,8 +1,8 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-11T10:26:36.465Z",
-  "unitCount": 66,
-  "fileCount": 602,
+  "generatedAt": "2026-12-11T11:29:40.905Z",
+  "unitCount": 68,
+  "fileCount": 610,
   "fanoutThreshold": 3,
   "units": {
     "accessible-icon": {
@@ -740,6 +740,7 @@
         "utils-encoding",
         "utils-format",
         "utils-i18n",
+        "utils-locale",
         "utils-text"
       ],
       "internalCode": [
@@ -756,6 +757,7 @@
         "utils-encoding",
         "utils-format",
         "utils-i18n",
+        "utils-locale",
         "utils-text"
       ],
       "internalTokens": [
@@ -782,6 +784,7 @@
         "utils-encoding",
         "utils-format",
         "utils-i18n",
+        "utils-locale",
         "utils-text"
       ],
       "styleGlobals": [],
@@ -1923,6 +1926,7 @@
         "utils-format",
         "utils-html",
         "utils-i18n",
+        "utils-locale",
         "utils-math",
         "utils-url"
       ],
@@ -1939,6 +1943,7 @@
         "utils-format",
         "utils-html",
         "utils-i18n",
+        "utils-locale",
         "utils-math",
         "utils-url"
       ],
@@ -1968,6 +1973,7 @@
         "utils-format",
         "utils-html",
         "utils-i18n",
+        "utils-locale",
         "utils-math",
         "utils-text",
         "utils-url"
@@ -2687,6 +2693,86 @@
       "externalConfig": [],
       "warnings": []
     },
+    "i18n-app": {
+      "type": "lib",
+      "distributable": false,
+      "roots": [
+        "src/i18n",
+        "src/features/i18n/components/LocaleSwitcher",
+        "src/features/i18n/components/LocaleRedirect",
+        "src/features/i18n/providers"
+      ],
+      "clientBoundary": true,
+      "fileCount": 9,
+      "files": [
+        {
+          "path": "src/features/i18n/components/LocaleRedirect/LocaleRedirect.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/i18n/components/LocaleSwitcher/LocaleSwitcher.jsx",
+          "kind": "component"
+        },
+        {
+          "path": "src/features/i18n/providers/LocaleProvider.jsx",
+          "kind": "provider"
+        },
+        {
+          "path": "src/i18n/config.js",
+          "kind": "lib"
+        },
+        {
+          "path": "src/i18n/d3Locale.js",
+          "kind": "lib"
+        },
+        {
+          "path": "src/i18n/dictionaries/en.js",
+          "kind": "lib"
+        },
+        {
+          "path": "src/i18n/dictionaries/fr.js",
+          "kind": "lib"
+        },
+        {
+          "path": "src/i18n/formats.js",
+          "kind": "lib"
+        },
+        {
+          "path": "src/i18n/getDictionary.js",
+          "kind": "lib"
+        }
+      ],
+      "npm": [],
+      "npmAsyncOnly": [],
+      "asyncOnlyFiles": [
+        "src/i18n/dictionaries/en.js"
+      ],
+      "internal": [
+        "language-switcher",
+        "utils-i18n",
+        "utils-locale"
+      ],
+      "internalCode": [
+        "language-switcher",
+        "utils-i18n",
+        "utils-locale"
+      ],
+      "internalTokens": [],
+      "internalResolved": [
+        "icons",
+        "language-switcher",
+        "tokens-global",
+        "utils-i18n",
+        "utils-locale",
+        "utils-url"
+      ],
+      "styleGlobals": [],
+      "assets": [],
+      "externalConfig": [
+        "config/site.config.json"
+      ],
+      "warnings": []
+    },
     "icons": {
       "type": "component",
       "distributable": true,
@@ -3330,6 +3416,7 @@
         "ui",
         "utils-format",
         "utils-i18n",
+        "utils-locale",
         "utils-url"
       ],
       "internalCode": [
@@ -3341,6 +3428,7 @@
         "ui",
         "utils-format",
         "utils-i18n",
+        "utils-locale",
         "utils-url"
       ],
       "internalTokens": [
@@ -3395,6 +3483,7 @@
         "utils-highlight",
         "utils-html",
         "utils-i18n",
+        "utils-locale",
         "utils-math",
         "utils-text",
         "utils-url",
@@ -3857,7 +3946,8 @@
         "utils-clipboard",
         "utils-format",
         "utils-highlight",
-        "utils-i18n"
+        "utils-i18n",
+        "utils-locale"
       ],
       "internalCode": [
         "api-client",
@@ -3870,7 +3960,8 @@
         "utils-clipboard",
         "utils-format",
         "utils-highlight",
-        "utils-i18n"
+        "utils-i18n",
+        "utils-locale"
       ],
       "internalTokens": [
         "table-tokens",
@@ -3905,6 +3996,7 @@
         "utils-highlight",
         "utils-html",
         "utils-i18n",
+        "utils-locale",
         "utils-math",
         "visually-hidden"
       ],
@@ -4725,6 +4817,39 @@
       "externalConfig": [],
       "warnings": []
     },
+    "utils-locale": {
+      "type": "lib",
+      "distributable": true,
+      "roots": [
+        "src/utils/locale"
+      ],
+      "clientBoundary": false,
+      "fileCount": 2,
+      "files": [
+        {
+          "path": "src/utils/locale/d3Locale.js",
+          "kind": "util"
+        },
+        {
+          "path": "src/utils/locale/formats.js",
+          "kind": "util"
+        }
+      ],
+      "npm": [
+        "d3-format",
+        "d3-time-format"
+      ],
+      "npmAsyncOnly": [],
+      "asyncOnlyFiles": [],
+      "internal": [],
+      "internalCode": [],
+      "internalTokens": [],
+      "internalResolved": [],
+      "styleGlobals": [],
+      "assets": [],
+      "externalConfig": [],
+      "warnings": []
+    },
     "utils-math": {
       "type": "lib",
       "distributable": true,
@@ -4899,7 +5024,7 @@
     "highFanout": [
       {
         "unit": "chart",
-        "count": 14,
+        "count": 15,
         "dependencies": [
           "api-client",
           "channel-legend",
@@ -4914,12 +5039,13 @@
           "utils-encoding",
           "utils-format",
           "utils-i18n",
+          "utils-locale",
           "utils-text"
         ]
       },
       {
         "unit": "globe",
-        "count": 14,
+        "count": 15,
         "dependencies": [
           "channel-legend",
           "data-tooltip",
@@ -4933,8 +5059,27 @@
           "utils-format",
           "utils-html",
           "utils-i18n",
+          "utils-locale",
           "utils-math",
           "utils-url"
+        ]
+      },
+      {
+        "unit": "table",
+        "count": 12,
+        "dependencies": [
+          "api-client",
+          "filter",
+          "hooks-accessibility",
+          "hooks-debounce",
+          "hover-toolbar",
+          "icons",
+          "select-menu",
+          "utils-clipboard",
+          "utils-format",
+          "utils-highlight",
+          "utils-i18n",
+          "utils-locale"
         ]
       },
       {
@@ -4955,20 +5100,19 @@
         ]
       },
       {
-        "unit": "table",
-        "count": 11,
+        "unit": "pages",
+        "count": 10,
         "dependencies": [
           "api-client",
+          "chart",
           "filter",
-          "hooks-accessibility",
-          "hooks-debounce",
-          "hover-toolbar",
-          "icons",
           "select-menu",
-          "utils-clipboard",
+          "table",
+          "ui",
           "utils-format",
-          "utils-highlight",
-          "utils-i18n"
+          "utils-i18n",
+          "utils-locale",
+          "utils-url"
         ]
       },
       {
@@ -4984,21 +5128,6 @@
           "tooltip",
           "type-aware-input",
           "utils-i18n"
-        ]
-      },
-      {
-        "unit": "pages",
-        "count": 9,
-        "dependencies": [
-          "api-client",
-          "chart",
-          "filter",
-          "select-menu",
-          "table",
-          "ui",
-          "utils-format",
-          "utils-i18n",
-          "utils-url"
         ]
       },
       {
@@ -5094,7 +5223,6 @@
       "@next/mdx",
       "@visx/clip-path",
       "@visx/group",
-      "d3-time-format",
       "graphql"
     ],
     "fixtures": [
@@ -5121,6 +5249,11 @@
     ],
     "externalConfig": [
       {
+        "unit": "i18n-app",
+        "file": "src/i18n/config.js",
+        "target": "config/site.config.json"
+      },
+      {
         "unit": "pages",
         "file": "src/page-templates/components/HomePage/homeConfig.js",
         "target": "config/content/home.json"
@@ -5132,9 +5265,6 @@
       }
     ],
     "unownedFiles": [
-      "src/features/i18n/components/LocaleRedirect/LocaleRedirect.jsx",
-      "src/features/i18n/components/LocaleSwitcher/LocaleSwitcher.jsx",
-      "src/features/i18n/providers/LocaleProvider.jsx",
       "src/utils/mdx/rehypeCodeCaption.mjs"
     ]
   }

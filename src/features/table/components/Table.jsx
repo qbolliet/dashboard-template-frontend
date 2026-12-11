@@ -30,8 +30,7 @@ import TableSnippetReveal from './TableSnippetReveal/TableSnippetReveal';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
 import { interpolate } from '@/utils/i18n/interpolate';
 import { pluralize } from '@/utils/i18n/pluralize';
-import { DEFAULT_LOCALE } from '@/i18n/config';
-import { intlLocaleFor } from '@/i18n/formats';
+import { FALLBACK_LOCALE, intlLocaleFor } from '@/utils/locale/formats';
 import './Table.scss';
 
 // =================================================================
@@ -163,7 +162,7 @@ const SNIPPET_BUILDERS = { js: snippetFetch, py: snippetPython, curl: snippetCur
  * @param {string} [props.className] - Additional class(es) on the root section.
  * @param {Object} [props.style] - Additional inline styles on the root section.
  * @param {string} [props.locale] - Site locale code, driving number formatting and the
- *   collation used to sort text columns.
+ *   collation used to sort text columns. Defaults to `'fr'`.
  * @param {Object} [props.labels] - Wording overrides, merged over the French defaults.
  *   Redistributed to every sub-component; a partial object is fine.
  * @returns {JSX.Element}
@@ -186,7 +185,7 @@ const Table = ({
   onExportParquet,
   className,
   style,
-  locale = DEFAULT_LOCALE,
+  locale = FALLBACK_LOCALE,
   labels: labelOverrides,
 }) => {
   const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);

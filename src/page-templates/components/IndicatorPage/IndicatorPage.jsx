@@ -25,12 +25,13 @@ import IndicatorExplorer from '../IndicatorExplorer/IndicatorExplorer';
  * @param {Object} props.node - Manifest node, with resolved absolute paths.
  * @param {string} props.locale - Current locale code, forwarded to the island so that
  *   numbers and dates follow the reader's conventions.
+ * @param {string} props.defaultLocale - Site's default locale, forwarded to the island.
  * @param {Object} props.labels - `pages` namespace of the dictionary.
  * @param {Object} props.dictionary - Full dictionary, forwarded to the island, which
  *   composes four features each carrying their own namespace.
  * @returns {JSX.Element} The rendered indicator page.
  */
-const IndicatorPage = async ({ node, locale, labels, dictionary }) => {
+const IndicatorPage = async ({ node, locale, defaultLocale, labels, dictionary }) => {
     // Un seul appel tolérant à la panne (cf. requestSafe) : une ligne de faits dont on
     // ne garde QUE `fields`, les métadonnées des colonnes du jeu (mêmes noms, même
     // ordre que `columns`). La ligne elle-même est ignorée.
@@ -48,6 +49,7 @@ const IndicatorPage = async ({ node, locale, labels, dictionary }) => {
                 name={node.name}
                 columnsMetadata={columnsMetadata}
                 locale={locale}
+                defaultLocale={defaultLocale}
                 labels={labels}
                 dictionary={dictionary} />
         </PageBody>

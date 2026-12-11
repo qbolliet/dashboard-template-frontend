@@ -8,7 +8,6 @@ import ClearIcon from '@/components/icons/ClearIcon/ClearIcon';
 import { useSearchIndex } from '../../hooks/useSearchIndex';
 import { breadcrumbText, scoreEntry, splitQuery } from '../../utils/searchMatch';
 import { mergeLabels } from '@/utils/i18n/mergeLabels';
-import { DEFAULT_LOCALE } from '@/i18n/config';
 import { interpolate } from '@/utils/i18n/interpolate';
 import './SearchBar.scss';
 
@@ -16,6 +15,11 @@ import './SearchBar.scss';
 // une liste de suggestions dès la première lettre tapée).
 const MIN_QUERY_LENGTH = 2;
 const MAX_SUGGESTIONS = 10;
+
+// Langue de l'index chargé quand l'appelant n'en passe aucune : le français, comme les
+// libellés par défaut. L'application passe toujours `locale` ; un en-tête installé seul
+// dans un autre projet, sans manifeste à lire, sert l'index `search-index.fr.json`.
+const DEFAULT_SEARCH_LOCALE = 'fr';
 
 // Défauts français, surchargeables par la prop `labels`. Constante de MODULE pour que la
 // fusion partielle soit possible (cf. src/utils/i18n/mergeLabels.js).
@@ -134,10 +138,11 @@ const renderHighlighted = (text, ranges) => {
  *   Keys: `form`, `placeholder` (holds a `{shortcut}` placeholder), `clear`,
  *   `suggestions`, `noResults`. Partial objects are fine.
  * @param {string} [props.locale] - Site locale code, selecting which search index to
- *   fetch. Suggestions carry both translated titles and locale-prefixed paths.
+ *   fetch (`/search-index.<locale>.json`). Suggestions carry both translated titles and
+ *   locale-prefixed paths. Defaults to `'fr'`.
  * @returns {JSX.Element} The rendered search bar component
  */
-const SearchBar = ({ labels: labelOverrides, locale = DEFAULT_LOCALE }) => {
+const SearchBar = ({ labels: labelOverrides, locale = DEFAULT_SEARCH_LOCALE }) => {
     const labels = mergeLabels(DEFAULT_LABELS, labelOverrides);
     // États pour gérer la recherche
     const [searchValue, setSearchValue] = useState('');

@@ -13,10 +13,12 @@ import { getHomeConfig } from './homeConfig';
  *
  * @param {Object} props - Component props.
  * @param {string} props.locale - Current locale code, used to resolve that content file.
+ * @param {string} props.defaultLocale - Site's default locale, standing in for a missing
+ *   translation. Passed by the catch-all route.
  * @returns {JSX.Element} The rendered home page.
  */
-const HomePage = ({ locale }) => {
-    const { hero, cards, cardsSection } = getHomeConfig(locale);
+const HomePage = ({ locale, defaultLocale }) => {
+    const { hero, cards, cardsSection } = getHomeConfig(locale, defaultLocale);
 
     return (
         <>

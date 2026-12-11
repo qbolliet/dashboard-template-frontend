@@ -69,7 +69,10 @@ contributions the same way. Highlights:
   `ViolinMarks.jsx`); comment why when you use one.
 - No `d3-format`/`d3-time-format` imported directly, and no hardcoded
   `'fr-FR'` — go through `d3LocaleFor(locale)` / `intlLocaleFor(locale)` so
-  number/date formatting stays locale-aware.
+  number/date formatting stays locale-aware. Application code imports them from
+  `src/i18n/`; a distributed component, feature or page template imports them
+  from `@/utils/locale/` and never imports `src/i18n/`, which reads the site
+  configuration and is not distributed.
 - Named arrow function components (`const Name = (props) => {...}`), default
   exported at the end of the file.
 

@@ -5,7 +5,6 @@ import * as runtime from 'react/jsx-runtime';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import { resolveLocalized } from '@/utils/i18n/resolveLocalized';
-import { DEFAULT_LOCALE } from '@/i18n/config';
 import { resolveContentSource } from '../../utils/contentSource';
 import { contentComponents } from './contentComponents';
 import PageBody from '../PageBody/PageBody';
@@ -39,14 +38,16 @@ import './ContentPage.scss';
  * @param {Object} props.node - Manifest node, with resolved absolute paths and a `source`
  *   still in its manifest form (a path, or a map of paths by locale).
  * @param {string} props.locale - Locale of the page.
+ * @param {string} props.defaultLocale - Site's default locale, whose file stands in for a
+ *   missing translation. Passed by the catch-all route.
  * @returns {Promise<JSX.Element>} The rendered content page.
  * @throws {Error} When the source file is missing or does not compile — `npm run
  *   validate:config` reports the first case before the build.
  */
-const ContentPage = async ({ node, locale }) => {
+const ContentPage = async ({ node, locale, defaultLocale }) => {
     // Une traduction absente se replie sur le fichier de la langue par défaut, comme tout
     // champ traduisible du manifeste.
-    const source = resolveLocalized(node.source, locale, DEFAULT_LOCALE);
+    const source = resolveLocalized(node.source, locale, defaultLocale);
     const { file, format } = resolveContentSource(source);
 
     const text = await readFile(file, 'utf8');

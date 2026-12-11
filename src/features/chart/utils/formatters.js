@@ -9,9 +9,9 @@
 // Les formateurs sont construits à partir de `d3LocaleFor(locale)`, qui renvoie
 // des fonctions LIÉES à une langue sans toucher à l'état global de d3 — indispensable au
 // build, où les pages françaises et anglaises sont rendues dans le même processus.
-// Voir src/i18n/d3Locale.js.
+// Voir src/utils/locale/d3Locale.js.
 
-import { d3LocaleFor } from '@/i18n/d3Locale';
+import { d3LocaleFor } from '@/utils/locale/d3Locale';
 
 /**
  * Builds the default formatter for a column type, given a representative sample.
@@ -43,7 +43,7 @@ export function defaultFormat(type, sample, locale) {
       if (v == null || isNaN(v)) return '';
       const abs = Math.abs(v);
       // Le préfixe SI 'G' se dit « B » (billion) en anglais et reste 'G' en français :
-      // c'est une convention de locale, pas une traduction (cf. src/i18n/formats.js).
+      // c'est une convention de locale, pas une traduction (cf. src/utils/locale/formats.js).
       if (abs >= 1e9) return d3Format('.2~s')(v).replace('G', siPrefixBillion);
       if (abs >= 1e6) return d3Format('.2~s')(v);
       if (abs >= 1e3) return d3Format(',')(Math.round(v));
@@ -62,8 +62,8 @@ export function defaultFormat(type, sample, locale) {
  *   string, or a formatter function.
  * @param {'date'|'number'|'categorical'} type - Column type.
  * @param {Array<*>} [sample] - Sorted sample, forwarded to defaultFormat.
- * @param {string} [locale] - Site locale code. A caller that omits it gets the template's
- *   default language, which is what a chart installed on its own in another project needs.
+ * @param {string} [locale] - Site locale code. Omitted or unknown, French ('fr') applies
+ *   (see `FALLBACK_LOCALE` in src/utils/locale/formats.js).
  * @returns {(value: *) => string} Resolved formatter function.
  */
 export function resolveFormatter(format, type, sample, locale) {

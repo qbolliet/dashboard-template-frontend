@@ -10,7 +10,7 @@
 // Il vit dans src/utils/ et reste donc sans dépendance à la configuration du site : la
 // langue arrive sous forme de tag Intl (`intlLocale`), jamais de code de langue du site.
 // Le prix de cette indépendance est une petite table locale → définition d3, qui double
-// celle de src/i18n/d3Locale.js. Les deux ne portent que fr-FR et en-US ; ajouter une
+// celle de src/utils/locale/d3Locale.js. Les deux ne portent que fr-FR et en-US ; ajouter une
 // langue demande donc d'y toucher aussi (le repli est le même : fr-FR). Aucun
 // `import { format } from 'd3-format'` nu : ce serait la locale en-US de d3, qui
 // contredirait silencieusement Intl.

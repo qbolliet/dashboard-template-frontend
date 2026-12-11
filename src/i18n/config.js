@@ -15,7 +15,7 @@
 //   2. src/i18n/dictionaries/<code>.js (copier fr.js et traduire) ;
 //   3. une branche dans le `switch` de src/i18n/getDictionary.js — l'import doit
 //      rester LITTÉRAL, cf. l'en-tête de ce fichier ;
-//   4. une entrée dans FORMATS de src/i18n/formats.js ;
+//   4. une entrée dans FORMATS de src/utils/locale/formats.js ;
 //   5. une entrée dans `site.localeCountries` — FACULTATIVE tant que le pays du drapeau
 //      se déduit du code (`fr` → `FR`, `pt-BR` → `BR`), OBLIGATOIRE dès que langue et
 //      pays divergent : `en` donnerait « EN », qui n'est pas un pays et n'a donc pas de

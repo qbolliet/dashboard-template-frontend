@@ -32,7 +32,7 @@ import { interpolate } from './interpolate';
  *   (`one`, `other`, …) to label templates, or a plain string when the label does not
  *   vary. A `{count}` placeholder is filled automatically.
  * @param {number} count - The quantity to agree with.
- * @param {string} intlLocale - Full Intl locale, e.g. 'fr-FR' (see src/i18n/formats.js).
+ * @param {string} intlLocale - Full Intl locale, e.g. 'fr-FR' (see src/utils/locale/formats.js).
  * @param {Object<string, *>} [values] - Extra placeholder values, merged with `count`.
  * @returns {string} The agreed, interpolated label.
  */

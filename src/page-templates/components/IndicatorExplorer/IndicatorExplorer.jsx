@@ -36,8 +36,7 @@ import { connectorsFrom, isNumericFamily, resolveOperationLabels } from '@/featu
 import { columnCriteria, andNodes } from '@/features/filter/utils/filterEngine';
 import { metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
 import { interpolate } from '@/utils/i18n/interpolate';
-import { intlLocaleFor, formatsFor } from '@/i18n/formats';
-import { DEFAULT_LOCALE } from '@/i18n/config';
+import { intlLocaleFor, formatsFor } from '@/utils/locale/formats';
 import operations from '@config/filter/operations.json';
 import { deriveEncoding } from '../../utils/deriveEncoding';
 import { filterLabels } from '../../utils/filterLabels';
@@ -130,6 +129,8 @@ const formatExtent = (extent, field, intlLocale, separator) => {
  *   (`fields` of getFactTableWithMetadata), resolved on the server. `null` when the
  *   server call failed — the component then falls back on its own fetch.
  * @param {string} props.locale - Current locale code.
+ * @param {string} props.defaultLocale - Site's default locale: fallback of the format
+ *   conventions and of the translated operation labels.
  * @param {Object} props.labels - `pages` namespace of the dictionary.
  * @param {Object} props.dictionary - The full dictionary: this island composes four
  *   features (chart, table, filter, cards), each with its own namespace.
@@ -138,7 +139,8 @@ const formatExtent = (extent, field, intlLocale, separator) => {
 const IndicatorExplorer = ({
     name,
     columnsMetadata: serverColumnsMetadata,
-    locale = DEFAULT_LOCALE,
+    locale,
+    defaultLocale,
     labels,
     dictionary,
 }) => {
@@ -152,14 +154,14 @@ const IndicatorExplorer = ({
     // n'a rien choisi : la mesure déduite du schéma s'applique alors.
     const [measureSelection, setMeasureSelection] = useState(null);
     const measuresId = useId();
-    const intlLocale = intlLocaleFor(locale);
-    const { dateMask, dateOrder, firstDayOfWeek } = formatsFor(locale);
+    const intlLocale = intlLocaleFor(locale, defaultLocale);
+    const { dateMask, dateOrder, firstDayOfWeek } = formatsFor(locale, defaultLocale);
     const toolbar = useIndicatorToolbar(dictionary.chart);
 
     // Les libellés d'opérateurs viennent de config/filter/operations.json, qui accepte
     // la forme `{ fr, en }`. On les aplatit ici, à la frontière, pour que
     // <MultiCriterionMenu> reçoive des chaînes.
-    const operationLabels = resolveOperationLabels(operations, locale, DEFAULT_LOCALE);
+    const operationLabels = resolveOperationLabels(operations, locale, defaultLocale);
 
     // Jeu NON filtré : sert de repli au schéma et donne le total d'origine affiché en
     // note quand un filtre est actif. Même clé SWR que la requête filtrée sans filtre :
@@ -260,7 +262,7 @@ const IndicatorExplorer = ({
                 <StatCard
                     title={labels.observations}
                     value={metadata?.total}
-                    format={{ compact: true, locale: intlLocaleFor(locale) }}
+                    format={{ compact: true, locale: intlLocale }}
                     footerNote={isFiltered
                         ? interpolate(labels.observationsFilteredNote, {
                             total: formatNumber(baseline.metadata?.total ?? baseline.data.length, { decimals: 0, locale: intlLocale }),

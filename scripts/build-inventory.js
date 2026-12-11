@@ -191,8 +191,8 @@ const UNIT_DEFINITIONS = [
 
   // Racines explicites, PAS 'src/features/i18n' entier : LocaleSwitcher,
   // LocaleRedirect et LocaleProvider dépendent de src/i18n/ (dictionnaire +
-  // config du site), donc ne sont pas autonomes — seul le groupe de présentation
-  // pure <LanguageSwitcher> l'est.
+  // config du site), donc ne sont pas autonomes et appartiennent à `i18n-app` —
+  // seul le groupe de présentation pure <LanguageSwitcher> l'est.
   // Le hook vit à la racine de la feature (hooks/), pas sous components/, d'où
   // la seconde racine explicite.
   {
@@ -246,6 +246,10 @@ const UNIT_DEFINITIONS = [
   // resolveLocalized, localePath) : un seul dossier, comme les autres unités
   // utils-*, pas un découpage par consommateur.
   { name: 'utils-i18n', type: 'lib', roots: ['src/utils/i18n'] },
+  // Conventions de format par langue (table FORMATS, tag Intl, formateurs d3) : chart,
+  // globe, table et pages. Sans configuration : le repli d'une langue inconnue est un
+  // argument. Seule unité qui importe d3-time-format.
+  { name: 'utils-locale', type: 'lib', roots: ['src/utils/locale'] },
   { name: 'utils-math', type: 'lib', roots: ['src/utils/math'] },
   { name: 'utils-navigation', type: 'lib', roots: ['src/utils/navigation'] },
   // Préfixe de déploiement. Unité minuscule mais OBLIGATOIRE : globe, header et home
@@ -257,6 +261,26 @@ const UNIT_DEFINITIONS = [
   // Client API : transport unique de toutes les sources de données (documents
   // GraphQL, transports API/fixtures). Consommé par les `sources/` des features.
   { name: 'api-client', type: 'lib', roots: ['src/lib/api'] },
+
+  // ---- Couche d'internationalisation de l'application ---------------------------
+  // src/i18n/ lit config/site.config.json (langues servies, langue par défaut) : la
+  // distribuer ferait écraser la configuration du site consommateur par `shadcn add`.
+  // Déclarée NON distribuable pour que l'inventaire voie ses imports npm et les arêtes
+  // qui y mènent : un item distribué qui l'importerait recevrait la registryDependency
+  // `i18n-app`, que build-registry refuse. Les composants de src/features/i18n/ qui
+  // lisent cette configuration (sélecteur et redirection de langue, fournisseur de
+  // `<html lang>`) lui appartiennent pour la même raison.
+  {
+    name: 'i18n-app',
+    type: 'lib',
+    distributable: false,
+    roots: [
+      'src/i18n',
+      'src/features/i18n/components/LocaleSwitcher',
+      'src/features/i18n/components/LocaleRedirect',
+      'src/features/i18n/providers',
+    ],
+  },
 ];
 
 // Racines balayées pour constituer l'inventaire. src/app/ en est exclu : c'est
@@ -292,6 +316,7 @@ const SCANNED_ROOTS = [
   'src/utils',
   'src/lib',
   'src/styles',
+  'src/i18n',
 ];
 
 // =====================================================================

@@ -92,6 +92,13 @@ since the copy they took.
   no item distributes (such as `.sr-only`), or when an import resolves to a file outside
   the closure or to no file at all. Known gaps are listed in the script and must shrink:
   an entry that no longer matches fails the check.
+- **Registry item `utils-locale`** (`src/utils/locale/`): the per-locale formatting
+  conventions (`FORMATS`, `formatsFor`, `intlLocaleFor`) and the d3 formatters bound to a
+  locale (`d3LocaleFor`). It reads no site configuration: an unknown locale falls back on
+  French, or on the fallback locale passed as second argument. It declares `d3-format`
+  and `d3-time-format`; `chart`, `globe`, `table` and `pages` depend on it.
+- **`npm run check:i18n` checks the formatting conventions**: every locale of
+  `site.locales` needs an entry in `FORMATS` (`src/utils/locale/formats.js`).
 - **Registry items `hooks-field-metadata`, `hooks-field-stats`, `utils-clipboard` and
   `utils-highlight`.** They ship modules that `select-menu`, `constraint-field`, `filter`
   and `table` import (see *Fixed*).
@@ -271,6 +278,25 @@ since the copy they took.
 
 ### Changed
 
+- **Formatting conventions move to `src/utils/locale/`.** `FORMATS`, `formatsFor`,
+  `intlLocaleFor` and `d3LocaleFor` live in `src/utils/locale/formats.js` and
+  `src/utils/locale/d3Locale.js`. `src/i18n/formats.js` and `src/i18n/d3Locale.js` stay
+  the entry point of application code: they re-export the same table and fall back on
+  `site.defaultLocale`. A distributed component imports `@/utils/locale/…` and never
+  `src/i18n/`.
+- **`locale` of `<Table>`, `<TableFooter>` and `<SearchBar>` defaults to `'fr'`**, the
+  language of their default labels, instead of the site's default locale. A `<Chart>`
+  or `<Globe>` without `locale` formats in French. The site passes `locale` everywhere:
+  its rendering is unchanged.
+- **Page templates receive `defaultLocale` as a prop.** The catch-all route passes it
+  to every template; `ContentPage`, `HomePage` (`getHomeConfig(locale, defaultLocale)`),
+  `IndicatorPage` and `IndicatorExplorer` use it as the fallback of translated content
+  and of the formatting conventions.
+- **`src/i18n/` is an inventory unit, `i18n-app`, that is not distributed.**
+  `build-inventory` scans it, with the components of `src/features/i18n/` that read the
+  site configuration (`LocaleSwitcher`, `LocaleRedirect`, `LocaleProvider`). A
+  distributed item that imported it would get an undeclared `registryDependency`, which
+  `build:registry` rejects.
 - **`nav-base.scss` moves from the `header-tokens` item to the `header` item.** It
   styles the navigation's role classes and only `<Header>` imports it; `header-tokens`
   holds variables and mixins only. A copy that installed `header-tokens` on its own to
@@ -457,6 +483,13 @@ since the copy they took.
 
 ### Fixed
 
+- **`chart`, `globe`, `header`, `table` and `pages` install on their own.** They
+  imported `src/i18n/` (`DEFAULT_LOCALE`, `intlLocaleFor`, `formatsFor`, `d3LocaleFor`),
+  which no registry item ships: an install outside this repository had broken imports.
+  They now import `utils-locale` or receive the default locale as a prop, and
+  `check:registry` passes with no known gap.
+- **`npm run build:inventory` no longer reports `d3-time-format` as an orphan
+  dependency.** Its only importer, the d3 locale module, was outside the scanned roots.
 - **`<MultiCriterionMenu>` accepts `lockedVariables` before the variable metadata.** A
   locked card mounted while `variables` is still empty is completed when the metadata
   arrive: type, operation (the locked one, else the first allowed) and default value,

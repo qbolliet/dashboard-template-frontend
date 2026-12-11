@@ -7,7 +7,7 @@
 //
 // L'ORDRE DES COMPOSANTES est paramétrable : le français écrit JJ/MM/AAAA,
 // l'anglais américain MM/DD/YYYY. Il est passé sous forme de permutation de 'D', 'M' et
-// 'Y' (voir `dateOrder` dans src/i18n/formats.js).
+// 'Y' (voir `dateOrder` dans src/utils/locale/formats.js).
 //
 // Les EXPRESSIONS RÉGULIÈRES, elles, ne changent pas : `dd/dd/dddd` décrit les deux
 // conventions à l'identique. Seule l'INTERPRÉTATION des deux premiers groupes diffère,

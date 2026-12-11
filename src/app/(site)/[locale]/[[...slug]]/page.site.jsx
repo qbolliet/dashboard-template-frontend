@@ -183,12 +183,14 @@ const GeneratedPage = async ({ params }) => {
     //
     // `locale` et `labels` descendent en props explicites plutôt que par un contexte :
     // les gabarits de pages sont des Server Components, et un contexte React ne les
-    // traverserait pas.
+    // traverserait pas. `defaultLocale` aussi : les gabarits sont distribués par le
+    // registry et ne lisent pas la configuration du site (src/i18n/config.js).
     return (
         <main id="main-content">
             <PageComponent
                 node={node}
                 locale={locale}
+                defaultLocale={DEFAULT_LOCALE}
                 labels={dictionary.pages}
                 dictionary={dictionary}
                 siteTitle={resolveLocalized(siteConfig.site.title, locale, DEFAULT_LOCALE)}

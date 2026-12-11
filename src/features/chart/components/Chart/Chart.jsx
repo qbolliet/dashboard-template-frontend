@@ -1142,8 +1142,8 @@ const ChartCanvas = ({
  *   'expanded'). Overrides each feature's `defaultOn`.
  * @param {boolean} [props.initialMinimapOpen=true] - Minimap open by default.
  * @param {string} [props.locale] - Site locale code. Drives the d3 number and date
- *   formatters of the axes and legends — without it they fall back to the template's
- *   default language, not to d3's en-US default.
+ *   formatters of the axes and legends — without it they fall back to French ('fr'), not
+ *   to d3's en-US default.
  * @param {Object} [props.uiLabels] - Interface wording (toolbar, tooltip, accessible
  *   title). Distinct from `labels`, which names the axes from the data.
  * @returns {JSX.Element}

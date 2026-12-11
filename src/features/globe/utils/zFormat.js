@@ -7,7 +7,7 @@
 // `valueFormatter` (src/utils/format/formatValue.js), qui reçoit un tag Intl.
 
 // Importation des modules
-import { intlLocaleFor } from '@/i18n/formats';
+import { intlLocaleFor } from '@/utils/locale/formats';
 import { fieldOf } from '@/utils/format/fields';
 import { valueFormatter } from '@/utils/format/formatValue';
 
