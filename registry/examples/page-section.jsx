@@ -9,6 +9,7 @@
  * barre d'outils) et `ariaLabel` le nomme pour les technologies d'assistance.
  *
  * @of pages
+ * @item pages
  * @item globe
  * @item link-card
  * @item card-grid
@@ -18,7 +19,8 @@
  */
 
 // Importation des modules
-import { CardGrid, LinkCard } from '@/components/ui';
+import CardGrid from '@/components/ui/CardGrid/CardGrid';
+import LinkCard from '@/components/ui/LinkCard/LinkCard';
 import { Globe } from '@/features/globe';
 import PageBody from '@/page-templates/components/PageBody/PageBody';
 import PageHeader from '@/page-templates/components/PageHeader/PageHeader';

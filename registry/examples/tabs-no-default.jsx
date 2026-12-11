@@ -10,10 +10,11 @@
  * flèche pour réellement sélectionner un onglet.
  *
  * @item tabs
+ * @item icons
  */
 
 // Importation des modules
-import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/Tabs';
 import { GridIcon } from '@/components/icons';
 
 const TabsNoDefault = () => (

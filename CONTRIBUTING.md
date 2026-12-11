@@ -118,7 +118,11 @@ distributable component:
 2. Run `npm run build:inventory` to regenerate `registry/inventory.json` and
    confirm your component is picked up as its own unit (or correctly folds
    into an existing family, e.g. `tabs`, `icons`).
-3. Add one or more usage examples under `registry/examples/<name>-*.jsx`.
+3. Add one or more usage examples under `registry/examples/<name>-*.jsx`. Each
+   example is an installable item: its header lists with `@item` every item it
+   imports from, it imports a component by its own path rather than through a
+   barrel such as `@/components/ui`, and it imports nothing from `src/i18n/` or
+   `config/`.
 4. Run `node scripts/build-registry.js --sync` to regenerate
    `registry/registry.json`'s mechanical fields (`type`, `files`,
    `dependencies`, `registryDependencies`) from the inventory and examples.
@@ -135,7 +139,10 @@ distributable component:
    `check:registry` fails if the item reads a `var(--x)` without a fallback, a
    global class or a module that neither it nor its dependencies install. Give a
    variable a fallback, or `@use` / import a file of the item that declares it,
-   so that the inventory records the dependency.
+   so that the inventory records the dependency. Examples are checked too,
+   against the items their `@item` lines declare. `build:registry` also rejects
+   an item that ships a file of `config/`: installed, it would overwrite the
+   site's own; read the file in the app and pass its data as a prop.
 
 ## Versioning
 

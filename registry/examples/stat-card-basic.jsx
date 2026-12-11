@@ -9,7 +9,7 @@
  */
 
 // Importation des modules
-import { StatCard } from '@/components/ui';
+import StatCard from '@/components/ui/StatCard/StatCard';
 import { TrendArrowIcon } from '@/components/icons';
 
 const StatCardBasic = () => (

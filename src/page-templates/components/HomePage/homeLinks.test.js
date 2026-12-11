@@ -37,7 +37,7 @@ describe('getHomeConfig — résolution des liens', () => {
     const routes = new Set(
       flattenNavigation(resolveNavigationTree(siteConfig.navigation.tree, prefix)).map((n) => n.path),
     );
-    const { hero, cards } = getHomeConfig('en', siteConfig.site.defaultLocale);
+    const { hero, cards } = getHomeConfig(homeData, 'en', siteConfig.site.defaultLocale);
     for (const { link } of [hero.ctaButton, ...cards]) {
       expect(link.startsWith(`${prefix}/`)).toBe(true);
       expect(routes.has(link)).toBe(true);
@@ -45,7 +45,7 @@ describe('getHomeConfig — résolution des liens', () => {
   });
 
   it('follows the requested locale', () => {
-    expect(getHomeConfig('fr', siteConfig.site.defaultLocale).hero.ctaButton.link.startsWith('/fr/')).toBe(true);
+    expect(getHomeConfig(homeData, 'fr', siteConfig.site.defaultLocale).hero.ctaButton.link.startsWith('/fr/')).toBe(true);
   });
 });
 

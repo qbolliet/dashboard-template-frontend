@@ -18,17 +18,6 @@
 // Importation des modules
 import { useState } from 'react';
 import CriterionMenu from '@/features/filter/components/CriterionMenu/CriterionMenu';
-import operations from '@config/filter/operations.json';
-import { resolveOperationLabels } from '@/features/filter/utils/filterTypes';
-import { DEFAULT_LOCALE } from '@/i18n/config';
-
-// config/filter/operations.json donne le libellé de chaque opération, indexé par valeur de
-// l'enum FilterOperation de l'API (EQ, BETWEEN…) ; il ne dit pas lesquelles proposer, c'est
-// le rôle de `filterOperations` dans les métadonnées de la colonne. Un libellé peut être une
-// chaîne ou un objet `{ fr, en }` : on l'aplatit avant de le passer au composant, qui
-// n'attend que des chaînes. L’exemple résout dans
-// la langue par défaut.
-const operationLabels = resolveOperationLabels(operations, DEFAULT_LOCALE, DEFAULT_LOCALE);
 
 // Variable catégorielle : le widget (menu de valeurs) découle de `isCategorical`, quelle que
 // soit sa famille de type ; les opérations offertes sont l'intersection de
@@ -62,7 +51,6 @@ const CriterionMenuBrackets = () => {
         criterion={criterion}
         onChange={setCriterion}
         variables={VARIABLES}
-        operationLabels={operationLabels}
         parentheses
         showLabels
       />

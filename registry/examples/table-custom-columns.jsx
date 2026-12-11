@@ -13,7 +13,7 @@
 
 // Importation des modules
 import Table from '@/features/table/components/Table';
-import { Badge } from '@/components/ui';
+import Badge from '@/components/ui/Badge/Badge';
 import factTable from '@/lib/api/fixtures/factTable.json';
 
 const { data: rows } = factTable;

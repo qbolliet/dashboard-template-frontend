@@ -10,11 +10,12 @@
  * `[hidden]` — plutôt que recréé à chaque activation.
  *
  * @item tabs
+ * @item icons
  */
 
 // Importation des modules
 import { useState } from 'react';
-import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/Tabs';
 import { DocIcon, GridIcon } from '@/components/icons';
 
 const TabsKeepMounted = () => {

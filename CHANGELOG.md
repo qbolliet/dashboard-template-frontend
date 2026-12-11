@@ -87,6 +87,7 @@ since the copy they took.
 
 - **New guard `npm run check:registry`** (part of `npm run verify` and of CI): every
   registry item, installed with its `registryDependencies`, must install what it reads.
+  Examples are checked too, against the items their `@item` lines declare.
   It fails when a stylesheet reads a `var(--x)` without a fallback that nothing in the
   item's closure declares, when a `className` names a class defined only in a stylesheet
   no item distributes (such as `.sr-only`), or when an import resolves to a file outside
@@ -99,6 +100,14 @@ since the copy they took.
   and `d3-time-format`; `chart`, `globe`, `table` and `pages` depend on it.
 - **`npm run check:i18n` checks the formatting conventions**: every locale of
   `site.locales` needs an entry in `FORMATS` (`src/utils/locale/formats.js`).
+- **`npm run build:registry` rejects an item that ships a file of `config/`.** Installed,
+  it would overwrite the site's own file at the same path. The app reads its
+  configuration and passes the data to components as props.
+- **`filter` — default operation labels** (`DEFAULT_OPERATION_LABELS`, in
+  `filterTypes.js`). An operation that `operationLabels` does not label shows its default
+  label rather than its enum value: `<CriterionMenu>` and `<MultiCriterionMenu>` installed
+  without `config/filter/operations.json` show words. The site's labels still come from
+  that file.
 - **Registry items `hooks-field-metadata`, `hooks-field-stats`, `utils-clipboard` and
   `utils-highlight`.** They ship modules that `select-menu`, `constraint-field`, `filter`
   and `table` import (see *Fixed*).
@@ -288,10 +297,14 @@ since the copy they took.
   language of their default labels, instead of the site's default locale. A `<Chart>`
   or `<Globe>` without `locale` formats in French. The site passes `locale` everywhere:
   its rendering is unchanged.
-- **Page templates receive `defaultLocale` as a prop.** The catch-all route passes it
-  to every template; `ContentPage`, `HomePage` (`getHomeConfig(locale, defaultLocale)`),
-  `IndicatorPage` and `IndicatorExplorer` use it as the fallback of translated content
-  and of the formatting conventions.
+- **Page templates receive `defaultLocale` and the content of `config/` as props.** The
+  catch-all route passes them to every template. `defaultLocale` is the fallback of
+  translated content and of the formatting conventions. `homeContent` is
+  `config/content/home.json`, which `HomePage` resolves through
+  `getHomeConfig(content, locale, defaultLocale)` (`getHeroConfig` and `getCardsConfig`
+  also take the content first). `operationLabels` comes from
+  `config/filter/operations.json`, already resolved for the locale; `IndicatorPage`
+  forwards it to `IndicatorExplorer`. No template imports `config/`.
 - **`src/i18n/` is an inventory unit, `i18n-app`, that is not distributed.**
   `build-inventory` scans it, with the components of `src/features/i18n/` that read the
   site configuration (`LocaleSwitcher`, `LocaleRedirect`, `LocaleProvider`). A
@@ -463,6 +476,8 @@ since the copy they took.
 
 ### Removed
 
+- **The `@visx/clip-path` and `@visx/group` dependencies**, imported nowhere.
+
 - **The `/demo` URL prefix.** The site is served at the root of its own surface; the
   template's `/demo/…` links have no replacement on the documentation server. With it go
   the "Démonstration" link of the documentation header, the two-entry-point 404 (one
@@ -488,6 +503,19 @@ since the copy they took.
   which no registry item ships: an install outside this repository had broken imports.
   They now import `utils-locale` or receive the default locale as a prop, and
   `check:registry` passes with no known gap.
+- **`pages` no longer ships `config/content/home.json` and `config/filter/operations.json`.**
+  `shadcn add pages` overwrote the installing site's own files with the template's.
+- **Registry examples install on their own.** 29 examples imported a module that their
+  `@item` lines did not install: the `@/components/ui` and `@/components/icons` barrels,
+  `src/i18n/`, `config/site.config.json`, `config/filter/operations.json` or a page
+  template. They import each component by its own path, declare `icons`, `pages` or
+  `utils-locale` where they use them, and the header examples carry their own navigation
+  tree.
+- **`<MultiChart>` formats in its `locale`.** A `<Chart>` given a list of datasets
+  formatted its axes, the height estimate of its x axis and its tooltip in French,
+  whatever the `locale`.
+- **`<SearchBar>` suggests as soon as its index arrives.** Letters typed while the index
+  was loading produced no suggestion until the next keystroke.
 - **`npm run build:inventory` no longer reports `d3-time-format` as an orphan
   dependency.** Its only importer, the d3 locale module, was outside the scanned roots.
 - **`<MultiCriterionMenu>` accepts `lockedVariables` before the variable metadata.** A

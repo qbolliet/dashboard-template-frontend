@@ -60,7 +60,8 @@ const DEFAULT_LABELS = {
  *   `error` of useVariableMetadata): the variable menu shows its error message.
  * @param {Object<string, string>} [operationLabels] - Operation labels keyed by
  *   `FilterOperation` enum value (config/filter/operations.json, flattened by
- *   resolveOperationLabels). A missing label shows the enum value.
+ *   resolveOperationLabels). A missing label falls back to DEFAULT_OPERATION_LABELS
+ *   (filterTypes.js).
  * @param {string} [catalog] - API catalog forwarded to the value primitives.
  * @param {?Object} [valuesScope] - Scope of the values offered by the card (`FilterNode`):
  *   the filter the other criteria impose on it (see filterEngine.scopeWithout). It

@@ -18,18 +18,7 @@ import { useState } from 'react';
 import Table from '@/features/table/components/Table';
 import MultiCriterionMenu from '@/features/filter/components/MultiCriterionMenu/MultiCriterionMenu';
 import factTable from '@/lib/api/fixtures/factTable.json';
-import operations from '@config/filter/operations.json';
-import { resolveOperationLabels } from '@/features/filter/utils/filterTypes';
 import { metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
-import { DEFAULT_LOCALE } from '@/i18n/config';
-
-// config/filter/operations.json donne le libellé de chaque opération, indexé par valeur de
-// l'enum FilterOperation de l'API (EQ, BETWEEN…) ; il ne dit pas lesquelles proposer, c'est
-// le rôle de `filterOperations` dans les métadonnées de la colonne. Un libellé peut être une
-// chaîne ou un objet `{ fr, en }` : on l'aplatit avant de le passer au composant, qui
-// n'attend que des chaînes. L’exemple résout dans
-// la langue par défaut.
-const operationLabels = resolveOperationLabels(operations, DEFAULT_LOCALE, DEFAULT_LOCALE);
 
 const { data: rows, columnsMetadata } = factTable;
 
@@ -42,7 +31,7 @@ const TableWithFilter = () => {
 
   return (
     <>
-      <MultiCriterionMenu variables={variables} operationLabels={operationLabels} onChange={setFilter} />
+      <MultiCriterionMenu variables={variables} onChange={setFilter} />
       <Table
         title="Indicateurs — filtre en direct"
         data={rows}

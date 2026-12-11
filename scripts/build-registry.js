@@ -172,7 +172,9 @@ const deriveUnitItem = (name, unit, warnings) => {
     }
   }
 
-  // Fichiers de configuration hors de src/ (ex. config/content/home.json).
+  // Fichiers de configuration hors de src/ qu'un fichier de l'unité importe. Ils sont
+  // portés dans l'item pour que validate() les refuse (règle 9) avec un message clair,
+  // plutôt que de laisser l'import cassé chez le consommateur.
   for (const configPath of unit.externalConfig) {
     if (fs.existsSync(toAbsolute(configPath))) files.push(fileEntry(configPath));
     else warnings.push(`${name} : configuration référencée mais absente — ${configPath}`);
@@ -403,6 +405,15 @@ const validate = (registry) => {
       // 5 — target explicite (invariant d'universalité)
       if (!file.target) {
         errors.push(`${item.name} : fichier sans target — ${file.path} (rompt l'universalité de l'item)`);
+      }
+      // 9 — aucune configuration du site : installée, elle écraserait celle du
+      // consommateur (même chemin). Les données de config/ arrivent aux composants en
+      // props, lues par la route de l'application.
+      if (file.path.startsWith('config/')) {
+        errors.push(
+          `${item.name}: ships ${file.path}, which would overwrite the installing site's own file. `
+          + 'Read it in the app (route, layout) and pass its data as a prop.',
+        );
       }
     }
 

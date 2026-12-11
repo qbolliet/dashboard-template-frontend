@@ -15,17 +15,12 @@
 import { useState } from 'react';
 import CriterionMenu from '@/features/filter/components/CriterionMenu/CriterionMenu';
 import { useVariableMetadata, metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
-import operations from '@config/filter/operations.json';
-import { isNumericFamily, resolveOperationLabels } from '@/features/filter/utils/filterTypes';
-import { DEFAULT_LOCALE } from '@/i18n/config';
+import { isNumericFamily } from '@/features/filter/utils/filterTypes';
 
-// config/filter/operations.json donne le libellé de chaque opération, indexé par valeur de
-// l'enum FilterOperation de l'API (EQ, BETWEEN…) ; il ne dit pas lesquelles proposer, c'est
-// le rôle de `filterOperations` dans les métadonnées de la colonne. Un libellé peut être une
-// chaîne ou un objet `{ fr, en }` : on l'aplatit avant de le passer au composant, qui
-// n'attend que des chaînes. L’exemple résout dans
-// la langue par défaut.
-const operationLabels = resolveOperationLabels(operations, DEFAULT_LOCALE, DEFAULT_LOCALE);
+// Les opérations proposées sont celles que l'API accepte sur la colonne (`filterOperations`
+// dans ses métadonnées). Sans prop `operationLabels`, leurs libellés sont ceux du filtre
+// (DEFAULT_OPERATION_LABELS, src/features/filter/utils/filterTypes.js). Un site passe les
+// siens, tirés de config/filter/operations.json par `resolveOperationLabels`.
 
 // Le critère porte la famille de type de sa colonne (typeFamily + isCategorical) : le
 // composant en déduit le widget de saisie. L'opération est une valeur de l'enum
@@ -56,7 +51,6 @@ const CriterionMenuBasic = () => {
       variables={variables}
       variablesLoading={loading}
       variablesError={error}
-      operationLabels={operationLabels}
       showLabels
       validate
     />

@@ -12,7 +12,7 @@
  */
 
 // Importation des modules
-import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/Tabs';
 import { ChartIcon, TableIcon } from '@/components/icons';
 import { Chart } from '@/features/chart';
 

@@ -20,26 +20,18 @@
 
 // Importation des modules
 import { useState } from 'react';
-import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/Tabs';
 import { ChartIcon, TableIcon } from '@/components/icons';
 import { Chart, useAggregatedChart } from '@/features/chart';
 import { Table, useFactTableWithMetadata } from '@/features/table';
 import MultiCriterionMenu from '@/features/filter/components/MultiCriterionMenu/MultiCriterionMenu';
 import { metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
 import { andNodes, columnCriteria } from '@/features/filter/utils/filterEngine';
-import { resolveOperationLabels } from '@/features/filter/utils/filterTypes';
-import { DEFAULT_LOCALE } from '@/i18n/config';
-import operations from '@config/filter/operations.json';
 import { deriveEncoding } from '@/page-templates/utils/deriveEncoding';
 import PageBody from '@/page-templates/components/PageBody/PageBody';
 import PageHeader from '@/page-templates/components/PageHeader/PageHeader';
 
 const TITLE = 'Indicateurs macroéconomiques';
-
-// Libellés des opérations du menu, indexés par valeur de l'enum FilterOperation de l'API.
-// Un libellé peut être `{ fr, en }` : on l'aplatit avant de le passer au menu, qui n'attend
-// que des chaînes.
-const operationLabels = resolveOperationLabels(operations, DEFAULT_LOCALE, DEFAULT_LOCALE);
 
 const PageDetail = () => {
   // Résultat du menu de filtres : `structuredFilters` est le FilterNode prêt pour l'API
@@ -98,7 +90,6 @@ const PageDetail = () => {
 
       <MultiCriterionMenu
         variables={metadataToVariables(schema)}
-        operationLabels={operationLabels}
         onChange={setFilter}
       />
 

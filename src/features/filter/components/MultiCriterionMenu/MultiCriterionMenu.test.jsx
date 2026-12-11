@@ -287,7 +287,7 @@ describe('MultiCriterionMenu — lockedVariables', () => {
     // Opération de la seconde carte figée (libellé statique, sans contrôle) ; celle de la
     // première reste un select libre
     expect(screen.getAllByRole('combobox', { name: 'Opération' })).toHaveLength(1);
-    expect(screen.getByText('BETWEEN')).toBeInTheDocument();
+    expect(screen.getByText('Entre')).toBeInTheDocument();
 
     // Une seule émission pour la complétion, aucune pour un tableau de même contenu
     await settle();

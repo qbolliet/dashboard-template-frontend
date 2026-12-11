@@ -16,7 +16,8 @@
  */
 
 // Importation des modules
-import { Hero, LinkCardsSection } from '@/components/ui';
+import Hero from '@/components/ui/Hero/Hero';
+import LinkCardsSection from '@/components/ui/LinkCardsSection/LinkCardsSection';
 
 // Héro : un titre, une phrase qui dit ce que le site contient, et UNE action principale.
 const HERO = {

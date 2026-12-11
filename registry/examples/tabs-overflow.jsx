@@ -7,10 +7,11 @@
  * non — le mélange est libre.
  *
  * @item tabs
+ * @item icons
  */
 
 // Importation des modules
-import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/Tabs';
 import { ChartIcon, PulseIcon, DocIcon } from '@/components/icons';
 
 // [valeur, libellé, icône éventuelle] — neuf onglets pour dépasser la largeur

@@ -10,23 +10,26 @@
  * tableau. Le tableau est en mode statique : il trie et filtre les lignes chargées.
  *
  * @of pages
+ * @item pages
  * @item stat-card
  * @item card-grid
  * @item chart
  * @item table
+ * @item utils-locale
  */
 
 // Importation des modules
-import { CardGrid, StatCard } from '@/components/ui';
+import CardGrid from '@/components/ui/CardGrid/CardGrid';
+import StatCard from '@/components/ui/StatCard/StatCard';
 import { useAggregates } from '@/features/chart';
 import { Table, useFactTableWithMetadata } from '@/features/table';
 import { formatValue } from '@/utils/format/formatValue';
-import { intlLocaleFor } from '@/i18n/formats';
-import { DEFAULT_LOCALE } from '@/i18n/config';
+import { intlLocaleFor } from '@/utils/locale/formats';
 import PageBody from '@/page-templates/components/PageBody/PageBody';
 import PageHeader from '@/page-templates/components/PageHeader/PageHeader';
 
-const INTL_LOCALE = intlLocaleFor(DEFAULT_LOCALE);
+// Langue des nombres de l'exemple, celle de ses textes. Un site passe celle de la page.
+const INTL_LOCALE = intlLocaleFor('fr');
 
 // Mesure résumée en tête de page, et les agrégats qui la résument. Chacun reçoit un alias,
 // sous lequel l'API rend sa valeur : la ligne unique de getAggregates se lit alors comme un

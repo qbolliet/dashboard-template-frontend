@@ -3,9 +3,10 @@
 // Garde-fou : un item du registry, installé seul avec ses registryDependencies, doit
 // fonctionner (§1.3 de l'autonomie des items). Il ne lit donc rien qu'il n'installe pas.
 //
-// Pour chaque item de registry/registry.json qui n'est pas un exemple (composants,
-// features, hooks, mais aussi tokens et lib : ce sont les partiels `@use`-és et les
-// modules importés par les premiers), trois règles :
+// Pour chaque item de registry/registry.json (composants, features, hooks, mais aussi
+// tokens et lib, qui sont les partiels `@use`-és et les modules importés par les
+// premiers, et les exemples, installables comme les autres, dont la fermeture est celle
+// de leurs `@item`), trois règles :
 //
 //   1. VARIABLES — toute `var(--x)` SANS repli lue dans un .scss de l'item est déclarée
 //      (`--x:`) dans un fichier de l'item ou de sa fermeture transitive. Une déclaration
@@ -348,7 +349,7 @@ function closureOf(name, byName) {
  *   left after the known gaps, known gaps that matched nothing, and counters.
  */
 function checkRegistry({ items, readSource, resolveImport, styleFiles, hostProvided = new Map(), knownGaps = [] }) {
-  const checked = items.filter((item) => !item.meta?.example && item.published !== false);
+  const checked = items.filter((item) => item.published !== false);
   const byName = new Map(checked.map((item) => [item.name, item]));
 
   // Propriétaire de chaque fichier distribué.
@@ -480,7 +481,10 @@ function checkRegistry({ items, readSource, resolveImport, styleFiles, hostProvi
             ? `imports '${specifier}' → ${resolved.path}, which belongs to ${owner}, outside the item's closure.`
             : `imports '${specifier}' → ${resolved.path}, which no item distributes.`,
           hint: owner
-            ? 'Run npm run build:inventory, then npm run build:registry -- --sync, to record the dependency.'
+            ? (item.meta?.example
+              // Les dépendances d'un exemple viennent de son en-tête, pas de l'inventaire.
+              ? `Declare it in the example's header (@item ${owner}), then npm run build:registry -- --sync.`
+              : 'Run npm run build:inventory, then npm run build:registry -- --sync, to record the dependency.')
             : 'Assign the file to a unit in scripts/build-inventory.js, or remove the import.',
         });
       }

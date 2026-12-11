@@ -13,7 +13,8 @@
  */
 
 // Importation des modules
-import { StatCard, CardGrid } from '@/components/ui';
+import StatCard from '@/components/ui/StatCard/StatCard';
+import CardGrid from '@/components/ui/CardGrid/CardGrid';
 import { PulseIcon, UsersIcon, CalendarIcon } from '@/components/icons';
 
 const StatCardFormats = () => (

@@ -254,12 +254,12 @@ const ContinuousBarMarks = ({
 /* ───────────────────────── Hauteur de l'axe x ─────────────────────────────
    Estimation calquée sur <Chart>/useChartGeometry : prédit la place des libellés
    d'abscisse (rotation éventuelle) pour réserver la marge basse. ─────────────── */
-function computeXAxisHeight({ allRows, x, xType, xTypeAxis, innerWidth, format, tickDensity, overlap, maxLines, labels }) {
+function computeXAxisHeight({ allRows, x, xType, xTypeAxis, innerWidth, format, tickDensity, overlap, maxLines, labels, locale }) {
   const fs = TICK_FONT_SIZE;
   let labelsArr = [];
   let tickPx;
   if (xTypeAxis === 'categorical') {
-    const fmtX = resolveFormatter(format.x, 'categorical');
+    const fmtX = resolveFormatter(format.x, 'categorical', null, locale);
     const dom = [...new Set(allRows.map((r) => String(r[x])).filter((v) => v != null))];
     labelsArr = dom.map((t) => String(fmtX(t)));
     tickPx = (innerWidth / Math.max(1, dom.length)) * 0.82;
@@ -268,7 +268,7 @@ function computeXAxisHeight({ allRows, x, xType, xTypeAxis, innerWidth, format, 
     // Échelle UTC : mêmes graduations que l'axe réel (cf. makeScale dans utils/scales.js)
     if (xType === 'date') s = scaleUtc({ domain: extent(allRows, (r) => coerce(r[x], 'date')), range: [0, innerWidth], nice: true });
     else s = scaleLinear({ domain: extent(allRows.map((r) => +r[x]).filter((v) => !isNaN(v))), range: [0, innerWidth], nice: true });
-    const fmtX = resolveFormatter(format.x, xType, xType === 'date' ? s.domain() : null);
+    const fmtX = resolveFormatter(format.x, xType, xType === 'date' ? s.domain() : null, locale);
     const ticks = s.ticks(tickCountFor(innerWidth, tickDensity));
     labelsArr = ticks.map((t) => String(fmtX(t)));
     tickPx = innerWidth / Math.max(1, ticks.length);
@@ -292,7 +292,7 @@ const MultiChartCanvas = ({
   scalesFor, format, labels, maxLabelLength, maxLines, overlap, tickDensity,
   title, expanded, voronoiOn, setVoronoiOn, tooltipsOn, setTooltipsOn, setExpanded,
   hovered, initialMinimapsVisible, minimapsTool,
-  zeroBaseline = 'auto', fitOnZoom = true, defaultZoom,
+  zeroBaseline = 'auto', fitOnZoom = true, defaultZoom, locale,
 }) => {
   const svgRef = useRef(null);
   // Modèle d'état des mini-vues, partagé avec <Chart> : interrupteur maître (bouton
@@ -331,7 +331,7 @@ const MultiChartCanvas = ({
   const marginLeft = yTickW + yLabelW + 6;
   const innerWidth = Math.max(40, width - marginLeft - marginRight);
 
-  const xAxisH = computeXAxisHeight({ allRows, x, xType, xTypeAxis, innerWidth, format, tickDensity, overlap, maxLines, labels });
+  const xAxisH = computeXAxisHeight({ allRows, x, xType, xTypeAxis, innerWidth, format, tickDensity, overlap, maxLines, labels, locale });
 
   // Bandes et ancrages de la mini-vue x : source de vérité unique, partagée avec
   // useChartGeometry (cf. utils/minimapGeometry).
@@ -523,8 +523,8 @@ const MultiChartCanvas = ({
   if (active) {
     const { ds, scales, row } = active;
     const ch = scales.channels;
-    const xFmt = resolveFormatter(format.x, xTypeAxis === 'categorical' ? 'categorical' : xType);
-    const yFmt = resolveFormatter(format.y, yType);
+    const xFmt = resolveFormatter(format.x, xTypeAxis === 'categorical' ? 'categorical' : xType, null, locale);
+    const yFmt = resolveFormatter(format.y, yType, null, locale);
     const color = scales.color(ch.color ? row[ch.color] : '__all__');
     const marker = ch.marker ? scales.marker(row[ch.marker]) : null;
     const dash = ch.style ? scales.style(row[ch.style]) : null;
@@ -636,13 +636,13 @@ const MultiChartCanvas = ({
           <g transform={`translate(${margin.left}, ${margin.top})`}>
             <ChartAxisLeft
               scale={yScale} type="number" length={innerHeight} width={innerWidth}
-              format={format.y} tickDensity={tickDensity} label={labels.y} labelOffset={yTickW + 4} />
+              format={format.y} tickDensity={tickDensity} label={labels.y} labelOffset={yTickW + 4} locale={locale} />
             {/* Axe x sur l'échelle COMMITTÉE : gelé pendant un geste de brush,
                 recalé au relâchement. */}
             <ChartAxisBottom
               scale={xScale} type={xTypeAxis} length={innerWidth} height={innerHeight}
               format={format.x} maxLabelLength={maxLabelLength.x} maxLines={maxLines.x || 2}
-              overlap={overlap} tickDensity={tickDensity} label={labels.x} />
+              overlap={overlap} tickDensity={tickDensity} label={labels.x} locale={locale} />
             <defs>
               <clipPath id={clipId}><rect x={0} y={0} width={innerWidth} height={innerHeight} /></clipPath>
             </defs>
@@ -911,7 +911,8 @@ const MultiChart = ({
             voronoiOn={voronoiOn} setVoronoiOn={setVoronoiOn}
             tooltipsOn={tooltipsOn} setTooltipsOn={setTooltipsOn}
             hovered={hovered}
-            initialMinimapsVisible={initialMinimapsVisible} minimapsTool={minimapsTool} />
+            initialMinimapsVisible={initialMinimapsVisible} minimapsTool={minimapsTool}
+            locale={locale} />
         ) : null)}
       </ParentSize>
 

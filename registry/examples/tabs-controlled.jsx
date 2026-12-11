@@ -13,7 +13,7 @@
 
 // Importation des modules
 import { useState } from 'react';
-import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/Tabs';
 
 const TabsControlled = () => {
   const [period, setPeriod] = useState('jour');

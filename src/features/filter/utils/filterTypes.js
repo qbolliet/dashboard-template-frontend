@@ -9,7 +9,8 @@
 //
 // Les métadonnées des variables sont fournies par la source `sources/useVariableMetadata`
 // (ou par `fields` de getFactTableWithMetadata). Les LIBELLÉS des opérations vivent
-// dans `config/filter/operations.json`, indexés par valeur d'enum.
+// dans `config/filter/operations.json`, indexés par valeur d'enum ; ceux que l'appelant ne
+// fournit pas retombent sur DEFAULT_OPERATION_LABELS.
 
 // ── Formats de date attendus (saisie manuelle) ──
 // Source unique : utils/dateParse des primitives (séparateur de plage « → » compris) ;
@@ -65,6 +66,29 @@ const widgetOf = (typeFamily, isCategorical) => {
 };
 
 /**
+ * Labels of the operations the widgets can edit, used when the caller supplies none.
+ *
+ * The site overrides them with `config/filter/operations.json`; a component installed
+ * from the registry, without that file, still shows words rather than enum values.
+ *
+ * @type {Object<string, string>}
+ */
+export const DEFAULT_OPERATION_LABELS = {
+  EQ: '=',
+  GT: '>',
+  GTE: '≥',
+  LT: '<',
+  LTE: '≤',
+  BETWEEN: 'Entre',
+  IN: 'IN',
+  NOT_IN: 'NOT IN',
+  BEFORE: 'Avant',
+  AFTER: 'Après',
+  CONTAINS: 'Contient',
+  STARTS: 'Commence par',
+};
+
+/**
  * Returns the operation options offered for a field.
  *
  * The set comes from the API (`filterOperations`, exactly what `structuredFilters`
@@ -74,7 +98,8 @@ const widgetOf = (typeFamily, isCategorical) => {
  * @param {{typeFamily: ?string, isCategorical: ?boolean, filterOperations: ?string[]}} [field] -
  *   Field metadata (a `variables` entry or a `Metadata` object).
  * @param {Object<string, string>} [operationLabels] - Flat label map keyed by enum value
- *   (see {@link resolveOperationLabels}); a missing label falls back to the enum value.
+ *   (see {@link resolveOperationLabels}). A missing label falls back to
+ *   {@link DEFAULT_OPERATION_LABELS}, then to the enum value.
  * @returns {{value: string, label: string}[]} Operation options for the SelectMenu.
  */
 export function resolveOperations(field, operationLabels = {}) {
@@ -84,7 +109,7 @@ export function resolveOperations(field, operationLabels = {}) {
 
   return SUPPORTED_OPERATIONS[widgetOf(typeFamily, isCategorical)]
     .filter((op) => accepted.has(op))
-    .map((op) => ({ value: op, label: operationLabels[op] ?? op }));
+    .map((op) => ({ value: op, label: operationLabels[op] ?? DEFAULT_OPERATION_LABELS[op] ?? op }));
 }
 
 // =================================================================

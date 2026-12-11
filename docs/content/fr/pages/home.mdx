@@ -16,7 +16,7 @@ Cette page reproduit l'accueil du site de démonstration, servi par `npm run dev
 <Behaviors>
 <Behavior icon="DocIcon" title="Contenu dans un fichier JSON">
 
-Dans le site, le gabarit `HomePage` lit ses textes, ses images et ses liens dans `config/content/home.json`. Le nœud `home` du manifeste ne fait que placer la page dans l'arbre. Vous changez donc l'accueil sans toucher au code.
+Dans le site, les textes, les images et les liens de l'accueil sont dans `config/content/home.json`. La route lit ce fichier et le passe au gabarit `HomePage` par sa prop `homeContent`. Le nœud `home` du manifeste ne fait que placer la page dans l'arbre. Vous changez donc l'accueil sans toucher au code.
 
 </Behavior>
 <Behavior icon="LayersIcon" title="Textes bilingues">
@@ -66,7 +66,7 @@ Ajoutez une entrée à `CARDS` par page à mettre en avant, avec une image, un t
 </Step>
 <Step title="Brancher le manifeste">
 
-Dans un site issu du template, éditez plutôt `config/content/home.json` : `HomePage` le lit déjà. Le tutoriel [Ajouter des pages depuis le manifeste JSON](/tutorials/pages-from-json) explique comment placer la page dans l'arbre.
+Dans un site issu du template, éditez plutôt `config/content/home.json` : la route le passe déjà à `HomePage`. Le tutoriel [Ajouter des pages depuis le manifeste JSON](/tutorials/pages-from-json) explique comment placer la page dans l'arbre.
 
 </Step>
 </Steps>

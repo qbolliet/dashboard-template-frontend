@@ -102,7 +102,7 @@ const { fields, loading, error } = useVariableMetadata();
   operationLabels={resolveOperationLabels(operations, 'fr', 'fr')} />
 ```
 
-Les libellés des opérations viennent de `config/filter/operations.json`, indexé par valeur de l'enum `FilterOperation` de l'API. Un libellé est une chaîne, ou un objet `{ fr, en }` que `resolveOperationLabels` résout. Une opération sans libellé s'affiche sous sa valeur d'enum.
+Les libellés des opérations viennent de `config/filter/operations.json`, indexé par valeur de l'enum `FilterOperation` de l'API. Un libellé est une chaîne, ou un objet `{ fr, en }` que `resolveOperationLabels` résout. Une opération que `operationLabels` ne nomme pas prend son libellé par défaut (`DEFAULT_OPERATION_LABELS`, dans `filterTypes.js`) : installé seul, sans ce fichier, le menu affiche des mots et non des valeurs d'enum.
 
 Le menu de valeurs est un [SelectMenu](/components/select-menu), et le champ numérique ou date un [ConstraintField](/components/constraint-field). Leurs pages décrivent le chargement des options et des bornes. La prop `labels` leur est transmise : ajoutez leurs clés dans le même objet pour les traduire. Pour combiner plusieurs critères, utilisez [MultiCriterionMenu](/features/multi-criterion-menu).
 

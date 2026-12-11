@@ -2354,16 +2354,6 @@
       ],
       "files": [
         {
-          "path": "config/content/home.json",
-          "type": "registry:file",
-          "target": "~/config/content/home.json"
-        },
-        {
-          "path": "config/filter/operations.json",
-          "type": "registry:file",
-          "target": "~/config/filter/operations.json"
-        },
-        {
           "path": "src/page-templates/_tokens.scss",
           "type": "registry:file",
           "target": "~/src/page-templates/_tokens.scss"
@@ -3429,9 +3419,9 @@
     },
     {
       "name": "utils-locale",
+      "type": "registry:lib",
       "title": "Conventions de format par langue",
       "description": "Table des conventions de nombre, de date et de calendrier par langue (séparateurs, masque de date, premier jour de la semaine), tag Intl d'une langue et formateurs d3 liés à une langue sans toucher à l'état global de d3. Sans configuration : une langue inconnue retombe sur le français, ou sur la langue de repli passée en argument.",
-      "type": "registry:lib",
       "dependencies": [
         "d3-format",
         "d3-time-format"
@@ -5073,6 +5063,7 @@
         "card-grid",
         "globe",
         "link-card",
+        "pages",
         "tokens-global"
       ],
       "files": [
@@ -5111,9 +5102,11 @@
       "registryDependencies": [
         "card-grid",
         "chart",
+        "pages",
         "stat-card",
         "table",
-        "tokens-global"
+        "tokens-global",
+        "utils-locale"
       ],
       "files": [
         {
@@ -5624,6 +5617,7 @@
       "description": "La composition canonique : `<Tabs>` porte l'état, `<TabList>` les déclencheurs, `<TabPanels>` les contenus. Chaque `<Tab>` s'apparie à son `<TabPanel>` par la prop `value`.",
       "dependencies": [],
       "registryDependencies": [
+        "icons",
         "tabs",
         "tokens-global"
       ],
@@ -5668,6 +5662,7 @@
       "description": "`disabled` sur un `<Tab>` le laisse visible mais le rend non sélectionnable : le clic n'active plus son panneau et la navigation au clavier (flèches) le saute purement et simplement, comme s'il n'était pas dans la piste.",
       "dependencies": [],
       "registryDependencies": [
+        "icons",
         "tabs",
         "tokens-global"
       ],
@@ -5690,6 +5685,7 @@
       "description": "Sans `keepMounted`, un `<TabPanel>` inactif est démonté (il retourne `null`) et perd tout état interne à chaque changement d'onglet. Ici, le texte saisi dans « Brouillon » doit survivre à un aller-retour par « Aperçu » : c'est la preuve que le panneau reste monté en arrière-plan — simplement masqué via `[hidden]` — plutôt que recréé à chaque activation.",
       "dependencies": [],
       "registryDependencies": [
+        "icons",
         "tabs",
         "tokens-global"
       ],
@@ -5712,6 +5708,7 @@
       "description": "Aucun onglet ne correspond à la valeur active (ici inexistante) : tous porteraient `tabindex=\"-1\"` et la piste serait entièrement sautée à la tabulation. `<TabList>` désigne alors un onglet de repli qui expose `tabindex=\"0\"` sans pour autant l'activer — `aria-selected` reste `false`, aucun panneau ne s'affiche et `onChange` n'est pas appelé. Ce repli ouvre juste une porte d'entrée au clavier ; il faut ensuite Entrée/Espace ou une flèche pour réellement sélectionner un onglet.",
       "dependencies": [],
       "registryDependencies": [
+        "icons",
         "tabs",
         "tokens-global"
       ],
@@ -5734,6 +5731,7 @@
       "description": "`<TabList>` accueille autant d'onglets que nécessaire : au-delà de la largeur disponible, la piste défile horizontalement plutôt que de réduire ou d'empiler les onglets. Certains portent une icône, d'autres non — le mélange est libre.",
       "dependencies": [],
       "registryDependencies": [
+        "icons",
         "tabs",
         "tokens-global"
       ],

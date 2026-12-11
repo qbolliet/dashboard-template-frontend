@@ -1,6 +1,8 @@
 // Importation des modules
 import { notFound } from 'next/navigation';
 import siteConfig from '@config/site.config.json';
+import homeContent from '@config/content/home.json';
+import operations from '@config/filter/operations.json';
 import { resolveNavigationTree } from '@/utils/navigation/resolveNavigationTree';
 import { flattenNavigation } from '@/utils/navigation/flattenNavigation';
 import { findNodeByPath } from '@/utils/navigation/findNodeByPath';
@@ -8,6 +10,7 @@ import { resolveLocalized, resolveLocalizedTree } from '@/utils/i18n/resolveLoca
 import { LOCALES, DEFAULT_LOCALE, isLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/getDictionary';
 import { PAGE_TYPES } from '@/config/pageTypes';
+import { resolveOperationLabels } from '@/features/filter/utils/filterTypes';
 
 // =================================================================
 // ROUTE ATTRAPE-TOUT — toutes les pages du site, dans toutes les langues
@@ -184,7 +187,11 @@ const GeneratedPage = async ({ params }) => {
     // `locale` et `labels` descendent en props explicites plutôt que par un contexte :
     // les gabarits de pages sont des Server Components, et un contexte React ne les
     // traverserait pas. `defaultLocale` aussi : les gabarits sont distribués par le
-    // registry et ne lisent pas la configuration du site (src/i18n/config.js).
+    // registry et ne lisent pas la configuration du site (src/i18n/config.js). Pour la
+    // même raison, le contenu de config/ leur arrive en props : `homeContent` (prose de
+    // l'accueil, résolue par langue dans le gabarit) et `operationLabels` (libellés des
+    // opérations de filtre, déjà aplatis pour cette langue). Un gabarit qui n'en a pas
+    // l'usage les ignore.
     return (
         <main id="main-content">
             <PageComponent
@@ -199,6 +206,8 @@ const GeneratedPage = async ({ params }) => {
                     locale,
                     DEFAULT_LOCALE,
                 )}
+                homeContent={homeContent}
+                operationLabels={resolveOperationLabels(operations, locale, DEFAULT_LOCALE)}
             />
         </main>
     );

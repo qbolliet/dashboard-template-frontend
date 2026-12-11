@@ -13,7 +13,7 @@
 
 // Importation des modules
 import { useState } from 'react';
-import { StatCard } from '@/components/ui';
+import StatCard from '@/components/ui/StatCard/StatCard';
 import { ChartIcon } from '@/components/icons';
 
 const StatCardButton = () => {

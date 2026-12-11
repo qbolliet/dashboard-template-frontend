@@ -76,7 +76,13 @@ const Invalid = ({ open }) => (
 export default Invalid;
 `,
 
-  'registry/examples/demo.jsx': 'export default () => <p className="sr-only">x</p>;\n',
+  // Exemples : installables comme les autres items, donc vérifiés de la même façon.
+  'registry/examples/demo.jsx': `import { other } from '@/other/other';
+export default () => <p className="sr-only">{other}</p>;
+`,
+  'registry/examples/demo-ok.jsx': `import { other } from '@/other/other';
+export default () => <p>{other}</p>;
+`,
 };
 
 // Résolveur simulé : la vraie résolution est celle de scripts/lib/resolveImports.js,
@@ -104,7 +110,17 @@ const ITEMS = [
     files: [file('registry/examples/demo.jsx')],
     meta: { example: true },
   },
+  {
+    name: 'demo-ok',
+    type: 'registry:block',
+    registryDependencies: ['other'],
+    files: [file('registry/examples/demo-ok.jsx')],
+    meta: { example: true },
+  },
 ];
+
+// Les items sans défaut (et l'exemple qui n'en dépend pas).
+const SOUND_ITEMS = ITEMS.filter((item) => !['invalid', 'demo'].includes(item.name));
 
 const project = (overrides = {}) => ({
   items: ITEMS,
@@ -156,8 +172,10 @@ describe('checkRegistry — item invalide', () => {
     expect(bySubject['./missing'].message).toContain('does not resolve');
   });
 
-  it('ignore les exemples', () => {
-    expect(problemsOf(checkRegistry(project()), 'demo')).toEqual([]);
+  it('vérifie aussi les exemples : un import hors de leurs @item est signalé', () => {
+    const result = checkRegistry(project());
+    expect(subjects(problemsOf(result, 'demo'))).toEqual(['class .sr-only :2', 'import @/other/other :1']);
+    expect(problemsOf(result, 'demo-ok')).toEqual([]);
   });
 });
 
@@ -177,24 +195,25 @@ describe('formatReport', () => {
   it('groupe par item et donne fichier:ligne, la variable et la suggestion', () => {
     const { ok, text } = formatReport(checkRegistry(project()));
     expect(ok).toBe(false);
-    expect(text).toContain('problem(s) in 1 item(s).');
+    expect(text).toContain('problem(s) in 2 item(s).');
     expect(text).toContain('\n  invalid\n');
+    expect(text).toContain("Declare it in the example's header (@item other)");
     expect(text).toContain('src/invalid/Invalid.scss:6 — reads var(--other-token) without a fallback');
     expect(text).toContain('Declared by: other.');
   });
 
   it('liste les exceptions périmées', () => {
     const stale = { rule: 'import', item: 'valid', file: 'src/valid/Valid.jsx', subject: '@/gone', reason: 'test' };
-    const { ok, text } = formatReport(checkRegistry(project({ items: ITEMS.filter((item) => item.name !== 'invalid'), knownGaps: [stale] })));
+    const { ok, text } = formatReport(checkRegistry(project({ items: SOUND_ITEMS, knownGaps: [stale] })));
     expect(ok).toBe(false);
     expect(text).toContain('stale known gaps');
     expect(text).toContain('import · valid · src/valid/Valid.jsx · @/gone');
   });
 
   it('résume un contrôle réussi', () => {
-    const { ok, text } = formatReport(checkRegistry(project({ items: ITEMS.filter((item) => item.name !== 'invalid') })));
+    const { ok, text } = formatReport(checkRegistry(project({ items: SOUND_ITEMS })));
     expect(ok).toBe(true);
-    expect(text).toMatch(/^check-registry-closure: OK — 3 items/);
+    expect(text).toMatch(/^check-registry-closure: OK — 4 items/);
   });
 });
 

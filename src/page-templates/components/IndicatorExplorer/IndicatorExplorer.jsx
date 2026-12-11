@@ -32,12 +32,11 @@ import SelectMenu from '@/components/filter/SelectMenu/SelectMenu';
 import { CardGrid, StatCard } from '@/components/ui';
 import { formatNumber } from '@/utils/format/formatNumber';
 import { formatValue } from '@/utils/format/formatValue';
-import { connectorsFrom, isNumericFamily, resolveOperationLabels } from '@/features/filter/utils/filterTypes';
+import { connectorsFrom, isNumericFamily } from '@/features/filter/utils/filterTypes';
 import { columnCriteria, andNodes } from '@/features/filter/utils/filterEngine';
 import { metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
 import { interpolate } from '@/utils/i18n/interpolate';
 import { intlLocaleFor, formatsFor } from '@/utils/locale/formats';
-import operations from '@config/filter/operations.json';
 import { deriveEncoding } from '../../utils/deriveEncoding';
 import { filterLabels } from '../../utils/filterLabels';
 import './IndicatorExplorer.scss';
@@ -130,7 +129,11 @@ const formatExtent = (extent, field, intlLocale, separator) => {
  *   server call failed — the component then falls back on its own fetch.
  * @param {string} props.locale - Current locale code.
  * @param {string} props.defaultLocale - Site's default locale: fallback of the format
- *   conventions and of the translated operation labels.
+ *   conventions.
+ * @param {Object<string, string>} [props.operationLabels] - Filter operation labels keyed
+ *   by `FilterOperation` enum value, already resolved for the locale (on the site, from
+ *   `config/filter/operations.json`). Omitted ones fall back to the filter feature's
+ *   defaults.
  * @param {Object} props.labels - `pages` namespace of the dictionary.
  * @param {Object} props.dictionary - The full dictionary: this island composes four
  *   features (chart, table, filter, cards), each with its own namespace.
@@ -141,6 +144,7 @@ const IndicatorExplorer = ({
     columnsMetadata: serverColumnsMetadata,
     locale,
     defaultLocale,
+    operationLabels,
     labels,
     dictionary,
 }) => {
@@ -157,11 +161,6 @@ const IndicatorExplorer = ({
     const intlLocale = intlLocaleFor(locale, defaultLocale);
     const { dateMask, dateOrder, firstDayOfWeek } = formatsFor(locale, defaultLocale);
     const toolbar = useIndicatorToolbar(dictionary.chart);
-
-    // Les libellés d'opérateurs viennent de config/filter/operations.json, qui accepte
-    // la forme `{ fr, en }`. On les aplatit ici, à la frontière, pour que
-    // <MultiCriterionMenu> reçoive des chaînes.
-    const operationLabels = resolveOperationLabels(operations, locale, defaultLocale);
 
     // Jeu NON filtré : sert de repli au schéma et donne le total d'origine affiché en
     // note quand un filtre est actif. Même clé SWR que la requête filtrée sans filtre :

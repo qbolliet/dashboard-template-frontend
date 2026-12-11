@@ -6,10 +6,11 @@
  * `<TabPanel>` par la prop `value`.
  *
  * @item tabs
+ * @item icons
  */
 
 // Importation des modules
-import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui';
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@/components/ui/Tabs';
 import { GridIcon, DocIcon, BellIcon } from '@/components/icons';
 
 const TabsBasic = () => (

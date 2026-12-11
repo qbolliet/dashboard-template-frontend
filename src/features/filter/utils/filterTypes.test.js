@@ -8,6 +8,7 @@ import {
   isIntegerFamily,
   resolveOperations,
   resolveOperationLabels,
+  DEFAULT_OPERATION_LABELS,
   defaultValue,
   isComplete,
 } from './filterTypes';
@@ -91,11 +92,20 @@ describe('resolveOperations', () => {
     expect(resolveOperations({ typeFamily: 'NUMBER' })).toEqual([]);
   });
 
-  it('labels each operation, falling back to the enum value', () => {
-    const ops = resolveOperations(field('gdp'), { EQ: '=', BETWEEN: 'Entre' });
-    expect(ops[0]).toEqual({ value: 'EQ', label: '=' });
-    expect(ops.find((op) => op.value === 'BETWEEN').label).toBe('Entre');
-    expect(ops.find((op) => op.value === 'GT').label).toBe('GT');
+  it('labels each operation, falling back to the default labels', () => {
+    const ops = resolveOperations(field('gdp'), { EQ: 'equals', BETWEEN: 'Between' });
+    expect(ops[0]).toEqual({ value: 'EQ', label: 'equals' });
+    expect(ops.find((op) => op.value === 'BETWEEN').label).toBe('Between');
+    expect(ops.find((op) => op.value === 'GT').label).toBe(DEFAULT_OPERATION_LABELS.GT);
+  });
+
+  // Chaque opération qu'un widget sait saisir a un libellé par défaut : sans
+  // config/filter/operations.json, le menu n'affiche jamais une valeur d'enum.
+  it('has a default label for every operation a widget can edit', () => {
+    const offered = ['gdp', 'date_obs', 'country', 'commentaire']
+      .flatMap((name) => resolveOperations(field(name)))
+      .map((op) => op.value);
+    expect(Object.keys(DEFAULT_OPERATION_LABELS)).toEqual(expect.arrayContaining(offered));
   });
 });
 

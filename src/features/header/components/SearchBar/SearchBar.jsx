@@ -147,7 +147,6 @@ const SearchBar = ({ labels: labelOverrides, locale = DEFAULT_SEARCH_LOCALE }) =
     // États pour gérer la recherche
     const [searchValue, setSearchValue] = useState('');
     const [isFocused, setIsFocused] = useState(false);
-    const [suggestions, setSuggestions] = useState([]);
     const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
 
     // Références pour la gestion du focus
@@ -157,11 +156,16 @@ const SearchBar = ({ labels: labelOverrides, locale = DEFAULT_SEARCH_LOCALE }) =
     const router = useRouter();
     const { index, ensureLoaded } = useSearchIndex(locale);
 
+    // Suggestions DÉRIVÉES du texte saisi et de l'index, jamais mémorisées : l'index se
+    // charge au premier focus, en asynchrone, et les lettres tapées avant son arrivée
+    // doivent produire leurs suggestions dès qu'il est là, sans attendre une frappe de
+    // plus. Panneau fermé (champ quitté, Échap) : aucune suggestion.
+    const suggestions = isFocused ? computeSuggestions(index, searchValue) : [];
+
     /**
      * Closes the suggestions panel and resets its keyboard selection.
      */
     const closeSuggestions = () => {
-        setSuggestions([]);
         setSelectedSuggestionIndex(-1);
         setIsFocused(false);
     };
@@ -174,7 +178,6 @@ const SearchBar = ({ labels: labelOverrides, locale = DEFAULT_SEARCH_LOCALE }) =
     const handleInputChange = (e) => {
         const value = e.target.value;
         setSearchValue(value);
-        setSuggestions(computeSuggestions(index, value));
         setSelectedSuggestionIndex(-1);
     };
 
@@ -280,7 +283,6 @@ const SearchBar = ({ labels: labelOverrides, locale = DEFAULT_SEARCH_LOCALE }) =
      */
     const handleClear = () => {
         setSearchValue('');
-        setSuggestions([]);
         setSelectedSuggestionIndex(-1);
         inputRef.current?.focus();
     };
@@ -298,7 +300,7 @@ const SearchBar = ({ labels: labelOverrides, locale = DEFAULT_SEARCH_LOCALE }) =
         return () => document.removeEventListener('keydown', handleGlobalKeyDown);
     }, []);
 
-    const isExpanded = suggestions.length > 0 && isFocused;
+    const isExpanded = suggestions.length > 0;
 
     // Le raccourci dépend de la PLATEFORME, que le rendu statique ne connaît pas : le
     // même HTML est servi à un Mac et à un PC. Résoudre `navigator` directement

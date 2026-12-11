@@ -1,6 +1,6 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-11T11:29:40.905Z",
+  "generatedAt": "2026-12-11T13:33:35.644Z",
   "unitCount": 68,
   "fileCount": 610,
   "fanoutThreshold": 3,
@@ -3496,10 +3496,7 @@
         "src/styles/utils/breakpoints.scss"
       ],
       "assets": [],
-      "externalConfig": [
-        "config/content/home.json",
-        "config/filter/operations.json"
-      ],
+      "externalConfig": [],
       "warnings": []
     },
     "select-menu": {
@@ -5221,8 +5218,6 @@
       "@mdx-js/loader",
       "@mdx-js/react",
       "@next/mdx",
-      "@visx/clip-path",
-      "@visx/group",
       "graphql"
     ],
     "fixtures": [
@@ -5252,16 +5247,6 @@
         "unit": "i18n-app",
         "file": "src/i18n/config.js",
         "target": "config/site.config.json"
-      },
-      {
-        "unit": "pages",
-        "file": "src/page-templates/components/HomePage/homeConfig.js",
-        "target": "config/content/home.json"
-      },
-      {
-        "unit": "pages",
-        "file": "src/page-templates/components/IndicatorExplorer/IndicatorExplorer.jsx",
-        "target": "config/filter/operations.json"
       }
     ],
     "unownedFiles": [
