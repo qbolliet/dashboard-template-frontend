@@ -334,3 +334,18 @@ describe('MultiCriterionMenu — lockedVariables', () => {
     ]);
   });
 });
+
+describe('MultiCriterionMenu — critère semé sans type', () => {
+  it('sends a typed value once the card is edited', async () => {
+    const onChange = vi.fn();
+    // Critère persisté sans typeFamily : sans le type de la colonne, la valeur partirait en texte
+    renderMenu({ defaultCriteria: [{ variable: 'gdp', operation: 'GT', value: '' }], onChange });
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Valeur' }), { target: { value: '105' } });
+    await waitFor(() => expect(lastEmitted(onChange).structuredFilters).toEqual({
+      children: [{ criterion: { variable: 'gdp', operation: 'GT', value: 105 } }],
+    }));
+    expect(lastEmitted(onChange).criteria[0].typeFamily).toBe('NUMBER');
+  });
+});

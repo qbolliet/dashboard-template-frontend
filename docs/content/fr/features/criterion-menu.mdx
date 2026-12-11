@@ -83,7 +83,7 @@ Gardez le critère dans un état et passez `setCriterion` à `onChange`. La list
 
 ### Données attendues
 
-Le composant est contrôlé : passez le critère courant à `criterion`, et `onChange` vous renvoie l'objet complet. `useVariableMetadata` lit le schéma du catalogue, et `metadataToVariables` le met à la forme de `variables`. Passez aussi son `loading` et son `error` à `variablesLoading` et `variablesError` : le menu des variables affiche alors « Chargement… » ou un message d'erreur, plutôt qu'une liste vide.
+Le composant est contrôlé : passez le critère courant à `criterion`, et `onChange` vous renvoie l'objet complet. Le critère renvoyé porte le `typeFamily` et l'`isCategorical` de la colonne, lus dans `variables` : un critère initial peut se limiter à `variable`, `operation` et `value`. `useVariableMetadata` lit le schéma du catalogue, et `metadataToVariables` le met à la forme de `variables`. Passez aussi son `loading` et son `error` à `variablesLoading` et `variablesError` : le menu des variables affiche alors « Chargement… » ou un message d'erreur, plutôt qu'une liste vide.
 
 ```jsx
 const [criterion, setCriterion] = useState({

@@ -454,6 +454,13 @@ since the copy they took.
   followed by one `onChange` emission. A value already entered is kept, and a new
   `variables` array with the same content changes nothing. The menu no longer needs to
   wait for the metadata before mounting.
+- **`<CriterionMenu>` emits the type of the column.** Every criterion passed to
+  `onChange` carries the `typeFamily` and `isCategorical` of its variable's metadata,
+  even when the parent passed a criterion without them or with stale ones. A numeric or
+  date value of such a criterion was converted as text when building the API filter: a
+  number was sent as a string, a date was not turned into ISO, and a numeric range was
+  dropped. A `<MultiCriterionMenu>` card seeded through `defaultCriteria` without a type
+  gets it from its first edit.
 - **The filter menus follow their `labels` down to every control.** `<CriterionMenu>`
   and `<MultiCriterionMenu>` forward the object to their variable, operation, value and
   connector menus and to the numeric, date and calendar fields: `labels` accepts the keys

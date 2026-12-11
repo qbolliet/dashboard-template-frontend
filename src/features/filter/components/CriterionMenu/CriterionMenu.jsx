@@ -39,7 +39,9 @@ const DEFAULT_LABELS = {
  * (their internal mock/GraphQL hooks) — no data-loading prop here.
  *
  * @param {Object} criterion - Controlled criterion state: `{ variable, operation, value,
- *   typeFamily, isCategorical, bracketLeft, bracketRight }`.
+ *   typeFamily, isCategorical, bracketLeft, bracketRight }`. `typeFamily` and
+ *   `isCategorical` may be omitted: once the variable's metadata are known, every
+ *   emitted criterion carries those of the column.
  * @param {Function} onChange - Called as `(next, meta)`. Receives the updated
  *   criterion. The optional meta forwards the emission intent: absent for structural
  *   changes (variable/operation/bracket → immediate), `{ debounce }` for value edits.
@@ -141,7 +143,18 @@ const CriterionMenu = ({
   // Raccourci de mise à jour partielle du critère contrôlé. `meta` (optionnel) transporte
   // l'intention d'émission jusqu'au parent : absent = structurel/immédiat, { debounce }
   // = édition de valeur amortie.
-  const patch = (partial, meta) => onChange({ ...criterion, ...partial }, meta);
+  // Le type de la colonne fait autorité, comme pour les opérations : dès que ses
+  // métadonnées sont connues, chaque émission porte le typeFamily / isCategorical que la
+  // carte affiche, même si le parent a passé un critère sans type (carte figée initialisée
+  // par sa seule variable) ou avec un type périmé. Sans quoi filterEngine, qui convertit
+  // la valeur d'après `typeFamily`, traiterait un nombre ou une date comme du texte. Les
+  // métadonnées absentes (pas encore chargées), le type du parent est conservé.
+  // `partial` passe en dernier : un changement de variable impose le type de la nouvelle.
+  const patch = (partial, meta) => onChange({
+    ...criterion,
+    ...(varMeta && { typeFamily, isCategorical }),
+    ...partial,
+  }, meta);
 
   // Changement de variable : reset opération et valeur selon le nouveau type
   const onVariable = (id) => {

@@ -1,5 +1,5 @@
 // Importation des modules
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import CriterionMenu from './CriterionMenu';
 
@@ -67,5 +67,31 @@ describe('CriterionMenu — chargement des variables', () => {
     renderMenu({ variables: [], variablesError: new Error('panne') });
     openVariables();
     expect(within(screen.getByRole('listbox')).getByText('Impossible de charger les options.')).toBeInTheDocument();
+  });
+});
+
+describe('CriterionMenu — type du critère émis', () => {
+  // Saisie d'une valeur numérique dans le champ de la carte
+  const typeValue = (value) => fireEvent.change(screen.getByRole('spinbutton', { name: 'Valeur' }), { target: { value } });
+
+  it.each([
+    ['without a type', {}],
+    ['with a stale type', { typeFamily: 'STRING', isCategorical: true }],
+  ])('emits the type of the column for a criterion passed %s', (_, type) => {
+    const onChange = vi.fn();
+    const criterion = { variable: 'gdp', operation: 'GT', value: '', ...type };
+    renderMenu({ criterion, onChange, lockedVariable: true });
+    typeValue('100');
+    expect(onChange.mock.calls.at(-1)[0]).toEqual(expect.objectContaining({
+      variable: 'gdp', operation: 'GT', value: '100', typeFamily: 'NUMBER', isCategorical: false,
+    }));
+  });
+
+  it("keeps the parent's type while the metadata are not loaded", () => {
+    const onChange = vi.fn();
+    const criterion = { variable: 'gdp', operation: 'GT', value: '', typeFamily: 'NUMBER', isCategorical: false };
+    renderMenu({ criterion, onChange, variables: [], lockedVariable: true });
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '100' } });
+    expect(onChange.mock.calls.at(-1)[0]).toEqual(expect.objectContaining({ typeFamily: 'NUMBER', value: '100' }));
   });
 });
