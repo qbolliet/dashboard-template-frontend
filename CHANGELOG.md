@@ -15,6 +15,11 @@ since the copy they took.
 
 ### Breaking
 
+- **`icons` — the color variants named after the header are removed.**
+  `variant="navigation"` of `<CloseIcon>` and `<HamburgerIcon>`, and the
+  `search-icon--search-bar` and `clear-icon--search-bar` classes, no longer exist. These
+  icons are painted with `currentColor`: set `color` on the container, at rest and on
+  hover. The hover background of `.clear-icon--hoverable` is `--color-surface-muted`.
 - **`utils-i18n` — `localePath` loses its `prefix` option.** The locale is always the
   first path segment now: `readLocaleFromPath(pathname, { locales })`,
   `swapLocaleInPath(pathname, next, { locales })` and `localeHomePath(locale)` (which
@@ -266,6 +271,10 @@ since the copy they took.
 
 ### Changed
 
+- **`nav-base.scss` moves from the `header-tokens` item to the `header` item.** It
+  styles the navigation's role classes and only `<Header>` imports it; `header-tokens`
+  holds variables and mixins only. A copy that installed `header-tokens` on its own to
+  get these classes installs `header`.
 - **`check:fonts` reports in English.** Its error messages, like those of
   `check:registry`, are written in English.
 - **`theme` ships its init script.** The inline script that sets `data-theme` on `<html>`
@@ -475,12 +484,8 @@ since the copy they took.
   import.** `useFieldMetadata`, `useFieldStats`, `copyToClipboard` and `highlight` belonged
   to no registry item, so these items installed with a broken import. They now depend on
   the new items listed under *Added*.
-- **`icons` and `header-tokens` work without the `header` feature.** The color variants
-  of `<ClearIcon>`, `<SearchIcon>`, `<CloseIcon>` and `<HamburgerIcon>` fall back to the
-  global text and surface tokens when the header tokens are absent, and the shared
-  navigation link classes of `nav-base.scss` fall back to no padding when no prefixed
-  class sets `--nav-leaf-pad-*` / `--nav-parent-pad-*`. Inside the header, nothing
-  changes.
+- **`icons` — `<ClearIcon>` loads its stylesheet.** Its `clear-icon--*` classes (sizes,
+  colors, `--hoverable`, `--active`) had no effect.
 - **Registry items no longer rely on the application's `.sr-only` class.**
   `<SizeLegend>`, `<ThemeToggleButton>`, `<TopbarToggleButton>` and `<NavTrigger>` hide
   their screen-reader text with a class of their own (`.legend-size-values`,

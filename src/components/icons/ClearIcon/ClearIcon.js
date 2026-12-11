@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import './ClearIcon.scss';
 
 /**
  * Clear/close icon component.

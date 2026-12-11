@@ -9,7 +9,8 @@ import './CloseIcon.scss';
  * 
  * @param {string} className - Additional CSS classes
  * @param {string} size - Predefined size ('small', 'normal', 'large')
- * @param {string} variant - Color variant ('navigation', 'danger', 'primary', 'secondary')
+ * @param {string} variant - Color variant ('danger', 'primary', 'secondary'). Without it, the
+ *   icon takes the `color` of its container.
  * @param {boolean} hoverable - Whether the icon should have hover effects
  * @param {boolean} active - Whether the icon is in active state
  * @param {Object} props - Other properties to pass to the SVG

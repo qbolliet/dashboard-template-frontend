@@ -1,6 +1,6 @@
 {
   "$comment": "Généré par scripts/build-inventory.js — ne pas éditer à la main.",
-  "generatedAt": "2026-12-10T14:17:33.549Z",
+  "generatedAt": "2026-12-11T10:26:36.465Z",
   "unitCount": 66,
   "fileCount": 602,
   "fanoutThreshold": 3,
@@ -2025,7 +2025,7 @@
         "src/features/header"
       ],
       "clientBoundary": true,
-      "fileCount": 56,
+      "fileCount": 57,
       "files": [
         {
           "path": "src/features/header/components/Header/Header.jsx",
@@ -2240,6 +2240,10 @@
           "kind": "hook"
         },
         {
+          "path": "src/features/header/nav-base.scss",
+          "kind": "style"
+        },
+        {
           "path": "src/features/header/providers/NavigationProvider.jsx",
           "kind": "provider"
         },
@@ -2315,11 +2319,10 @@
       "roots": [
         "src/features/header/_tokens.scss",
         "src/features/header/_colors.scss",
-        "src/features/header/_nav-mixins.scss",
-        "src/features/header/nav-base.scss"
+        "src/features/header/_nav-mixins.scss"
       ],
       "clientBoundary": false,
-      "fileCount": 4,
+      "fileCount": 3,
       "files": [
         {
           "path": "src/features/header/_colors.scss",
@@ -2331,10 +2334,6 @@
         },
         {
           "path": "src/features/header/_tokens.scss",
-          "kind": "tokens"
-        },
-        {
-          "path": "src/features/header/nav-base.scss",
           "kind": "tokens"
         }
       ],
@@ -2352,8 +2351,7 @@
         "tokens-global"
       ],
       "styleGlobals": [
-        "src/styles/utils/breakpoints.scss",
-        "src/styles/utils/visually-hidden.scss"
+        "src/styles/utils/breakpoints.scss"
       ],
       "assets": [],
       "externalConfig": [],

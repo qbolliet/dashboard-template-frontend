@@ -52,11 +52,6 @@
     
     // ===== VARIATIONS DE COULEUR =====
     
-    // Couleur du système de navigation
-    &--navigation {
-        color: hsl(var(--nav-hamburger-color, var(--color-text-primary)));
-    }
-    
     // Couleur d'erreur/danger
     &--danger {
         color: hsl(var(--color-error-500));

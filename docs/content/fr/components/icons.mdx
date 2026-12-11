@@ -16,7 +16,7 @@ Cliquez sur une icône pour copier son import. Le sélecteur change la couleur C
 <Behaviors>
 <Behavior icon="LayersIcon" title="Couleur héritée">
 
-Les icônes se dessinent avec `currentColor`, la valeur de la propriété `color` du parent. `SunMoonIcon` fait exception et lit les tokens de couleur de la feature `theme`.
+Les icônes se dessinent avec `currentColor`, la valeur de la propriété `color` du parent. Posez `color` sur le conteneur pour les teinter.
 
 </Behavior>
 <Behavior icon="ExpandIcon" title="Taille">
@@ -70,7 +70,7 @@ Importez les icônes par leur nom depuis `@/components/icons`. Toutes acceptent 
 | `TrendArrowIcon` | `direction` | `up` (défaut), `down`, `flat` |
 | `CheckIcon` | `strokeWidth` | `3` par défaut |
 | `ChevronDownIcon` | `size`, `variant`, `rotated`, `hoverable` | `variant` : `primary`, `secondary`, `tertiary` |
-| `CloseIcon` | `size`, `variant`, `hoverable`, `active` | `variant` : `navigation`, `danger`, `primary`, `secondary` |
-| `HamburgerIcon` | `size`, `variant`, `hoverable`, `active` | `variant` : `navigation`, `primary`, `secondary` |
+| `CloseIcon` | `size`, `variant`, `hoverable`, `active` | `variant` : `danger`, `primary`, `secondary` |
+| `HamburgerIcon` | `size`, `variant`, `hoverable`, `active` | `variant` : `primary`, `secondary` |
 
 La prop `size` accepte `small`, `normal` (défaut) et `large`.

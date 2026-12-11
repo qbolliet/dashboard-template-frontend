@@ -165,6 +165,9 @@ const UNIT_DEFINITIONS = [
   },
   { name: 'table', type: 'feature', roots: ['src/features/table'] },
 
+  // Partiels de variables et de mixins seulement. nav-base.scss, qui émet les classes de
+  // rôle de la navigation, appartient à l'unité header : elle seule l'importe, et ses
+  // composants posent les variables de padding qu'il lit.
   {
     name: 'header-tokens',
     type: 'tokens',
@@ -172,7 +175,6 @@ const UNIT_DEFINITIONS = [
       'src/features/header/_tokens.scss',
       'src/features/header/_colors.scss',
       'src/features/header/_nav-mixins.scss',
-      'src/features/header/nav-base.scss',
     ],
   },
   { name: 'header', type: 'feature', roots: ['src/features/header'] },
@@ -355,9 +357,7 @@ function classifyFile(repoPath) {
   const extension = path.extname(repoPath);
 
   if (extension === '.scss') {
-    return /^_(tokens|colors|nav-mixins)\.scss$/.test(base) || base === 'nav-base.scss'
-      ? 'tokens'
-      : 'style';
+    return /^_(tokens|colors|nav-mixins)\.scss$/.test(base) ? 'tokens' : 'style';
   }
   if (extension === '.json') return 'fixture';
   if (/^(mock|demo)/i.test(base) || /mock[A-Z]/.test(base)) return 'fixture';

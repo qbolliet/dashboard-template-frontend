@@ -52,11 +52,6 @@
     
     // ===== VARIATIONS DE COULEUR =====
     
-    // Couleur pour la barre de recherche
-    &--search-bar {
-        color: hsl(var(--search-icon, var(--color-text-tertiary)));
-    }
-    
     // Couleur primaire
     &--primary {
         color: hsl(var(--color-primary-500));

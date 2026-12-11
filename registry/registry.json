@@ -1560,6 +1560,11 @@
           "target": "~/src/features/header/hooks/useSearchIndex.js"
         },
         {
+          "path": "src/features/header/nav-base.scss",
+          "type": "registry:file",
+          "target": "~/src/features/header/nav-base.scss"
+        },
+        {
           "path": "src/features/header/providers/NavigationProvider.jsx",
           "type": "registry:file",
           "target": "~/src/features/header/providers/NavigationProvider.jsx"
@@ -1600,11 +1605,6 @@
           "path": "src/features/header/_tokens.scss",
           "type": "registry:file",
           "target": "~/src/features/header/_tokens.scss"
-        },
-        {
-          "path": "src/features/header/nav-base.scss",
-          "type": "registry:file",
-          "target": "~/src/features/header/nav-base.scss"
         }
       ]
     },
