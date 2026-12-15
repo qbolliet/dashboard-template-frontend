@@ -73,11 +73,11 @@ case 'es': {
 </Step>
 <Step title="Déclarer les formats">
 
-Les conventions de nombre, de date et de monnaie ne sont pas des traductions. Elles vivent dans `FORMATS` et pilotent `Intl` comme d3. `check:i18n` signale une langue de `site.locales` absente de cette table.
+Les conventions de nombre et de date ne sont pas des traductions. Elles vivent dans `FORMATS` et pilotent `Intl` comme d3. La devise n'en fait pas partie : elle appartient à la donnée, pas à la langue (voir `currency` de `formatNumber`). `check:i18n` signale une langue de `site.locales` absente de cette table.
 
 ```js title="src/utils/locale/formats.js"
 es: {
-  intlLocale: 'es-ES', currency: 'EUR', percentSuffix: ' %',
+  intlLocale: 'es-ES', percentSuffix: ' %',
   dateMask: 'DD/MM/AAAA', dateOrder: 'DMY', firstDayOfWeek: 1,
   d3Locale: 'es-ES', siPrefixBillion: 'G',
 },

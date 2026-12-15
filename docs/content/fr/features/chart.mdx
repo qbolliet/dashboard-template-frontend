@@ -39,7 +39,7 @@ Un `z` numérique colore une heatmap, un violon ou une densité 2D. Avec `zMark=
 </Behavior>
 <Behavior icon="DocIcon" title="Formats tirés des métadonnées">
 
-Avec `fields`, le type de chaque colonne vient de sa `typeFamily` au lieu d'être deviné sur les valeurs : un code comme `'01012100'` reste une catégorie. Le `displayFormat` et l'`unit` d'une mesure mettent en forme son axe et son infobulle, sauf si `format` impose autre chose.
+Avec `fields`, le type de chaque colonne vient de sa `typeFamily` au lieu d'être deviné sur les valeurs : un code comme `'01012100'` reste une catégorie. Le `displayFormat` et l'`unit` d'une mesure mettent en forme son axe et son infobulle, sauf si `format` impose autre chose. Le `$` d'un spécificateur d3 n'imprime aucun symbole, car la devise appartient à la donnée et non à la langue : le symbole d'une mesure vient de son `unit`.
 
 </Behavior>
 <Behavior icon="TableIcon" title="Agrégation">

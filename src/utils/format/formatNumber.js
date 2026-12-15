@@ -50,16 +50,36 @@ const percentSuffixFor = (locale) => {
   return suffix;
 };
 
+// L'avertissement n'est émis qu'une fois par chargement du module : une colonne de tableau
+// mal déclarée l'afficherait sinon à chaque cellule, à chaque rendu.
+let missingCurrencyWarned = false;
+
+/**
+ * Warns, once and outside production, that `style: 'currency'` came without a `currency`.
+ */
+const warnMissingCurrency = () => {
+  if (missingCurrencyWarned || process.env.NODE_ENV === 'production') return;
+  missingCurrencyWarned = true;
+  console.warn(
+    "formatNumber: style 'currency' needs a `currency` option (ISO 4217 code, e.g. 'EUR'). "
+    + 'The currency belongs to the data, not to the language, so there is no default: '
+    + 'the value is formatted as a plain number.',
+  );
+};
+
 /**
  * Format specification driving {@link formatNumber}. Every field is optional.
  *
  * @typedef {Object} FormatSpec
- * @property {('number'|'currency'|'percent')} [style] - Formatting mode. 'currency' delegates
- *   entirely to Intl.NumberFormat and returns early (prefix/suffix/unit are ignored on that
- *   branch). 'percent' does NOT use Intl's percent style (no ×100 multiplication): it formats
+ * @property {('number'|'currency'|'percent')} [style] - Formatting mode. 'currency' with a
+ *   `currency` code delegates entirely to Intl.NumberFormat and returns early (prefix/suffix/unit
+ *   are ignored on that branch); without a code it formats a plain number. 'percent' does NOT use Intl's percent style (no ×100 multiplication): it formats
  *   the raw number and appends the locale's percent suffix unless a custom `suffix` is
  *   provided.
- * @property {string} [currency] - ISO currency code used when style is 'currency' (default: 'EUR').
+ * @property {string} [currency] - ISO 4217 code used when style is 'currency'. Required there: the
+ *   currency belongs to the data, never to the language, so there is no default. Without it, the
+ *   value is formatted as a plain decimal number and a warning is logged once (outside
+ *   production). Only the symbol's position and the separators follow `locale`.
  * @property {string} [locale] - Intl locale (default: DEFAULT_INTL_LOCALE, kept explicit so server and
  *   client render identically regardless of the runtime's environment locale).
  * @property {number} [decimals] - Sets both minimumFractionDigits and maximumFractionDigits.
@@ -127,9 +147,13 @@ export function formatNumber(value, f) {
     }
   }
 
-  if (f.style === 'currency') {
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: f.currency || 'EUR', ...opts }).format(raw);
+  if (f.style === 'currency' && f.currency) {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: f.currency, ...opts }).format(raw);
   }
+  // Pas de devise implicite : 1 000 € ne doit jamais devenir 1 000 $ parce que la langue change.
+  // Sans code, on retombe sur la branche décimale ci-dessous (prefix / suffix / unit y restent
+  // utilisables, le symbole d'une mesure pouvant venir de son `unit`) et on prévient, une fois.
+  if (f.style === 'currency') warnMissingCurrency();
   const s = new Intl.NumberFormat(locale, opts).format(raw);
   const prefix = f.prefix || '';
   let suffix = f.suffix || '';

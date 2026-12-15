@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { formatNumber } from './formatNumber';
 
 describe('formatNumber', () => {
@@ -42,14 +42,36 @@ describe('formatNumber', () => {
       .toBe('1.2M');
   });
 
-  it('formats style: "currency" (default EUR), ignoring prefix/suffix', () => {
-    expect(formatNumber(5, { style: 'currency', prefix: '~', suffix: '!!' }))
-      .toBe('€5.00');
-  });
+  describe('style: "currency"', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.resetModules();
+    });
 
-  it('formats style: "currency" with a custom currency code', () => {
-    expect(formatNumber(5, { style: 'currency', currency: 'USD' }))
-      .toBe('$5.00');
+    it('formats with the given currency, ignoring prefix/suffix', () => {
+      expect(formatNumber(5, { style: 'currency', currency: 'EUR', prefix: '~', suffix: '!!' }))
+        .toBe('€5.00');
+    });
+
+    it('keeps the same currency in French and in English: only position and separators change', () => {
+      expect(formatNumber(1000, { style: 'currency', currency: 'EUR', decimals: 0, locale: 'fr-FR' }))
+        .toBe('1\u202f000\u00a0€');
+      expect(formatNumber(1000, { style: 'currency', currency: 'EUR', decimals: 0, locale: 'en-US' }))
+        .toBe('€1,000');
+    });
+
+    it('formats a plain number and warns once when the currency is missing', async () => {
+      // Module rechargé : l'avertissement « une seule fois » est un état de module, que les
+      // autres tests du fichier ont pu consommer.
+      vi.resetModules();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const { formatNumber: fresh } = await import('./formatNumber');
+
+      expect(fresh(5, { style: 'currency' })).toBe('5');
+      expect(fresh(1234.5, { style: 'currency', locale: 'fr-FR' })).toBe('1\u202f234,5');
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toContain('currency');
+    });
   });
 
   // Le suffixe est DÉDUIT d'Intl, pas écrit en dur : le français veut une espace fine

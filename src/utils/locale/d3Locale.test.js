@@ -13,6 +13,12 @@ describe('d3LocaleFor', () => {
     expect(d3LocaleFor('en').format(',.1f')(1234.5)).toBe('1,234.5');
   });
 
+  it('prints no currency symbol for the `$` of a specifier, whatever the locale', () => {
+    // La devise appartient à la donnée : ni « € » sous /fr, ni « $ » sous /en.
+    expect(d3LocaleFor('fr').format('$,.0f')(1000)).toBe('1\u00a0000');
+    expect(d3LocaleFor('en').format('$,.0f')(1000)).toBe('1,000');
+  });
+
   it('names the months in the locale', () => {
     expect(d3LocaleFor('fr').utcFormat('%B')(JANUARY)).toBe('janvier');
     expect(d3LocaleFor('en').utcFormat('%B')(JANUARY)).toBe('January');

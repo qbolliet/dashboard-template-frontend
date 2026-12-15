@@ -60,6 +60,10 @@ const cache = new Map();
  * imports carry d3's en-US default and would silently disagree with everything `Intl`
  * renders on the same screen.
  *
+ * The `$` of a d3-format specifier prints nothing: the locales are built with an empty
+ * currency, so the symbol never changes with the language. A measure's symbol comes from
+ * its `unit`.
+ *
  * @param {string} [locale] - Site locale code, e.g. 'fr'.
  * @param {string} [fallbackLocale] - Locale used when `locale` is missing or unknown;
  *   defaults to `FALLBACK_LOCALE` (see ./formats.js).
@@ -79,7 +83,12 @@ export const d3LocaleFor = (locale, fallbackLocale) => {
     // module ne touche jamais.
     const definition = DEFINITIONS[d3Locale] ?? DEFINITIONS['en-US'];
 
-    const numberLocale = formatLocale(definition.format);
+    // Devise NEUTRE : les définitions de d3 portent `['€', '']` en fr-FR et `['$', '']` en
+    // en-US, si bien qu'un spécificateur avec `$` (un `displayFormat` d'API tel que `$,.0f`)
+    // afficherait « 1 000 € » sous /fr et « $1,000 » sous /en — la valeur changerait avec la
+    // langue. La devise appartient à la donnée : on la vide pour que `$` n'invente aucun
+    // symbole. Celui d'une mesure vient de son `unit`, ajouté en suffixe par les formateurs.
+    const numberLocale = formatLocale({ ...definition.format, currency: ['', ''] });
     const timeLocale = timeFormatLocale(definition.time);
 
     const bound = {

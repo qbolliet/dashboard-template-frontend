@@ -39,7 +39,7 @@ A numeric `z` colors a heatmap, a violin or a 2D density. With `zMark="bubble"`,
 </Behavior>
 <Behavior icon="DocIcon" title="Formats taken from the metadata">
 
-With `fields`, the type of each column comes from its `typeFamily` instead of being guessed from the values: a code such as `'01012100'` stays a category. The `displayFormat` and the `unit` of a measure format its axis and its tooltip, unless `format` imposes something else.
+With `fields`, the type of each column comes from its `typeFamily` instead of being guessed from the values: a code such as `'01012100'` stays a category. The `displayFormat` and the `unit` of a measure format its axis and its tooltip, unless `format` imposes something else. The `$` of a d3 specifier prints no symbol, because a currency belongs to the data and not to the language: a measure's symbol comes from its `unit`.
 
 </Behavior>
 <Behavior icon="TableIcon" title="Aggregation">

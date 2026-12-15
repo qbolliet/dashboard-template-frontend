@@ -38,8 +38,6 @@ export const FALLBACK_LOCALE = 'en';
  * @property {string} intlLocale - Full BCP 47 tag handed to `Intl.*` and to
  *   `String.prototype.localeCompare`. Distinct from the site locale code: the site
  *   serves `fr`, but `Intl` wants a region to pick a grouping separator.
- * @property {string} currency - ISO 4217 code used when a format spec asks for a
- *   currency without naming one.
  * @property {string} percentSuffix - What follows a percentage, separator included.
  *   French inserts a narrow no-break space, English nothing.
  * @property {string} dateMask - Human-readable date mask, shown as an input placeholder
@@ -62,7 +60,6 @@ export const FALLBACK_LOCALE = 'en';
 export const FORMATS = {
     fr: {
         intlLocale: 'fr-FR',
-        currency: 'EUR',
         // U+202F, espace fine insécable : la typographie française l'impose avant le
         // signe pourcent. Une espace ordinaire y autoriserait un retour à la ligne.
         percentSuffix: ' %',
@@ -74,7 +71,6 @@ export const FORMATS = {
     },
     en: {
         intlLocale: 'en-US',
-        currency: 'USD',
         percentSuffix: '%',
         dateMask: 'MM/DD/YYYY',
         dateOrder: 'MDY',

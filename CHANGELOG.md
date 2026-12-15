@@ -26,6 +26,14 @@ since the copy they took.
   `locale` (or `intlLocale`, `dateMask`, `dateOrder`, `firstDayOfWeek`), as the site
   does: its rendering is unchanged. Dates written `DD/MM/YYYY` without a `dateOrder`
   are now read month first.
+- **The currency is no longer derived from the language.** A currency belongs to the
+  data, so changing the language never changes the value shown: 1,000 € stays 1,000 € (or
+  €1,000) on `/en`, never $1,000. `FORMATS[locale].currency` is removed from
+  `utils-locale`. `formatNumber` (`utils-format`) no longer falls back on `'EUR'`:
+  `style: 'currency'` without a `currency` code formats a plain number and logs one
+  warning outside production — pass `currency: 'EUR'` explicitly. `d3LocaleFor` builds its
+  locales with an empty currency, so the `$` of a d3 specifier (`$,.0f`) prints no symbol
+  instead of « € » in French and « $ » in English; a measure's symbol comes from its `unit`.
 - **`chart.resetZoom` replaces `toolbar.resetZoom`** in the dictionaries, and
   `globe.resetZoom` is added: `<Chart>` and `<Globe>` pass the label of their reset
   button through `uiLabels`. `<Chart>` forwards `uiLabels` to `<MultiChart>`.
