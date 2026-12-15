@@ -1,0 +1,105 @@
+---
+title: StatCard
+description: Shows a key figure with its change and a comment, alone or in a grid with CardGrid.
+order: 1
+registryItem: stat-card
+---
+
+## Preview
+
+<ComponentPlayground name="stat-card" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="ChartIcon" title="Number formatting">
+
+Pass a raw number to `value` and describe its presentation in `format`: currency, percentage, compact notation, decimals or unit. The `percent` style shows the value as is, without multiplying it by 100. An empty value shows an em dash.
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Change pill">
+
+`badge` takes a `{ value, direction }` object. The `up` direction gives a positive pill with a rising arrow, `down` a negative pill. `tone` forces a hue and `showArrow: false` removes the arrow.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Tones">
+
+`iconTone` tints the icon's chip, `valueTone` the figure and `footerTone` the main line of the footer. `tone` colors the accent bar, which appears only with `accent`.
+
+</Behavior>
+<Behavior icon="CompressIcon" title="Compact density">
+
+`compact` reduces the size of the figure and the spacing of the card. Turn it on for a dense row of secondary indicators.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Free slots">
+
+`header` replaces the title and `footer` replaces the whole footer of the card. The change pill stays next to a custom `header`.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Clickable card">
+
+With `href`, the card becomes a `next/link` link, reachable with the keyboard without extra code. With `onClick` alone, it takes the `button` role: Enter activates it on press, Space on release.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Responsive grid">
+
+`CardGrid` splits the width between `perRow` cards, then goes down to one column on phones. With `auto`, the number of columns depends on the available width and on `minWidth`.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Server rendering">
+
+`StatCard` uses no hook and renders from a Server Component. Only an `onClick` requires a client component, the one that provides the handler.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Present a key indicator" example="stat-card-basic">
+
+Give `value` the raw figure and `format` its presentation. `badge` sums up the change, and the footer places it in time.
+
+</UseCase>
+
+<UseCase title="Compare several indicators" example="stat-card-grid">
+
+Put the cards in a `CardGrid` and set their number per row with `perRow`. With `accent`, the same value for `iconTone` and `tone` groups the indicators of one family.
+
+</UseCase>
+
+<UseCase title="Show a varying number of indicators" example="stat-card-auto-grid">
+
+Pass `auto` to `CardGrid` when the number of cards changes from one page to the next. The grid creates as many columns as the width allows, each at least as wide as `minWidth`.
+
+</UseCase>
+
+<UseCase title="Signal a drop or a steady state" example="stat-card-formats">
+
+`valueTone="negative"` and a `direction: 'down'` pill signal a decline. `direction: 'flat'` gives a neutral pill, and `format.prefix` or `format.suffix` frame a free unit.
+
+</UseCase>
+
+<UseCase title="Lead to the detail page of an indicator" example="stat-card-link">
+
+Pass the address of the page to `href`. The card becomes a link, focusable with the keyboard and raised on hover.
+
+</UseCase>
+
+<UseCase title="Trigger an action on click" example="stat-card-button">
+
+Pass `onClick` without `href` to open a panel or filter the page. The card activates with the mouse as with the keyboard, with Enter or Space.
+
+</UseCase>
+
+## API
+
+The card does not read the API itself. Pass it the value and, if the API provides it, the column's format: `format` also accepts the `displayFormat` and `unit` fields of the metadata.
+
+### StatCard
+
+<PropsTable name="StatCard" />
+
+### CardGrid
+
+<PropsTable name="CardGrid" />

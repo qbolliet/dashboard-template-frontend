@@ -1,0 +1,191 @@
+---
+title: Configure the search bar
+description: Drives what the search bar finds with the manifest's keywords, then adds entries that come from the API.
+order: 5
+---
+
+At the end of this tutorial, you know how to make a page findable by a synonym, how to remove a page from the search and how to add entries that come from your API to the index. The search needs no list kept on the side.
+
+The header's search bar holds no hard-coded suggestion. It reads `public/search-index.<locale>.json`, one file per language that `scripts/build-search-index.js` derives from the manifest, `config/site.config.json`. Navigation and search start from the same file and the same functions, `resolveNavigationTree` then `flattenNavigation`. A page that exists is therefore indexed, and a deleted page leaves the index on the next build.
+
+## Prerequisites
+
+- The repository is installed and `npm run dev` starts. See [Installation](/introduction/installation).
+- You know the nodes of the [manifest](/tutorials/pages-from-json).
+
+## Drive the search
+
+<Steps>
+<Step title="Try the search">
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000/en` and press `Ctrl+K` (`⌘K` on macOS). Type `gdp france`. The "GDP" suggestion shows, with its breadcrumb "National Accounts › France" indented. The first focus of the field loads the index. Typing right away may therefore return nothing during this load.
+
+</Step>
+<Step title="Declare synonyms">
+
+`keywords` lists the terms under which the page must be found without showing them: acronyms, former names, the vocabulary of another trade. A plain list applies to every language. An object per language separates the synonyms when they differ.
+
+```json title="config/site.config.json"
+{
+  "path": "/recettes-publiques",
+  "name": { "fr": "Recettes Publiques", "en": "Public Revenue" },
+  "type": "indicator",
+  "keywords": {
+    "fr": ["impôts", "prélèvements obligatoires", "fiscalité"],
+    "en": ["taxes", "tax revenue"]
+  }
+}
+```
+
+</Step>
+<Step title="Rebuild the index">
+
+```bash
+npm run build:search
+```
+
+The command answers `build:search: 2 index(es) written — fr (12), en (12)`. The `public/search-index.fr.json` and `public/search-index.en.json` files are versioned, so the diff shows the effect of your change. Type `taxes`: "Public Revenue" appears, without highlighting, because the keyword is searched but never shown. `npm run dev` also rebuilds the index on each start.
+
+</Step>
+<Step title="Remove a page from the search">
+
+`searchable: false` turns off the indexing of a node. The page stays in the navigation and stays reachable at its address. A missing key means `true`.
+
+```json title="config/site.config.json"
+{
+  "path": "/diagnostics",
+  "name": "Diagnostics",
+  "type": "content",
+  "source": "pages/diagnostics.md",
+  "searchable": false
+}
+```
+
+</Step>
+<Step title="Validate">
+
+```bash
+npm run validate:config
+npm run check:i18n
+```
+
+The first command checks the shape of `keywords` and `searchable`. The second reports a declared language that an object of `keywords` does not cover.
+
+</Step>
+</Steps>
+
+## What an entry contains
+
+Each entry of the index describes a page.
+
+```json title="public/search-index.en.json (excerpt)"
+{
+  "title": "GDP",
+  "path": "/en/comptabilite-nationale/france/pib",
+  "type": "indicator",
+  "description": "Gross domestic product, in volume, base 2020.",
+  "keywords": ["PIB"],
+  "breadcrumb": ["National Accounts", "France"]
+}
+```
+
+| Field | Origin | Role |
+|---|---|---|
+| `title` | `name` of the node | Label of the suggestion. |
+| `path` | Absolute path of the node, language prefix included | Target of the link. Without the prefix, each suggestion would lead to a 404 page. |
+| `type` | `type` of the node | Page type. |
+| `description` | `description` of the node | Indexed text. Empty string if the node has none. |
+| `keywords` | `keywords` of the node, in the language of the index | Searched synonyms, never shown. |
+| `breadcrumb` | Labels of the parent pages, root first | Places the suggestion. Three "GDP" pages under three countries show distinctly. |
+
+The depth of a page is not stored. It is the number of its ancestors, that is `breadcrumb.length`.
+
+## How a query is matched
+
+The engine lives in `src/features/header/utils/searchMatch.js`. It applies three rules.
+
+1. **Every term must be found**, each in the field of its choice. "gdp france" works because the first term is in the title and the second in the breadcrumb.
+2. **Each term is searched as a word prefix**, never as a substring. `consu` finds "Consumption", `sumption` does not.
+3. **Fields are weighted**, and each term scores its best field.
+
+| Field | Weight |
+|---|---|
+| `title` | 10 |
+| `keywords` | 6 |
+| `breadcrumb` | 3 |
+| `description` | 1 |
+
+Two bonuses add up: +2 when the word is found whole, +3 when the field starts with the term. At equal score, the shallowest page comes first, then the order of the manifest breaks the tie.
+
+The comparison ignores case and accents. Tokenization handles elision and hyphens: "l'emploi" gives two tokens and "Bouches-du-Rhône" gives three. The bar shows nothing before two characters and offers ten suggestions at most. These two thresholds are declared at the top of `SearchBar.jsx`.
+
+<Callout tone="info">
+The search does not tolerate typos: `gpd` does not find "GDP". On a catalog of a few dozen entries, an edit distance produces more false positives than it catches typos. The extension point is `matchTermInField`.
+</Callout>
+
+## Going further
+
+### Index something other than pages
+
+The manifest describes pages, not the variables of an indicator or the entities of a reference list. You add them to the index at build time, with the same entry shape. One condition applies: each entry must point to a page that exists, because the index is a table of shortcuts to URLs.
+
+The example adds the catalog's variables, so that a search for "unemployment" leads to the page that shows them. Insert this block into `scripts/build-search-index.js`, at the extension point marked by a comment, just before the files are written.
+
+```js title="scripts/build-search-index.js"
+const endpoint = process.env.NEXT_PUBLIC_API_URL;
+if (endpoint) {
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: '{ getCatalogSchema { name label } }' }),
+    });
+    const { data } = await response.json();
+
+    for (const { entries } of indexes) {
+      const target = entries.find((entry) => entry.type === 'indicator');
+      if (!target) continue;
+      entries.push(...data.getCatalogSchema.map((field) => ({
+        title: field.label,
+        path: target.path,
+        type: 'field',
+        description: '',
+        keywords: [field.name],
+        breadcrumb: target.breadcrumb,
+      })));
+    }
+  } catch (err) {
+    console.warn(`build:search: fields not indexed — ${err.message}`);
+  }
+}
+```
+
+Then run the command against your API, or against the local server of `npm run mock:api`.
+
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:4000/graphql npm run build:search
+```
+
+Three choices explain this code.
+
+- **A direct `fetch` rather than the client of `src/lib/api/`.** Its modules import each other without a file extension, which Node's ESM resolver does not follow. An `import()` would fail with `ERR_MODULE_NOT_FOUND`.
+- **A failure that is not fatal.** The script runs on each `npm run dev`. An unreachable API must not block the team for a reason unrelated to the search. The `catch` logs then goes on with the pages alone.
+- **The technical name in `keywords`.** It is searched with weight 6 and never shown. Do not put an identifier in `breadcrumb`, which the list renders as is under the title.
+
+Without `NEXT_PUBLIC_API_URL`, the block is skipped and the index comes down to the pages of the manifest. The entries go after the pages: at equal relevance, a page comes before a variable.
+
+<CardLinks>
+<CardLink href="/features/header" title="Header">
+Describes the header and its search bar.
+</CardLink>
+<CardLink href="/tutorials/pages-from-json" title="Add pages from the JSON manifest">
+Describes `keywords`, `searchable` and the other fields of a node.
+</CardLink>
+<CardLink href="/tutorials/internationalization" title="Translate the interface and add a language">
+Explains why the index exists as one file per language.
+</CardLink>
+</CardLinks>

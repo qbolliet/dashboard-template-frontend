@@ -92,7 +92,8 @@ font) → `validate:config` (site manifest against its schema) → `check:gql`
 (no missing dictionary keys) → `build:registry` → `check:registry` (every
 registry item installs the custom properties, classes and modules it reads)
 → `build:props --strict` (every distributed component has valid JSDoc) →
-`build:docs-index` → `build:tokens --strict`. Playwright end-to-end tests
+`build:docs-index --strict` (every documentation page exists in every language, no
+dead internal link) → `build:tokens --strict`. Playwright end-to-end tests
 (`npm run test:e2e`) are not part of `verify` — run them separately when
 touching interactive components. They run as two Playwright projects, `docs`
 (`e2e/docs/`) and `site` (`e2e/site/`), each against its own dev server.
@@ -153,7 +154,8 @@ distributable component:
 6. Write the documentation page: a `.mdx` file under `docs/content/fr/components/`
    (or the relevant section) with a `<ComponentPlayground>` and one
    `<ComponentPreview>` per example — the page doubles as the component's
-   test bench (dogfooding).
+   test bench (dogfooding). Write its English version at the same path under
+   `docs/content/en/`: `verify` fails on a page served in only one language.
 7. Run `npm run verify` — `build:props --strict` fails the build if the
    component's JSDoc is incomplete, `build:registry` (non-`--sync` mode)
    fails if `registry.json` is stale relative to the inventory, and

@@ -1,0 +1,124 @@
+---
+title: Globe
+description: Places points and flows on a 3D globe or a flat map, as a decorative visual as well as a data visualization.
+order: 5
+registryItem: globe
+---
+
+## Preview
+
+<ComponentPlayground name="globe" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Two layers">
+
+`points` places locations by their `lat` and `lon`, and `arcs` joins two points by their `id`. Each layer is described like a small `<Chart>`: `data`, `mark`, `hue`, `z`, `labels` and `format`.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Badges or bubbles">
+
+`mark: 'badge'`, the default, draws a decorative badge with an icon and an animated halo, colored by `hue[0]` only. `mark: 'bubble'` draws a data mark, like the bubbles of `<Chart>`.
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Arrows, lines or glows">
+
+Each flow follows the shortest path between its two points, in an arc that rises higher as the distance grows. `mark` picks an arrow (the default), a line without a head (`'line'`) or a decorative glowing line (`'glow'`).
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Color, style and size">
+
+As on `<Chart>`, `hue` gives the color, then the style, then the shape, with the chart palette minus its blues. `z` makes the area of a point proportional to its value, or sets the thickness and height of a flow.
+
+</Behavior>
+<Behavior icon="TooltipIcon" title="Legend and tooltip">
+
+As soon as a layer encodes `hue` or the points encode `z`, the legend of `<Chart>` shows on the right of the globe. Hovering a category highlights its marks, and hovering a point or a flow shows its tooltip.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Toolbar">
+
+Hover the globe to pick the projection, show the layers, animate the flows, set rotation, zoom and tooltips, or move the legend above. `toolbar` picks the exposed tools and `defaults` sets their state on mount.
+
+</Behavior>
+<Behavior icon="SunMoonIcon" title="Decorative use">
+
+Without `hue` or `z` and with `toolbar={[]}`, the globe shows neither legend nor toolbar. Then name the scene with `ariaLabel`, since there is no visible title.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Navigation and motion">
+
+Drag to turn the globe and zoom with the wheel: switching to the flat map keeps the center and the zoom. If the user prefers reduced motion, rotation and animated flows stop on mount.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Illustrate a home page" example="globe-hero">
+
+Badges with icons, `'glow'` flows animated by `defaults.arcsDynamic` and no toolbar give an ambient visual. `ariaLabel` names the scene for screen readers.
+
+</UseCase>
+
+<UseCase title="Compare a value across several places" example="globe-sober-points">
+
+`mark: 'bubble'` replaces the badges with plain bubbles, readable even when places are close. `z` sets their area, `hue` their color, and a size legend joins that of the flows.
+
+</UseCase>
+
+<UseCase title="Show directed flows between countries" example="globe-arc-hue">
+
+`arcs.hue` colors the flows by mode and varies their stroke by nature, and `arcs.z` sets their thickness from the volume. `arcs.labels` titles the legend and the tooltip.
+
+</UseCase>
+
+<UseCase title="Link partners without a direction" example="globe-undirected-flows">
+
+`arcs.mark="line"` keeps the stroke of the arrows but removes the head. The tooltip then joins both ends with a dash.
+
+</UseCase>
+
+<UseCase title="Open on a flat map with few tools" example="globe-toolbar-restricted">
+
+List in `toolbar` only the tools to expose, and pass `defaults={{ mode: 'plane' }}` to start flat.
+
+</UseCase>
+
+## API
+
+### Expected data
+
+`points` and `arcs` accept an array of rows, or a layer object whose `data` carries these rows. The columns named in `hue` and `z` are keys of these rows. Pass `fields`, the API metadata, to format `z` with the `displayFormat` and the `unit` of its column.
+
+```jsx
+import { Globe } from '@/features/globe';
+
+// sources: { id, lat, lon, label?, sub?, …columns }[]
+// flows: { from, to, …columns }[], `from` and `to` being point `id`s
+<Globe
+  title="Data exchanges"
+  points={{ data: sources, mark: 'bubble', hue: 'region', z: 'activity' }}
+  arcs={{ data: flows, hue: 'mode', z: 'volume' }}
+  fields={fields}
+/>
+```
+
+`lat` and `lon` are in degrees. `label` titles the tooltip of a point and `sub` gives its subtitle. A flow whose `from` or `to` points to no point is ignored.
+
+<Callout tone="warning">
+
+The globe reads its layers and `defaults` only once, on mount. To change the data, remount it with a new `key`.
+
+</Callout>
+
+<Callout tone="warning">
+
+`points.icon` returns an SVG injected as is into the badge. If the icon contains data, escape it with `escapeHtml`, exported by `@/features/globe`.
+
+</Callout>
+
+### Props
+
+<PropsTable name="Globe" />

@@ -1,0 +1,198 @@
+---
+title: MultiCriterionMenu
+description: Combines several criteria with logical connectors and parentheses. Returns a filter ready to send to the API.
+order: 4
+registryItem: filter
+---
+
+## Preview
+
+<ComponentPlayground name="multi-criterion-menu" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="BracketLeftIcon" title="Parentheses and connectors">
+
+Cards are linked by `AND` or `OR`, and each one can open or close a parenthesis. The connector placed before an opening parenthesis applies to the whole group. Its menu has "Logical connector" as accessible name, the `connector` key of `labels`.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Precedence">
+
+Within one group, the API applies `AND` before `OR`. `A AND B OR C` therefore reads `(A AND B) OR C`.
+
+</Behavior>
+<Behavior icon="FilterIcon" title="Dependent values">
+
+Each card offers the values still reachable given the other criteria. `dependentValues={false}` gives it back the values of the whole column.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Latent filter">
+
+`baseFilter` adds to the menu a filter that no card shows. Pass it the output of another menu to chain them.
+
+</Behavior>
+<Behavior icon="CopyIcon" title="Structured output">
+
+`onChange` returns `structuredFilters`, the filter that the API queries accept. Incomplete criteria are left out of it.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Readable clause">
+
+`treeToSQL` converts the filter tree into a `WHERE` clause to display. The API never receives this text.
+
+</Behavior>
+<Behavior icon="PlusIcon" title="Adding and removing">
+
+A button adds a card, or the menu does it on its own with `addMode="auto"` when the last one is complete. `maxCriteria` caps their number, and a single card cannot be removed.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Emission">
+
+The menu emits on mount, then at once on each change of structure. While typing, it waits 300 ms or for the field to lose focus.
+
+</Behavior>
+</Behaviors>
+
+### Menu output
+
+`onChange` receives a single object, which holds five keys.
+
+| Key | Content |
+|---|---|
+| `structuredFilters` | the filter to pass to the API, or `null` if no criterion can be used |
+| `criteria` | the flat list of the cards, to pass back as `defaultCriteria` to restore them |
+| `tree` | the tree of the cards, grouped by the parentheses |
+| `balanced` | `false` as long as a parenthesis stays open or orphaned |
+| `serial` | the tree without its internal fields, for display |
+
+`structuredFilters` leaves out an incomplete criterion along with its connector. Unbalanced parentheses give no filter from the cards. Dates typed in the order of the language (`dateOrder`) are sent in ISO 8601 format.
+
+Pass this filter to `getFactTableWithMetadata`, `getAggregates` or `getFieldStats`. `andNodes` combines it with the column filters of a table, and `columnCriteria` converts the latter.
+
+```jsx
+const menuNode = result?.structuredFilters ?? null;
+const structuredFilters = andNodes(menuNode, columnCriteria(columnFilters, columns));
+```
+
+### Offered values
+
+The scope of a card is the set of rows its values are drawn from. The menu gets it by replacing the card with "true" in the expression, then simplifying. Here is the scope of card A.
+
+| Expression | Scope of A |
+|---|---|
+| `A AND B` | `B` |
+| `A OR B` | the whole column |
+| `(A OR B) AND D` | `D` |
+| `A AND B OR D` | `B OR D` |
+
+An incomplete criterion narrows nothing, and an unclosed parenthesis leaves the whole column. The scope follows the emitted criteria, not each keystroke.
+
+The scope acts differently depending on the field:
+
+- A menu of values lists only the values present in the scope, and the search is limited to it.
+- A value already chosen stays selected and listed, even out of scope, so that you can uncheck it.
+- An empty scope shows "No results" in the menu.
+- A slider fits its track to the scope, without ever losing the current value.
+- The validation of a numeric or date field always covers the whole column.
+
+Beyond 50 values, a flat list shows an out-of-scope value only in its tags.
+
+### Latent filter and chained menus
+
+The latent filter is a filter that the menu applies without showing it. By default, it is joined to the cards with an `AND`, and each side stays a subgroup. Here is the result when a menu A holds `A1 OR A2` and a menu B, which receives it, holds `B1 AND B2`.
+
+```
+structuredFilters of B
+└─ AND
+   ├─ ( A1 OR A2 )      ← latent filter (output of A)
+   └─ ( B1 AND B2 )     ← cards of B
+```
+
+| Menu A | Cards of B | `structuredFilters` of B |
+|---|---|---|
+| `A1 OR A2` | `B1 AND B2` | `(A1 OR A2) AND (B1 AND B2)` |
+| `A1 OR A2` | no complete card | `A1 OR A2` |
+| no filter | `B1 AND B2` | `B1 AND B2` |
+| no filter | no complete card | `null` |
+
+`baseFilter` accepts several shapes:
+
+| Value of `baseFilter` | Applied filter |
+|---|---|
+| `null` (default) | none |
+| the output of a `MultiCriterionMenu` | its `structuredFilters` |
+| a `{ children }` group | the group as is |
+| a `{ criterion }` leaf | the single criterion |
+
+A leaf is enough to impose the scope of a page, without a card that the reader could remove.
+
+```jsx
+<MultiCriterionMenu
+  variables={variables}
+  baseFilter={{ criterion: { variable: 'country', operation: 'IN', value: ['France'] } }} />
+```
+
+The `connector` key changes the join: `AND` by default, `OR`, `AND_NOT` or `OR_NOT`. Write for instance `{ ...filterA, connector: 'OR' }`. The scope of the cards takes it into account.
+
+| `connector` | Expression | Scope of card A |
+|---|---|---|
+| `AND` | `base AND (A AND B)` | `base AND B` |
+| `OR` | `base OR (A AND B)` | `base OR B` |
+| `OR` | `base OR A` | the whole column |
+| `AND_NOT` | `base AND NOT (A OR B)` | `base AND NOT B` |
+| `AND_NOT` | `base AND NOT (A AND B)` | `base` |
+
+With `dependentValues={false}`, the cards no longer narrow each other. They stay bounded by the latent filter under `AND` and `AND_NOT`, but not under `OR` and `OR_NOT`.
+
+<Callout tone="warning">
+
+`criteria`, `tree` and `serial` describe only the displayed cards. To restore a menu, pass `baseFilter` back as well as `defaultCriteria`.
+
+</Callout>
+
+## Usage
+
+<UseCase title="Compose a filter and show it in plain text" example="multi-criterion-menu-basic">
+
+Keep the output of `onChange` in a state. `treeToSQL` writes the clause as soon as the parentheses close and each criterion is complete.
+
+</UseCase>
+
+<UseCase title="Make one menu depend on another" example="multi-criterion-menu-base-filter">
+
+Pass the output of the first menu to the `baseFilter` of the second. The second emits again as soon as the first changes, and you can chain more.
+
+</UseCase>
+
+<UseCase title="Offer every value of each column" example="multi-criterion-menu-independent-values">
+
+Pass `dependentValues={false}` when the criteria are chosen independently of each other.
+
+</UseCase>
+
+<UseCase title="Fix the columns of a filter" example="multi-criterion-menu-locked-variables">
+
+`lockedVariables` creates one card per column, without adding or removing. The cards fill in (type, operation, default value) when the metadata of the variables arrives.
+
+</UseCase>
+
+## API
+
+### Expected data
+
+Pass the result of `metadataToVariables` to `variables`, and that of `resolveOperationLabels` to `operationLabels`. `variablesLoading` and `variablesError` receive the `loading` and the `error` of `useVariableMetadata`, and each card shows them in its variable menu. The [CriterionMenu](/features/criterion-menu) page describes their shape and the operations offered by column type.
+
+`defaultCriteria` is read on mount. Each element takes the shape of `criteria`, and `connectorBefore` links it to the previous one.
+
+`labels` also translates the controls of the cards. Add the keys of `SelectMenu`, `ConstraintField`, `TypeAwareInput` and `CalendarMonth` in the same object.
+
+```jsx
+<MultiCriterionMenu
+  variables={variables}
+  labels={{ addCriterion: 'Ajouter un critère', noResults: 'Aucun résultat', outOfBounds: 'Hors de {range}' }} />
+```
+
+### Props
+
+<PropsTable name="MultiCriterionMenu" />

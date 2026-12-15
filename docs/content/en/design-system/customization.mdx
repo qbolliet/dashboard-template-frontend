@@ -1,0 +1,175 @@
+---
+title: Customize the theme
+description: Changes the look of the template at four levels, from the brand color to a component's file.
+order: 5
+---
+
+You have four levels of intervention, from the lightest to the heaviest. The first three
+change no file of the template: you write token overrides in your own stylesheet. Each
+demonstration renders the same component twice, as shipped on the left and overridden on
+the right. The code under the demonstration is the stylesheet applied on the right.
+
+## Pick your level
+
+| You want… | Level | Where to write |
+|---|---|---|
+| To change the brand color everywhere | A | `:root` and `[data-theme="dark"]`, in your stylesheet |
+| Different surfaces or borders | B | `:root`, by remapping a role |
+| A different component on one page | C | a class on a container |
+| A different layout or behavior | D | the component's file, installed in your project |
+| The colors of the charts | — | `primitives/colors.scss` and `utils/encoding/scales.js` |
+
+When in doubt, follow the token's `var()`s down to its primitive. Each link is a possible
+override point. The [Colors & tokens](/design-system/colors) page shows the first link of
+each role.
+
+## Level A — Brand color
+
+Override the primitives in a stylesheet loaded after the global styles. The whole
+interface follows, dark theme included.
+
+<TokenPlayground
+  example="tabs-basic"
+  scopeName="my-page"
+  note={<>The active underline, the selected tab and the counter pill all derive from <code>--color-primary-500</code>. The sun/moon button of the frame shows the dark value.</>}
+  tokens={[
+    { name: '--color-primary-500', label: 'Primary', type: 'color', default: '209 79% 24%', dark: '211 100% 73%' },
+  ]} />
+
+In a project, the override targets `:root` and `[data-theme="dark"]`:
+
+```scss
+/* app/theme-override.scss, imported after globals.scss */
+:root {
+  --color-primary-500: 271 76% 53%;
+  --color-primary-200: 271 76% 85%;
+  --color-primary-50:  271 76% 97%;
+}
+
+[data-theme="dark"] {
+  --color-primary-500: 271 76% 72%;
+  --color-primary-50:  271 40% 20%;
+}
+```
+
+<Callout tone="warning">
+Write an HSL triplet, without the `hsl()` function. The template reads the token as `hsl(var(--token))`, and `hsl(hsl(…))` paints nothing.
+</Callout>
+
+## Level B — Semantic role
+
+Keep the palette and change what each role points to: more contrasted surfaces, stronger
+borders, darker secondary text.
+
+<TokenPlayground
+  example="stat-card-basic"
+  scopeName="my-page"
+  note={<>Neither the palette nor the card's tokens change. Only the <code>--color-surface</code> and <code>--color-border</code> roles are remapped.</>}
+  tokens={[
+    { name: '--color-surface', label: 'Surface', type: 'color', default: '0 0% 100%', dark: '222 20% 7%' },
+    { name: '--color-border', label: 'Border', type: 'color', default: '212 33% 89%', dark: '215 16% 25%' },
+  ]} />
+
+A role can point to another primitive or receive its own value. The list of roles is in
+`src/styles/globals/tokens/semantic-colors.scss` and in the
+[Semantic tokens](/design-system/colors#semantic-tokens) section.
+
+## Level C — Local override
+
+Limit an override to a subtree of the DOM: two looks of the same component then coexist on
+a page, without a code variant or an extra prop.
+
+<TokenPlayground
+  example="stat-card-basic"
+  scopeName="dense-card"
+  note="Four component tokens and a class on a container are enough. The component stays the same on both sides."
+  tokens={[
+    { name: '--stat-card-radius', label: 'Radius', type: 'number', default: 12, min: 0, max: 32, step: 2, unit: 'px' },
+    { name: '--stat-card-padding', label: 'Density', type: 'number', default: 24, min: 8, max: 40, step: 2, unit: 'px' },
+    { name: '--stat-card-value-size', label: 'Figure size', type: 'number', default: 36, min: 20, max: 56, step: 2, unit: 'px' },
+    { name: '--stat-card-value', label: 'Figure color', type: 'color', default: '220 39% 11%', dark: '0 0% 100%' },
+  ]} />
+
+A local override acts on the rules that read the token directly. It does not reach a token
+that derives from it through `var()`, such as `--search-height: var(--header-control-size)`.
+The latter is resolved where it is declared, on `:root`, before your container. Also set
+`data-theme` on the container: every token block is redeclared there and resolves its
+derivations in place.
+
+```jsx
+<section className="page-dense" data-theme={theme}>
+  {/* --header-control-size also reaches --search-height */}
+</section>
+```
+
+## Level D — Component files
+
+Edit the component itself for a new layout, a new subcomponent or another behavior. A
+component installed by the registry lives in your repository and belongs to you.
+
+```bash
+npx shadcn@latest add https://qbolliet.github.io/dashboard-template-frontend/r/stat-card.json
+```
+
+If you add your own components, route every appearance value through a token. A color
+reachable only through a JavaScript prop escapes levels A to C.
+
+## JavaScript escape hatches
+
+The color scales of the charts do not read the tokens. `PALETTE` and `SEQUENTIAL`, in
+`src/utils/encoding/scales.js`, are constants. d3 must produce a concrete color, on server
+rendering as on image export. To change these colors, edit two files together:
+
+| File | To change |
+|---|---|
+| `src/styles/globals/primitives/colors.scss` | the primitive (`--color-navy`, `--color-brick`…) |
+| `src/utils/encoding/scales.js` | the matching constant of `PALETTE` or `SEQUENTIAL` |
+
+`npm run check:palette` compares the two files and makes `npm run verify` fail as soon as a
+value diverges. The syntax constraints of `scales.js` are described in a comment in the
+file.
+
+The globe and the breakpoints, however, read the tokens at run time. Recolor the globe in
+`src/features/globe/_colors.scss`, and move a breakpoint in `typography.scss`: the
+JavaScript follows.
+
+## Write a component that switches on its own
+
+A component that follows these three rules changes theme without any
+`[data-theme="dark"]` block:
+
+<Steps>
+<Step title="Consume roles">
+
+Write `var(--color-text-secondary)`, not `var(--color-gray-600)`. The role changes value
+with the theme, the shade does not.
+
+</Step>
+<Step title="Declare its colors apart">
+
+Create a `_colors.scss` file next to the component. Declare its tokens under `:root, [data-theme]`,
+each pointing to a role.
+
+</Step>
+<Step title="Read the colors in HSL">
+
+Write `hsl(var(--token))`. This form lets you adjust the opacity without declaring a variant.
+
+</Step>
+</Steps>
+
+`src/components/ui/StatCard/_colors.scss` shows the model to follow.
+
+### Where to redefine what
+
+The theme plays out at levels 1 and 2. A level 3 or 4 token that must change in dark
+points to another role in a `[data-theme="dark"]` block. It never receives a shade there to
+make up for a wrong derivation.
+
+Always declare your base blocks under `:root, [data-theme]`, never under `:root` alone. The
+second selector makes the block resolve on any element that carries `data-theme`. Without
+it, a local theme applies only halfway, and no error reports it.
+
+<Callout tone="warning">
+In a reusable component, do not write `[data-theme="dark"] .my-component { … }`. This selector stays true as soon as a distant ancestor is dark: in a light frame set on a dark page, the component shows dark. Redeclare tokens on the `[data-theme]` element itself instead.
+</Callout>

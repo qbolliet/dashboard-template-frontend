@@ -1,0 +1,133 @@
+---
+title: Table
+description: Shows rows of data that can be sorted and filtered, with exports and queries to copy. Columns are derived from the metadata returned by the API.
+order: 2
+registryItem: table
+---
+
+## Preview
+
+<ComponentPlayground name="table" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="SortAscIcon" title="Sort by column">
+
+Click a header to sort in ascending order, then descending, then back to the original order. A number sorts by value, a text in the alphabetical order of the language (`locale`), and empty cells come last.
+
+</Behavior>
+<Behavior icon="FilterIcon" title="Filter by values">
+
+The funnel of a header lists the distinct values of the column with their number of rows, a search and the All and None shortcuts. Each active filter becomes a pill above the table, which removes it in one click.
+
+</Behavior>
+<Behavior icon="CrossIcon" title="Column removal">
+
+A cross, visible when a header is hovered, hides the column. It becomes a pill that restores it, and the last visible column cannot be removed.
+
+</Behavior>
+<Behavior icon="ResetIcon" title="Reset">
+
+The RESET button of the toolbar clears the filters, the sort and the hidden columns in one click, default filter included. It stays greyed out as long as nothing has changed.
+
+</Behavior>
+<Behavior icon="DownloadIcon" title="Exports">
+
+CSV exports the visible columns of the filtered rows, in the order of the sort. Backed by the API, CSV and Parquet export the whole filtered dataset, not only the displayed page.
+
+</Behavior>
+<Behavior icon="CopyIcon" title="Queries to copy">
+
+The toolbar copies the table's query as `fetch`, Python or cURL, with the current filters and sort, as well as the full export command. The copied code shows for a few seconds under the table.
+
+</Behavior>
+<Behavior icon="TableIcon" title="Columns derived from the metadata">
+
+With `columnsMetadata`, each column takes its label, its alignment and its format from its metadata: `label`, `typeFamily`, `displayFormat`, `unit`. `columns` sets the order and takes over a column by its `key`, for instance with a `render`.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Codes and labels">
+
+With `codeLabels`, a column of codes that declares `labelFields` shows "code — label", and the label column disappears. Sort, filters and exports keep the raw code.
+
+</Behavior>
+</Behaviors>
+
+The table works in static mode by default. Pass `columnFilters` and `onColumnFiltersChange` for remote mode, when the rows come from the API page by page.
+
+| | Static mode (default) | Remote mode |
+|---|---|---|
+| Rows | complete `data`, in memory | one page of the API, shown as is |
+| Column filter | applied by the table | kept by the caller, sent to the API as `structuredFilters` |
+| Funnel values | values of the loaded rows, with their count | every value of the column, read by `getSelectOptions` |
+| No value checked | no row | no filter |
+| Sort | applied by the table | sent to the API through `onSortChange`, otherwise limited to the loaded page |
+| `defaultFilter` | converted into editable column filters | ignored |
+| CSV export | loaded rows, filtered and sorted | whole filtered dataset, through `/api/export` |
+| Parquet export | only with `onExportParquet` | whole filtered dataset, through `/api/export` |
+
+Exporting through `/api/export` requires a configured API (`NEXT_PUBLIC_API_URL` or `queryHint.apiBase`). Without it, remote mode exports the loaded rows like static mode.
+
+## Usage
+
+<UseCase title="Filter the table from a criteria menu" example="table-with-filter">
+
+Pass the output of the `onChange` of a `MultiCriterionMenu` to `defaultFilter`. The table converts it into column filters, which the reader can then change or clear.
+
+</UseCase>
+
+<UseCase title="Show a code with its label" example="table-code-labels">
+
+Turn on `codeLabels` when a column of codes declares its `labelFields`. The reader sees "code — label" in a single column.
+
+</UseCase>
+
+<UseCase title="Format a status column" example="table-custom-columns">
+
+Describe the column in `columns` and give it a `render` that returns a React node, here a badge. `format` is enough for a plain number format.
+
+</UseCase>
+
+<UseCase title="Publish a read-only table" example="table-readonly">
+
+Set `enableSort`, `enableFilter` and `enableColumnRemoval` to `false`. The RESET button disappears, but the CSV export and the queries to copy stay available.
+
+</UseCase>
+
+<UseCase title="Announce that no row matches" example="table-empty">
+
+With an empty `data`, the columns stay visible and the body of the table announces that there is no result. The message is the `emptyRows` label of `labels`.
+
+</UseCase>
+
+<UseCase title="Browse a whole dataset of the API" example="table-api">
+
+In remote mode, `columnCriteria` converts the column selections into criteria, then `andNodes` combines them with the page's filter. Fill in `queryHint` with the same `catalog` and the same filter, so that the copied queries and the export cover the displayed dataset.
+
+</UseCase>
+
+## API
+
+### Expected data
+
+Pass an array of objects to `data`, one key per column, and the metadata of these columns to `columnsMetadata`. `useFactTableWithMetadata` returns both in a single call to `getFactTableWithMetadata`, without reshaping.
+
+```jsx
+import { Table, useFactTableWithMetadata } from '@/features/table';
+
+const { data, columnsMetadata, loading, error } =
+  useFactTableWithMetadata({ structuredFilters });
+
+<Table
+  data={data}
+  columnsMetadata={columnsMetadata}
+  queryHint={{ structuredFilters }}
+/>
+```
+
+Without metadata, describe each column in `columns`. `columnCriteria`, `andNodes` and `toFilterNode` come from `@/features/filter/utils/filterEngine`.
+
+### Props
+
+<PropsTable name="Table" />

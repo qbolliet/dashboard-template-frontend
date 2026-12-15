@@ -1,0 +1,116 @@
+---
+title: Tabs
+description: Spreads several views of one subject across tabs that work with the keyboard.
+order: 2
+registryItem: tabs
+---
+
+## Preview
+
+<ComponentPlayground name="tabs" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Composition">
+
+`Tabs` holds the active tab, `TabList` carries the `Tab` triggers and `TabPanels` the `TabPanel` contents. A tab and its panel pair up through the same `value`. `Tab`, `TabList` and `TabPanel` throw an error outside a `Tabs`.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Keyboard navigation">
+
+The `←` and `→` arrows go through the tabs in a loop, `Home` and `End` go to either end. The tab reached is activated at once, and disabled tabs are skipped.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Tab order">
+
+The `Tab` key reaches only one tab of the bar, the active one, then its panel. Without an active tab, the first available tab gets the focus without being selected.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Screen readers">
+
+The bar, the tabs and the panels carry the ARIA roles `tablist`, `tab` and `tabpanel`, linked together. `label` names the bar, and `countLabel` makes a reader say "3 alerts" instead of the bare number.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Inactive panels">
+
+An inactive panel is unmounted and loses its internal state. With `keepMounted`, every panel stays mounted and the inactive ones are hidden.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Shared data">
+
+`shared` passes a value to every panel. A `TabPanel` receives it when its content is a function, and the `useTabsShared` hook reads it from any descendant.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Overflow">
+
+When the tabs exceed the available width, the bar scrolls horizontally without showing a scrollbar. With `fitted`, the tabs take equal widths.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Organize the views of a page" example="tabs-basic">
+
+Give each `Tab` the `value` of its `TabPanel`. `icon`, `count` and `countLabel` enrich the trigger.
+
+</UseCase>
+
+<UseCase title="Show a chart and its table" example="tabs-shared">
+
+Put the dataset in `shared` and read it in each panel. Both views then stay aligned on the same source. The function form requires a client component.
+
+</UseCase>
+
+<UseCase title="Drive the active tab from the page" example="tabs-controlled">
+
+Pass `value` and `onChange` when the rest of the interface depends on the tab. `onChange` is called only when the tab changes.
+
+</UseCase>
+
+<UseCase title="Keep an input from one tab to the next" example="tabs-keep-mounted">
+
+Turn on `keepMounted` so that a form survives a tab change.
+
+</UseCase>
+
+<UseCase title="Signal an unavailable view" example="tabs-disabled">
+
+`disabled` keeps the tab visible but prevents selecting it.
+
+</UseCase>
+
+<UseCase title="Wait for the user's choice" example="tabs-no-default">
+
+Leave out `defaultValue` to show no panel on arrival. The bar stays reachable with the keyboard.
+
+</UseCase>
+
+<UseCase title="Host many tabs" example="tabs-overflow">
+
+Add as many tabs as needed. The bar scrolls when space runs out.
+
+</UseCase>
+
+## API
+
+### Tabs
+
+<PropsTable name="Tabs" />
+
+### TabList
+
+<PropsTable name="TabList" />
+
+### Tab
+
+<PropsTable name="Tab" />
+
+### TabPanels
+
+<PropsTable name="TabPanels" />
+
+### TabPanel
+
+<PropsTable name="TabPanel" />

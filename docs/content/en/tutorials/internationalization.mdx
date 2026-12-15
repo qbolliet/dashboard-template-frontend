@@ -1,0 +1,319 @@
+---
+title: Translate the interface and add a language
+description: Adds a language to the site and the documentation, then keeps the translations from drifting.
+order: 4
+---
+
+At the end of this tutorial, the site serves one more language, with its labels, its number and date formats, and the content of its manifest. You also know how to add a string to a component and a language to this documentation. The example adds Spanish (`es`).
+
+Each language is a URL segment: `/fr/…`, `/en/…`, `/es/…`. The language of a new visitor is derived from their browser, and the header's switcher lets them change it without leaving the page.
+
+## Two layers of labels
+
+A registry component can arrive in your project without a manifest, a provider or a dictionary. It must still work. The template therefore separates two layers, only one of which depends on the other.
+
+| Layer | Where | Role |
+|---|---|---|
+| Component | `DEFAULT_LABELS` constant of the component, `labels` prop | Carries the default labels, in English, and accepts a partial override. |
+| Application | `src/i18n/dictionaries/<locale>.js` | Gathers the labels of every component, sorted by namespace, and fills their `labels` prop. |
+
+The application fills the props of the components, never the reverse: no component imports `src/i18n/`. The language layout loads the dictionary once, with `getDictionary(locale)`, and passes it as props.
+
+The `mergeLabels` function merges the override onto the defaults. It ignores `null`, empty or blank values and unknown keys. An incomplete translation therefore produces the default text, never an empty `aria-label`. `getDictionary` applies the same rule at the scale of the dictionary, with the default language as base.
+
+<Callout tone="tip">
+No internationalization library is imposed. To use `next-intl` or `react-i18next`, fill the `labels` prop from that library: the components will not see the difference.
+</Callout>
+
+## Prerequisites
+
+- The repository is installed and `npm run dev` starts. See [Installation](/introduction/installation).
+- You know the [manifest](/tutorials/pages-from-json), `config/site.config.json`.
+
+## Add a language to the site
+
+<Steps>
+<Step title="Declare the language">
+
+Add its code to `site.locales`. The order matters: when a browser asks for `pt` without a region, the site picks the first declared variant (`pt-BR` before `pt-PT`).
+
+```json title="config/site.config.json"
+"locales": ["fr", "en", "es"],
+"defaultLocale": "fr"
+```
+
+The flag is derived from the code (`es` gives `ES`). Declare `site.localeCountries` only when the language and the country differ, as for `en` and `GB`.
+
+</Step>
+<Step title="Create the dictionary">
+
+Copy `src/i18n/dictionaries/en.js` to `es.js` and translate it. The file exports a default object. A missing or empty key falls back on the default language.
+
+```js title="src/i18n/dictionaries/es.js"
+const es = {
+  header: { skipToContent: 'Saltar al contenido' },
+  // …
+};
+
+export default es;
+```
+
+</Step>
+<Step title="Connect the dictionary">
+
+The import must stay literal: a path built from `locale` would ship every dictionary to every visitor.
+
+```js title="src/i18n/getDictionary.js"
+case 'es': {
+  const { default: es } = await import('./dictionaries/es');
+  return deepMerge(fr, es);
+}
+```
+
+</Step>
+<Step title="Declare the formats">
+
+Number, date and currency conventions are not translations. They live in `FORMATS` and drive `Intl` as well as d3. `check:i18n` reports a language of `site.locales` missing from this table.
+
+```js title="src/utils/locale/formats.js"
+es: {
+  intlLocale: 'es-ES', currency: 'EUR', percentSuffix: ' %',
+  dateMask: 'DD/MM/AAAA', dateOrder: 'DMY', firstDayOfWeek: 1,
+  d3Locale: 'es-ES', siPrefixBillion: 'G',
+},
+```
+
+</Step>
+<Step title="Install the d3 locales">
+
+Two tables map a language to its d3 definition. Add the import and the entry in each one.
+
+```js title="src/utils/locale/d3Locale.js"
+import esFormat from 'd3-format/locale/es-ES';
+import esTime from 'd3-time-format/locale/es-ES';
+// …
+'es-ES': { format: esFormat, time: esTime },
+```
+
+```js title="src/utils/format/formatValue.js"
+import esFormat from 'd3-format/locale/es-ES';
+// …
+es: { locale: formatLocale(esFormat), percent: esFormat.percent },
+```
+
+</Step>
+<Step title="Name the language">
+
+The switcher shows each language in its own language. Add `es` to `localeSwitcher.names` in **every** dictionary, or `check:i18n` reports an extra key.
+
+```js title="src/i18n/dictionaries/en.js"
+names: { fr: 'Français', en: 'English', es: 'Español' },
+```
+
+</Step>
+<Step title="List what is missing">
+
+```bash
+npm run check:i18n
+```
+
+The command lists the keys missing from `es.js` and the fields of the manifest that do not cover `es`. It is your task list. With `--strict`, which is also the setting of `npm run verify`, it fails instead of warning.
+
+</Step>
+<Step title="See the result">
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000/es`. The `lang` attribute of the page is `es`, the skip link is translated, and the header's switcher offers three languages. Routes, the search index and the Playwright suite are derived from `site.locales`: nothing else to declare.
+
+</Step>
+</Steps>
+
+## Translate the content of the manifest
+
+The content is not in the dictionaries. It lives in `config/`, and every text field there accepts two forms.
+
+| Form | Example | When to use it |
+|---|---|---|
+| String | `"name": "GDP"` | An acronym, a symbol (`=`, `≥`) or a proper name, the same everywhere. |
+| Object per language | `"name": { "fr": "PIB", "en": "GDP", "es": "PIB" }` | A text that changes from one language to another. |
+
+Three files are concerned: `config/site.config.json` (title, description, navigation tree, `keywords`, `source`), `config/content/home.json` (home page) and `config/filter/operations.json` (operator labels). A text missing in the requested language falls back on the default language.
+
+Never translate URL `path`s, the keys of `operations.json` (`EQ`, `BETWEEN`… are sent as they are to the API), the `value`s of connectors and image paths.
+
+```bash
+npm run validate:config
+npm run check:i18n
+```
+
+The first command checks the default language everywhere. The second reports a declared language forgotten somewhere.
+
+## Add a string to a component
+
+<Steps>
+<Step title="Declare the key and its English default">
+
+```jsx title="In the component"
+const DEFAULT_LABELS = {
+  clear: 'Clear the search',
+  export: 'Export the selection',
+};
+```
+
+Keep the defaults in a module constant, not in the default value of the prop. This is what allows the partial merge. Like the fallback conventions of `@/utils/locale/` (`FALLBACK_LOCALE`), they are in English: a component installed alone, without `labels` or `locale`, stays consistent.
+
+</Step>
+<Step title="Add the key to the French dictionary">
+
+```js title="src/i18n/dictionaries/fr.js"
+searchBar: {
+  clear: 'Effacer la recherche',
+  export: 'Exporter la sélection',
+},
+```
+
+</Step>
+<Step title="List the translations to do">
+
+```bash
+npm run check:i18n
+```
+
+The command answers for instance `en.js → searchBar.export: missing key`. Translate the key in each dictionary. `npm run verify` and the CI run `check:i18n --strict`: an oversight cannot be merged.
+
+</Step>
+</Steps>
+
+## Add a language to the documentation
+
+The documentation reads the same languages as the site, in `site.locales`. Declaring `es` for the site therefore also declares it for the documentation. Each page missing in Spanish then shows in French, with a "Not translated yet" banner. French, the default language, sets the structure: sections, pages and order.
+
+<Steps>
+<Step title="Translate the chrome">
+
+The texts of the documentation's interface (sidebar, table of contents, pagination, fallback banner, copy buttons) live in the `docs` namespace of the dictionary. Translate it in `es.js`.
+
+</Step>
+<Step title="Translate the section titles">
+
+Create one `_meta.json` per section in `docs/content/es/`. It carries the label of the section. The order comes from French.
+
+```json title="docs/content/es/tutorials/_meta.json"
+{ "title": "Tutoriales", "order": 6 }
+```
+
+</Step>
+<Step title="Translate the pages">
+
+A Spanish page has the same path and the same file name as its French original: `docs/content/es/tutorials/graphql-api.mdx`. Translate the `title` and the `description` of the frontmatter. The body contains no `# Title`, the page shows it from the frontmatter. Internal links are written without a language prefix.
+
+A translation without a French original is a build error. Add `draft: true` to the frontmatter of a page in progress: it stays served in French as long as the draft is not published.
+
+</Step>
+<Step title="Check the parity">
+
+```bash
+npm run build:docs-index -- --strict
+```
+
+The command lists the pages served as fallback and the dead internal links, anchors included. Without `--strict`, it warns. With it, it fails: this is the parity check.
+
+</Step>
+</Steps>
+
+The labels of the playgrounds (`docs/playgrounds/*.jsx`) accept a string or an object per language, resolved like the manifest's. The sources of the examples (`registry/examples/*.jsx`) are not translated: they are the files that the CLI installs. The documentation translates everything around them.
+
+The previews still speak the language of the page. Each example receives the language as props and passes it on to its components, as the site does:
+
+```jsx title="registry/examples/table-empty.jsx"
+const TableEmpty = ({ locale, dictionary } = {}) => (
+  <Table locale={locale} labels={dictionary?.table} data={[]} columnsMetadata={columnsMetadata} />
+);
+```
+
+- `dictionary` carries the namespaces of the components (`table`, `filter`, `chart`…). A filter example also receives `operationLabels`.
+- Date and number conventions come from `formatsFor(locale)` (`@/utils/locale/formats`).
+- Only the trimmings follow the language: labels, separators, dates, first day of the week. The content of the example (titles, data, navigation tree) stays as written.
+- Installed alone and rendered without props, the example keeps the English defaults of the components.
+
+A playground declares its language props in an `i18n` export, a function of `{ locale, dictionary, formats, operationLabels }`:
+
+```jsx title="docs/playgrounds/table.jsx"
+export const i18n = ({ locale, dictionary }) => ({ locale, labels: dictionary.table });
+```
+
+These props are injected into the preview and do not appear in the generated code, which shows only the props explored by the controls.
+
+## What stays monolingual
+
+| Element | Why |
+|---|---|
+| Content of the registry examples | They are the files installed as they are in your project. Only the labels and formats of their components follow the language of the page. |
+| Demo datasets (`src/features/chart/sources/demoData.js`) | They are sample data, not interface. They serve only the playgrounds and the examples, and `npm run eject` deletes them. |
+| Column labels | They come from the API (`Metadata.label`) and keep the language the API returns. |
+
+`<html lang>` is written by the root layout, which sits above the `[locale]` segment and cannot read the language. Three mechanisms make it right anyway. The language layout sets `lang` on its own root (WCAG 3.1.2), an inline script corrects `<html lang>` before the first render, and `LocaleProvider` keeps it up to date during client navigations.
+
+## Going further
+
+### Format numbers and dates
+
+`1 234,5` versus `1,234.5`, `31/12/2026` versus `12/31/2026`, a week that starts on Monday or on Sunday: these conventions live in `src/utils/locale/formats.js`. `d3-format` and `d3-time-format` have their own notion of locale, which is `en-US` by default. A chart axis would otherwise show `1,234.5` next to a table formatted `1 234,5`.
+
+To avoid it, never write `import { format } from 'd3-format'`. Go through `d3LocaleFor(locale)`, which returns formatters bound to a language without touching d3's global state. This guarantee matters at build time, where the pages of every language render in the same Node process.
+
+Application code imports `d3LocaleFor` and `intlLocaleFor` from `src/i18n/`, where an unknown language falls back on `site.defaultLocale`. A component installable from the registry imports them from `@/utils/locale/`, which does not read the site's configuration: it receives the language as the `locale` prop and falls back on English without it (`FALLBACK_LOCALE`).
+
+### Pick a visitor's language
+
+The reference deployment is a static export: Next refuses a `middleware.ts` and no server reads `Accept-Language`. The `/` entry point is therefore a page that chooses in the browser, in this order:
+
+1. the choice stored in `localStorage`, which takes precedence over everything else;
+2. `navigator.languages`, the system preferences;
+3. `site.defaultLocale`.
+
+`localStorage` stores only a preference, read only by `/`. It never decides what is rendered: each (language, page) pair is a file written by `generateStaticParams`. A `<noscript>` lists the languages in plain text for visitors without JavaScript.
+
+### Write a dynamic label
+
+The dictionary crosses the boundary between Server Components and client components. A function does not cross it, so a dynamic label is a template with named holes.
+
+```js title="src/i18n/dictionaries/en.js"
+sortBy: 'Sort by {column}',
+```
+
+```js title="In a component"
+interpolate(labels.sortBy, { column })
+```
+
+The holes are named because word order varies from one language to another. When a hole carries markup, a `<code>` or a link, use `interpolateNodes`: the sentence stays whole in the dictionary. For plurals, `pluralize` reads the rules of `Intl.PluralRules`.
+
+```js title="src/i18n/dictionaries/en.js"
+rowCount: { one: '{count} row', other: '{count} rows' },
+```
+
+### Serve a single language
+
+For an English-only site, reduce `site.locales`.
+
+```json title="config/site.config.json"
+"locales": ["en"],
+"defaultLocale": "en"
+```
+
+Run `npm run validate:config` then `npm run dev`. The interface reads `en.js`, formats follow `en-US` and the URL is `/en/…`. The reference of `check:i18n` is the default language: it is now `en.js`. Delete `fr.js` and its branch of `getDictionary.js` only if you never plan to go back to it.
+
+<CardLinks>
+<CardLink href="/features/language-switcher" title="LanguageSwitcher">
+Describes the header's language switcher.
+</CardLink>
+<CardLink href="/tutorials/pages-from-json" title="Add pages from the JSON manifest">
+Describes the translatable fields of the manifest.
+</CardLink>
+<CardLink href="/tutorials/search-bar" title="Configure the search bar">
+Explains the search indexes, one per language.
+</CardLink>
+</CardLinks>

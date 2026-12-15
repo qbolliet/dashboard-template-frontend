@@ -1,0 +1,260 @@
+---
+title: Project structure
+description: Shows where to put each file of src/ and in which direction the folders may import each other.
+order: 3
+---
+
+This page tells you where to put a new file and which imports it may contain. `src/` is
+organized in layers. Each layer imports only the layers more elementary than itself. This
+rule lets the registry install a component alone, without dragging a whole feature along.
+
+You do not need this organization to use the template. It helps you when you add your own
+component, or when an import looks suspicious.
+
+## The five layers
+
+```
+src/
+├── styles/       ← style primitives          : the tokens, no logic
+├── components/   ← interface primitives      : atomic, no business ties
+├── hooks/        ← shared hooks              : behavior, no UI
+├── utils/        ← shared pure functions     : neither React nor UI
+└── features/     ← feature modules           : assemble the previous layers
+```
+
+| Layer | Content | Subfolders |
+|---|---|---|
+| `styles/` | Global CSS foundations: colors, type scale, spacing, radii, shadows, z-index, breakpoints | `globals/primitives/`, `globals/tokens/`, `globals/typography.scss`, `utils/breakpoints.scss` |
+| `components/` | Interface primitives reusable everywhere, not tied to a feature | `common/` (accessibility), `icons/`, `ui/`, `filter/`, `legend/`, `toolbar/`, `tooltip/` |
+| `hooks/` | Generic React hooks, without UI, grouped by subject | `accessibility/`, `cssLength/`, `debounce/`, `fieldMetadata/`, `fieldStats/`, `floating/`, `layoutEffect/` |
+| `utils/` | Pure functions, without React or UI, grouped by subject | `accessibility/`, `clipboard/`, `encoding/`, `format/`, `highlight/`, `html/`, `i18n/`, `math/`, `navigation/`, `text/`, `url/` |
+| `features/` | Self-contained modules, directly usable in a page | `chart/`, `docs/`, `filter/`, `footer/`, `globe/`, `header/`, `i18n/`, `table/`, `theme/` |
+
+You override the `styles/` layer to adapt the template to your brand (see
+[Customize the theme](/design-system/customization)). Each component lives in its own
+folder, with its `.jsx`, its `.scss` and its token files.
+
+### Structure of a feature
+
+All features follow the same internal structure:
+
+```
+src/features/[feature]/
+├── components/[Component]/   # components specific to the feature
+│   ├── [Component].jsx
+│   ├── [Component].scss
+│   ├── _tokens.scss          # dimensions and spacing of the component
+│   └── _colors.scss          # colors of the component
+├── hooks/                    # hooks specific to the feature
+├── providers/                # React contexts, if needed
+├── utils/                    # pure functions specific to the feature
+├── sources/                  # data access (SWR hooks on the API client)
+├── _tokens.scss              # tokens shared by the feature's components
+└── _colors.scss              # colors shared by the feature's components
+```
+
+Two folders play a special role.
+
+- **`sources/`** is the only folder of a feature that queries the API. Each file exposes
+  an SWR hook there, which builds its cache key and unwraps the GraphQL response.
+  Components receive the data as the API returns it, in camelCase.
+- **`_tokens.scss` and `_colors.scss` at the root** form level 3 of the token cascade.
+  They carry only what several components of the feature share.
+
+## Folders outside the layers
+
+Five folders of `src/` stay outside this hierarchy.
+
+| Folder | Role |
+|---|---|
+| `lib/` | Cross-cutting infrastructure. `lib/api/` holds the GraphQL client, its two transports (`graphql` for the real API, `mock` for the fixtures), the query documents and the fixtures. The documents are validated against `scripts/schema.graphql` (see [Connect the dashboard to its GraphQL API](/tutorials/graphql-api)). |
+| `page-templates/` | Page templates, one per node type of the manifest (`home`, `indicator`, `indicator_group`, `content`). A template receives the resolved node as props and assembles features and components, without state of its own. |
+| `config/` | The `pageTypes.js` registry, which maps each node type to its template. The `config/` folder at the root of the repository holds the manifest and its JSON files. |
+| `i18n/` | Served languages, label dictionaries and format conventions. This layer fills the `labels` props of the components, which never import it. |
+| `app/` | Routes and layouts of the Next App Router. The site's pages are generated from the manifest (see [Add pages from the JSON manifest](/tutorials/pages-from-json)). |
+
+## Direction of dependencies
+
+Imports always go from the composed to the elementary. An arrow `A → B` reads "A may
+import B".
+
+```
+app/  →  page-templates/  →  features/  →  components/  →  hooks/  →  utils/
+
+lib/     : called for data by every layer, except utils/
+styles/  : imported with @use by every layer
+```
+
+A page template assembles features, components, hooks and utilities. A feature assembles
+components, hooks and utilities. A component consumes only the shared hooks and
+utilities. `utils/` depends on nothing, which makes it testable outside the bundler.
+
+Any layer that loads data calls `lib/api/`, through an SWR hook. This is the case of the
+`sources/` of a feature, but also of `SelectMenu` or `useFieldStats`.
+
+Four rules follow:
+
+- **`components/` never imports `features/` or `page-templates/`.** A component that
+  imports a feature drags it along, and the registry can no longer distribute it alone.
+  If a component needs feature code, move that code to `hooks/` or `utils/`.
+- **A feature never reaches into a component's internals.** It consumes its props and its
+  export. If it needs something else, the component must expose it.
+- **`lib/` imports neither `features/` nor `components/`.** The API client knows neither
+  chart nor table.
+- **Every import between folders goes through `@/`.** Relative imports only link files of
+  the same component (`./Chart.scss`). A file installed by the registry lands at a
+  different depth, and a `../../` path would point nowhere there.
+
+## When to promote a hook or a utility
+
+A hook or a function moves up to `src/hooks/` or `src/utils/` as soon as a second
+consumer, unrelated to the first, needs it.
+
+- **Unrelated.** Two components of the same feature share a hook in
+  `features/[feature]/hooks/`. The hook becomes shared only if a consumer outside the
+  feature uses it.
+- **From the second one.** Waiting for a third consumer gives the second time to copy the
+  code, and the two copies time to diverge.
+- **Both ways.** A shared utility that serves only one place any more moves back down next
+  to it.
+
+The same rule applies to tokens. A token lives at the level where it is shared: a
+variable used by a single component goes down to level 4.
+
+<Callout tone="warning">
+The build scripts load `src/utils/navigation/` and `src/utils/format/` outside the Next bundler. A file added to these folders must import neither an npm package nor an `@/` path.
+</Callout>
+
+## Complete example
+
+This example shows the time elapsed since the last data refresh ("3 minutes ago"). It
+touches four layers.
+
+<Steps>
+<Step title="The pure function, in utils/">
+
+The function uses neither React nor UI, and two unrelated consumers need it. It therefore
+goes into the `utils/format/` folder.
+
+```js
+// src/utils/format/formatRelativeTime.js
+
+// Unit thresholds, from the finest to the coarsest. `Intl.RelativeTimeFormat`
+// picks the wording and the language: this only selects the unit.
+const THRESHOLDS = [
+    { unit: 'second', ms: 1000, max: 60 },
+    { unit: 'minute', ms: 60_000, max: 60 },
+    { unit: 'hour', ms: 3_600_000, max: 24 },
+    { unit: 'day', ms: 86_400_000, max: Infinity },
+];
+
+/**
+ * Formats a past timestamp as a relative delay ("3 minutes ago").
+ *
+ * @param {string|number|Date} timestamp - The past instant, ISO string or epoch.
+ * @param {string} [locale='en'] - BCP 47 locale.
+ * @param {Date} [now=new Date()] - Reference instant. Injected rather than read
+ *   inside, so the function stays pure and testable.
+ * @returns {string} The formatted delay, or an empty string on an invalid input.
+ */
+export const formatRelativeTime = (timestamp, locale = 'en', now = new Date()) => {
+    const elapsed = now.getTime() - new Date(timestamp).getTime();
+
+    if (Number.isNaN(elapsed)) return '';
+
+    const { unit, ms } = THRESHOLDS.find(({ ms: step, max }) => elapsed / step < max)
+        ?? THRESHOLDS.at(-1);
+
+    return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+        .format(-Math.round(elapsed / ms), unit);
+};
+```
+
+</Step>
+<Step title="The hook, in hooks/">
+
+The hook refreshes the label every 30 seconds. It carries behavior without UI, and it
+imports `utils/`.
+
+```js
+// src/hooks/time/useRelativeTime.js
+'use client';
+
+import { useEffect, useState } from 'react';
+import { formatRelativeTime } from '@/utils/format/formatRelativeTime';
+
+/**
+ * Keeps a relative-time label up to date.
+ *
+ * @param {string|number|Date} timestamp - The instant to describe.
+ * @param {string} [locale='en'] - BCP 47 locale.
+ * @returns {string} The label, refreshed every 30 seconds.
+ */
+export const useRelativeTime = (timestamp, locale = 'en') => {
+    const [label, setLabel] = useState(() => formatRelativeTime(timestamp, locale));
+
+    useEffect(() => {
+        // `setLabel` is stable and `formatRelativeTime` is pure: the only real
+        // dependencies are the timestamp and the language.
+        const tick = () => setLabel(formatRelativeTime(timestamp, locale));
+
+        tick();
+        const id = setInterval(tick, 30_000);
+
+        return () => clearInterval(id);
+    }, [timestamp, locale]);
+
+    return label;
+};
+```
+
+</Step>
+<Step title="The rendering, in components/">
+
+The component imports only `hooks/`. The registry can therefore install it alone.
+
+```jsx
+// src/components/common/RelativeTime/RelativeTime.jsx
+'use client';
+
+import { useRelativeTime } from '@/hooks/time/useRelativeTime';
+
+/**
+ * Renders a past instant as a self-refreshing relative delay.
+ *
+ * The exact instant stays in the `dateTime` attribute for screen readers and crawlers.
+ *
+ * @param {Object} props - Component props.
+ * @param {string} props.value - The instant, as an ISO 8601 string.
+ * @param {string} [props.locale='en'] - BCP 47 locale.
+ * @returns {JSX.Element} The rendered `<time>` element.
+ */
+const RelativeTime = ({ value, locale = 'en' }) => {
+    const label = useRelativeTime(value, locale);
+
+    return <time dateTime={value}>{label}</time>;
+};
+
+export default RelativeTime;
+```
+
+</Step>
+<Step title="The assembly, in features/">
+
+Only the feature knows where the timestamp comes from: `metadata.generatedAt`, returned by
+`getFactTableWithMetadata`.
+
+```jsx
+// in a component of src/features/table/
+import RelativeTime from '@/components/common/RelativeTime/RelativeTime';
+
+<p className="table-footer__freshness">
+  {labels.updated} <RelativeTime value={metadata.generatedAt} locale={locale} />
+</p>
+```
+
+</Step>
+</Steps>
+
+Imports follow the direction `features/` → `components/` → `hooks/` → `utils/`. None goes
+back up, and `RelativeTime` can be distributed without the table or the API client.

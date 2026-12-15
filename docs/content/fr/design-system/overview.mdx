@@ -11,7 +11,14 @@ l'apparence sans toucher au code des composants.
 
 ## Quatre niveaux de tokens
 
-<TokenCascade />
+<TokenCascade
+  labels={{ diagram: 'Les quatre niveaux de la cascade de tokens', level: 'Niveau {level} — ' }}
+  levels={[
+    { title: 'Primitives', note: 'Triplets HSL bruts. Aucun var(), aucun alias. C’est la palette, et rien d’autre.' },
+    { title: 'Tokens sémantiques', note: 'Des rôles, pas des couleurs : « le texte principal », « la surface ». Plus les échelles de taille, d’espacement, de rayon, d’ombre et de z-index.' },
+    { title: 'Tokens de feature', note: 'Préfixe --[feature]-*. Mutualisé entre les composants d’une même feature : un token de ce niveau a toujours au moins deux consommateurs.' },
+    { title: 'Tokens de composant', note: 'Préfixe --[composant]-*. Sa valeur par défaut est le token de feature dont il dérive. C’est ce qui rend le composant ajustable seul, sans déplacer toute la feature.' },
+  ]} />
 
 Chaque niveau consomme le précédent. Un token de composant dérive d'un token de feature,
 qui dérive d'un rôle sémantique, qui dérive d'une primitive. Surcharger un maillon déplace

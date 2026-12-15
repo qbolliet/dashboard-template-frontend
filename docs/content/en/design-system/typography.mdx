@@ -1,0 +1,88 @@
+---
+title: Typography
+description: Presents the template's typeface, the size scale, the weights and the line heights.
+order: 3
+---
+
+This page shows the template's typeface and the tokens that set the text. Sizes and line
+heights are read from `src/styles/globals/typography.scss` at build time. Contrast of size
+and weight carries the hierarchy, never color alone.
+
+## Typeface
+
+The template shows **Inter** by default. Components name no typeface: they inherit the
+site's. The documentation adds **JetBrains Mono** for its code and its token values, and
+only for them.
+
+<FontFamilies
+  families={[
+    { name: 'Inter', category: 'Sans-serif · interface', token: '--font-sans', weights: [400, 500, 600, 700], sample: 'The quick brown fox jumps over the lazy dog while zebras quietly vex.' },
+    { name: 'JetBrains Mono', category: 'Monospace · docs code', token: '--docs-font-mono', weights: [400, 500], sample: 'const gdp = 2938.27; // in billions of euros', mono: true },
+  ]} />
+
+<Callout tone="info" title="An inherited typeface, aligned figures">
+`typography.scss` declares no family, so as never to replace the typeface of a site that installs the components. Figures align through `font-variant-numeric: tabular-nums`, without a monospaced typeface.
+</Callout>
+
+To change the typeface, edit `--font-sans` in `src/app/globals.scss` and its loading in
+`src/app/layout.tsx`. These two files are not distributed by the registry.
+
+## Size scale
+
+The scale has ten steps in `rem`, anchored on `1rem = 16px`. The `xs` to `base` steps
+cover most of the interface. The `3xl` to `6xl` steps serve headings and highlighted
+values.
+
+<TypeScale
+  labels={{ token: 'Step', value: 'Value', preview: 'Preview and usage' }}
+  sample="Economic indicator"
+  usage={{
+    xs: 'Captions, badges, metadata',
+    sm: 'Secondary text, controls, buttons',
+    base: 'Body text',
+    lg: 'Ledes, subtitles',
+    xl: 'Card and section headings',
+    '2xl': 'Section headings of the home page',
+    '3xl': 'Compact value of an indicator',
+    '4xl': 'Page titles, hero title',
+    '5xl': 'Value of an indicator',
+    '6xl': 'Code of the error page',
+  }} />
+
+## Weights
+
+Four weights are enough. They are not tokens: components write the numeric value, and the
+variable font provides them all.
+
+<FontWeights
+  weights={[
+    { value: 400, name: 'Regular', usage: 'Body text' },
+    { value: 500, name: 'Medium', usage: 'Labels, navigation' },
+    { value: 600, name: 'Semibold', usage: 'Headings' },
+    { value: 700, name: 'Bold', usage: 'Strong emphasis, rare' },
+  ]} />
+
+## Line heights
+
+The line height follows the function of the text. Tighten it for headings and loosen it
+for long reading.
+
+<LineHeights
+  samples={{
+    tight: 'Headings and large text. A tight line height gives weight to headings.',
+    normal: 'Default setting of the interface. It suits the labels and short paragraphs of most components.',
+    relaxed: 'Continuous reading: descriptions, content pages, documentation prose. The space between lines guides the eye from one line to the next.',
+  }} />
+
+## Example in context
+
+The following block reproduces the header of an indicator page. Each level takes a step of
+the scale: `xs` for the eyebrow, `5xl` for the title, `lg` for the lede, `xl` for the
+subheading and `base` for the body.
+
+<TypeInContext
+  eyebrow="National accounts · France"
+  title="Gross domestic product"
+  lede="Quarterly change in GDP volume, adjusted for seasonal and calendar effects. Values are expressed in billions of euros."
+  heading="Methodology"
+  body="The figures use the second published estimate, consolidated three months after the end of the quarter. Later revisions apply to the whole series." />

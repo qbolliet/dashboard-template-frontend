@@ -1,0 +1,111 @@
+---
+title: CriterionMenu
+description: Takes a filter criterion in three rows, the variable, the operation and the value. The input field adapts to the type of the chosen column.
+order: 3
+registryItem: filter
+---
+
+## Preview
+
+<ComponentPlayground name="criterion-menu" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Input adapted to the type">
+
+A categorical column opens a menu of values, a number a numeric field, a date a date picker. The other columns get a text field.
+
+</Behavior>
+<Behavior icon="ResetIcon" title="Cascading reset">
+
+Changing the variable resets the operation and the value. Changing the operation resets the value. The operation stays disabled as long as no variable is chosen.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Validation">
+
+With `validate`, the card signals whether the criterion is valid. Add `footer` to spell it out under the card.
+
+</Behavior>
+<Behavior icon="TooltipIcon" title="Compact rows">
+
+The three rows have no visible label by default, and a tooltip describes them. `showLabels` shows the labels. With or without them, the Variable, Operation and Value menus carry the label of their row as accessible name.
+
+</Behavior>
+<Behavior icon="BracketLeftIcon" title="Parenthesis buttons">
+
+With `parentheses`, two buttons frame the card. They fill in `bracketLeft` and `bracketRight` in the criterion.
+
+</Behavior>
+<Behavior icon="CrossIcon" title="Removal">
+
+A cross appears as soon as you pass `onRemove`. The card reports the click to you, and you remove it.
+
+</Behavior>
+</Behaviors>
+
+### Operations by column type
+
+A card offers the operations that the API accepts on the column and that its field can take.
+
+| Column | Input field | Operations |
+|---|---|---|
+| Categorical | menu of values | `IN`, `NOT_IN`, `EQ` |
+| Number (`INTEGER`, `NUMBER`) | numeric field, with a slider if `showSlider` | `EQ`, `GT`, `GTE`, `LT`, `LTE`, `BETWEEN` |
+| Date (`DATE`, `TIMESTAMP`) | date picker, with a slider if `showSlider` | `EQ`, `BEFORE`, `AFTER`, `BETWEEN` |
+| Text (`TEXT`) | text field | `EQ`, `CONTAINS`, `STARTS` |
+| Boolean (`BOOLEAN`) | text field | `EQ` |
+| Other (`OTHER`) | text field | none |
+
+The operation sets the shape of `value`: an array for `IN` and `NOT_IN`, a single value most of the time. For `BETWEEN`, a number takes the shape `{ min, max }` and a date that of a `start → end` string.
+
+## Usage
+
+<UseCase title="Filter a numeric column" example="criterion-menu-basic">
+
+Keep the criterion in a state and pass `setCriterion` to `onChange`. The `variables` list is narrowed here to the numeric columns.
+
+</UseCase>
+
+<UseCase title="Fix the filtered column" example="criterion-menu-locked">
+
+`lockedVariable` disables the choice of the variable. The reader still sets the operation and the value.
+
+</UseCase>
+
+<UseCase title="Mark the bounds of a group" example="criterion-menu-brackets">
+
+`parentheses` adds the two buttons around the card. The block under the card shows what each click changes in the criterion.
+
+</UseCase>
+
+## API
+
+### Expected data
+
+The component is controlled: pass the current criterion to `criterion`, and `onChange` sends you back the complete object. The returned criterion carries the column's `typeFamily` and `isCategorical`, read from `variables`: an initial criterion can be limited to `variable`, `operation` and `value`. `useVariableMetadata` reads the catalog's schema, and `metadataToVariables` puts it in the shape of `variables`. Also pass its `loading` and its `error` to `variablesLoading` and `variablesError`: the variable menu then shows "Loading…" or an error message, rather than an empty list.
+
+```jsx
+const [criterion, setCriterion] = useState({
+  variable: null,
+  operation: null,
+  value: null,
+});
+const { fields, loading, error } = useVariableMetadata();
+
+<CriterionMenu
+  criterion={criterion}
+  onChange={setCriterion}
+  variables={metadataToVariables(fields)}
+  variablesLoading={loading}
+  variablesError={error}
+  operationLabels={resolveOperationLabels(operations, 'en', 'en')} />
+```
+
+The operation labels come from `config/filter/operations.json`, keyed by value of the API's `FilterOperation` enum. A label is a string, or a `{ fr, en }` object that `resolveOperationLabels` resolves. An operation that `operationLabels` does not name takes its default label (`DEFAULT_OPERATION_LABELS`, in `filterTypes.js`): installed alone, without this file, the menu shows words and not enum values.
+
+The menu of values is a [SelectMenu](/components/select-menu), and the numeric or date field a [ConstraintField](/components/constraint-field). Their pages describe how options and bounds load. The `labels` prop is passed on to them: add their keys in the same object to translate them. To combine several criteria, use [MultiCriterionMenu](/features/multi-criterion-menu).
+
+### Props
+
+<PropsTable name="CriterionMenu" />

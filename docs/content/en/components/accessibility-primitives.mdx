@@ -1,0 +1,65 @@
+---
+title: Accessibility primitives
+description: Helps people who use a keyboard or a screen reader, with a skip link, visually hidden text and named icons.
+order: 13
+registryItem: skip-link
+---
+
+## Preview
+
+<ComponentPlayground name="skip-link" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="ExpandIcon" title="Skip link">
+
+`SkipLink` is a link that leads straight to the main content. It stays off screen and appears at the top left when it receives focus.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Moving the focus">
+
+On activation, `SkipLink` sends the focus to the target and adds `tabindex="-1"` to it when needed. An `onClick` prop is called first. It cancels the focus move when it calls `event.preventDefault()`.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Hidden text">
+
+`VisuallyHidden` takes its content off screen and leaves it to screen readers. Content that receives focus becomes visible again.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Named or decorative icon">
+
+`AccessibleIcon` adds `label` as hidden text, or hides the icon with `decorative`. Without either, it writes a warning in the console.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Complete a repeated link" example="visually-hidden-basic">
+
+Add the missing context in a `VisuallyHidden`. Each link then makes sense outside its row.
+
+</UseCase>
+
+<UseCase title="Name an icon-only button" example="accessible-icon-basic">
+
+Pass `label` when the icon is the only content, and `decorative` when visible text repeats it.
+
+</UseCase>
+
+## API
+
+The `skip-link`, `visually-hidden` and `accessible-icon` items install separately, and the third also installs the second. The template's [Header](/features/header) already renders a `SkipLink` to `#main-content`. A `className` prop passed to `VisuallyHidden` is added to the class that hides the content.
+
+### SkipLink
+
+<PropsTable name="SkipLink" />
+
+### VisuallyHidden
+
+<PropsTable name="VisuallyHidden" />
+
+### AccessibleIcon
+
+<PropsTable name="AccessibleIcon" />

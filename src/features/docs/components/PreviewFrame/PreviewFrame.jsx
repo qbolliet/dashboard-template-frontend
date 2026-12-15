@@ -78,6 +78,9 @@ const PreviewFrameSurface = ({ children, label, padded, style }) => {
     const { theme, toggleTheme } = useTheme();
     const { labels } = useDocsLocale();
     const next = theme === 'dark' ? 'light' : 'dark';
+    // Noms des deux thèmes dans la langue de la page ; `theme` reste la valeur brute
+    // de data-theme.
+    const themeNames = { theme: labels.frame[theme], next: labels.frame[next] };
 
     return (
         <PreviewThemeContext.Provider value={theme}>
@@ -93,8 +96,8 @@ const PreviewFrameSurface = ({ children, label, padded, style }) => {
                     className="doc-preview-frame__theme"
                     onClick={toggleTheme}
                     aria-pressed={theme === 'dark'}
-                    title={interpolate(labels.frame.themeTitle, { next })}
-                    aria-label={interpolate(labels.frame.theme, { theme, next })}>
+                    title={interpolate(labels.frame.themeTitle, themeNames)}
+                    aria-label={interpolate(labels.frame.theme, themeNames)}>
                     <SunMoonIcon width={18} height={18} />
                 </button>
 

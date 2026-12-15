@@ -1,0 +1,114 @@
+---
+title: Accessibility
+description: Lists the template's accessibility guarantees and how to keep them in a new component.
+order: 6
+---
+
+The template can be browsed with the keyboard, read with a screen reader and stays legible
+in both themes. Shared hooks and utilities carry these guarantees, and end-to-end tests
+check the contrasts. Reuse them in your components rather than rewriting the same logic.
+
+## Guarantees
+
+<Behaviors>
+<Behavior icon="ExpandIcon" title="Skip link">
+
+Each page starts with a `SkipLink` to `#main-content`. It appears on the first `Tab` and leads straight to the content, without going through the navigation.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Visible focus">
+
+Each interactive control draws an outline when it receives keyboard focus. Its color comes from the `--color-focus` role, which follows the theme.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Contained focus">
+
+A modal surface, such as the mobile sidebar or the calendar of a date field, traps the focus with `useFocusTrap`. On close, the focus goes back to the button that opened it.
+
+</Behavior>
+<Behavior icon="BellIcon" title="Announcements">
+
+Changes that do not move the focus are announced to screen readers: sidebar opening, table export, input error. `useAriaAnnounce` writes into a `polite` or `assertive` region.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Checked contrasts">
+
+Each visible text reaches the WCAG AA level, in light as in dark: 4.5:1, or 3:1 for large text. An e2e test measures it on the documentation and on the site.
+
+</Behavior>
+<Behavior icon="ResetIcon" title="Reduced motion">
+
+With `prefers-reduced-motion`, CSS animations and transitions last 0.01 ms. The globe also stops its automatic rotation.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Language of passages">
+
+`<html>` carries the language of the URL from the first paint. A passage in another language, such as the name of a language in the switcher, carries its own `lang`.
+
+</Behavior>
+</Behaviors>
+
+## ARIA conventions
+
+The components follow the patterns of the [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/).
+Always prefer a native HTML element (`<button>`, `<nav>`, `<a>`) to an ARIA role.
+
+| Pattern | Where | Key attributes |
+|---|---|---|
+| Combobox and listbox | `SelectMenu` | `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant` |
+| Tabs | `Tabs` | `role="tab"`, `aria-selected`, roving tabindex |
+| Navigation | `Header` | `aria-expanded` on groups, `aria-current="page"` on the active page |
+| Column sort | `Table` | `aria-sort` on the sortable header |
+| Live region | `AriaAnnouncer` | `role="status"` (`polite`), `role="alert"` (`assertive`) |
+
+The icons of `src/components/icons` carry `aria-hidden="true"`. Name the button around them
+with `aria-label`, or use [`AccessibleIcon`](/components/accessibility-primitives). Text
+meant only for screen readers goes through `VisuallyHidden`.
+
+## Keyboard navigation
+
+| Keys | Effect |
+|---|---|
+| `Tab`, `Shift` + `Tab` | Move from one control to the next, in document order. |
+| Arrows | Move the selection in a list of options, tabs or a calendar. |
+| `Home`, `End` | Go to the first or the last tab, or to the start or the end of the week in a calendar. |
+| `Enter`, `Space` | Activate the focused button, option or tab. |
+| `Escape` | Close the open menu, tooltip or panel. |
+
+`useKeyboardNavigation` handles the arrows, `Home`, `End` and type-ahead search in a list.
+It tracks an index without moving the focus, which suits a listbox driven by
+`aria-activedescendant`.
+
+## Check a new component
+
+<Steps>
+<Step title="Go through it with the keyboard">
+
+Reach each control with `Tab` and activate it with `Enter` or `Space`. Close a menu with `Escape`. The focus outline must stay visible at each step.
+
+</Step>
+<Step title="Name each control">
+
+Inspect the accessibility tree in the browser tools. Each button, field and active icon must carry a name there.
+
+</Step>
+<Step title="Announce the changes">
+
+If an action changes the page without moving the focus, announce its result with `useAriaAnnounce`.
+
+</Step>
+<Step title="Respect reduced motion">
+
+Turn on "Reduce motion" in the system. An animation started in JavaScript must then stop or shorten: read `prefersReducedMotion()` or `useReducedMotion()`.
+
+</Step>
+<Step title="Measure the contrasts">
+
+Add the page that shows the component to `e2e/docs/a11y-contrast.spec.ts`, then run `npm run test:e2e`. The test fails on any text below the threshold, in either theme.
+
+</Step>
+</Steps>
+
+<Callout tone="info">
+The contrast test skips texts set on an image or a `<canvas>`, because no ancestor describes their background. Check these cases by eye, in both themes.
+</Callout>

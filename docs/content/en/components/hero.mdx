@@ -1,0 +1,70 @@
+---
+title: Hero
+description: Opens a page with a large title, a tagline and an action button, over an optional illustrated background.
+order: 9
+registryItem: hero
+---
+
+## Preview
+
+<ComponentPlayground name="hero" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="ExpandIcon" title="Height of the window">
+
+The hero takes almost the whole height of the window. Set the `--hero-min-height` CSS property on a parent to make it shorter.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Page title">
+
+`Hero` shows `title` in an `h1`, in capitals. Put a single hero on a page, with no other level 1 heading.
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Action button">
+
+`ctaButton` takes a `{ text, link }` object, required. The hero renders it with [`LargeButton`](/components/link-cards).
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Background image">
+
+`backgroundImage` names a file in `public/`, shown faded behind the text. The component adds the deployment base path.
+
+</Behavior>
+<Behavior icon="CompressIcon" title="Small screens">
+
+The text and the button sit side by side on a large screen. They stack and center on tablets and phones.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Animated entrance">
+
+The text comes in from the left and the button from the right. The system preference for reduced motion removes this movement.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Server rendering">
+
+`Hero` uses no hook and renders from a Server Component.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Welcome the visitor" example="hero-basic">
+
+On a home page, pair `backgroundImage` with a button that leads to the most visited indicator.
+
+</UseCase>
+
+<UseCase title="Open a section" example="hero-section">
+
+Leave out `backgroundImage` and lower `--hero-min-height`. The content of the section then stays visible on arrival.
+
+</UseCase>
+
+## API
+
+The `hero` item also installs `large-button`. A `style` prop replaces the component's style, and so removes the background image.
+
+<PropsTable name="Hero" />

@@ -1,0 +1,144 @@
+---
+title: Chart
+description: Draws a chart whose type is derived from the variables passed to x, y, z and hue. Connect it to raw rows or to aggregates computed by the API.
+order: 1
+registryItem: chart
+---
+
+## Preview
+
+<ComponentPlayground name="chart" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="ChartIcon" title="Plot derived from the types">
+
+Each column is a date, a number or a category, and their combination picks the plot (table below). `categorical-x` and `categorical-y` force an axis to be categorical, for instance for a year read as a label.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Series channels">
+
+`hue` accepts up to three columns: the first gives the color, the second the line style, the third the marker. Each channel has its legend, and hovering an entry fades the other series.
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Value axis and zero">
+
+By default, bars start from 0 and a line follows the range of its data. `zeroBaseline` always includes 0 (`true`) or also fits the bars to the data (`false`). Stacks always start from 0 so as not to distort the reading of shares.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Zoom">
+
+The brush of the minimaps selects a window of the main axis, and the wheel zooms when the `F.zoom()` tool is active. The value axis refits to the visible rows (`fitOnZoom`), and the reset goes back to the full view.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Third dimension">
+
+A numeric `z` colors a heatmap, a violin or a 2D density. With `zMark="bubble"`, `z` reads as size: the area of each bubble is proportional to it, and a size legend is added.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Formats taken from the metadata">
+
+With `fields`, the type of each column comes from its `typeFamily` instead of being guessed from the values: a code such as `'01012100'` stays a category. The `displayFormat` and the `unit` of a measure format its axis and its tooltip, unless `format` imposes something else.
+
+</Behavior>
+<Behavior icon="TableIcon" title="Aggregation">
+
+On raw rows, each bar or heatmap cell sums up its rows with the measure's `defaultAggregation`, otherwise their mean. With `aggregate`, the chart plots the values computed by the API as they are.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Toolbar">
+
+Hover the chart to show the tooltips, the nearest-point hover, the SVG or PNG export and the expansion. `toolbar` adds analysis tools there, shown only if the plot accepts them: confidence intervals, projection, base 100, zoom, minimaps.
+
+</Behavior>
+</Behaviors>
+
+The following table gives the plot chosen for each combination of types. A `z` that is not numeric throws an error.
+
+| `x` | `y` | `z` | Plot |
+|---|---|---|---|
+| date or number | number | — | line, or scatter plot with `fill="none"` |
+| category | number or date | — | vertical bars |
+| number or date | category | — | horizontal bars |
+| category | category | number | heatmap |
+| category | number or date | number | vertical violin |
+| number or date | category | number | horizontal violin |
+| number or date | number or date | number | 2D density |
+| any type | any type | number, with `zMark="bubble"` | bubbles |
+
+## Usage
+
+<UseCase title="Compare several countries over a period" example="chart-hue">
+
+A date in `x` and a number in `y` give a line. Pass the country to the first channel of `hue` to get one line colored per country, and a second column to vary the stroke.
+
+</UseCase>
+
+<UseCase title="Break a total down by category" example="chart-stacked-bar">
+
+A category in `x` gives bars. `fill="fill"` fills them and `stack="color"` stacks the series of the color channel instead of placing them side by side.
+
+</UseCase>
+
+<UseCase title="Cross two categories" example="chart-heatmap">
+
+Two categories in `x` and `y` and a measure in `z` give a heatmap. A gradient legend replaces the series legend.
+
+</UseCase>
+
+<UseCase title="Read small gaps on large values" example="chart-value-axis">
+
+Bars in billions that vary little stay flattened as long as the axis starts from 0. `zeroBaseline={false}` fits the axis to the data, and its ticks show that it no longer starts from 0.
+
+</UseCase>
+
+<UseCase title="Open on the latest observations" example="chart-default-zoom">
+
+`defaultZoom` sets the window of the first render, axis by axis: `{ last: n }`, `{ first: n }` or `[from, to]` in data units. The zoom is set when the data arrives and applies again when a filter changes the domain of the axis.
+
+</UseCase>
+
+<UseCase title="Plot the rows of the API" example="chart-api">
+
+`useFactTable` returns the rows and their `fields` metadata, to pass as they are to the chart. Handle loading and errors with `loading` and `error`.
+
+</UseCase>
+
+<UseCase title="Aggregate the whole filtered dataset" example="chart-aggregated">
+
+A page of rows is not enough to compute one bar per country. `useAggregatedChart` asks the API for the aggregates over the whole filtered dataset and returns the chart's props, `aggregate` included.
+
+</UseCase>
+
+## API
+
+### Expected data
+
+Pass an array of objects in long format to `data`: one row per observation, one key per column. This is the output of `getFactTableWithMetadata` with `format: OBJECTS`, without reshaping. Dates can arrive as ISO 8601 strings, which the chart converts. `data` also accepts a list of datasets, each with its `data`, `fill` and `hue`, plotted on shared axes.
+
+```jsx
+import { Chart, useAggregatedChart, useFactTable } from '@/features/chart';
+
+// Raw rows: one line per country
+const { rows, fields } = useFactTable();
+<Chart data={rows} fields={fields} x="date_obs" y="gdp" hue="country" />
+
+// API aggregates: one bar per country, over the whole filtered dataset
+const chart = useAggregatedChart({
+  x: 'country', measures: ['gdp'], fields, structuredFilters,
+});
+<Chart {...chart.chartProps} />
+```
+
+`useAggregatedChart` picks from `fields` who aggregates. `getAggregates` computes the bars, the lines and the heatmap over the whole filtered dataset. The scatter plot, the violin and the density keep the raw rows: the hook loads up to 1,000 of them, unless you pass it `rows`. `truncated` signals that a query reached this cap.
+
+<Callout tone="info">
+
+`<Chart>` makes no query: it installs on its own from the registry. Pass `locale` to format numbers and dates in the site's language. Without it, they follow the English conventions, like the interface labels (`uiLabels`).
+
+</Callout>
+
+### Props
+
+<PropsTable name="Chart" />

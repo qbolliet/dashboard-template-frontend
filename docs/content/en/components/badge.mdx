@@ -1,0 +1,55 @@
+---
+title: Badge
+description: Signals a state with a colored pill and a label.
+order: 7
+registryItem: badge
+---
+
+## Preview
+
+<ComponentPlayground name="badge" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Three states">
+
+`variant` accepts `success`, `warning` and `neutral`, the default. An unknown value leaves the pill without a color.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Meaning carried by the text">
+
+The colored dot is decorative and has no equivalent for screen readers. Name the state in the label.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Width of the label">
+
+The pill is an inline `span` that grows with its content. It fits in a sentence, a table cell or a list.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Server rendering">
+
+`Badge` has no state and no event, and renders from a Server Component. It accepts only `variant` and its content, without `className`.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Tell the steps of a publication apart" example="badge-basic">
+
+Pick the variant from the urgency of the state: `success` for published content, `warning` for content to review.
+
+</UseCase>
+
+<UseCase title="Show the status of each model" example="badge-status-list">
+
+Map your business statuses to variants in a single lookup table. Each row of the list reads its color and its label there.
+
+</UseCase>
+
+## API
+
+The change pill of [StatCard](/components/stat-card) is a separate component, driven by the `badge` prop of the card.
+
+<PropsTable name="Badge" />

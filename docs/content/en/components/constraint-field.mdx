@@ -1,0 +1,93 @@
+---
+title: ConstraintField
+description: Takes a value or a bounded range, typed in or set on a slider, and checks that it is consistent.
+order: 5
+registryItem: constraint-field
+---
+
+## Preview
+
+<ComponentPlayground name="constraint-field" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="GridIcon" title="Layout">
+
+A single value gives one field and one handle. A numeric range gives two fields and two handles. A date range fits in a single field, with a [double calendar](/components/type-aware-input).
+
+</Behavior>
+<Behavior icon="FilterIcon" title="Bounds">
+
+`min` and `max` take precedence over the bounds read from the API with `fieldName`. Without either, a numeric field goes from 0 to 100. A date field stays without bounds and without a slider.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Slider step">
+
+`step` takes precedence over the step derived from the `fieldName` column. Without either, the step is 1, or one day for a date: set it for decimals.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Mouse">
+
+A click on the track brings the closest handle there, and you can drag the handles. The slider never moves the lower bound past the upper bound. An empty bound counts as the end of the track where its handle is drawn: on a range that is still empty, the first move of a handle therefore gives a complete range, from the chosen value to the other end.
+
+</Behavior>
+<Behavior icon="TooltipIcon" title="Keyboard">
+
+Each handle has the ARIA role `slider`. The arrows move by one step, `Page Up` and `Page Down` by ten steps. `Home` and `End` go to either end.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Validation">
+
+With `validate`, the field checks the type, the bounds and the order of the two values. It explains the error under the input concerned.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Result">
+
+`onChange` receives strings: `{ min, max }` for a numeric range, `{ value }` otherwise. `onValidityChange` receives a boolean on each change, even without `validate`. Neither is called on mount.
+
+</Behavior>
+<Behavior icon="ResetIcon" title="Internal state">
+
+The field holds its value: `defaultValueLow` and `defaultValueHigh` only initialize it. Change its `key` to reset it.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Pick a numeric range" example="constraint-field-range">
+
+Set `min`, `max` and `step`, then turn on `rangeMode`. The initial values place both handles.
+
+</UseCase>
+
+<UseCase title="Pick a period" example="constraint-field-date-range">
+
+Pass `valueType="date"` with `rangeMode`. A bound is written like the input, in the `dateOrder` order, or as a timestamp: `new Date(2024, 0, 1).getTime()` depends on no language.
+
+</UseCase>
+
+<UseCase title="React to the input" example="constraint-field-controlled">
+
+Connect `onChange` to read the values and `onValidityChange` to apply only valid inputs.
+
+</UseCase>
+
+<UseCase title="Read the bounds from the data" example="constraint-field-api-bounds">
+
+Give `fieldName` the name of the column. The bounds then come from its minimum and maximum values.
+
+</UseCase>
+
+<UseCase title="Bound the field to the scope of the page" example="constraint-field-scoped">
+
+Pass the scope of the page to `scopeFilters`, for instance a country. Do not put in it the filter this field feeds: the bounds would close in on the selection.
+
+</UseCase>
+
+## API
+
+With `fieldName`, the field reads the bounds through `getFieldStats` and, when needed, the column's type in the catalog's schema. `scopeFilters` and `trackScope` are `FilterNode`s, the shape of the [API filters](/features/multi-criterion-menu#menu-output). `trackScope` only narrows the track, without changing the validation. The `labels` prop translates every text. The `outOfBounds` message receives the bounds in `{range}`, in the number format of `intlLocale` or in the date order of `dateOrder`.
+
+<PropsTable name="ConstraintField" />

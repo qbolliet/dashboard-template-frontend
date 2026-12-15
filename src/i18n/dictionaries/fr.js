@@ -418,12 +418,14 @@ const fr = {
             code: 'Code de la page',
             install: "Installer l'exemple",
         },
-        // Cadre d'aperçu : {theme} et {next} reçoivent les valeurs brutes `light` / `dark`
-        // de data-theme, que les tests e2e lisent dans le nom accessible.
+        // Cadre d'aperçu : {theme} et {next} reçoivent le nom du thème, `light` ou `dark`
+        // de data-theme traduit par les deux clés du même nom.
         frame: {
             label: 'Aperçu du composant',
             theme: "Thème de l'aperçu : {theme}. Basculer en {next}.",
             themeTitle: 'Afficher cet aperçu en thème {next}',
+            light: 'clair',
+            dark: 'sombre',
         },
         playground: {
             label: 'Playground — {component}',

@@ -1,0 +1,107 @@
+---
+title: ThemeToggleButton
+description: Switches the site between the light and the dark theme. The choice is remembered in the browser.
+order: 8
+registryItem: theme
+---
+
+## Preview
+
+<ComponentPlayground name="theme-toggle" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="SunMoonIcon" title="Animated icon">
+
+The button turns from sun to moon with the theme around it.
+
+</Behavior>
+<Behavior icon="CogIcon" title="System preference">
+
+Until you choose, the theme follows the system's, including when it changes.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Remembered choice">
+
+A click stores the theme in `localStorage`, and the next visit picks it up.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Accessibility">
+
+The button announces the active theme and the one it offers, and exposes its state through `aria-pressed`. `Enter` and `Space` activate it.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Local theme">
+
+Under a `ThemeScope`, the button changes only that area, and nothing is remembered. The area takes the page's theme again as soon as the page changes.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Put the button in a toolbar" example="theme-toggle-basic">
+
+The button needs nothing. It reads and changes the theme of the provider around it.
+
+</UseCase>
+
+<UseCase title="Adapt a component to the active theme" example="theme-toggle-use-theme">
+
+Call `useTheme` to read `theme`, `isDark` or `isLight`, and to act with `toggleTheme` or `setTheme`. The server always renders `light`: wait for hydration before writing the theme into the page.
+
+</UseCase>
+
+<UseCase title="Give an area its own theme" example="theme-toggle-scope">
+
+Wrap the area in `ThemeScope`, then set `data-theme` on its container once the area is hydrated.
+
+</UseCase>
+
+## API
+
+### Install the theme
+
+<Steps>
+<Step title="Mount the provider">
+
+Put `ThemeProvider` at the root of the application. Without it, `useTheme` throws an error.
+
+</Step>
+<Step title="Set the theme before the first paint">
+
+Render `ThemeInitScript` in the document's `<head>`. This script sets the theme on `<html>` before the first paint, so a dark page never shows light first.
+
+```jsx
+import ThemeInitScript from '@/features/theme/components/ThemeInitScript/ThemeInitScript';
+import ThemeProvider from '@/features/theme/providers/ThemeProvider';
+
+<html lang="en" suppressHydrationWarning>
+  <head>
+    <ThemeInitScript />
+  </head>
+  <body>
+    <ThemeProvider>{children}</ThemeProvider>
+  </body>
+</html>
+```
+
+`suppressHydrationWarning` is required: the script changes `<html>` before hydration.
+
+</Step>
+</Steps>
+
+### ThemeToggleButton
+
+The `labels` prop translates the texts of the button: `light`, `dark`, `toggle`, `switchTo` and `current`.
+
+<PropsTable name="ThemeToggleButton" />
+
+### ThemeProvider
+
+<PropsTable name="ThemeProvider" />
+
+### ThemeScope
+
+<PropsTable name="ThemeScope" />

@@ -1,0 +1,99 @@
+---
+title: Toolbar
+description: Groups the actions of a chart or a table in a bar that appears on hover.
+order: 10
+registryItem: hover-toolbar
+---
+
+## Preview
+
+<ComponentPlayground name="toolbar" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="ExpandIcon" title="Revealed on hover">
+
+The bar sits at the top right of its host, the element that carries the `hover-toolbar-host` class. Give this host `position: relative`. CSS alone shows the bar when the host is hovered.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Keyboard">
+
+The buttons stay in the tab order while the bar is hidden. It appears as soon as the focus enters the host. The `Tab` key moves from one button to the next, without arrow navigation.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Groups">
+
+`groups` is a list of lists of tools. A separator goes between two non-empty groups, and `children` comes after them.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Toggle or action">
+
+Pass `active` to a toggle tool: it takes a color and announces itself as pressed through `aria-pressed`. Leave the prop out for a one-off action, such as an export.
+
+</Behavior>
+<Behavior icon="TooltipIcon" title="Name and tooltip">
+
+`label` is the accessible name of the button and the text of its tooltip. The tooltip appears on mouse hover and on keyboard focus. Screen readers do not read it, since the button already carries `label`. `caption` adds a short text next to the icon.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Confirmation and unavailability">
+
+`done` replaces the `caption` text with a check mark and colors the button. `disabled` greys it out and blocks the click.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Shared tools">
+
+`resetZoomTool`, `expandTool` and `tooltipTool` build the descriptors shared by the chart and the globe. Their default labels are in English, and `label` replaces them.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Act on a chart or a table" example="hover-toolbar-actions">
+
+Describe each action in `groups` and set the `hover-toolbar-host` class on the frame. `done` confirms a copy for a moment.
+
+</UseCase>
+
+<UseCase title="Toggle a display" example="toolbar-button-toggle">
+
+Use `ToolbarButton` alone for a setting that stays visible. Pass the state to `active` and flip it in `onClick`.
+
+</UseCase>
+
+## API
+
+The `hover-toolbar` item also installs `toolbar-button`. The factories come from the `toolbar-tools` item, which installs separately. A tool with `onClick` requires a client component.
+
+### Tool descriptor
+
+Each entry of `groups` is an object called a tool descriptor. Its `id` is the React key, and its other fields are the props of `ToolbarButton`.
+
+| Field | Type | Role |
+|---|---|---|
+| `id` | `string` | Unique key in the bar |
+| `icon` | React element | SVG pictogram |
+| `label` | `string` | Accessible name and tooltip |
+| `caption` | `string` | Visible text, optional |
+| `active` | `boolean` | State of a toggle tool |
+| `done` | `boolean` | Short-lived confirmation |
+| `disabled` | `boolean` | Unavailable tool |
+| `onClick` | `function` | Action on click |
+
+### Factories
+
+| Factory | Parameters | `id` produced |
+|---|---|---|
+| `resetZoomTool` | `onClick`, `disabled`, `icon`, `label` | `resetZoom` |
+| `expandTool` | `expanded`, `onClick`, `disabled`, `label`, `expandLabel`, `collapseLabel` | `expand` |
+| `tooltipTool` | `active`, `onClick`, `disabled`, `label` | `tooltips` |
+
+### HoverToolbar
+
+<PropsTable name="HoverToolbar" />
+
+### ToolbarButton
+
+<PropsTable name="ToolbarButton" />

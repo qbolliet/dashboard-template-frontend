@@ -1,0 +1,104 @@
+---
+title: SelectMenu
+description: Picks one or several values in a filterable list, static or loaded from the API.
+order: 3
+registryItem: select-menu
+---
+
+## Preview
+
+<ComponentPlayground name="select-menu" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="CheckIcon" title="Single or multiple selection">
+
+`value` is always an array of `{ value, label }`, and `onChange` receives the new complete array. `allowMulti` adds checkboxes and tags that you remove one by one. In single selection, picking the active value again deselects it, except with `clearable={false}`.
+
+</Behavior>
+<Behavior icon="SearchIcon" title="Search">
+
+Typing filters the list on each keystroke. With the options of the API, the search covers the code and the label. With `options`, it covers the label alone.
+
+</Behavior>
+<Behavior icon="TableIcon" title="Large lists">
+
+A flat list shows 50 values at most. Beyond that, the menu sends the search to the API after a 250 ms pause in typing.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Grouped options">
+
+A column that declares a parent column (`parentName`) shows in groups, on two levels. In multiple selection, each group title checks or unchecks its content.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Select all">
+
+In multiple selection, the first row checks every visible option. The current search therefore limits its effect, and the other selections stay in place.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Keyboard">
+
+The list opens on focus or on typing. `↑` and `↓` move the cursor, `Enter` picks the row and `Escape` closes the list. The focus stays in the field during navigation. The list closes as soon as the focus leaves the menu, through `Tab`, `Shift+Tab` or a click elsewhere. The field follows the ARIA `combobox` pattern.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Floating list">
+
+The list is rendered at the root of the document, so no scrolling container clips it. It therefore follows the theme of the page, even under a local `data-theme`.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Loading and errors">
+
+While loading, the list carries `aria-busy="true"` and shows "Loading…" as long as it has no option. During a search, it keeps the previous options rather than emptying. A failure shows "The options could not be loaded.". "No results" appears only once the list is loaded. With `fieldName`, the menu follows its own query. With `options`, pass `loading` and `error` to show the same states.
+
+</Behavior>
+<Behavior icon="TooltipIcon" title="Accessible name">
+
+The field takes its name, in order, from `aria-labelledby`, from `aria-label`, then from the `<label htmlFor>` linked to its `id`. Without any of the three, it is called "Filter the options", or "Filter" followed by `fieldName`.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Pick from a fixed list" example="select-menu-basic">
+
+Pass your values to `options`: the menu then does not query the API. `validate` colors the field as soon as a value is picked.
+
+</UseCase>
+
+<UseCase title="Select several values of a column" example="select-menu-multi">
+
+Give `fieldName` the name of the column and turn on `allowMulti`. The options are the distinct values of the column.
+
+</UseCase>
+
+<UseCase title="Browse a hierarchy" example="select-menu-grouped">
+
+The `country` field has `region` as parent, so the menu groups the countries by region. Pass `grouped` when you already know this mode, to avoid a schema query.
+
+</UseCase>
+
+<UseCase title="Narrow a menu from another one" example="select-menu-scoped">
+
+Pass a `FilterNode` to `scopeFilters`, the shape of the [API filters](/features/multi-criterion-menu#menu-output). The menu lists only the values present in this scope, and keeps a selection that falls outside it checked.
+
+</UseCase>
+
+<UseCase title="Signal loading or a failure" example="select-menu-states">
+
+When you load the `options` yourself, pass your state to `loading` and `error`. Give the menu an `id` and add a `<label htmlFor>`: the label becomes the accessible name of the field.
+
+</UseCase>
+
+<UseCase title="Show a fixed value" example="select-menu-disabled">
+
+In single selection, `disabled` with a value replaces the menu with its label.
+
+</UseCase>
+
+## API
+
+With `fieldName`, the menu loads its options through `getSelectOptions`, or through `getSelectOptionsTree` in grouped mode. Set `catalog` and `schema` when the column lives outside the default catalog. The `labels` prop accepts the keys `placeholder`, `selectAll`, `remove`, `filterField`, `filterOptions`, `openList`, `closeList`, `noResults`, `loading`, `loadError` and `outOfScope`.
+
+<PropsTable name="SelectMenu" />

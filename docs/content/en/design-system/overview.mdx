@@ -1,0 +1,100 @@
+---
+title: Overview
+description: Presents the tokens that carry the whole look of the template and the light or dark theme they make possible.
+order: 1
+---
+
+The design system describes each appearance value of the template with a token: color,
+dimension, spacing, radius, duration, shadow, z-index. A token is a CSS custom property,
+inherited by the whole subtree that receives it. You therefore change the look without
+touching the code of the components.
+
+## Four levels of tokens
+
+<TokenCascade
+  labels={{ diagram: 'The four levels of the token cascade', level: 'Level {level} — ' }}
+  levels={[
+    { title: 'Primitives', note: 'Raw HSL triplets. No var(), no alias. This is the palette, and nothing else.' },
+    { title: 'Semantic tokens', note: 'Roles, not colors: “the main text”, “the surface”. Plus the scales of size, spacing, radius, shadow and z-index.' },
+    { title: 'Feature tokens', note: 'Prefix --[feature]-*. Shared between the components of one feature: a token of this level always has at least two consumers.' },
+    { title: 'Component tokens', note: 'Prefix --[component]-*. Its default value is the feature token it derives from. This is what makes the component adjustable alone, without moving the whole feature.' },
+  ]} />
+
+Each level consumes the previous one. A component token derives from a feature token,
+which derives from a semantic role, which derives from a primitive. Overriding a link moves
+everything that derives from it, and nothing else.
+
+| Level | Prefix | Example |
+|---|---|---|
+| 1 — primitive | `--color-*` (shade) | `--color-gray-200` |
+| 2 — semantic | `--color-*` (role), `--spacing-*`, `--font-size-*`, `--shadow-*`… | `--color-text-primary` |
+| 3 — feature | `--<feature>-*` | `--header-height` |
+| 4 — component | `--<component>-*` | `--stat-card-radius` |
+
+The components of `src/components/` belong to no feature. Their tokens therefore derive
+directly from the semantic roles.
+
+## Four rules
+
+These rules make the cascade predictable. Follow them in your own components so that they
+stay as customizable as the others.
+
+- **Colors are HSL triplets.** A token is `209 79% 24%`, without the `hsl()` function.
+  Read it as `hsl(var(--token))`, or as `hsl(var(--token) / 0.4)` to set the opacity
+  without creating a variant.
+- **A token lives at the level where it is shared.** A value used by a single component
+  goes down to level 4. Several components of a feature move it up to level 3. Several
+  features move it up to level 2.
+- **A relationship is written with `calc()`.** When two dimensions are linked, derive one
+  from the other instead of copying a value.
+- **A shared dimension has a single driver.** `--header-control-size` sets at once the
+  size of the logo, the search bar and the theme button. One line aligns all three.
+
+Levels 1 and 2 share the `--color-*` prefix. A shade (`gray-200`, `primary-500`) names a
+primitive, a role (`text-primary`, `surface`) names a semantic token. In a component,
+always consume roles.
+
+## Light and dark theme
+
+The theme changes the value of primitives and roles, at levels 1 and 2 only. Feature and
+component tokens consume roles and follow the theme without one more line.
+
+```scss
+:root, [data-theme] { --color-gray-900: 220 39% 11%; }  // primitive, light theme
+[data-theme="dark"] { --color-gray-900: 210 40% 96%; }  // primitive, dark theme
+
+:root, [data-theme] { --color-text-primary: var(--color-gray-900); }  // role, declared once
+```
+
+Three pieces implement the theme:
+
+- **The `data-theme` attribute** on `<html>` picks the theme of the whole page.
+- **An anti-flash script**, placed in the `<head>`, sets this attribute before the first
+  paint. It reads the choice stored in `localStorage`, then the system preference.
+- **`ThemeProvider`** reads this attribute back and exposes the theme to components
+  through `useTheme()`.
+
+A theme can also apply to a subtree. Set `data-theme` on an element: its descendants take
+this theme, whatever the page's. The preview frame of this documentation shows it. Its
+sun/moon button changes only the frame, and two looks of the same component coexist on the
+page.
+
+## Customize
+
+You can customize everything, from the brand color to the density of a single component on
+a single page. The [Customize the theme](/design-system/customization) page describes the
+four ways to do it and the token level where each override belongs.
+
+## The boards
+
+<CardLinks>
+<CardLink href="/design-system/colors" title="Colors & tokens">
+Shows the semantic roles, the color scales and both themes side by side.
+</CardLink>
+<CardLink href="/design-system/typography" title="Typography">
+Presents the inherited typeface, the size scale, the weights and the line heights.
+</CardLink>
+<CardLink href="/design-system/spacing" title="Spacing & shadows">
+Gives the spacing, the radii, the shadows, the transitions and the z-indexes.
+</CardLink>
+</CardLinks>

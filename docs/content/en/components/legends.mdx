@@ -1,0 +1,93 @@
+---
+title: Legends
+description: Explains the encoding of a chart, with the colors, strokes, markers and sizes of the marks.
+order: 11
+registryItem: channel-legend
+---
+
+## Preview
+
+<ComponentPlayground name="legends" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="One group per channel">
+
+A channel is a visual attribute that encodes a variable: color, style, marker or confidence interval. `ChannelLegend` shows a titled group for each one.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Controlled hover">
+
+`onHover` receives the hovered key and group, then `null` on leave. Give this key back to `hovered` to fade the other entries. The mouse and the keyboard focus both trigger it: focusing an entry highlights it like hovering, and losing the focus sends `null`.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Confidence intervals">
+
+The `ciband` group follows its own prop, `hoveredCI`. Hovering a level therefore does not fade the series.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Layout">
+
+`layout` stacks the groups or lines them up on a row that wraps. `styleGlyph` draws the style channel as dashes or as hatching.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Entry text">
+
+Each entry shows its `key`. A text that is too long ends with an ellipsis.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Size legend">
+
+`SizeLegend` nests up to three circles, close to the maximum, the quarter and the sixteenth, rounded to one significant digit. The area of each circle is proportional to its value. It renders nothing when `zMax` or `rMax` is not positive.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Screen readers">
+
+Screen readers skip the glyphs and read the text of each entry. `SizeLegend` doubles its drawing with a list of values hidden from the screen.
+
+</Behavior>
+<Behavior icon="CompressIcon" title="Client component">
+
+`ChannelLegend` sets hover events: render it from a client component.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Isolate a series on hover" example="channel-legend-hover">
+
+Keep the hovered key in a state, then pass it to `hovered` and to your drawing.
+
+</UseCase>
+
+<UseCase title="Read the size of the bubbles" example="size-legend-basic">
+
+Give `SizeLegend` the maximum and the largest radius of your bubbles, with a `formatValue` that adds the unit.
+
+</UseCase>
+
+<UseCase title="Compose your own legend" example="legend-glyph-list">
+
+Put `LegendGlyph` in your markup when the per-channel layout does not fit. `type` picks the shape of the swatch.
+
+</UseCase>
+
+## API
+
+The `channel-legend` item also installs `legend-glyph`. The `size-legend` item installs separately. The colors of [Chart](/features/chart) and [Globe](/features/globe) come from `PALETTE`, exported by `@/utils/encoding/scales`.
+
+Each group is a `{ channel, label, items }` object. An entry carries `key` and, depending on the channel, `color`, `dash`, `hatch`, `marker`, `opacity` or `ciMode`.
+
+### ChannelLegend
+
+<PropsTable name="ChannelLegend" />
+
+### SizeLegend
+
+<PropsTable name="SizeLegend" />
+
+### LegendGlyph
+
+<PropsTable name="LegendGlyph" />

@@ -3,8 +3,11 @@
 // Importation des modules
 import { usePathname, useRouter } from 'next/navigation';
 import { LanguageSwitcher } from '@/features/i18n/components/LanguageSwitcher';
+import { DOCS_PAGES } from '@docs/__docs__';
 import { swapLocaleInPath } from '@/utils/i18n/localePath';
 import { useDocsLocale } from '../../providers/DocsLocaleProvider';
+import { docsPathOf } from '../../utils/docsPath';
+import { translateAnchor } from '../../utils/translateAnchor';
 
 // =================================================================
 // DOCS LOCALE SWITCHER — changer la langue de la documentation sur place
@@ -14,9 +17,11 @@ import { useDocsLocale } from '../../providers/DocsLocaleProvider';
 //
 // Les slugs sont IDENTIQUES dans toutes les langues (/fr/components/stat-card et
 // /en/components/stat-card) : changer de langue revient à remplacer le premier segment
-// du chemin, et à CONSERVER l'ancre — le lecteur qui lisait une section précise la
-// retrouve dans l'autre langue. L'ancre n'est pas dans `usePathname()` : elle est relue
-// dans `window.location.hash` au moment du choix, côté client.
+// du chemin. Les ancres, elles, dérivent des titres et se traduisent : l'ancre courante
+// est remplacée par celle de la même section dans l'autre langue (cf.
+// utils/translateAnchor.js), pour que le lecteur retrouve la section qu'il lisait.
+// L'ancre n'est pas dans `usePathname()` : elle est relue dans `window.location.hash`
+// au moment du choix, côté client.
 //
 // Une page qui n'existe pas encore dans la langue cible est servie dans la langue de
 // référence avec un bandeau : le chemin existe toujours, jamais de 404.
@@ -40,7 +45,7 @@ const DocsLocaleSwitcher = ({ languages, labels }) => {
     const locales = languages.map((language) => language.code);
 
     /**
-     * Navigates to the same page and anchor in another language.
+     * Navigates to the same page and section in another language.
      *
      * @param {string} next - Target locale code.
      */
@@ -57,7 +62,13 @@ const DocsLocaleSwitcher = ({ languages, labels }) => {
 
         // `replace` et non `push`, comme LocaleProvider : les deux langues d'une même page
         // sont une seule étape de lecture dans l'historique.
-        router.replace(`${swapLocaleInPath(pathname, next, { locales })}${window.location.hash}`);
+        const path = docsPathOf(pathname, locale);
+        const hash = translateAnchor(
+            window.location.hash,
+            DOCS_PAGES[locale]?.[path]?.headings,
+            DOCS_PAGES[next]?.[path]?.headings,
+        );
+        router.replace(`${swapLocaleInPath(pathname, next, { locales })}${hash}`);
     };
 
     return (

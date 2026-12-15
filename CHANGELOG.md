@@ -316,6 +316,15 @@ since the copy they took.
     into the preview and left out of the generated code.
   - Date bounds of the date examples are timestamps (`new Date(2024, 0, 1).getTime()`),
     so their meaning no longer depends on the date order.
+- **Documentation — every page exists in English.** The 41 pages of `docs/content/fr/`
+  have their translation under `docs/content/en/`: /en no longer serves French pages
+  behind the "not translated yet" banner. `npm run verify` now runs
+  `build:docs-index --strict`, so a page added in French without its English version, or
+  a dead internal link, fails the gate.
+  - `<TokenCascade>` receives its text from the page (`levels`, `labels`) instead of
+    writing French in the component.
+  - The theme button of the preview frames names the themes in the page's language
+    (« clair » / « sombre » on /fr), through `docs.frame.light` and `docs.frame.dark`.
 - **`filterLabels` moves to `src/features/filter/utils/filterLabels.js`** and ships with
   the `filter` item instead of `pages`. Without a dictionary it returns `{}`, which leaves
   every filter control on its English defaults.

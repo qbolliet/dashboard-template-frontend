@@ -1,0 +1,77 @@
+---
+title: Section home page
+description: Opens a section on a globe that locates its pages, then leads to each one with a link card.
+order: 3
+layout: wide
+---
+
+This page is the entry point of a section of the site, for instance "National accounts". A [globe](/features/globe) locates the pages of the section, then [link cards](/components/link-cards) lead to each one. Reuse it when the pages of a section match places.
+
+## Preview
+
+<PagePreview example="page-section" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="One list, two views">
+
+The globe and the cards read the same `SECTION.pages` list. A page added to the list gets both its point on the globe and its card.
+
+</Behavior>
+<Behavior icon="SunMoonIcon" title="Decorative globe">
+
+`toolbar={[]}` removes the toolbar, and the light flows animate on their own. The globe can still be hovered: each point shows the name and the description of its page.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Named scene">
+
+Without a visible title, `ariaLabel` gives the globe a name read by assistive technologies. The cards remain the main path, with the keyboard as with the mouse.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Card grid">
+
+`CardGrid` splits the width between `perRow` cards, then goes down to one column on phones. With `auto`, the number of columns follows the available width and `minWidth`.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Named navigation">
+
+The cards are grouped in a labelled `<nav>`. A screen reader lists it among the regions of the page, under the name of the section.
+
+</Behavior>
+<Behavior icon="DocIcon" title="In the site">
+
+The `IndicatorGroupPage` template renders the same card grid from the node's children, without a globe. Adding a child node to the manifest therefore adds its card.
+
+</Behavior>
+</Behaviors>
+
+## Adapt the page
+
+<Steps>
+<Step title="Install the example">
+
+Expand "Page code" under the preview and run the install command. The file lands in `src/examples/page-section.jsx`, with the images of the cards.
+
+</Step>
+<Step title="Describe the section">
+
+Replace the name, the description and the pages of `SECTION`. Give each page a unique `id`, a link, an image and its `lat` and `lon` coordinates.
+
+</Step>
+<Step title="Link the pages">
+
+The entries of `ARCS` join two points by their `id`. Empty the list if your pages have no link between them: the globe then shows only the points.
+
+</Step>
+<Step title="Make the globe interactive">
+
+Remove `toolbar={[]}` to get rotation, zoom and the flat map back. The [Globe](/features/globe) page describes each tool.
+
+</Step>
+<Step title="Serve the page from the manifest">
+
+To replace the grid of `IndicatorGroupPage` with this template, register it as a page type. Follow [Add a page type](/tutorials/pages-from-json#add-a-page-type).
+
+</Step>
+</Steps>

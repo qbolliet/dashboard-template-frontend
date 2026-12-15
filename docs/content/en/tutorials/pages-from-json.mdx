@@ -1,0 +1,337 @@
+---
+title: Add pages from the JSON manifest
+description: Adds an indicator page and a text page to the site by writing JSON nodes, without creating a component or a route.
+order: 2
+---
+
+At the end of this tutorial, your site has two more pages: an indicator and a text page written in Markdown. Each page is a node of `config/site.config.json`, the site's **manifest**. A single route reads the manifest, and a page template renders each node according to its `type`.
+
+The header and the search index derive from the same file. Navigation, search and routes therefore cannot diverge.
+
+## Prerequisites
+
+- The repository is installed (`npm install`). See [Installation](/introduction/installation).
+- An editor that reads JSON Schema, such as VS Code. It completes the keys of the manifest thanks to its `$schema` line.
+
+## Add two pages
+
+<Steps>
+<Step title="Start the site">
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000/en`. The home page shows, and the navigation lists "National Accounts", "Public Finances" and "About".
+
+</Step>
+<Step title="Add an indicator">
+
+Open `config/site.config.json`. Add an `indicator` node in the `children` of "Public Finances".
+
+```json title="config/site.config.json"
+{
+  "path": "/dette-publique",
+  "name": { "fr": "Dette publique", "en": "Public debt" },
+  "type": "indicator",
+  "description": {
+    "fr": "Dette des administrations publiques.",
+    "en": "General government debt."
+  }
+}
+```
+
+Open `http://localhost:3000/en/finances-publiques/dette-publique`. The "Public debt" title, a chart and a table show. Indicator pages read the data of the API, or the local fixtures without an API (see [Connect the dashboard to its GraphQL API](/tutorials/graphql-api)).
+
+<Callout tone="warning">
+The `path` is relative to the parent. The node above answers at `/finances-publiques/dette-publique` because its parent carries `/finances-publiques`. Do not write the full path.
+</Callout>
+
+</Step>
+<Step title="Validate the manifest">
+
+```bash
+npm run validate:config
+```
+
+The command answers `valid manifest` and counts the nodes. It refuses an unknown `type`, two pages that resolve to the same URL and a missing content file. It is also part of `npm run verify`.
+
+</Step>
+<Step title="Write the text of a page">
+
+Create one Markdown file per language in `config/content/pages/`. It starts at its level 2 headings, because the page title comes from the manifest.
+
+```md title="config/content/pages/methodologie.en.md"
+## Sources
+
+The series come from the project's API.
+See [public debt](/finances-publiques/dette-publique).
+
+## Method
+
+| Step | Processing |
+|---|---|
+| Collection | Quarterly import |
+| Computation | Mean by country |
+```
+
+Create `methodologie.fr.md` with the French version. An internal link is written as a full `path` of the manifest, without the language. The rendering adds `/fr` or `/en`.
+
+</Step>
+<Step title="Declare the text page">
+
+Add a `content` node at the root of the tree, before "About". Its `source` points to the files, relative to `config/content/`.
+
+```json title="config/site.config.json"
+{
+  "path": "/methodologie",
+  "name": { "fr": "Méthodologie", "en": "Methodology" },
+  "type": "content",
+  "source": {
+    "fr": "pages/methodologie.fr.md",
+    "en": "pages/methodologie.en.md"
+  },
+  "description": {
+    "fr": "Sources et méthodes de calcul.",
+    "en": "Sources and methods."
+  }
+}
+```
+
+Run `npm run validate:config` again, then open `http://localhost:3000/en/methodologie`. The page shows the title and the lede of the node, then your two sections and the table. The link leads to `/en/finances-publiques/dette-publique`.
+
+</Step>
+<Step title="Make the pages findable">
+
+```bash
+npm run build:search
+```
+
+The command rebuilds `public/search-index.fr.json` and `public/search-index.en.json` from the manifest. `npm run dev` already runs it on start. Reload the page, then search for "debt" or "methodology" in the header's bar. Both pages appear.
+
+Only the `name`, the `description` and the `keywords` of the node are indexed, not the text of the file. See [Configure the search bar](/tutorials/search-bar).
+
+</Step>
+<Step title="Undo the trial">
+
+If you followed this tutorial as an exercise, remove the two nodes and the `methodologie.*.md` files, then run `npm run build:search` again.
+
+</Step>
+</Steps>
+
+## Manifest reference
+
+The manifest has two root keys, `site` and `navigation`. The following tables describe their keys. The `config/schema/site.schema.json` schema is authoritative, and the editor shows it in tooltips.
+
+### Site identity
+
+| Key | Role |
+|---|---|
+| `title` | Tab title and template of the page titles. |
+| `description` | `meta description` tag of the site. |
+| `locales` | Served languages, in order of preference. Each one gives the first URL segment and requires a dictionary. |
+| `defaultLocale` | Fallback language. It serves when a translation is missing. |
+| `localeCountries` | Optional. Country of each language's flag (`{ "en": "GB" }`). |
+
+### Navigation
+
+| Key | Values | Effect |
+|---|---|---|
+| `type` | `auto` (default), `topbar`, `sidebar` | Layout of the [header](/features/header). `auto` picks the top bar up to two tree levels, and the sidebar beyond. |
+| `linkedNodes` | `auto` (default), `leaves`, `all` | Nodes that are links. `auto` links an inner node if it carries a `path`. `all` requires a `path` everywhere. |
+| `useSwitcher` | `false` (default), `true` | `sidebar` mode only. Offers the top-level nodes in a selector. |
+| `tree` | List of nodes | Page tree, in display order. |
+
+### Navigation node
+
+| Key | Role |
+|---|---|
+| `path` | URL segment relative to the parent, in lowercase letters, digits and hyphens. The root is written `/`. |
+| `name` | Label of the navigation, the breadcrumb and the search. A string, or a `{ fr, en }` object. |
+| `type` | Template of the page, among the types of the following table. Required with a `path`. |
+| `source` | `content` pages only, and required for them. Markdown or MDX file of the body. |
+| `description` | Optional. Feeds the page's metadata and the search. |
+| `keywords` | Optional. Synonyms that make the page findable without showing. |
+| `searchable` | Optional, `true` by default. With `false`, the page leaves the search. |
+| `children` | Optional. Leave the key out on a leaf page, without writing `null` or `[]`. |
+
+A parent node is itself a page. A node without a `path` is a **folder**: it has no page, no `type` and no URL segment. Its children mount on the closest ancestor that carries a path.
+
+### Page types
+
+| `type` | Template | What the page shows |
+|---|---|---|
+| `home` | `HomePage` | A banner and link cards, read from `config/content/home.json`. See [Home page](/pages/home). |
+| `indicator` | `IndicatorPage` | Key figures, a [filter](/features/multi-criterion-menu), a [chart](/features/chart) and a [table](/features/table). See [Detail page](/pages/detail). |
+| `indicator_group` | `IndicatorGroupPage` | The list of the node's subpages. |
+| `content` | `ContentPage` | The text of the file named by `source`. |
+
+### Content files
+
+| Rule | Detail |
+|---|---|
+| Location | `source` is relative to `config/content/`, without an absolute path or `..`. |
+| Languages | A single path serves every language. A `{ fr, en }` object gives one file per language. A language without a file shows the default language's file. |
+| Format | `.md` accepts Markdown and GFM tables. `.mdx` also accepts the components of `src/page-templates/components/ContentPage/contentComponents.jsx`, without `import`. |
+| Images | An image of `public/` is written `![Diagram](/images/schema.svg)`. The rendering adds the deployment base path. |
+| Check | `npm run validate:config` checks that each file exists, language by language. |
+
+The text is compiled on the server, at build time for the static export. The published page is HTML, without compilation JavaScript.
+
+## Going further
+
+### Add a page type
+
+A page of an existing type needs only a node. A new type needs three moves.
+
+<Steps>
+<Step title="Write the template">
+
+Create the component under `src/page-templates/components/`. It receives the node as the `node` prop, with its paths already absolute. It does not render a `<main>`, because the route sets one for every page.
+
+</Step>
+<Step title="Register the type">
+
+Add an entry to `PAGE_TYPES`. The `query` field documents the template's GraphQL operation. It is `null` without API data.
+
+```js title="src/config/pageTypes.js"
+export const PAGE_TYPES = {
+    // …
+    content: { component: ContentPage, query: null },
+};
+```
+
+</Step>
+<Step title="Declare the type in the schema">
+
+Add the name of the type to the `type` enumeration of `config/schema/site.schema.json`. The keys of `PAGE_TYPES` and this enumeration must stay identical. A type missing from the registry passes `validate:config`, then the route serves a 404 and logs the error during `next build`.
+
+</Step>
+</Steps>
+
+### Route settings
+
+The single route is `src/app/(site)/[locale]/[[...slug]]/page.site.jsx`. It flattens the tree into paths, for each language, in `generateStaticParams`.
+
+| Setting | Effect |
+|---|---|
+| `dynamicParams = false` | A path missing from the manifest is not rendered on demand. It serves the 404. |
+| `revalidate = 3600` | The HTML regenerates in the background every hour. A build run during an API outage does not freeze a degraded rendering. |
+
+### Generate the manifest from the API
+
+When each series or each entity is a page, writing the manifest by hand makes no sense. Generate it before the build, from a versioned template and `getCatalogSchema`.
+
+The template is a complete manifest. A node carries the `"generated": "indicators"` marker, and the script injects one page per measure into it.
+
+```json title="config/site.template.json"
+{
+  "path": "/indicators",
+  "name": "Indicators",
+  "type": "indicator_group",
+  "generated": "indicators"
+}
+```
+
+The script calls the endpoint through `fetch`. Do not import `src/lib/api/client.js` in a Node script: its modules import each other without a file extension, which Node does not resolve outside the bundler.
+
+```js title="scripts/build-site-config.js (1/2)"
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const TEMPLATE = path.join(ROOT, 'config/site.template.json');
+const OUTPUT = path.join(ROOT, 'config/site.config.json');
+const ENDPOINT = process.env.NEXT_PUBLIC_API_URL;
+
+const GET_CATALOG_SCHEMA = `
+  query GetCatalogSchema($catalog: String, $schema: String) {
+    getCatalogSchema(catalog: $catalog, schema: $schema) {
+      name
+      label
+      typeFamily
+      isCategorical
+      labelFor
+    }
+  }
+`;
+
+// A `path` segment is ASCII kebab-case: remove accents and capitals.
+const slugify = (text) =>
+  String(text)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+```
+
+```js title="scripts/build-site-config.js (2/2)"
+// Without an endpoint, the script writes the template without generated pages: the build stays possible.
+async function fetchIndicators() {
+  if (!ENDPOINT) return [];
+
+  const response = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: GET_CATALOG_SCHEMA }),
+  });
+  const { data, errors } = await response.json();
+  if (errors?.length) throw new Error(errors[0].message);
+
+  // One page per measure: no categorical dimension, no label column.
+  return data.getCatalogSchema
+    .filter((f) => !f.isCategorical && !f.labelFor && ['INTEGER', 'NUMBER'].includes(f.typeFamily))
+    .map((f) => ({ path: `/${slugify(f.name)}`, name: f.label, type: 'indicator' }));
+}
+
+async function main() {
+  const manifest = JSON.parse(fs.readFileSync(TEMPLATE, 'utf8'));
+  const nodes = await fetchIndicators();
+
+  // The schema refuses the `generated` key: always remove it.
+  manifest.navigation.tree = manifest.navigation.tree.map(({ generated, ...node }) =>
+    generated === 'indicators' && nodes.length ? { ...node, children: nodes } : node);
+
+  fs.writeFileSync(OUTPUT, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  console.log(`build:config: ${nodes.length} indicator page(s) generated.`);
+}
+
+main().catch((error) => {
+  console.error('build:config: failed —', error.message);
+  process.exit(1);
+});
+```
+
+Wire the script in `package.json`. It must run before `build:search`, which reads the manifest to produce the search index.
+
+```json title="package.json"
+"build:config": "node scripts/build-site-config.js",
+"dev": "npm run build:config && npm run build:search && next dev",
+"build:site": "npm run build:config && npm run build:search && cross-env STATIC_EXPORT=1 next build"
+```
+
+Check the result on the demo catalog. Run `npm run mock:api` in one terminal, then run the following command in another.
+
+```bash
+npx cross-env NEXT_PUBLIC_API_URL=http://localhost:4000/graphql npm run build:config
+npm run validate:config
+```
+
+The script answers `6 indicator page(s) generated.`, and `validate:config` accepts the manifest.
+
+<Callout tone="warning">
+Keep in the template the pages that `config/content/home.json` targets. `validate:config` fails on a home link that points to no node. Also add `config/site.config.json` to `.gitignore`: the file becomes a build artifact, and the template is versioned.
+</Callout>
+
+<CardLinks>
+<CardLink href="/tutorials/graphql-api" title="Connect the dashboard to its GraphQL API">
+Connects the indicator pages to your data.
+</CardLink>
+<CardLink href="/tutorials/internationalization" title="Translate the interface and add a language">
+Adds a language to the names and texts of the manifest.
+</CardLink>
+<CardLink href="/tutorials/search-bar" title="Configure the search bar">
+Tunes the index that the manifest feeds.
+</CardLink>
+</CardLinks>

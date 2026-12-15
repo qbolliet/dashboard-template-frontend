@@ -79,13 +79,15 @@ async function waitForFramesHydrated(page: Page): Promise<number> {
 
 /** Asserts that a frame's attributes and its button agree with the theme it displays. */
 async function expectFrameConsistent(frame: Locator, theme: 'light' | 'dark'): Promise<void> {
+  // Le bouton nomme les thèmes dans la langue de la page (pages /fr ici).
+  const names = { light: 'clair', dark: 'sombre' };
   const other = theme === 'dark' ? 'light' : 'dark';
   const button = frame.locator('.doc-preview-frame__theme');
 
   await expect(frame).toHaveAttribute('data-theme', theme);
   await expect(button).toHaveAttribute('aria-pressed', String(theme === 'dark'));
-  await expect(button).toHaveAttribute('aria-label', new RegExp(`Thème de l.aperçu : ${theme}\\.`));
-  await expect(button).toHaveAttribute('title', new RegExp(`thème ${other}$`));
+  await expect(button).toHaveAttribute('aria-label', new RegExp(`Thème de l.aperçu : ${names[theme]}\\.`));
+  await expect(button).toHaveAttribute('title', new RegExp(`thème ${names[other]}$`));
 }
 
 test.describe('thème mémorisé sombre — cadres d\'aperçu', () => {

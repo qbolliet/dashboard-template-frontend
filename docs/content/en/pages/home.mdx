@@ -1,0 +1,72 @@
+---
+title: Home page
+description: Presents the site with a hero and guides the visitor to its key pages with link cards.
+order: 1
+layout: wide
+---
+
+This page reproduces the home page of the demo site, served by `npm run dev` under `/en`. It assembles two components: a [hero](/components/hero) with its call-to-action button, then a [section of link cards](/components/link-cards). Reuse it to open your own dashboard.
+
+## Preview
+
+<PagePreview example="page-home" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="DocIcon" title="Content in a JSON file">
+
+In the site, the texts, images and links of the home page live in `config/content/home.json`. The route reads this file and passes it to the `HomePage` template through its `homeContent` prop. The `home` node of the manifest only places the page in the tree. You therefore change the home page without touching the code.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Bilingual texts">
+
+Each text of `home.json` accepts a string or a `{ fr, en }` object. `homeConfig.js` resolves the language of the page before passing plain strings to `Hero` and `LinkCardsSection`.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Checked links">
+
+Links are written like the paths of the manifest, without a language prefix. `homeConfig.js` adds the current language, and `npm run validate:config` fails if a link points to no node.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Adjustable grid">
+
+`cardsPerRow` sets the number of cards per row on a large screen. The grid goes down to one column on phones.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Full-width hero">
+
+The home page does not use the bounded column of the other templates: the hero takes the whole width of the window. Its background image is optional. Without `backgroundImage`, it keeps a plain background.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Server rendering">
+
+`HomePage`, `Hero` and `LinkCardsSection` use no hook. In the site, the page therefore renders entirely on the server, without a client component of its own.
+
+</Behavior>
+</Behaviors>
+
+## Adapt the page
+
+<Steps>
+<Step title="Install the example">
+
+Expand "Page code" under the preview and run the install command. The file lands in `src/examples/page-home.jsx`, with the images it shows.
+
+</Step>
+<Step title="Rewrite the hero">
+
+Replace the title, the tagline and the call-to-action button in `HERO`. Keep a single main action: it is the one the visitor must see first.
+
+</Step>
+<Step title="Describe the destinations">
+
+Add an entry to `CARDS` for each page to highlight, with an image, a title, a sentence and a link. Set `cardsPerRow` from their number.
+
+</Step>
+<Step title="Connect the manifest">
+
+In a site built from the template, edit `config/content/home.json` instead: the route already passes it to `HomePage`. The [Add pages from the JSON manifest](/tutorials/pages-from-json) tutorial explains how to place the page in the tree.
+
+</Step>
+</Steps>

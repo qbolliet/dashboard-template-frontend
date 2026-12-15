@@ -380,6 +380,8 @@ const en = {
             label: 'Component preview',
             theme: 'Preview theme: {theme}. Switch to {next}.',
             themeTitle: 'Show this preview in the {next} theme',
+            light: 'light',
+            dark: 'dark',
         },
         playground: {
             label: 'Playground — {component}',

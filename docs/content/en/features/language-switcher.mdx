@@ -1,0 +1,108 @@
+---
+title: LanguageSwitcher
+description: Shows the active language as a flag and opens the list of the other languages. The menu works entirely with the keyboard.
+order: 7
+registryItem: language-switcher
+---
+
+## Preview
+
+<ComponentPlayground name="language-switcher" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="ChevronDownIcon" title="Opening with the keyboard">
+
+The arrows, `Enter` and `Space` open the menu, with the cursor on the active language. `Home` and `End` then jump to either end of the list.
+
+</Behavior>
+<Behavior icon="CloseIcon" title="Closing">
+
+`Escape` closes the menu and gives the focus back to the button. `Tab` and a click outside close it too.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Names spoken in their own language">
+
+Each option carries its language code in the `lang` attribute. A screen reader thus pronounces "Español" the Spanish way.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Flag fallback">
+
+Each flag is looked up in `public/flags/`, then on flagcdn.com. If both fail, the country code shows in a pill of the same size.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Independent of the site">
+
+The component receives its languages, its value and its labels as props. It reads neither the configuration nor the routing, and does not detect the browser's language.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Try the switcher with no setup" example="language-switcher-basic">
+
+Without props, the component offers eight languages and remembers your choice itself.
+
+</UseCase>
+
+<UseCase title="Limit the list to the site's languages" example="language-switcher-custom">
+
+Pass only your languages to `languages`. `menuAlign="right"` suits a button on the right edge of the screen.
+
+</UseCase>
+
+<UseCase title="Fit in a narrow bar" example="language-switcher-compact">
+
+`compact` keeps only the flag, without country code or chevron.
+
+</UseCase>
+
+<UseCase title="Drive the language from the page" example="language-switcher-controlled">
+
+Pass `value` and `onChange`: the page then decides which language is active.
+
+</UseCase>
+
+<UseCase title="Serve the flags from the CDN" example="language-switcher-local-flags">
+
+`flagSrc={flagCdnSrc}` skips the local files. Your own function can also return a URL, a list of URLs or `null`.
+
+</UseCase>
+
+## API
+
+### Expected data
+
+`languages` is an array of `{ code, country, name }` objects: the language code, the country code of the flag and the displayed name. The eight default languages are `fr`, `en`, `es`, `de`, `it`, `pt`, `nl` and `ja`.
+
+The registry ships the flags of these eight languages. For another country, add `public/flags/<iso2>.svg`, or a failed request comes before the fallback on flagcdn.com.
+
+### Connect the switcher to the site
+
+The template's header mounts `<LocaleSwitcher>`, an adapter that takes the props from the configuration and keeps the current page when the language changes. To add a language, follow these steps.
+
+<Steps>
+<Step title="Declare the language">
+
+Add its code to `site.locales` and its country to `site.localeCountries`, in `config/site.config.json`.
+
+</Step>
+<Step title="Translate">
+
+Fill in the language's dictionary under `src/i18n/dictionaries/`.
+
+</Step>
+<Step title="Check">
+
+Run `npm run check:i18n`, which lists what is left to do.
+
+</Step>
+</Steps>
+
+The [Internationalization](/tutorials/internationalization) tutorial details the procedure.
+
+### Props
+
+<PropsTable name="LanguageSwitcher" />

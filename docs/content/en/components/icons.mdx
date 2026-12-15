@@ -1,0 +1,76 @@
+---
+title: Icons
+description: Provides the SVG pictograms of the components, which take the color of the text around them.
+order: 12
+registryItem: icons
+---
+
+## Preview
+
+Click an icon to copy its import. The picker changes the CSS color of the grid, and the icons follow it.
+
+<IconGallery />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Inherited color">
+
+Icons draw with `currentColor`, the value of the parent's `color` property. Set `color` on the container to tint them.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Size">
+
+`width` and `height` set the size of most icons. `ChevronDownIcon`, `CloseIcon` and `HamburgerIcon` are sized with `size`. The two parentheses have no default size.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Silent icons">
+
+Each SVG carries `aria-hidden="true"`. Name the button around it, or use [`AccessibleIcon`](/components/accessibility-primitives).
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Orientation">
+
+`ChevronIcon` and `TrendArrowIcon` take a `direction` prop.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Sun and moon">
+
+`SunMoonIcon` follows the `data-theme` of the closest ancestor. It needs no prop and no theme JavaScript.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Forwarded props">
+
+`className` adds to the icon's class. The icon forwards the other props to the `svg` element.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Tint and size an icon" example="icons-color">
+
+Set `color` on a parent and the size on the icon. A color token then follows the theme.
+
+</UseCase>
+
+<UseCase title="Point an arrow" example="icons-direction">
+
+Pass `direction` instead of applying a CSS rotation.
+
+</UseCase>
+
+## API
+
+Import the icons by name from `@/components/icons`. All of them accept `className` and the attributes of an `svg`. Some add their own props.
+
+| Icon | Own props | Values |
+|---|---|---|
+| `ChevronIcon` | `direction` | `up`, `down` (default), `left`, `right` |
+| `TrendArrowIcon` | `direction` | `up` (default), `down`, `flat` |
+| `CheckIcon` | `strokeWidth` | `3` by default |
+| `ChevronDownIcon` | `size`, `variant`, `rotated`, `hoverable` | `variant`: `primary`, `secondary`, `tertiary` |
+| `CloseIcon` | `size`, `variant`, `hoverable`, `active` | `variant`: `danger`, `primary`, `secondary` |
+| `HamburgerIcon` | `size`, `variant`, `hoverable`, `active` | `variant`: `primary`, `secondary` |
+
+The `size` prop accepts `small`, `normal` (default) and `large`.

@@ -1,0 +1,58 @@
+---
+title: Objective
+description: Explains why the template exists, who it is for and what each reader finds in it.
+order: 1
+---
+
+The template lets you publish data sites that are broader and more ambitious than with
+Streamlit or dbcharts. It uses less computing power than these tools. It also reduces
+the amount of code to write. A developer whose main trade is not the web can therefore
+make it their own quickly.
+
+## Computing in the right place
+
+The template hands the heavy computing to your GraphQL API. The browser receives only
+what it shows.
+
+- **Filters evaluated by the API.** The criteria menu produces a filter tree
+  (`structuredFilters`), sent with each query. The browser never loads all the rows
+  to filter them itself.
+- **Aggregations computed by the API.** A chart that groups (bars, lines, heatmap)
+  receives values already aggregated by `getAggregates`. The `useAggregatedChart` hook
+  decides when to use it.
+- **Paginated rows.** The table asks for one page of rows at a time, with `limit` and
+  `offset`.
+- **Cached queries.** The data hooks rely on SWR, a query cache library. Two components
+  that ask for the same data share a single query. A result already obtained shows at
+  once from the cache.
+- **Static site.** `npm run build` produces HTML, CSS and JavaScript files. A static host
+  serves them, without an application server.
+- **Local interactions.** Hover, tooltips and theme switching run in the browser. They
+  start no computation on the server.
+
+Streamlit follows another model. By default, it reruns the whole Python script, from top
+to bottom, on each interaction with a widget
+([Streamlit documentation](https://docs.streamlit.io/get-started/fundamentals/main-concepts)).
+Each interaction therefore calls on the Python server that runs the application.
+
+## Less code to write
+
+The template describes as much as possible with data rather than code.
+
+- **Pages generated from the manifest.** The `config/site.config.json` file describes
+  the page tree. Adding a page means adding a node to it, without writing a component
+  (see [Add pages from the JSON manifest](/tutorials/pages-from-json)).
+- **Chart picked automatically.** You name the columns to put in `x`, `y`, `z` and
+  `hue`. `Chart` derives the plot type from the types of the variables.
+- **Columns described by their metadata.** For each column, the API returns its type
+  family, its label and its format. The table, the chart and the filters read them to
+  type and format the values.
+- **Components installable one at a time.** The `shadcn` CLI copies a component and its
+  dependencies into your project, in one command (see [Installation](/introduction/installation)).
+
+## Who it is for
+
+| Profile | Need | What the template brings |
+|---|---|---|
+| Data scientist | Put a model into production and publish its results | A complete site connected to a GraphQL API, pages described in JSON, charts picked from the types of the variables |
+| Developer | Visualize data in an application | Filter, chart and table components installable separately, and a design system in CSS tokens to adapt to their brand |

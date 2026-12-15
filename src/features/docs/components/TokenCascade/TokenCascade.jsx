@@ -1,5 +1,6 @@
 // Importation des modules
 import { VisuallyHidden } from '@/components/common';
+import { interpolate } from '@/utils/i18n/interpolate';
 import './TokenCascade.scss';
 
 // =================================================================
@@ -16,34 +17,26 @@ import './TokenCascade.scss';
 // illustré par des valeurs inventées se périme sans que rien ne le signale. Ils sont
 // vérifiables dans la référence des tokens, qui est générée depuis ces mêmes fichiers.
 
-/** The four levels of the cascade, top (most general) to bottom (most specific). */
+/** Structure of the four levels, top (most general) to bottom (most specific). */
 const LEVELS = [
     {
         level: 1,
-        title: 'Primitives',
         scope: 'src/styles/globals/primitives/colors.scss',
-        note: 'Triplets HSL bruts. Aucun var(), aucun alias. C’est la palette, et rien d’autre.',
         example: '--color-primary-500: 209 79% 24%;',
     },
     {
         level: 2,
-        title: 'Tokens sémantiques',
         scope: 'src/styles/globals/tokens/semantic-colors.scss + typography.scss',
-        note: 'Des rôles, pas des couleurs : « le texte principal », « la surface ». Plus les échelles de taille, d’espacement, de rayon, d’ombre et de z-index.',
         example: '--color-text-primary: var(--color-gray-900);',
     },
     {
         level: 3,
-        title: 'Tokens de feature',
         scope: 'src/features/[feature]/_tokens.scss + _colors.scss',
-        note: 'Préfixe --[feature]-*. Mutualisé entre les composants d’une même feature : un token de ce niveau a toujours au moins deux consommateurs.',
         example: '--header-control-size: 2.25rem;',
     },
     {
         level: 4,
-        title: 'Tokens de composant',
-        scope: 'src/features/[feature]/components/[Composant]/_tokens.scss',
-        note: 'Préfixe --[composant]-*. Sa valeur par défaut est le token de feature dont il dérive — c’est ce qui rend le composant ajustable seul, sans déplacer toute la feature.',
+        scope: 'src/features/[feature]/components/[Component]/_tokens.scss',
         example: '--topbar-toggle-size: var(--nav-toggle-size);',
     },
 ];
@@ -51,24 +44,34 @@ const LEVELS = [
 /**
  * Four-level diagram of the token cascade.
  *
+ * Le texte du schéma est du contenu de la page : il arrive en props depuis le MDX, dans
+ * la langue de la page, comme celui des autres planches. Seuls les chemins et les
+ * exemples, identiques dans toutes les langues, vivent ici.
+ *
+ * @param {Object} props - Component props.
+ * @param {Array<{title: string, note: string}>} props.levels - Title and note of each
+ *   level, in the order of the cascade.
+ * @param {Object} props.labels - Captions of the diagram.
+ * @param {string} props.labels.diagram - Accessible name of the list.
+ * @param {string} props.labels.level - Spoken prefix of a level, with a `{level}` hole.
  * @returns {JSX.Element} The rendered diagram.
  */
-const TokenCascade = () => (
-    <ol className="token-cascade" aria-label="Les quatre niveaux de la cascade de tokens">
-        {LEVELS.map((entry) => (
+const TokenCascade = ({ levels, labels }) => (
+    <ol className="token-cascade" aria-label={labels.diagram}>
+        {LEVELS.map((entry, index) => (
             <li className="token-cascade__level" key={entry.level}>
                 <p className="token-cascade__heading">
                     <span className="token-cascade__badge" aria-hidden="true">{entry.level}</span>
                     <strong className="token-cascade__title">
                         {/* La pastille porte le numéro à l'œil, mais elle est
                             aria-hidden : ce rappel le redonne à la synthèse vocale. */}
-                        <VisuallyHidden>Niveau {entry.level} — </VisuallyHidden>
-                        {entry.title}
+                        <VisuallyHidden>{interpolate(labels.level, { level: entry.level })}</VisuallyHidden>
+                        {levels[index].title}
                     </strong>
                 </p>
 
                 <p className="token-cascade__scope"><code>{entry.scope}</code></p>
-                <p className="token-cascade__note">{entry.note}</p>
+                <p className="token-cascade__note">{levels[index].note}</p>
                 <p className="token-cascade__example"><code>{entry.example}</code></p>
             </li>
         ))}

@@ -1,0 +1,48 @@
+---
+title: Footer
+description: Closes the page with the site logo and a rights notice. The logo leads back to the home page.
+order: 9
+registryItem: footer
+---
+
+## Preview
+
+<ComponentPlayground name="footer" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="ChevronIcon" title="Back to the home page">
+
+The logo is a link to `homeHref`, the root of the site by default.
+
+</Behavior>
+<Behavior icon="SunMoonIcon" title="Logo adapted to the theme">
+
+The `--logo-filter` variable adjusts the logo to the light or the dark theme.
+
+</Behavior>
+<Behavior icon="CompressIcon" title="Small screen">
+
+The logo and the notice take two columns. On a narrow screen, they stack.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Sign the pages of a site" example="footer-basic">
+
+Pass your notice to `copyrightText`. On a site in several languages, give `homeHref` the home page of the current language.
+
+</UseCase>
+
+## API
+
+### Logo
+
+The component shows `public/logo.svg`, shipped with the item. Replace this file with your logo.
+
+### Props
+
+<PropsTable name="Footer" />

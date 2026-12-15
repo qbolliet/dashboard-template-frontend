@@ -1,0 +1,82 @@
+---
+title: Detail page
+description: Explores an indicator through a single filter that drives a chart and a table, shown in tabs.
+order: 4
+layout: wide
+---
+
+This page shows how [MultiCriterionMenu](/features/multi-criterion-menu), [Chart](/features/chart) and [Table](/features/table) connect together to the API. A filter menu drives two tabs: the chart and the data. Reuse it for any page that explores a dataset.
+
+## Preview
+
+<PagePreview example="page-detail" height="48rem" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="FilterIcon" title="One filter for everything">
+
+The menu produces a `FilterNode`, and the column filters of the table are added to it with AND. The result goes as is to the API, as `structuredFilters`, for the rows of the table as for the aggregates of the chart. Both tabs therefore show the same filtered dataset.
+
+</Behavior>
+<Behavior icon="CogIcon" title="The schema decides the plot">
+
+`deriveEncoding` reads the column metadata: the first date goes to `x`, the first continuous measure to `y`, the first categorical dimension to `hue`. It relies on the type family (`typeFamily`), never on the SQL type. Without a continuous measure, a sentence replaces the chart.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="The API aggregates">
+
+`useAggregatedChart` plots the lines from `getAggregates`, over the whole filtered dataset. Each measure gets its declared aggregation there: the mean of a rate, the sum of a stock. The chart therefore does not depend on the 100 rows loaded by the table.
+
+</Behavior>
+<Behavior icon="SortAscIcon" title="The API sorts">
+
+The table is in remote mode: `onSortChange` passes the sort to the API, which orders the whole filtered dataset. Sorting the loaded page would order only its 100 rows.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="State above the tabs">
+
+The filter, the column filters and the sort live in the page, above `Tabs`. Switching tabs unmounts the panel left behind without losing any setting.
+
+</Behavior>
+<Behavior icon="DocIcon" title="In the site">
+
+The `IndicatorPage` template adds three framing cards, a measure selector and a schema loaded on the server. Its client island, `IndicatorExplorer`, relies on the same wiring as this example.
+
+</Behavior>
+</Behaviors>
+
+## Adapt the page
+
+<Steps>
+<Step title="Install the example">
+
+Expand "Page code" under the preview and run the install command. The example also installs the page templates, whose `deriveEncoding` it uses.
+
+</Step>
+<Step title="Pick what is plotted">
+
+Replace the call to `deriveEncoding` with your `x`, `y` and `hue` columns. The manifest describes no dataset: with `deriveEncoding`, every `indicator` node of the site therefore shows the same chart.
+
+</Step>
+<Step title="Rename the operations">
+
+The labels of the menu come from `config/filter/operations.json`, keyed by value of the `FilterOperation` enum. The [CriterionMenu](/features/criterion-menu) page details this file.
+
+</Step>
+<Step title="Point to another catalog">
+
+Pass `catalog` and `schema` to the hooks, which send them as query arguments. No header is needed: see [Connect the dashboard to its GraphQL API](/tutorials/graphql-api).
+
+</Step>
+<Step title="Turn on the full export">
+
+Backed by the API, the table exports the whole filtered dataset as CSV or Parquet. On the fixtures, it exports only the loaded rows, as CSV.
+
+</Step>
+<Step title="Serve the page from the manifest">
+
+In the site, each `indicator` node of the manifest is rendered by `IndicatorPage`. The [Add pages from the JSON manifest](/tutorials/pages-from-json) tutorial explains how to add some.
+
+</Step>
+</Steps>

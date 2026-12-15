@@ -1,0 +1,91 @@
+---
+title: Link cards
+description: Points the reader to other pages with illustrated cards, a section that gathers them, or a round button.
+order: 8
+registryItem: link-cards-section
+---
+
+## Preview
+
+<ComponentPlayground name="link-cards" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="ExpandIcon" title="Fully clickable card">
+
+`LinkCard` is a `next/link` link that wraps the image, the title and the description. On hover, the card lifts and its image grows.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Truncated text">
+
+The title fits on two lines at most and the description on three. The card hides the rest.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Image">
+
+`image` names a file in `public/`, shown with `next/image`. The component adds the deployment base path. The image is decorative by default (`alt=""`), since the title already names the link. Fill in `imageAlt` when the image carries information.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Section header">
+
+`LinkCardsSection` shows a level 2 heading and a description when you provide them. Without them, the section shows only the grid.
+
+</Behavior>
+<Behavior icon="CompressIcon" title="Responsive grid">
+
+`cardsPerRow` sets the number of columns on a large screen. The grid goes down to two columns on tablets, whatever this value, then to one on phones. The `link-cards-section--compact` class, passed to `className`, tightens the cards.
+
+</Behavior>
+<Behavior icon="PulseIcon" title="Staggered entrance">
+
+The cards of a section fade in, the first six one after the other. The system preference for reduced motion removes this effect.
+
+</Behavior>
+<Behavior icon="TrendArrowIcon" title="Round button">
+
+`LargeButton` is a round link with text in capitals. Its diameter follows the length of `text`, and a halo widens on hover and focus.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Server rendering">
+
+The three components use no hook and render from a Server Component.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Present the sections of a site" example="link-cards-section-basic">
+
+Pass your destinations to `cards` and pick `cardsPerRow` from their number. Each entry carries a unique `id`.
+
+</UseCase>
+
+<UseCase title="Place cards in your own layout" example="link-card-grid">
+
+Use `LinkCard` alone when the title and the background of the section get in your way. [`CardGrid`](/components/stat-card) then lays out the cards.
+
+</UseCase>
+
+<UseCase title="Highlight a main action" example="large-button-basic">
+
+Keep `LargeButton` for a single action per screen, with a text of one or two words.
+
+</UseCase>
+
+## API
+
+The `link-cards-section` item also installs `link-card` and `card-grid`. The `large-button` item installs separately. The template's home page builds `cards` from `config/content/home.json`.
+
+### LinkCardsSection
+
+<PropsTable name="LinkCardsSection" />
+
+### LinkCard
+
+<PropsTable name="LinkCard" />
+
+### LargeButton
+
+<PropsTable name="LargeButton" />

@@ -155,12 +155,12 @@ const THRESHOLDS = [
  * Formats a past timestamp as a relative delay ("3 minutes ago").
  *
  * @param {string|number|Date} timestamp - The past instant, ISO string or epoch.
- * @param {string} [locale='fr'] - BCP 47 locale.
+ * @param {string} [locale='en'] - BCP 47 locale.
  * @param {Date} [now=new Date()] - Reference instant. Injected rather than read
  *   inside, so the function stays pure and testable.
  * @returns {string} The formatted delay, or an empty string on an invalid input.
  */
-export const formatRelativeTime = (timestamp, locale = 'fr', now = new Date()) => {
+export const formatRelativeTime = (timestamp, locale = 'en', now = new Date()) => {
     const elapsed = now.getTime() - new Date(timestamp).getTime();
 
     if (Number.isNaN(elapsed)) return '';
@@ -190,10 +190,10 @@ import { formatRelativeTime } from '@/utils/format/formatRelativeTime';
  * Keeps a relative-time label up to date.
  *
  * @param {string|number|Date} timestamp - The instant to describe.
- * @param {string} [locale='fr'] - BCP 47 locale.
+ * @param {string} [locale='en'] - BCP 47 locale.
  * @returns {string} The label, refreshed every 30 seconds.
  */
-export const useRelativeTime = (timestamp, locale = 'fr') => {
+export const useRelativeTime = (timestamp, locale = 'en') => {
     const [label, setLabel] = useState(() => formatRelativeTime(timestamp, locale));
 
     useEffect(() => {
@@ -229,10 +229,10 @@ import { useRelativeTime } from '@/hooks/time/useRelativeTime';
  *
  * @param {Object} props - Component props.
  * @param {string} props.value - The instant, as an ISO 8601 string.
- * @param {string} [props.locale='fr'] - BCP 47 locale.
+ * @param {string} [props.locale='en'] - BCP 47 locale.
  * @returns {JSX.Element} The rendered `<time>` element.
  */
-const RelativeTime = ({ value, locale = 'fr' }) => {
+const RelativeTime = ({ value, locale = 'en' }) => {
     const label = useRelativeTime(value, locale);
 
     return <time dateTime={value}>{label}</time>;

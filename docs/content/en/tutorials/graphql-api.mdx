@@ -1,0 +1,376 @@
+---
+title: Connect the dashboard to its GraphQL API
+description: Switches the site from the local fixtures to your API, pins its contract, then adds a GraphQL operation.
+order: 3
+---
+
+At the end of this tutorial, the dashboard reads the data of your GraphQL API. You also know how to check that the API respects the expected contract and how to add an operation. No component changes.
+
+A single environment variable picks the data source. `src/lib/api/client.js` selects a **transport** according to `NEXT_PUBLIC_API_URL`. With an endpoint, it sends the queries to the API. Without an endpoint, it answers with the **fixtures**, sample data of `src/lib/api/fixtures/`.
+
+The hooks of the `sources/` folders call `client.request(document, variables)` and do not know which transport answers. They therefore run identically in both modes.
+
+<Callout tone="info">
+Fixtures mode is an operating mode, not a fallback on error. An operation without a fixture throws an error, and nothing hides an API outage behind sample data.
+</Callout>
+
+## Prerequisites
+
+- The repository is installed and `npm run dev` starts. See [Installation](/introduction/installation).
+- Your GraphQL API respects the contract of `dashboard-template-api`, and you know its URL (`https://…/graphql`).
+- Your API accepts `POST` requests from the browser from the site's origin (CORS).
+
+## Connect the API
+
+<Steps>
+<Step title="See the site on the fixtures">
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000/en/comptabilite-nationale/france/pib`. The chart and the table show. The browser's Network tab shows no request to `/graphql`, because the transport answers in memory.
+
+</Step>
+<Step title="Test with a local GraphQL server">
+
+Stop the previous server, then start the `mock` mode.
+
+```bash
+npm run dev:mock
+```
+
+The command starts a real GraphQL server on `http://localhost:4000/graphql`, with the same fixtures. It also starts the site, pointed at this server. Reload the GDP page. The Network tab now shows `POST` requests to `localhost:4000/graphql`.
+
+</Step>
+<Step title="Point to your API">
+
+Stop the `mock` mode. Create `.env.local` at the root of the repository with the URL of your endpoint.
+
+```bash title=".env.local"
+NEXT_PUBLIC_API_URL=https://my-api.example.org/graphql
+```
+
+Run `npm run dev` again. The queries now go to your API, visible in the Network tab. The criteria menu and the table show the columns and rows of `getFactTableWithMetadata`, so those of your API.
+
+<Callout tone="warning">
+Add no custom header. `catalog` and `schema`, the coordinates of your DuckLake database, travel as query arguments in `variables`. The reference API reads no header, and an unknown header can make the CORS preflight request fail.
+</Callout>
+
+</Step>
+<Step title="Pin the API contract">
+
+```bash
+npm run sync:schema
+npm run check:gql
+```
+
+The first command copies the schema of the pinned version of the API to `scripts/schema.graphql`. The header of the file gives the version and the origin. The second validates each document of `src/lib/api/documents/` against this copy. It fails if a document asks for a field missing from the schema.
+
+</Step>
+</Steps>
+
+The template is checked against a precise version of the API, never against the latest. Do not edit `scripts/schema.graphql` by hand. To change version, see [Move to a new version of the API](#move-to-a-new-version-of-the-api).
+
+## Add an operation
+
+This example adds `getDatasetInfo`, which returns the title and the update date of a dataset. The pinned schema already describes it, and the template does not use it yet.
+
+<Steps>
+<Step title="Write the document">
+
+A document is the GraphQL query of the operation. The `gql` tag adds nothing to the string, but it highlights the block in the editor and lets `check:gql` extract it.
+
+```js title="src/lib/api/documents/datasetInfo.js"
+import { gql } from './gql';
+
+export const GET_DATASET_INFO = gql`
+  query GetDatasetInfo($catalog: String, $schema: String) {
+    getDatasetInfo(catalog: $catalog, schema: $schema) {
+      label
+      updatedAt
+    }
+  }
+`;
+```
+
+</Step>
+<Step title="Export the document">
+
+`documents/index.js` is the single entry point of the hooks.
+
+```js title="src/lib/api/documents/index.js"
+export { GET_DATASET_INFO } from './datasetInfo';
+```
+
+</Step>
+<Step title="Write the mock resolver">
+
+The resolver answers the operation in both local modes. Add it to the object that `createMockResolvers` returns. The key is the root field of the schema, and the resolver receives the arguments of the query.
+
+```js title="src/lib/api/transports/mockResolvers.js"
+getDatasetInfo: () => ({
+  label: 'Macroeconomic panel',
+  updatedAt: '2026-08-06T04:00:00Z',
+}),
+```
+
+</Step>
+<Step title="Name the operation for the mock transport">
+
+`transports/mock.js` maps the operation name of the document, the identifier that follows `query`, to the root field. Without this line, fixtures mode throws on the new operation. The `npm run dev:mock` server reuses the same resolvers.
+
+```js title="src/lib/api/transports/mock.js"
+const OPERATIONS = {
+  // …
+  GetDatasetInfo: 'getDatasetInfo',
+};
+```
+
+</Step>
+<Step title="Declare the test variables">
+
+A test runs each document against the mock server. It requires one entry per document, even empty.
+
+```js title="src/lib/api/documents/documents.test.js"
+const VARIABLES = {
+  // …
+  GET_DATASET_INFO: { catalog: 'catalogue' },
+};
+```
+
+</Step>
+<Step title="Check">
+
+```bash
+npm run check:gql
+npm run test
+```
+
+`check:gql` confirms that the document is valid for the API's schema. `test` confirms that it runs on the mock server. Without the test entry, `test` fails and names `GET_DATASET_INFO`.
+
+</Step>
+<Step title="Write the hook">
+
+The hook lives in the `sources/` folder of the feature that shows the data. The SWR library caches the queries that share the same key.
+
+```js title="src/features/table/sources/useDatasetInfo.js"
+import useSWR from 'swr';
+import { request } from '@/lib/api/client';
+import { GET_DATASET_INFO } from '@/lib/api/documents';
+
+const fetchDatasetInfo = ([, catalog, schema]) =>
+  request(GET_DATASET_INFO, { catalog, schema })
+    .then((data) => data.getDatasetInfo);
+
+export function useDatasetInfo({ catalog, schema } = {}) {
+  const { data, error, isLoading } = useSWR(
+    ['datasetInfo', catalog, schema],
+    fetchDatasetInfo,
+  );
+
+  return {
+    info: error ? null : (data ?? null),
+    loading: isLoading,
+    error: error ?? null,
+  };
+}
+```
+
+Call `useDatasetInfo({ catalog })` in a client component. On failure, the hook returns `info: null` and the `error`, instead of sample data.
+
+</Step>
+</Steps>
+
+## Development modes and operations
+
+| Command | Data source | When to use it |
+|---|---|---|
+| `npm run dev` | In-memory fixtures, no network call | By default. Fastest development loop. |
+| `npm run dev:mock` | Local GraphQL server, `http://localhost:4000/graphql`, on the same fixtures | Watch the queries, the pagination and the filtering without deploying the API. |
+| `npm run dev:api` | Local server `http://localhost:4000/graphql` | Same setting as `dev:mock`, without starting the server. Use it with `npm run mock:api` in another terminal. |
+
+To target your API with `npm run dev`, fill in `NEXT_PUBLIC_API_URL` in `.env.local`.
+
+The mock server serves the schema frozen in `scripts/schema.graphql`. The following six operations resolve on the fixtures there. They honor `limit`, `offset`, `sort` and `structuredFilters`. Any other operation of the schema receives arbitrary values that match the types.
+
+| Operation | What the template gets from it |
+|---|---|
+| `getFactTableWithMetadata` | The rows, the metadata of their columns (`fields`) and the pagination. |
+| `getCatalogSchema` | The metadata of every column, which feeds the criteria menu. |
+| `getSelectOptions` | The flat options of a dropdown menu, searchable on the server. |
+| `getSelectOptionsTree` | The hierarchical options of a grouped menu, for instance continent then country. |
+| `getFieldStats` | `min`, `max` and cardinality of a column, possibly under a filter. |
+| `getAggregates` | The aggregated values of a chart, computed over the whole filtered dataset. |
+
+## Column metadata
+
+Each column is described by a `Metadata` object, in camelCase. It comes through the `fields` field of `getFactTableWithMetadata` and through `getCatalogSchema`, which describes every column of the catalog.
+
+```json title="getCatalogSchema response (excerpt)"
+{
+  "name": "gdp",
+  "label": "Croissance du PIB (%)",
+  "sqlType": "DOUBLE",
+  "typeFamily": "NUMBER",
+  "filterOperations": ["EQ", "GT", "LT", "BETWEEN", "IN", "IS_NULL"],
+  "isCategorical": false,
+  "unit": "%",
+  "displayFormat": ",.1f",
+  "defaultAggregation": "AVG",
+  "labelFor": null,
+  "parentName": null
+}
+```
+
+The template never reads `sqlType`, the physical type of the database. It decides from `typeFamily`, which the server computes.
+
+| `typeFamily` | SQL types | Filter value widget | Handling by the chart |
+|---|---|---|---|
+| `INTEGER` | `TINYINT` to `UHUGEINT` | Numeric field, integer step | Number |
+| `NUMBER` | `FLOAT`, `DOUBLE`, `DECIMAL` | Numeric field | Number |
+| `DATE` | `DATE` | Date picker | Date |
+| `TIMESTAMP` | `TIMESTAMP` and variants | Date picker | Date |
+| `TEXT` | `VARCHAR` | Text input, or menu if `isCategorical` | Category |
+| `BOOLEAN` | `BOOLEAN` | Text input (`EQ` only) | Category |
+| `OTHER` | `TIME`, `INTERVAL`, `UUID`… | None, only `IS_NULL` and `IS_NOT_NULL` exist | Category |
+
+| Field | Role |
+|---|---|
+| `filterOperations` | Operations that the API accepts on the column, in capitals. It is the source of truth of the criteria menu. |
+| `isCategorical` | The column has few distinct values. The filter offers a menu of values (`IN`), and the chart treats it as a category, even for a number. |
+| `unit`, `displayFormat` | Unit (`%`, `€`) and d3 format (`,.1f`, `.1%`) of the axes, the tooltips and the numeric cells. |
+| `defaultAggregation` | Natural aggregation of a measure (`SUM` of a stock, `AVG` of a rate). `getAggregates` applies it by default. |
+| `labelFor`, `labelFields` | A label column describes the code of another column. The criteria menu leaves it out, and the table can fold it into the code (`codeLabels`). |
+| `parentName` | Parent column of a hierarchy (`country` to `region`). A field that has a parent is served as a grouped menu. |
+
+The documents do not need `Metadata.stats`: the API computes it on demand, with one SQL query per column.
+
+## Going further
+
+### Move to a new version of the API
+
+The pinned version is the `PINNED_REF` constant, at the top of `scripts/sync-schema.js`. It is committed: moving up a version is a diff to review. Three environment variables change the source for the duration of a command.
+
+| Variable | Effect |
+|---|---|
+| `API_SCHEMA_REF` | Tag of another release to download (`v0.6.0`), instead of `PINNED_REF`. |
+| `API_SCHEMA_PATH` | Path of a local `schema.graphql`, for instance that of a neighboring clone of the API. The header of the file then signals a local source. |
+| `API_SCHEMA_REPO` | Repository to download from, `qbolliet/dashboard-template-api` by default. Use it for a fork. |
+
+```bash
+npx cross-env API_SCHEMA_REF=v0.6.0 npm run sync:schema   # fetches the new contract
+npm run check:gql                                         # lists the documents that no longer compile
+```
+
+Fix the reported documents and the matching mock resolvers. Then change `PINNED_REF`, so that the whole team syncs on the same version.
+
+### Plot aggregates
+
+`getFactTableWithMetadata(format: OBJECTS)` returns `columns`, `fields`, `data` and `metadata`. Pass `data` to `<Chart data={rows} />`. Also pass `fields`: the type of each column then comes from its `typeFamily`, and the axes follow `displayFormat` and `unit`.
+
+The [Chart](/features/chart) page describes the plots.
+
+| Key of `metadata` | Content |
+|---|---|
+| `count` | Number of rows of the page. |
+| `total` | Number of rows kept by the filter. Use it for an "out of N in total" text. |
+| `extents` | `[min, max]` bounds of the numeric and date columns, for the page only. |
+| `hasNextPage`, `currentPage`, `totalPages` | Pagination. |
+
+A chart that groups must cover the whole filtered dataset, not a page of rows. The `useAggregatedChart` hook delegates this computation to `getAggregates`.
+
+```jsx title="In a client component"
+const chart = useAggregatedChart({
+  x: 'date_obs', measures: ['gdp'], hue: 'country',
+  fields, structuredFilters,
+});
+
+<Chart {...chart.chartProps} />
+```
+
+- Bars, stacks, heatmaps and aggregated series receive one row per group. `<Chart>` renders each value as is.
+- The scatter plot, the violin and the density receive the raw rows of the plotted columns only.
+- Each measure uses its `defaultAggregation`. Several measures give one series per measure.
+- `chart.truncated` signals that there were more groups than the cap of 1,000 per query.
+
+`<Chart>` makes no query itself. It stays installable alone from the registry.
+
+### Feed the table and export
+
+`useFactTableWithMetadata` exposes `data` and `columnsMetadata`. Pass them as they are to the props of the same name of [`<Table>`](/features/table). The table derives its columns, its labels, the alignment and format of numbers, and its filters from them.
+
+When the rows come from the API, filtering must happen on the API. Filtering the 100 loaded rows says nothing about the 10,000 others. This remote mode needs three moves:
+
+- pass `columnFilters` and `onColumnFiltersChange`, so that the table shows what it receives without evaluating anything;
+- convert the column selections with `columnCriteria`, then combine them with the menu's filter through `andNodes`;
+- send the result as `structuredFilters`.
+
+The funnel of a column then lists its values through `getSelectOptions`. The `table-api` example shows the complete assembly, and `IndicatorExplorer` is its production version.
+
+| Context | CSV and Parquet export |
+|---|---|
+| Table backed by the API (remote mode, `NEXT_PUBLIC_API_URL` or `queryHint.apiBase` set) | Downloads the whole filtered dataset through `/api/export`, with the visible columns, the current sort and filter. |
+| Static data | The CSV covers the loaded rows. The Parquet button stays hidden without `onExportParquet`. |
+
+The export request is a `GET` whose URL can be copied. Beyond 4,000 characters, it becomes a `POST` with the same parameters in a JSON body. Refusals from the API show in the language of the interface.
+
+### Filter on the server
+
+No filter is evaluated on the loaded rows. The criteria menu produces a tree, which `toFilterNode` converts into a `FilterNode`, the `structuredFilters` argument of `getFactTableWithMetadata`, `getAggregates` and `getFieldStats`. Chart, table and indicators receive the same `structuredFilters` and therefore show the same subset.
+
+```json title="Example of structuredFilters"
+{
+  "children": [
+    { "criterion": { "variable": "country", "operation": "IN", "value": ["France", "Italie"] } },
+    { "connector": "AND",
+      "criterion": { "variable": "gdp", "operation": "BETWEEN", "value": { "min": -2, "max": 5 } } },
+    { "connector": "OR",
+      "criterion": { "variable": "date_obs", "operation": "AFTER", "value": "2024-01-01" } }
+  ]
+}
+```
+
+| Rule | Detail |
+|---|---|
+| Node | A leaf (`criterion`) or a group (`children`). A subgroup is parenthesized, and `negate` inverts a node. |
+| Connector | Carried by the node, it links it to the previous one of the same group. `AND` comes before `OR`, as in SQL. |
+| `value` | A scalar for a comparison, a non-empty array for `IN` and `NOT_IN`, a `{ min, max }` object for `BETWEEN`, nothing for `IS_NULL`. |
+| Dates and large integers | Dates are ISO 8601 strings. Integers beyond 2^53 travel as strings. |
+| Incomplete criterion | The API rejects it. `toFilterNode` leaves it out, with the groups it leaves empty. Parentheses that do not close give no filter. |
+
+`andNodes` combines the filter of a table column with that of the menu. It keeps the menu's filter as a subgroup, so that its `OR` does not leak into the `AND` on the other side. The [CriterionMenu](/features/criterion-menu) and [MultiCriterionMenu](/features/multi-criterion-menu) pages describe the menu that produces the tree.
+
+### Feed the value menus and the bounds
+
+| Need | Operation | Detail |
+|---|---|---|
+| Flat options | `getSelectOptions` | Server-side search through `searchTerm`. The hook asks for one option more than the 50 shown: if it does not arrive, the list is complete and the search stays local. |
+| Hierarchical options | `getSelectOptionsTree` | Served for a field that declares a `parentName`. The tree has no `limit`, the API rejects a tree that is too large. Once loaded, it is complete. |
+| Bounds of a column | `getFieldStats` | Returns `min`, `max`, `distinctCount` and `nullCount`. `useRangeBounds` derives the track of a slider from it. |
+
+The three operations accept `structuredFilters`. It narrows the rows read before the computation, so that only the values carried by a kept row come back. This scope is never the current filter, because that filter contains the criterion the menu edits. It comes from one of these sources:
+
+- `scopeFilters`, the explicit scope of a standalone [`SelectMenu`](/components/select-menu) or [`ConstraintField`](/components/constraint-field);
+- `scopeWithout`, in a `MultiCriterionMenu`: the filter of the other criteria, except with `dependentValues={false}`;
+- `trackScope`, which bounds the track of a `ConstraintField` to the filter of the other criteria, validation staying on the whole column.
+
+An empty scope gives an empty menu, without falling back on the global options. The framing indicators of a page follow the same logic. The "observations" are `metadata.total`. The "period" and the "range" come from the `MIN` and `MAX` of the x axis and the measure. A single `getAggregates` without `groupBy` reads them.
+
+### Prerender safely
+
+Pages are prerendered at build time. A query that throws during prerendering would make the whole build fail. `requestSafe`, in `src/lib/api/serverRequest.js`, returns `null` instead of propagating the error, and logs the failure in the output of `next build`.
+
+The component then renders its degraded state, and the client island runs the query again on mount. Use `requestSafe` on the server only. On the client, the SWR hooks already handle caching, deduplication and revalidation.
+
+<CardLinks>
+<CardLink href="/tutorials/pages-from-json" title="Add pages from the JSON manifest">
+Creates the indicator pages that these data feed.
+</CardLink>
+<CardLink href="/features/chart" title="Chart">
+Describes the plots and the props of the chart.
+</CardLink>
+<CardLink href="/features/table" title="Table">
+Describes the table, its filters and its exports.
+</CardLink>
+</CardLinks>

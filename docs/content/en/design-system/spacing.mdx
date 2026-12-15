@@ -1,0 +1,119 @@
+---
+title: Spacing & shadows
+description: Presents the template's layout tokens, from spacing to z-index.
+order: 4
+---
+
+This page shows the tokens that set the layout: spacing, radii, shadows, transitions and
+stacking order. Values are read from `src/styles/globals/typography.scss` at build time. To
+compose an interface, pick from these scales rather than inventing a value.
+
+## Spacing
+
+The scale follows a 4 px grid, from `xs` to `9xl`. Three fine steps (`0`, `px`, `2px`)
+serve rules and resets. Each bar measures exactly the value of the token.
+
+<SpacingScale
+  labels={{ token: 'Step', value: 'Value', preview: 'Preview and usage' }}
+  usage={{
+    '0': 'Reset',
+    px: 'Rules, one-pixel offsets',
+    '2px': 'Rails, underlines',
+    xs: 'Gap between an icon and its label',
+    sm: 'Gap between tags, padding of a pill',
+    md: 'Compact padding, gap between fields',
+    lg: 'Card padding, default gap',
+    xl: 'Comfortable padding',
+    '2xl': 'Gap between cards',
+    '3xl': 'Panel padding, block margin',
+    '4xl': 'Separation between major blocks',
+    '5xl': 'Section margin',
+    '6xl': 'Gap between page sections',
+    '7xl': 'Bottom-of-page clearance',
+    '8xl': 'Large clearances',
+    '9xl': 'Hero',
+  }} />
+
+## Radii
+
+The larger a surface, the larger its radius can be. `md` is the setting of controls, `lg`
+that of cards.
+
+<RadiusScale
+  usage={{
+    none: 'Square corners',
+    sm: 'Badges, tags, inline code',
+    md: 'Buttons, fields, controls',
+    lg: 'Cards, panels, menus',
+    xl: 'Modals, floating surfaces',
+    '2xl': 'Large containers',
+    full: 'Square shapes: round button, dot',
+    pill: 'Elements that grow: counters, badges',
+  }} />
+
+<Callout tone="tip" title="full or pill">
+`full` is 50 % on both sides: it draws a circle on a square, but an ellipse on a rectangle. For an element that grows with its content, take `pill`, whose radius stays half the height.
+</Callout>
+
+## Shadows
+
+The shadow conveys how high a surface sits above the background. Keep the high levels for
+floating elements, to preserve the hierarchy.
+
+<ShadowScale
+  usage={{
+    sm: 'Subtle elevation: buttons, headers',
+    md: 'Cards on hover, nearby menus',
+    lg: 'Dropdown menus, detached panels',
+    xl: 'Modals, open calendars',
+  }} />
+
+## Transitions
+
+Three durations cover the animations of the interface. The `--ease-collapse` curve sets the
+opening and closing of the navigation menus. Check the box to run all the swatches
+together.
+
+<TransitionScale
+  labels={{ play: 'Play the animation' }}
+  usage={{
+    fast: 'Hover, focus, toggle',
+    normal: 'Menu opening, color change',
+    slow: 'Sidebar, structural changes',
+    collapse: 'Dropdowns of the sidebar and the navigation bar',
+  }} />
+
+The template respects `prefers-reduced-motion`: when the system asks for it, every
+duration drops to almost zero.
+
+## Z-index
+
+Z-indexes order the layers of the interface, from decoration to notifications. A component
+that must go above another adds `1` to the token of its layer rather than an arbitrary
+number.
+
+<ZIndexScale
+  labels={{ token: 'Layer', value: 'Value', usage: 'Usage' }}
+  usage={{
+    behind: 'Decoration under the content',
+    dropdown: 'Dropdown lists',
+    sticky: 'Sticky banner',
+    fixed: 'Fixed header and sidebar',
+    'modal-backdrop': 'Backdrop of a modal',
+    modal: 'Modal',
+    popover: 'Popovers',
+    tooltip: 'Tooltips',
+    toast: 'Notifications',
+  }} />
+
+## Composition
+
+A typical card combines several of these tokens. The list on the left gives the ones the
+card applies, with their value.
+
+<TokenComposition
+  labels={{ tokens: 'Tokens used' }}
+  title="Harmonised inflation rate"
+  tags={['HICP', 'Monthly', 'Eurostat']}
+  body="Harmonised index of consumer prices, base 100 in 2015. The flash estimate comes out at M+1, the final figures at M+2."
+  actions={['View the series', 'Export']} />

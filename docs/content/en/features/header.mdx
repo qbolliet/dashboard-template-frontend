@@ -1,0 +1,100 @@
+---
+title: Header
+description: Shows the header of a site with the navigation, the search bar and the theme button. The layout follows the depth of the navigation tree.
+order: 6
+registryItem: header
+---
+
+## Preview
+
+<ComponentPlayground name="header" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="LayersIcon" title="Bar or rail">
+
+Up to two levels of tree, the navigation is a horizontal bar. From three levels on, it becomes a collapsible side rail.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Side rail">
+
+A button opens the rail, and a click outside closes it. Its width can be adjusted with the mouse or the keyboard, except on phones.
+
+</Behavior>
+<Behavior icon="HamburgerIcon" title="Drawer on a small screen">
+
+Below 1150 px wide, the horizontal bar becomes a drawer opened by a button. On phones, the open rail traps the focus and blocks scrolling.
+
+</Behavior>
+<Behavior icon="SearchIcon" title="Search">
+
+The search bar activates with `Ctrl+K` or `⌘K`. The arrows go through the suggestions, `Enter` opens the page and `Escape` closes the list.
+
+</Behavior>
+<Behavior icon="SunMoonIcon" title="Theme button">
+
+The button switches between the light and the dark theme. It needs a `ThemeProvider` around the header.
+
+</Behavior>
+<Behavior icon="ChevronIcon" title="Clickable nodes">
+
+A node that carries a `path` is a link. With `linkedNodes="leaves"`, only the leaves stay links, and the other nodes only open their children.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Access to the content">
+
+A skip link leads to the `#main-content` element of the page. Give this id to your main content.
+
+</Behavior>
+</Behaviors>
+
+### Horizontal bar or side rail
+
+The `navigationType` prop is `auto` by default: the header then counts the levels of the tree.
+
+| Tree | Levels | Layout with `auto` |
+|---|---|---|
+| Flat pages | 1 | horizontal bar |
+| Sections and pages | 2 | horizontal bar, with dropdown menus |
+| Sections, subsections and pages | 3 or more | side rail |
+
+`navigationType="topbar"` or `"sidebar"` forces the layout. In the rail, `useSwitcher` puts the top-level sections in a selector and shows only the chosen section.
+
+### Search bar
+
+The bar suggests the pages of the site from a static index, `search-index.<locale>.json`. It loads it on first focus, and `locale` picks the language of the index (`en` without the prop). The [Search bar](/tutorials/search-bar) tutorial explains how to build the index and how results are ranked.
+
+### Theme button
+
+The header mounts the [ThemeToggleButton](/features/theme-toggle). Translate it through the `theme` key of the `labels` prop.
+
+## Usage
+
+<UseCase title="Connect the header to the manifest" example="header-basic">
+
+Pass the tree of `config/site.config.json` to `navigationData`. `resolveNavigationTree` turns its relative paths into absolute paths.
+
+</UseCase>
+
+<UseCase title="Track navigation clicks" example="header-with-click-handler">
+
+`onNavigationItemClick` receives the clicked item, for instance for your audience measurement. The links still handle the navigation itself.
+
+</UseCase>
+
+<UseCase title="Add a language switcher" example="header-with-actions">
+
+Pass to `actions` the elements to place next to the theme button.
+
+</UseCase>
+
+## API
+
+### Expected data
+
+`navigationData` is an array of `{ name, path, children }` nodes. Labels are strings: `resolveLocalizedTree` resolves those of the manifest, and the [Pages from JSON](/tutorials/pages-from-json) page describes the manifest.
+
+### Props
+
+<PropsTable name="Header" />

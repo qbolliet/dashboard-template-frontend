@@ -1,0 +1,103 @@
+---
+title: TypeAwareInput
+description: Adapts an input field to the expected type, whether text, a number, a date or a date range.
+order: 4
+registryItem: type-aware-input
+---
+
+## Preview
+
+<ComponentPlayground name="type-aware-input" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="CogIcon" title="Field adapted to the type">
+
+`inputType` picks the HTML field and the mobile keyboard. The component adds no visible label: pass `id` and link a `<label htmlFor>` to it.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Controlled value">
+
+The value is always a string, which you hold with `value` and `onChange`. A date range is written `A → B`, or `A → …` while the second date is missing.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Type check">
+
+With `validate`, the field shows its verdict and has screen readers announce it. A date is judged only once it is complete, or when you leave the field.
+
+</Behavior>
+<Behavior icon="ResetIcon" title="Tidying up">
+
+When you leave the field, an integer is rounded and a decimal takes `precision` decimals, even without `validate`. `onCommit` is then called.
+
+</Behavior>
+<Behavior icon="CalendarIcon" title="Calendar">
+
+In `date` mode, you type the date or pick it in a calendar. In `range` mode, two months follow each other and two clicks set the range, in any order.
+
+</Behavior>
+<Behavior icon="GridIcon" title="Calendar with the keyboard">
+
+The focus enters the calendar and stays there, then `Escape` closes it and gives the focus back to the button. In the grid, the arrows change the day or the week. `Home` and `End` go to the first and the last day of the week, according to `firstDayOfWeek`, without leaving the month. `Page Up` and `Page Down` change the month, `Enter` or `Space` picks the day.
+
+</Behavior>
+<Behavior icon="FilterIcon" title="Date limits">
+
+`minDate` and `maxDate` make the other days of the calendar inert. The calendar never leads to a month entirely out of bounds: the month buttons are disabled at the last allowed month, `Page Up` and `Page Down` then have no effect, and the forbidden months of the picker are greyed out. An arrow that reaches an out-of-bounds day leaves the focus where it is. The `Tab` stop always stays on a selectable day of the displayed month. `minDate` and `maxDate` do not check a date typed by hand: use [ConstraintField](/components/constraint-field) for that.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Language">
+
+The default texts are in English, dates read `MM/DD/YYYY` and the week starts on Sunday. `labels`, `intlLocale`, `dateMask`, `dateOrder` and `firstDayOfWeek` adapt the field to another language.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Type a number" example="type-aware-input-number">
+
+Pick `integer` or `float` from the column, and set `precision` for decimals.
+
+</UseCase>
+
+<UseCase title="Type a date or a period" example="type-aware-input-date">
+
+With `inputType="date"`, `dateMode` switches between a single date and a range.
+
+</UseCase>
+
+<UseCase title="Add a business rule" example="type-aware-input-rule">
+
+Compute your rule in the parent, then pass `forcedState` and `forcedMessage` when it fails. This verdict replaces the one of the type check.
+
+</UseCase>
+
+<UseCase title="Serve an English-speaking audience" example="type-aware-input-locale">
+
+Set the mask and the reading order together: `dateMask` is displayed, `dateOrder` interprets the input.
+
+</UseCase>
+
+<UseCase title="Show a calendar without a field" example="calendar-month-basic">
+
+Use `CalendarMonth` alone when the calendar must stay visible. You then hold the displayed month and the chosen date. The example limits the dates from March to June: try `Page Down` up to June, then `Home` and `End`.
+
+If you still display a month without any selectable day, the grid holds no day button and takes the `Tab` stop itself. `Page Up` and `Page Down` let you leave it.
+
+</UseCase>
+
+## API
+
+`TypeAwareInput` does not read the API. Its `labels` prop is also passed on to the calendar.
+
+### TypeAwareInput
+
+<PropsTable name="TypeAwareInput" />
+
+### CalendarMonth
+
+`CalendarMonth` is the month grid that `TypeAwareInput` uses. Installing `type-aware-input` adds it to your project.
+
+<PropsTable name="CalendarMonth" />

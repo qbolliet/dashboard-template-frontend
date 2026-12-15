@@ -1,0 +1,87 @@
+---
+title: Tooltip
+description: Shows a short hint next to an element, and the detail of a data point with DataTooltip.
+order: 6
+registryItem: tooltip
+---
+
+## Preview
+
+<ComponentPlayground name="tooltip" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="TooltipIcon" title="Hover and focus">
+
+The bubble appears on mouse hover and on keyboard focus. Wrap a focusable element, a button or a link, so that the keyboard reaches it.
+
+</Behavior>
+<Behavior icon="CogIcon" title="Closing">
+
+The bubble disappears when the mouse or the focus leaves the area. The `Escape` key closes it without moving the focus.
+
+</Behavior>
+<Behavior icon="InfoIcon" title="Screen readers">
+
+The bubble has the ARIA role `tooltip` and describes the trigger through `aria-describedby`. When the child already carries an `aria-describedby`, the bubble's id is added to it, separated by a space.
+
+</Behavior>
+<Behavior icon="ExpandIcon" title="Placement">
+
+`position` sets the side, and the bubble does not move away from an edge. It stays next to its trigger in the page, so a container that hides its overflow can clip it.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Short content">
+
+The bubble fits on one line and does not react to the mouse. Keep it for a few words, without links or buttons.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Turning it off">
+
+With `disabled` or without `content`, the component renders the child alone. It then adds no element.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Data bubble">
+
+`DataTooltip` lays out a data model: a title, a series glyph and label and value rows. The charts and the globe use it. It handles no event: you show it and remove it.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Anchored or hosted bubble">
+
+With `position`, the bubble sits at the given coordinates, and `flipX` or `flipY` move it to the other side of the point. Without `position`, it follows its parent, which you position.
+
+</Behavior>
+</Behaviors>
+
+## Usage
+
+<UseCase title="Explain a label" example="tooltip-basic">
+
+Pass the text to `content` and pick the side with `position`.
+
+</UseCase>
+
+<UseCase title="Help on a whole line" example="tooltip-block">
+
+`block` gives the anchor the whole available width. `disabled` turns the hint off without removing the component from your code.
+
+</UseCase>
+
+<UseCase title="Detail a data point" example="data-tooltip-basic">
+
+Build the `model` of the hovered point and compute its `position` in the parent. Remove the bubble when hover and focus leave it.
+
+</UseCase>
+
+## API
+
+### Tooltip
+
+<PropsTable name="Tooltip" />
+
+### DataTooltip
+
+`DataTooltip` belongs to the `data-tooltip` item, which installs separately. Its `model` gathers `title`, `subtitle`, `glyphSpec`, `hueRows` and `valueRows`. Each row is a `{ label, value }` object, and `glyphSpec` describes the glyph with `kind`, `color`, `dash`, `hatch` and `marker`.
+
+<PropsTable name="DataTooltip" />

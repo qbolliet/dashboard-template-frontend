@@ -1,0 +1,139 @@
+---
+title: Colors & tokens
+description: Presents the template's colors, from semantic roles to primitive scales, in both themes.
+order: 2
+---
+
+This page shows the colors actually declared in `src/styles/globals/`. Values are read
+from the code at build time: edit an SCSS file, and the page follows. The swatches follow
+the theme chosen with the header button.
+
+Colors are organized in two layers. **Primitives** are raw HSL triplets, arranged in
+scales. **Semantic tokens** give them a role: text, surface, border. Components read only
+roles, never a primitive of the gray scale.
+
+## Semantic tokens
+
+Each token describes an intent and points to a primitive. Changing the theme means
+reassigning these tokens, without touching the code of the components. The "Value" column
+gives the targeted primitive, and the dark theme's when the token is redeclared there.
+
+<ColorRoles
+  labels={{ token: 'Token', usage: 'Usage', value: 'Value', dark: 'dark', other: 'Other roles' }}
+  groups={[
+    { title: 'Text', match: ['--color-text-'] },
+    { title: 'Background', match: ['--color-background', '--color-hero-bg'] },
+    { title: 'Surface', match: ['--color-surface'] },
+    { title: 'Border', match: ['--color-border'] },
+    { title: 'Primary and focus', match: ['--color-primary', '--color-focus'] },
+  ]}
+  usage={{
+    '--color-text-primary': 'Headings and main text',
+    '--color-text-secondary': 'Paragraphs, descriptions',
+    '--color-text-tertiary': 'Captions, metadata',
+    '--color-text-disabled': 'Disabled labels',
+    '--color-text-on-primary': 'White text, the same in both themes',
+    '--color-text-inverted': 'Text of an inverted surface',
+    '--color-background': 'Page background',
+    '--color-hero-bg': 'Home banner',
+    '--color-surface': 'Cards, panels, frames',
+    '--color-surface-muted': 'Hover, resting field, secondary panel',
+    '--color-surface-muted-hover': 'Hover inside a muted surface',
+    '--color-surface-inverted': 'Tooltips, high-contrast pills',
+    '--color-border': 'Default stroke, separators',
+    '--color-border-hover': 'Stroke on hover',
+    '--color-primary': 'Actions, links, active elements',
+    '--color-primary-hover': 'Primary action on hover',
+    '--color-primary-contrast': 'Text set on the primary',
+    '--color-primary-subtle': 'Tinted background of a selected element',
+    '--color-focus': 'Focus ring',
+    '--color-focus-shadow': 'Halo around the focus ring',
+  }} />
+
+The file also declares `--logo-filter`, which is not a color. It inverts dark logos in the
+light theme and is `none` in the dark theme.
+
+## Neutral scale
+
+The gray scale carries the backgrounds, the borders and the text. It **inverts** in the
+dark theme: `--color-gray-50` becomes the darkest gray there. Each step shows the value of
+the current theme.
+
+<ColorScale match={['--color-white', '--color-gray-', '--color-black']} />
+
+## Primary scale
+
+The primary blue marks actions, links and focus. Components read it through
+`--color-primary`, which is step `500` in both themes. Only this step changes in the dark
+theme, where it lightens to keep its contrast.
+
+<ColorScale match="--color-primary-" />
+
+<Callout tone="warning">
+The primary scale is not monotonic: step `500` is darker than steps `600` to `800`. Hover
+therefore goes down to step `900` in the light theme.
+</Callout>
+
+## Status colors
+
+Statuses signal a success, an error, a warning or an information. Step `500` colors the
+pills and icons. Steps `700` serve colored text on a light background, where they reach a
+5:1 contrast.
+
+<ColorScale
+  rows={[
+    { label: 'Success', match: '--color-success-' },
+    { label: 'Error', match: '--color-error-' },
+    { label: 'Warning', match: '--color-warning-' },
+    { label: 'Information', match: '--color-info-' },
+  ]} />
+
+## Visualization palette
+
+The charts and the globe take their colors from this palette. Categorical hues identify a
+series and do not change with the theme. The sequential ramp encodes an intensity, from
+lightest to darkest.
+
+<ColorScale
+  rows={[
+    { label: 'Categorical', match: ['--color-navy', '--color-brick', '--color-amber', '--color-teal', '--color-sage', '--color-mauve', '--color-steel-blue', '--color-indigo', '--color-umber', '--color-forest', '--color-magenta', '--color-slate'] },
+    { label: 'Sequential', match: ['--color-frost', '--color-powder-blue', '--color-sky', '--color-azure'] },
+    { label: 'Marker', match: ['--color-violet'] },
+  ]} />
+
+## Light and dark themes
+
+The same block shows below in both themes. It writes only semantic tokens: each frame
+carries its own `data-theme`, and the cascade does the rest.
+
+<ThemeComparison
+  labels={{ light: 'Light', dark: 'Dark' }}
+  title="Economic indicator"
+  text="GDP in volume, annualized growth, metropolitan France."
+  chip="--color-primary"
+  action="Read the report" />
+
+## Rules of use
+
+<Behaviors>
+<Behavior icon="CheckIcon" title="Reference a role">
+
+Write `hsl(var(--color-text-secondary))`. The intent stays readable and the dark theme works without changes.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Compose with opacity">
+
+Write `hsl(var(--color-primary) / 0.1)` for a tinted background. The hue follows the theme, since the token stays an HSL triplet.
+
+</Behavior>
+<Behavior icon="CrossIcon" title="No gray primitive in a component">
+
+`--color-gray-100` does not name the same role in both themes. Go through `--color-surface-muted`, which switches to the right step.
+
+</Behavior>
+<Behavior icon="CrossIcon" title="No hard-coded color">
+
+A `#fff` or an `rgb()` in a component ignores the dark theme and any override. Add a token to the [cascade](/design-system/overview) instead.
+
+</Behavior>
+</Behaviors>

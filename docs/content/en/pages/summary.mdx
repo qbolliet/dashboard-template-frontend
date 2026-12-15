@@ -1,0 +1,72 @@
+---
+title: Summary page
+description: Sums up a dataset in a row of indicators, then details its observations in a table.
+order: 2
+layout: wide
+---
+
+This page gives the overview of a dataset: a few key figures at the top, then the rows themselves. It assembles a row of [StatCard](/components/stat-card) and a [table](/features/table), fed by the fixtures of the mock transport. Reuse it for an entry dashboard or a periodic report.
+
+## Preview
+
+<PagePreview example="page-summary" />
+
+## Behaviors
+
+<Behaviors>
+<Behavior icon="PulseIcon" title="One query for all the figures">
+
+The four cards read a single row of `getAggregates`. Without `groupBy`, the API aggregates the whole dataset into one row, where each aggregate carries the alias you give it. `includeRowCount` adds the number of rows, `row_count`.
+
+</Behavior>
+<Behavior icon="ChartIcon" title="Aggregation chosen per measure">
+
+Each entry of `aggregates` names its measure and its aggregation. Average a rate and sum a stock: adding up percentages would give no readable figure.
+
+</Behavior>
+<Behavior icon="DocIcon" title="Format taken from the metadata">
+
+`formatValue` applies the `displayFormat` and the unit declared for the column. The cards therefore show the same decimals and the same symbol as the table.
+
+</Behavior>
+<Behavior icon="LayersIcon" title="Two scopes">
+
+The cards sum up the whole dataset, because the API computes the aggregates. The table shows the first page of 100 rows. Tell the reader if the gap may surprise them.
+
+</Behavior>
+<Behavior icon="TableIcon" title="Static table">
+
+Without `onColumnFiltersChange`, the table sorts and filters the loaded rows itself. Switch to [remote mode](/features/table#behaviors) to filter the whole dataset on the API side.
+
+</Behavior>
+<Behavior icon="CheckIcon" title="Loading and error">
+
+A card without a value shows an em dash while loading. A refused query shows an error message above the cards, without hiding the page.
+
+</Behavior>
+</Behaviors>
+
+## Adapt the page
+
+<Steps>
+<Step title="Install the example">
+
+Expand "Page code" under the preview and run the install command. The file lands in `src/examples/page-summary.jsx`.
+
+</Step>
+<Step title="Pick the key figures">
+
+Name the column to sum up in `MEASURE`, then list its aggregates in `STATS`: `SUM`, `AVG`, `MEDIAN`, `MIN`, `MAX`, `MODE` or `COUNT`. To sum up several measures, add their entries to `AGGREGATES`, each under its alias. Adjust `perRow` of `CardGrid` to the number of cards.
+
+</Step>
+<Step title="Narrow the dataset">
+
+Pass the same `structuredFilters` to `useAggregates` and to `useFactTableWithMetadata` to sum up a subset. The cards and the table then cover the same rows.
+
+</Step>
+<Step title="Serve the page from the manifest">
+
+This template has no node type in the site yet. Register it in `src/config/pageTypes.js`, as [Add a page type](/tutorials/pages-from-json#add-a-page-type) explains.
+
+</Step>
+</Steps>

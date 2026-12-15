@@ -1,0 +1,200 @@
+---
+title: Installation
+description: Starts a project from the complete template, or installs a single component in an existing application.
+order: 2
+---
+
+Pick the path that matches your situation.
+
+- **You are starting a dashboard.** Start from the template: you get the navigation, the
+  features, the design system, the checks and this documentation in a new repository.
+- **You already have a Next.js application.** Install the components you need. The
+  `shadcn` CLI copies their files and their dependencies into your project.
+
+## Start from the template
+
+<Steps>
+<Step title="Create the repository">
+
+Click **Use this template** on the GitHub page of the repository. You get a complete copy,
+with a blank history. With the GitHub CLI, the following command does the same:
+
+```bash
+gh repo create my-dashboard --private --clone \
+  --template qbolliet/dashboard-template-frontend
+cd my-dashboard
+```
+
+</Step>
+<Step title="Install the dependencies">
+
+Install Node 22 or a later version, then run:
+
+```bash
+npm install
+```
+
+</Step>
+<Step title="Start the development servers">
+
+```bash
+npm run dev        # the site, on http://localhost:3000
+npm run dev:docs   # the documentation, on http://localhost:3001
+```
+
+Both servers can run at the same time. Without `NEXT_PUBLIC_API_URL`, the site reads the
+sample data of `src/lib/api/fixtures/`. No configuration is therefore needed on first
+launch.
+
+</Step>
+<Step title="Start again from a blank site">
+
+Run `npm run eject` on a clean git tree. The command replaces the demo site with a minimal
+manifest and removes this documentation. The
+[Build your dashboard from the template](/tutorials/start-from-template) tutorial describes
+the operation in detail.
+
+</Step>
+</Steps>
+
+### Served URLs
+
+| Command | URL | Content |
+|---|---|---|
+| `npm run dev` | `http://localhost:3000/en` | The site, generated from `config/site.config.json` |
+| `npm run dev:docs` | `http://localhost:3001/en` | This documentation |
+| `npm run dev:docs` | `http://localhost:3001/r/<item>.json` | The registry items, served locally |
+
+The root `/` of each server picks the browser's language, then redirects to `/fr` or
+`/en`. To connect your own data, follow
+[Connect the dashboard to its GraphQL API](/tutorials/graphql-api).
+
+## Install a component
+
+Each component, feature and page template is published as a registry item. An item is an
+entry that `npx shadcn` can install. The CLI copies the item's files, installs its npm
+dependencies and adds the items it depends on.
+
+<Steps>
+<Step title="Declare the @/ alias">
+
+Installed files import their neighbors through `@/`, including in SCSS stylesheets.
+Declare this alias in `jsconfig.json` or `tsconfig.json`:
+
+```jsonc
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+</Step>
+<Step title="Import the global tokens">
+
+The `tokens-global` item brings the colors, the type scale, the spacing and the
+breakpoints. The CLI installs it with the first component. Import it yourself in your
+global stylesheet:
+
+```scss
+/* src/app/globals.scss */
+@use '@/styles/globals/custom-properties';
+```
+
+Without this line, the components show without color or dimensions.
+
+</Step>
+<Step title="Install the item">
+
+```bash
+npx shadcn@latest add \
+  https://qbolliet.github.io/dashboard-template-frontend/r/stat-card.json
+```
+
+The files land at the root of your project, at the same path as in the template. The CLI
+requires neither `components.json` nor Tailwind.
+
+</Step>
+<Step title="Use the component">
+
+Import it by its path, for instance
+`import StatCard from '@/components/ui/StatCard/StatCard'`. Its documentation page gives
+its item name, its props and examples.
+
+</Step>
+</Steps>
+
+The first two steps are done only once per project.
+
+<Callout tone="info">
+The components declare no typeface. They inherit your site's and align their figures with `font-variant-numeric: tabular-nums`.
+</Callout>
+
+<Callout tone="warning">
+The installed code belongs to you and gets no automatic update. Running `add` again reinstalls the current version and overwrites your changes: do it on a clean git tree, then review the diff.
+</Callout>
+
+To change the look of a component without changing its code, read
+[Customize the theme](/design-system/customization). The index of all the items is at
+[`/r/registry.json`](https://qbolliet.github.io/dashboard-template-frontend/r/registry.json).
+
+## Complete example
+
+This example adds a filter menu, a chart and a table to an existing Next.js application.
+The two settings above are assumed to be done.
+
+```bash
+npx shadcn@latest add https://qbolliet.github.io/dashboard-template-frontend/r/filter.json
+npx shadcn@latest add https://qbolliet.github.io/dashboard-template-frontend/r/chart.json
+npx shadcn@latest add https://qbolliet.github.io/dashboard-template-frontend/r/table.json
+
+# Optional: without this line, the components read the sample data.
+echo 'NEXT_PUBLIC_API_URL=https://my-api.example.org/graphql' >> .env.local
+```
+
+```jsx
+// src/app/indicators/page.jsx
+'use client';
+
+import { useState } from 'react';
+import { Chart, useAggregatedChart } from '@/features/chart';
+import { Table, useFactTableWithMetadata } from '@/features/table';
+import { MultiCriterionMenu, toFilterNode } from '@/features/filter';
+import { metadataToVariables } from '@/features/filter/sources/useVariableMetadata';
+
+const IndicatorsPage = () => {
+  // Value of the criteria menu: a tree of criteria, combined by connectors
+  const [filter, setFilter] = useState(null);
+
+  // Column metadata (type, label, format), read by the three components
+  const { columnsMetadata: fields } = useFactTableWithMetadata();
+
+  // The filter goes into each query: the API evaluates it, not the browser
+  const structuredFilters = filter
+    ? toFilterNode(filter.tree, { balanced: filter.balanced })
+    : null;
+
+  // One page of filtered rows for the table
+  const { data } = useFactTableWithMetadata({ structuredFilters });
+
+  // The values aggregated by the API for the chart, over the whole filtered dataset
+  const chart = useAggregatedChart({
+    x: 'date_obs', measures: ['gdp'], hue: 'country', fields, structuredFilters,
+  });
+
+  return (
+    <main>
+      <MultiCriterionMenu variables={metadataToVariables(fields)} onChange={setFilter} />
+      <Chart {...chart.chartProps} height={420} />
+      <Table data={data} columnsMetadata={fields} title="Indicators" />
+    </main>
+  );
+};
+
+export default IndicatorsPage;
+```
+
+The menu, the chart and the table thus show the same subset of data. The template of the
+[detail page](/pages/detail) reuses this assembly, with tabs. The props of each component
+are on its page: [Chart](/features/chart), [Table](/features/table) and
+[MultiCriterionMenu](/features/multi-criterion-menu).

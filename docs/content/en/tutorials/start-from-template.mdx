@@ -1,0 +1,160 @@
+---
+title: Build your dashboard from the template
+description: Starts the template, ejects the documentation and begins again from a blank site ready for your pages and your data.
+order: 1
+---
+
+At the end of this tutorial, you own a repository that serves a blank site. Its manifest holds only two pages, the home page and "About", and the template's documentation is gone. You also know what ejecting changes, what only git can undo and what to check before publishing.
+
+The template repository carries two **surfaces**, that is two Next.js applications that share the same code. One server serves one surface at a time, and each has its command.
+
+| Surface | Command | Address | Content |
+|---|---|---|---|
+| Site | `npm run dev` | `http://localhost:3000/en` | The demo site, driven by the `config/site.config.json` manifest. |
+| Documentation | `npm run dev:docs` | `http://localhost:3001/en` | This documentation. |
+
+This arrangement suits the template repository. It does not suit yours, where your site is not an example set next to someone else's documentation. **`npm run eject`** removes the documentation surface and replaces the demo tree with a minimal manifest.
+
+## Prerequisites
+
+- Node 22 or later, and git.
+- A repository created from the template, with its dependencies installed. See [Installation](/introduction/installation#start-from-the-template).
+- A clean git tree: `git status` lists no modified or untracked file.
+
+## Eject the template
+
+<Steps>
+<Step title="See the demo site">
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000/en`. The home page and the demo tree show, with indicators served by the local fixtures. Stop the server before going on.
+
+</Step>
+<Step title="Simulate the ejection">
+
+```bash
+node scripts/eject.js --dry-run
+```
+
+The script runs the whole operation without writing anything. It lists each rename, each rewrite and each deletion, then prints `Dry run: nothing was written.` It depends on no package, so `npm install` is not needed.
+
+</Step>
+<Step title="Eject">
+
+```bash
+npm run eject
+```
+
+The script starts with the same simulation, then asks `Continue? [y/N]`. Answer `y`. With `npm run eject -- --yes`, it waits for no confirmation. At the end, it deletes itself.
+
+</Step>
+<Step title="Install and start the blank site">
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000/en`. The "My dashboard" home page shows, and the navigation lists "Home" and "About". Without `NEXT_PUBLIC_API_URL`, the site still serves the fixtures of `src/lib/api/fixtures/`.
+
+</Step>
+<Step title="Review the diff and commit">
+
+```bash
+git diff --stat
+git add -A
+git commit -m "chore: eject the template"
+```
+
+Once the commit is made, undoing the ejection is an ordinary `git revert`.
+
+</Step>
+</Steps>
+
+## What ejecting changes
+
+| Element | Effect |
+|---|---|
+| `config/site.config.json` | Replaced with a minimal, bilingual manifest. The demo tree is kept in `config/site.config.example.json`. |
+| `config/content/home.json` | Rewritten: each link of the home page points to a page of the minimal manifest. |
+| `config/content/pages/` | `a-propos.fr.md` and `a-propos.en.md` replace the demo pages. They explain how to write the next ones. |
+| Documentation surface | Deleted: `src/app/(docs)/`, `src/features/docs/`, `src/mdx-components.jsx`, `src/utils/mdx/`, `docs/`, `registry/`, `public/r/`, `e2e/docs/` and `tsconfig.docs.json`. |
+| `*.site.jsx` routes | Renamed to `*.jsx`. |
+| Configuration files | `next.config.ts`, `playwright.config.ts`, `tsconfig.json`, `vitest.config.mjs`, `eslint.config.mjs`, `.gitignore` and `.env.example` lose what concerned the documentation. |
+| Dictionaries | The `docs` block of `src/i18n/dictionaries/*.js` is removed. |
+| `scripts/` | The documentation generators and `scripts/lib/` are deleted. `build:search`, `sync:schema`, `check:gql` and `validate:config` stay. |
+| `package.json` | The documentation scripts go. `build` becomes a server build, `start` and `build:static` appear, and `verify` loses the checks of the generators. |
+| Dependencies | The MDX loader packages and the documentation's typeface are removed. `@mdx-js/mdx`, `remark-gfm` and `remark-frontmatter` stay, for `content` pages. |
+| CI | `docs.yml` is deleted. `verify.yml` loses the `eject` job and calls `npm run verify`. |
+| `e2e/site/visual.spec.ts` | Deleted with its snapshots, which show the demo tree. The other specs read their routes from the manifest. |
+| Template prose | `CHANGELOG.md`, `CONTRIBUTING.md`, the work notes at the root and `docs-internal/` are deleted. `README.md` is replaced with a short getting-started guide. |
+| `assets/` | Deleted if nothing refers to it. Otherwise it is kept, and the script prints a warning. |
+| `scripts/eject.js` | Deleted. |
+
+The components, the features, the page templates, the API client and its fixtures stay intact. No workflow deploys the site: the target remains your choice.
+
+## Write the text of your project
+
+Your methodology, your sources and your legal notices need no second surface. Each text is a page of type `content`, a Markdown or MDX file stored in `config/content/pages/`. It shares the navigation, the search and the languages of the rest of the site.
+
+```json title="config/site.config.json"
+{
+  "path": "/methodologie",
+  "name": { "fr": "Méthodologie", "en": "Methodology" },
+  "type": "content",
+  "source": { "fr": "pages/methodologie.fr.md", "en": "pages/methodologie.en.md" }
+}
+```
+
+Run `npm run validate:config`: it refuses a `source` that points to a missing file. See [Content files](/tutorials/pages-from-json#content-files) for the details.
+
+## The first three moves
+
+| Move | Where | Page to read |
+|---|---|---|
+| Describe your pages | `config/site.config.json` | [Add pages from the JSON manifest](/tutorials/pages-from-json) |
+| Connect your data | `.env.local`, `NEXT_PUBLIC_API_URL` variable | [Connect the dashboard to its GraphQL API](/tutorials/graphql-api) |
+| Set your visual identity | `src/styles/globals/primitives/` | [Customize the theme](/design-system/customization) |
+
+## What only git can undo
+
+Ejecting renames, rewrites and deletes files. There is no reverse command, and the script deletes itself at the end. This is why it requires a clean tree: `git diff` is your only way back.
+
+```bash
+git checkout . && git clean -fd
+```
+
+The command restores the tracked files and deletes those the ejection created. Three limits apply.
+
+- **What git does not track does not come back.** The work notes ignored by git, at the root, are deleted for good.
+- **A failure during the run leaves a half-ejected tree.** The patterns are all checked before the first write, so only the file system can fail, for instance on a locked file. Close the programs that hold the repository open, undo with the command above, then run it again.
+- **Without a git repository** (downloaded archive), the script warns then goes on. No way back exists then.
+
+<Callout tone="warning">
+The script refuses to run twice: it fails if `next.config.ts` no longer picks a surface. It also refuses any unknown option.
+</Callout>
+
+| Option | Effect |
+|---|---|
+| `--dry-run` | Simulates the complete operation, patterns included, without writing anything. Does not require a clean tree. |
+| `-y`, `--yes` | Does not wait for confirmation. |
+| `--force` | Does not require a clean git tree. Do not use it to override unsaved changes. |
+| `-h`, `--help` | Shows the help. |
+
+## Before publishing
+
+- [ ] **`NEXT_PUBLIC_API_URL`** is set in the build environment, and not only in `.env.local`. Without it, the published site serves the fixtures without raising an error.
+- [ ] **Deployment base path.** On GitHub Pages, set `NEXT_PUBLIC_BASE_PATH=/<repository>`, without a trailing slash, and build with `npm run build:static`. At the root of a domain, set nothing.
+- [ ] **Languages.** Check `site.locales` and `site.defaultLocale`, then run `npm run check:i18n`. See [Translate the interface and add a language](/tutorials/internationalization).
+- [ ] **Site identity.** Rewrite `site.title` and `site.description` in the manifest.
+- [ ] **Sample texts.** Rewrite `a-propos.*.md` and `config/content/home.json`, then delete `config/site.config.example.json` when you no longer need it.
+- [ ] **`assets/`.** Delete it by hand if the ejection kept it and it serves no purpose.
+- [ ] **Visual regression.** Write your own spec on your header, then record its snapshots with `npm run test:e2e:update`.
+- [ ] **Gate.** `npm run verify` and `npm run build` pass on the repository as it will be published.
+
+## If you want a single component
+
+Eject nothing. Each component, feature and page template is a registry item, and `npx shadcn@latest add <url>` copies its files into your Next.js application. See [Install a component](/introduction/installation#install-a-component).
